@@ -17,6 +17,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      bundle_ref: ${{ steps.bundle.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,6 +29,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Select immutable published bundle
+        id: bundle
         env:
           REQUESTED_REF: ${{ inputs.build_ref }}
         run: |
@@ -36,6 +39,7 @@ jobs:
           fi
           [[ "$ref" =~ ^[a-f0-9]{40}$ ]]
           echo "PLAYGROUND_BUILD_REF=$ref" >> "$GITHUB_ENV"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - run: pnpm exec playwright test --config playground/playwright.config.mjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -43,3 +47,46 @@ jobs:
           name: playground-homepage-evidence
           path: playground-results
           if-no-files-found: warn
+
+  publish-readme:
+    needs: homepage
+    if: github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pigment-readme-screenshots
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: playground-build
+      - uses: actions/download-artifact@v4
+        with:
+          name: playground-homepage-evidence
+          path: evidence
+      - name: Publish verified browser screenshots
+        env:
+          TESTED_REF: ${{ needs.homepage.outputs.bundle_ref }}
+        shell: bash
+        run: |
+          # A newer plugin build must never receive screenshots of an older build.
+          if [[ "$(git rev-parse HEAD)" != "$TESTED_REF" ]]; then
+            echo 'Published branch advanced; keep previous screenshots.'
+            exit 0
+          fi
+          mkdir -p readme
+          for name in homepage style-guide isolate-button; do
+            mapfile -t matches < <(find evidence -type f -name "$name.png")
+            [[ "${#matches[@]}" -eq 1 ]]
+            cp "${matches[0]}" "readme/$name.png"
+          done
+          printf 'Screenshots captured by successful Playground smoke. Bundle commit: %s\nWorkflow run: %s/%s/actions/runs/%s\n' "$TESTED_REF" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > readme/BUILD.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add readme/
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh README screenshots from verified Playground"
+            # Do not force-push; a concurrent preview publication wins.
+            git push origin HEAD:playground-build
+          fi

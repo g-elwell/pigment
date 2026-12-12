@@ -28,6 +28,7 @@ jobs:
           tools: composer
       - run: php tests/php-smoke.php
       - run: find inc -name '*.php' -print0 | xargs -0 -n1 php -l && php -l plugin.php
+      - run: pnpm run docs:check
       - run: pnpm run test:unit
       - name: Locate pnpm store
         id: pnpm-store
