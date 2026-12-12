@@ -704,6 +704,22 @@ test( 'Pigment loads local Inter and uses one consistent application icon family
 	expect( fonts.family ).toContain( 'Inter Variable' );
 } );
 
+test( 'block style catalogue renders registered icon descriptors and supports disclosure', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
+	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
+	const layers = page.locator( '.pigment-style-targets' );
+	await layers.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
+	const button = layers.getByRole( 'button', { name: 'Button', exact: true } );
+	await expect( button.locator( '.pigment-native-block-icon svg' ) ).toBeVisible();
+	await expect( layers.getByRole( 'button', { name: 'Paragraph', exact: true } ) ).toBeVisible();
+	await layers.getByRole( 'button', { name: 'Expand block: Button', exact: true } ).click();
+	await layers.getByRole( 'button', { name: 'outline', exact: true } ).click();
+	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline' );
+	expect( errors ).toEqual( [] );
+} );
+
 test( 'isolate follows catalogue selection without changing saved frames', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
