@@ -114,5 +114,7 @@ test( '[CANVAS-004] pinned state survives serialisation and duplicates without m
  assert.equal( restored.frames.at( -1 ).previewState.state, ':focus' );
  assert.equal( restored.frames.at( -1 ).markup, frame.markup );
  assert.deepEqual( makeFrame( 'old' ).previewState, { state: '', target: [] } );
+ assert.deepEqual( previewStateForTarget( [ 'elements', 'button', ':any-link' ] ), { state: ':any-link', target: [ 'elements', 'button' ] } );
+ assert.deepEqual( previewStateForTarget( [ 'elements', 'textInput', ':focus' ] ), { state: ':focus', target: [ 'elements', 'textInput' ] } );
  assert.deepEqual( makeFrame( 'invalid', { previewState: { state: ':hover', target: [ 'elements', 'a,body' ] } } ).previewState, { state: '', target: [] } );
 } );

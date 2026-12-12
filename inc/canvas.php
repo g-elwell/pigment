@@ -27,7 +27,7 @@ function canvas_key( int $id ): string {
  * @return bool Whether the state is safe and structurally valid.
  */
 function valid_preview_state( $preview ): bool {
-	if ( ! is_array( $preview ) || array_diff( array_keys( $preview ), array( 'state', 'target' ) ) || ! in_array( $preview['state'] ?? null, array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link' ), true ) || ! is_array( $preview['target'] ?? null ) || array_values( $preview['target'] ) !== $preview['target'] ) {
+	if ( ! is_array( $preview ) || array_diff( array_keys( $preview ), array( 'state', 'target' ) ) || ! in_array( $preview['state'] ?? null, array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link', ':any-link' ), true ) || ! is_array( $preview['target'] ?? null ) || array_values( $preview['target'] ) !== $preview['target'] ) {
 		return false;
 	}
 	$target = $preview['target'];
@@ -53,7 +53,7 @@ function valid_preview_state( $preview ): bool {
 		}
 	}
 	if ( 'elements' === ( $target[ $index ] ?? '' ) ) {
-		if ( ! preg_match( '/^[a-z0-9-]+$/D', $target[ $index + 1 ] ?? '' ) ) {
+		if ( ! preg_match( '/^[a-zA-Z0-9-]+$/D', $target[ $index + 1 ] ?? '' ) ) {
 			return false;
 		}
 		$index += 2;

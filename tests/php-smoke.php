@@ -100,6 +100,8 @@ check( Pigment\apply_canvas_changes( $board, $changes ) instanceof WP_Error, 'Du
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'id' => 'different' ) ) ) ) instanceof WP_Error, 'Frame identity is immutable' );
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'missing', 'frame' => array( 'width' => 400 ) ) ) ) instanceof WP_Error, 'Unknown frame rejected' );
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'width' => 10000 ) ) ) ) instanceof WP_Error, 'Invalid viewport rejected' );
+check( Pigment\valid_preview_state( array( 'state' => ':any-link', 'target' => array( 'elements', 'button' ) ) ), 'Native any-link state accepted' );
+check( Pigment\valid_preview_state( array( 'state' => ':focus', 'target' => array( 'elements', 'textInput' ) ) ), 'Native camel-case element accepted' );
 $preview_state = array( 'state' => ':hover', 'target' => array( 'blocks', 'core/button', 'elements', 'button' ) );
 $pinned = Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'previewState' => $preview_state ) ) ) );
 check( $pinned['frames'][6]['previewState'] === $preview_state && $pinned['frames'][6]['markup'] === $board['frames'][6]['markup'] && $pinned['frames'][5] === $board['frames'][5], '[CANVAS-004] Preview state is isolated frame metadata and preserves markup' );

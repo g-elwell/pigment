@@ -11,6 +11,7 @@ const states = [
 	'active',
 	'visited',
 	'link',
+	'any-link',
 ];
 const fallbackElements = {
 	button: '.wp-element-button, .wp-block-button__link, button',

@@ -527,7 +527,7 @@ function register_canvas_abilities(): void {
 			'properties'           => array(
 				'state'  => array(
 					'type' => 'string',
-					'enum' => array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link' ),
+					'enum' => array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link', ':any-link' ),
 				),
 				'target' => array(
 					'type'     => 'array',

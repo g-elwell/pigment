@@ -167,6 +167,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 		await expect.poll( () => style( hover ) ).not.toEqual( await style( normal ) );
 	};
 	await assertHover();
+	await expect( stateButton( 'any-link' ) ).toHaveAttribute( 'data-pigment-preview-state', /any-link/ );
 	await page.screenshot( { path: testInfo.outputPath( 'isolate-button.png' ) } );
 	await catalogue.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
 	await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
@@ -184,6 +185,19 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( admin.locator( '.pigment-frame-inspector' ).getByLabel( 'Preview state' ) ).toHaveValue( ':hover' );
 	await admin.locator( '.pigment-frame-inspector' ).getByLabel( 'Preview state' ).selectOption( ':focus' );
 	await expect( pinned.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toHaveAttribute( 'data-pigment-preview-state', /focus/ );
+	// Confirm the private pin actually survives a native WordPress page reload.
+	await expect.poll( () => admin.evaluate( async () => {
+		const id = window.wp.data.select( 'pigment/design' ).getEditor().id;
+		const canvas = await window.wp.apiFetch( { path: '/pigment/v1/canvas/' + id + '?snapshot=1' } );
+		return canvas.canvas.frames.find( ( frame ) => frame.name === 'Button hover' )?.previewState?.state;
+	} ) ).toBe( ':focus' );
+	await Promise.all( [
+		admin.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		admin.evaluate( () => window.location.reload() ),
+	] );
+	await expect( pinned.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toHaveAttribute( 'data-pigment-preview-state', /focus/ );
+	await admin.getByRole( 'region', { name: 'Frames', exact: true } ).getByRole( 'button', { name: 'Button hover', exact: true } ).click();
+	await expect( admin.locator( '.pigment-frame-inspector' ).getByLabel( 'Preview state' ) ).toHaveValue( ':focus' );
 	await admin.locator( '.pigment-frame-inspector' ).getByRole( 'button', { name: 'Remove frame' } ).click();
 	await admin.getByRole( 'region', { name: 'Frames', exact: true } ).getByRole( 'button', { name: focusedName, exact: true } ).click();
 	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );

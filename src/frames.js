@@ -28,6 +28,7 @@ export const previewStates = [
 	':active',
 	':visited',
 	':link',
+	':any-link',
 ];
 
 export function validPreviewTarget( target ) {
@@ -55,7 +56,7 @@ export function validPreviewTarget( target ) {
 		}
 	}
 	if ( target[ index ] === 'elements' ) {
-		if ( ! /^[a-z0-9-]+$/.test( target[ index + 1 ] || '' ) ) {
+		if ( ! /^[a-zA-Z0-9-]+$/.test( target[ index + 1 ] || '' ) ) {
 			return false;
 		}
 		index += 2;
