@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test( 'Playground default board compares native homepages and style guides', async ( { page }, testInfo ) => {
+test( '[NAV-005] native WordPress specimens render inherited interaction styles', async ( { page }, testInfo ) => {
 	const ref = process.env.PLAYGROUND_BUILD_REF;
 	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
 	let bundle;
@@ -140,7 +140,43 @@ test( 'Playground default board compares native homepages and style guides', asy
 	await catalogue.getByRole( 'button', { name: 'button', exact: true } ).click();
 	await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
 	await expect( isolate.getByRole( 'button', { name: 'hover', exact: true } ) ).toBeVisible();
+	// Native theme declarations, not test-only styles, must create a visible
+	// difference between default and hover in the element and inherited block.
+	const stateButton = ( state ) => isolate.locator( '.pigment-specimen' ).filter( {
+		has: isolate.getByRole( 'button', { name: state, exact: true } ),
+	} ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+	const style = ( locator ) => locator.evaluate( ( node ) => {
+		const css = node.ownerDocument.defaultView.getComputedStyle( node );
+		return [ css.backgroundColor, css.color, css.opacity, css.outlineColor, css.outlineStyle, css.outlineWidth, css.textDecorationLine ];
+	} );
+	const assertHover = async () => {
+		const normal = stateButton( 'Default' );
+		const hover = stateButton( 'hover' );
+		await expect( normal ).toBeVisible();
+		await expect( hover ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+		await expect( normal ).not.toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+		await expect.poll( () => style( hover ) ).not.toEqual( await style( normal ) );
+	};
+	await assertHover();
 	await page.screenshot( { path: testInfo.outputPath( 'isolate-button.png' ) } );
+	await catalogue.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
+	await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
+	await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
+	await assertHover();
+	// Explicitly pin a specimen using the existing Add frame flow.
+	const hoverSpecimen = isolate.locator( '.pigment-specimen' ).filter( { has: isolate.getByRole( 'button', { name: 'hover', exact: true } ) } );
+	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();
+	const frameDialog = admin.getByRole( 'dialog', { name: 'Add frame' } );
+	await frameDialog.getByRole( 'textbox', { name: 'Name' } ).fill( 'Button hover' );
+	await frameDialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
+	const pinned = cardNamed( /^Button hover$/ );
+	await expect( pinned ).toBeVisible();
+	await expect( pinned.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+	await expect( admin.locator( '.pigment-frame-inspector' ).getByLabel( 'Preview state' ) ).toHaveValue( ':hover' );
+	await admin.locator( '.pigment-frame-inspector' ).getByLabel( 'Preview state' ).selectOption( ':focus' );
+	await expect( pinned.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toHaveAttribute( 'data-pigment-preview-state', /focus/ );
+	await admin.locator( '.pigment-frame-inspector' ).getByRole( 'button', { name: 'Remove frame' } ).click();
+	await admin.getByRole( 'region', { name: 'Frames', exact: true } ).getByRole( 'button', { name: focusedName, exact: true } ).click();
 	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( focusedName );
 	await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );

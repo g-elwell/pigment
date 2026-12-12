@@ -21,6 +21,10 @@ On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block th
 
 The technical naming change introduces new plugin, REST, ability, browser-storage and canvas metadata identifiers. Existing installations must deactivate the previous plugin before installing Pigment. Published Global Styles and native style draft posts are unaffected; existing personal canvases and sidebar preferences are not automatically migrated. Update external integrations and cache bypass rules to use the new identifiers.
 
+### Compare interaction states
+
+Select a supported state in **Style scope** to preview it temporarily on the active frame. Use **Pin state to active frame** to keep it, or use **Add to canvas** on a specimen in Isolate to create a separate live preview. Select a pinned frame to change its preview state or clear the pin. Duplicate frames to compare states side by side. These are CSS simulations for matching blocks or elements within a frame, not scripted interactions or published style changes.
+
 ## Scope and limits
 
 This is a development preview, not a production release. It does not yet guarantee full theme.json schema coverage, computed CSS inheritance, native rendering parity, instant front-end updates, native multi-frame rendering parity, full theme-file export, template editing, or comprehensive browser compatibility. Canvas is initially limited to 16 frames and 1 MB of persisted configuration, with 256 KB per front-end block fragment; dimensions can be changed in the frame settings dialog (not by dragging resize handles). The entity selector initially loads up to 100 published records per content type. The layout is personal, not shared or collaborative; concurrent edits in different browser tabs are last-write-wins. Canvas scroll offset is not persisted. Real multi-frame performance has not been profiled. Unsupported properties are preserved in draft JSON; native WordPress may normalise or discard them during publication. The raw JSON editor is a fallback, not full visual coverage.

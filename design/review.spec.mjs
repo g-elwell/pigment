@@ -735,3 +735,66 @@ test( '[NAV-002] isolate follows catalogue selection without changing saved fram
 	await page.getByRole( 'button', { name: 'Isolate', exact: true } ).click();
 	await expect( stage.getByRole( 'button', { name: 'hover', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
 } );
+
+test( '[NAV-004] native CSS state simulation preserves cascade and unrelated targets', { tag: '@merge' }, async ( { page } ) => {
+	await page.setContent( `
+		<style>
+			:root { --contrast: rgb(20, 30, 40); }
+			.wp-element-button { background: var(--contrast); color: white; }
+			.wp-element-button:hover { background: rgb(40, 50, 60); }
+			@media (min-width: 1px) {
+				.wp-block-button.is-style-outline .wp-element-button:hover { background: rgb(70, 80, 90); }
+			}
+			.wp-element-button:focus-visible { outline: 2px solid red; }
+			.wp-block-button:focus-within { border: 1px solid blue; }
+			[data-note=":hover"] { color: purple; }
+			.other:hover { color: red; }
+			a:link { text-decoration: none; }
+			a:visited { color: green; }
+			button { padding: 12px; }
+		</style>
+		<div class="wp-block-button is-style-outline" data-type="core/button">
+			<button id="primary" class="wp-element-button">Primary</button>
+			<div data-type="core/paragraph"><a id="nested" href="#" class="other">Nested</a></div>
+		</div>
+		<button id="other" class="wp-element-button">Other</button>
+		<p data-note=":hover">Neutral</p>
+	` );
+	const source = readFileSync( new URL( '../src/preview-state.js', import.meta.url ), 'utf8' );
+	await page.addScriptTag( { content: source.replace( /^export /gm, '' ) + '\nwindow.simulateDocument = simulateDocument;' } );
+	const primary = page.locator( '#primary' );
+	const other = page.locator( '#other' );
+	const nested = page.locator( '#nested' );
+	const background = ( node ) => node.evaluate( ( el ) => getComputedStyle( el ).backgroundColor );
+	const original = await background( primary );
+	const originalOther = await background( other );
+	const originalNested = await nested.evaluate( ( el ) => getComputedStyle( el ).color );
+	await primary.hover();
+	const nativeHover = await background( primary );
+	expect( nativeHover ).not.toBe( original );
+	await page.mouse.move( 1, 1 );
+	await expect.poll( () => background( primary ) ).toBe( original );
+	await page.evaluate( () => {
+		window.clearSimulation = window.simulateDocument( document, { state: ':hover', target: [ 'blocks', 'core/button' ] } );
+	} );
+	await expect.poll( () => background( primary ) ).toBe( nativeHover );
+	expect( await background( other ) ).toBe( originalOther );
+	expect( await nested.evaluate( ( el ) => getComputedStyle( el ).color ) ).toBe( originalNested );
+	await expect( nested ).not.toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+	await page.evaluate( () => {
+		const style = document.createElement( 'style' );
+		style.textContent = '.wp-block-button.is-style-outline .wp-element-button:hover { background: rgb(100, 110, 120); }';
+		document.head.append( style );
+	} );
+	await expect.poll( () => background( primary ) ).toBe( 'rgb(100, 110, 120)' );
+	await page.evaluate( () => window.clearSimulation() );
+	await expect.poll( () => background( primary ) ).toBe( original );
+	await expect( primary ).not.toHaveAttribute( 'data-pigment-preview-state' );
+	await page.evaluate( () => {
+		window.clearSimulation = window.simulateDocument( document, { state: ':focus-visible', target: [ 'blocks', 'core/button' ] } );
+	} );
+	await expect( primary ).toHaveCSS( 'outline-style', 'solid' );
+	await expect( page.locator( '.wp-block-button' ) ).toHaveCSS( 'border-top-color', 'rgb(0, 0, 255)' );
+	await page.evaluate( () => window.clearSimulation() );
+	await expect( primary ).not.toHaveAttribute( 'data-pigment-preview-state' );
+} );

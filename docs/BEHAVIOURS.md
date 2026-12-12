@@ -2,7 +2,7 @@
 
 Generated from [the feature map](features.json) and tagged test declarations. Edit the source, not this file.
 
-11 of 19 contracts have direct automated evidence; 8 have explicitly recorded gaps.
+14 of 22 contracts have direct automated evidence; 8 have explicitly recorded gaps.
 
 Linked means a test declaration exists, not that CI passed or that runtime coverage is exhaustive. Unit tests, PHP smoke tests, Storybook fixtures and native WordPress integration provide different levels of evidence.
 
@@ -61,6 +61,18 @@ The Blocks catalogue and real registered icons operate in a native WordPress ins
 
 **Gap:** no directly linked automated test.
 
+### NAV-004
+
+Simulated states preserve native CSS specificity and cascade, affect only matching targets, update with styles and restore on clear.
+
+- [design/review.spec.mjs](../design/review.spec.mjs) — native CSS state simulation preserves cascade and unrelated targets (Storybook fixture)
+
+### NAV-005
+
+Native theme interaction styles remain visible in element and block specimens, including inherited styles.
+
+- [playground/homepage.spec.mjs](../playground/homepage.spec.mjs) — native WordPress specimens render inherited interaction styles (WordPress integration)
+
 ## Visual canvas
 
 Feature: `canvas.frames`
@@ -83,6 +95,13 @@ Zoom does not change a frame's viewport dimensions or its source and renderer ch
 Saved frame arrangement survives reload and is isolated across users, designs and themes in native WordPress.
 
 **Gap:** no directly linked automated test.
+
+### CANVAS-004
+
+Pinned preview state is private frame metadata, survives normalisation and duplication, and leaves markup and other frames unchanged.
+
+- [tests/frames.test.cjs](../tests/frames.test.cjs) — pinned state survives serialisation and duplicates without mutating markup (unit or PHP smoke)
+- [tests/php-smoke.php](../tests/php-smoke.php) — Preview state is isolated frame metadata and preserves markup (unit or PHP smoke)
 
 ## Native content and compositions
 
