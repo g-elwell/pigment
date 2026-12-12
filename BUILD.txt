@@ -1,1 +1,1 @@
-Canonical WordPress Scripts build from 15c5f6059e60ce31eb1440b2af7535677108af16
+Canonical WordPress Scripts build from 707bb0f6534c77df01040a04b562e58edd5617b0
