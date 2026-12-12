@@ -63,7 +63,7 @@ export function styleTargetCatalogue( blocks, schema, base, document ) {
 			return {
 				name: block.title || block.name,
 				target,
-				icon: block.icon,
+				icon: block.icon?.src,
 				children: [
 					...variations( block ).map( ( name ) => {
 						const path = [ ...target, 'variations', name ];
