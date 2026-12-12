@@ -12,6 +12,20 @@ Pigment is a WordPress-native visual and programmatic design environment. It imp
 | Preview state | Pigment, until native equivalents exist |
 | Canvas layout and private compositions | Pigment using native block markup |
 
+## Progressive theme design (product direction, not implemented scope)
+
+See [the product hierarchy and low-setup principles](../PRODUCT.md). Use the hierarchy to organise discovery and starter previews, not as an alternative to native WordPress style resolution.
+
+The current baseline includes responsive homepage frames, editor and frontend style books, a style target catalogue, isolated specimens and state pins. New canvases also offer focused typography, default and hover button, image and quote frames using the existing block source and state-pin contract. These are ordinary removable previews, not a new canvas type. Improve these first rather than introducing a separate design workflow. Initial canvas reads are non-persistent; saved arrangements, including empty canvases, must remain authoritative.
+
+Suggested next increment:
+
+1. Audit the existing style book, specimen coverage and source discovery against representative block themes. Identify missing high-value previews for typography, elements, content blocks and real layouts.
+2. Improve the initial arrangement and provide optional curated starter frames using existing native source types and state pins. Keep core and custom targets discoverable beyond the curated selection. Respect the current frame limit and visible-preview mounting policy; do not assume a new multi-canvas or grouping model is required.
+3. Reuse the same native discovery data for UI, agent capabilities and a possible structured external design brief. Distinguish registered targets, supported style properties, actual usage where known, and preview availability. A registered target does not imply every property or state is supported.
+
+Preserve the existing design and personal canvas persistence boundaries. Generated previews must not create style overrides, alter source entities, overwrite saved arrangements or publish anything. Keep unsupported but editable style targets discoverable. Validate native rendering, first-use behaviour, saved-canvas preservation and theme isolation before advertising new capabilities. The exact default arrangement, grouping and export format are deliberately open until the existing experience has been evaluated.
+
 ## Design model
 
 A Pigment design is a native `wp_global_styles` post, associated with the active theme through `wp_theme`. Its native post status is `draft` or `publish`; the interface presents these as Draft and Live. Each document is the complete editable user layer and has its own revision identifier. Creation inserts a native draft with the Global Styles JSON marker, and both draft and live saves use the native REST controller. Publish checks the selected draft and current live revisions, promotes the chosen post, demotes other published posts for the active theme and invalidates native caches. Publication does not copy or rewrite the style document. No custom post type, baseline, migration, lock or resolver is needed. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation on save. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.

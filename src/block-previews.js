@@ -115,6 +115,10 @@ export function getHeadingPreview() {
 			content: __( 'Code Is Poetry' ),
 			level: 5,
 		} ),
+		createBlock( 'core/heading', {
+			content: __( 'Code Is Poetry' ),
+			level: 6,
+		} ),
 	];
 }
 

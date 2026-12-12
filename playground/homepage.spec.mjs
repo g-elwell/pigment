@@ -48,7 +48,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	const navigation = toolbar.getByRole( 'group', { name: 'Frame navigation' } );
 	await expect( toolbar.getByRole( 'button', { name: 'Focus', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [ 'Homepage – Desktop' ] );
-	await expect( navigation ).toContainText( '1 / 5' );
+	await expect( navigation ).toContainText( '1 / 10' );
 	// Playground's outer dock can overlap the floating toolbar. Exercise real
 	// keyboard activation instead of bypassing pointer hit-testing.
 	await navigation.getByRole( 'button', { name: 'Next frame' } ).press( 'Enter' );
@@ -59,6 +59,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [
 		'Homepage – Desktop', 'Homepage – Tablet', 'Homepage – Mobile',
 		'Style guide – Editor', 'Style guide – Front end',
+		'Typography', 'Button – Default', 'Button – Hover', 'Image', 'Quote',
 	] );
 	await card.scrollIntoViewIfNeeded();
 	await expect( card ).toHaveCount( 1 );
@@ -120,6 +121,14 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( editor.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
 	await expect( editor.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
 	await page.screenshot( { path: testInfo.outputPath( 'style-guide.png' ) } );
+
+	// Starter frames use native block examples, not a second rendering path.
+	const typography = cardNamed( /^Typography$/ );
+	await typography.scrollIntoViewIfNeeded();
+	const typePreview = typography.locator( '.pigment-measured-preview' ).frameLocator( 'iframe' );
+	for ( let level = 1; level <= 6; level++ ) {
+		await expect( typePreview.locator( 'h' + level ) ).toHaveText( 'Code Is Poetry' );
+	}
 
 	// The style catalogue must work without a frame or editor-mode selection.
 	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
@@ -203,7 +212,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( focusedName );
 	await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
-	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 5 );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 10 );
 
 	// The candidate must prove actual native persistence, not merely a fixture
 	// changing its Live label. These writes occur only in the disposable site.
@@ -313,7 +322,6 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await admin.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
 	await expect( breadcrumb ).toContainText( 'Draft' );
 	expect( ( await read() ).id ).toBe( initial.id );
-
 	// Use WordPress's native theme activation, not a Pigment-specific switcher.
 	// Preserve the full stock-theme test above and verify that each installed
 	// alternative opens a fresh native design without leaking another theme's drafts.
