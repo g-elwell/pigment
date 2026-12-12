@@ -88,7 +88,7 @@ jobs:
         shell: bash
         run: |
           changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
-          if ! grep -Eq '^(inc/(canvas|preview|designs|abilities|class-rest-design-controller)\.php$|src/(frames|canvas|canvas-store|store|index|isolate|preview-state|style-targets)\.js$|playground/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
+          if ! grep -Eq '^(inc/(canvas|preview|designs|abilities|class-rest-design-controller)\.php$|src/(frames|canvas|canvas-store|store|index|isolate|preview-state|style-targets|document|inspector)\.js$|src/ui/|playground/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
             echo 'No homepage preview inputs changed.'
             exit 0
           fi
