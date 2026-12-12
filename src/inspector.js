@@ -653,14 +653,10 @@ function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 								</small>
 								<small className="pigment-token-origin">
 									{ entry.origin === 'custom' &&
-									entry.group !== 'custom'
-										? __( 'Override', 'pigment' )
-										: ! entry.available
-											? __(
-													'Disabled by design',
-													'pigment'
-												)
-											: '' }
+										entry.group !== 'custom' &&
+										__( 'Override', 'pigment' ) }
+									{ ! entry.available &&
+										__( 'Disabled by design', 'pigment' ) }
 								</small>
 							</Button>
 						) ) }
