@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> · <a href="https://github.com/g-elwell/pigment/tree/playground-build/readme">Theme gallery</a> · <a href="#getting-started">Getting started</a> · <a href="#ai-and-agents">AI and agents</a> · <a href="#development">Development</a>
+  <a href="#features">Features</a> · <a href="docs/THEME-GALLERY.md">Theme gallery</a> · <a href="#getting-started">Getting started</a> · <a href="#ai-and-agents">AI and agents</a> · <a href="#development">Development</a>
 </p>
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/g-elwell/pigment/ci.yml?branch=main&label=tests)](https://github.com/g-elwell/pigment/actions/workflows/ci.yml)
@@ -31,7 +31,7 @@
 [Watch the full video](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4)
 <!-- END GENERATED DEMO -->
 
-[Explore the theme screenshot gallery](https://github.com/g-elwell/pigment/tree/playground-build/readme) — compare the same workspace across native block themes.
+[Explore the theme screenshot gallery](docs/THEME-GALLERY.md) — compare the same workspace across native block themes.
 
 ## Features
 
