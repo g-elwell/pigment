@@ -866,6 +866,7 @@ export function FrameInspector( {
 	editor,
 	frameId: selectedId,
 	blockTypes,
+	schema,
 	onRequest,
 	onClear,
 	onSelect,
@@ -883,6 +884,22 @@ export function FrameInspector( {
 			</p>
 		);
 	}
+	const target = frame.previewState?.target || [];
+	const block = target.includes( 'blocks' )
+		? target[ target.indexOf( 'blocks' ) + 1 ]
+		: '';
+	const element = target.includes( 'elements' )
+		? target[ target.indexOf( 'elements' ) + 1 ]
+		: '';
+	const nativeStates = element
+		? schema?.elementStates?.[ element ] || []
+		: schema?.blockStates?.[ block ] || [];
+	const stateOptions = previewStates.filter(
+		( state ) =>
+			! state ||
+			nativeStates.includes( state ) ||
+			state === frame.previewState?.state
+	);
 	return (
 		<div className="pigment-frame-inspector">
 			<strong>{ frame.name }</strong>
@@ -905,7 +922,7 @@ export function FrameInspector( {
 					<SelectControl
 						label={ __( 'Preview state', 'pigment' ) }
 						value={ frame.previewState.state }
-						options={ previewStates.map( ( state ) => ( {
+						options={ stateOptions.map( ( state ) => ( {
 							value: state,
 							label: state || __( 'Default', 'pigment' ),
 						} ) ) }

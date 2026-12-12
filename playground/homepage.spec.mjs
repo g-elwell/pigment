@@ -126,6 +126,15 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	const focusedName = await admin.locator( '.pigment-frame-name' ).innerText();
 	const catalogue = admin.locator( '.pigment-style-targets' );
 	await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
+	await catalogue.getByRole( 'button', { name: 'button', exact: true } ).click();
+	const scope = admin.locator( '.pigment-inspector-scope' );
+	await scope.locator( 'summary' ).click();
+	const stateControl = scope.getByLabel( 'Interaction state' );
+	await stateControl.selectOption( ':hover' );
+	const activeButton = cardNamed( focusedName ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+	await expect( activeButton ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+	await stateControl.selectOption( '' );
+	await expect( activeButton ).not.toHaveAttribute( 'data-pigment-preview-state', /hover/ );
 	await catalogue.getByRole( 'button', { name: 'heading', exact: true } ).click();
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( focusedName );
 	await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
@@ -143,7 +152,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	// Native theme declarations, not test-only styles, must create a visible
 	// difference between default and hover in the element and inherited block.
 	const stateButton = ( state ) => isolate.locator( '.pigment-specimen' ).filter( {
-		has: isolate.getByRole( 'button', { name: state, exact: true } ),
+		has: admin.getByRole( 'button', { name: state, exact: true } ),
 	} ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 	const style = ( locator ) => locator.evaluate( ( node ) => {
 		const css = node.ownerDocument.defaultView.getComputedStyle( node );
@@ -164,7 +173,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
 	await assertHover();
 	// Explicitly pin a specimen using the existing Add frame flow.
-	const hoverSpecimen = isolate.locator( '.pigment-specimen' ).filter( { has: isolate.getByRole( 'button', { name: 'hover', exact: true } ) } );
+	const hoverSpecimen = isolate.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();
 	const frameDialog = admin.getByRole( 'dialog', { name: 'Add frame' } );
 	await frameDialog.getByRole( 'textbox', { name: 'Name' } ).fill( 'Button hover' );

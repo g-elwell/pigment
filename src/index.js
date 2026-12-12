@@ -347,6 +347,7 @@ function ContextInspector( {
 					editor={ editor }
 					frameId={ selection.frameId }
 					blockTypes={ blocks }
+					schema={ bootstrap.schema }
 					onRequest={ requestFrame }
 					onClear={ clearSelection }
 					onSelect={ selectFrame }

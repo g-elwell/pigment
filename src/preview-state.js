@@ -118,8 +118,9 @@ function targetNodes( doc, target, selectors ) {
 							owned( node )
 					)
 				: [];
-		const controls = nodes.length
-			? nodes
+		const nativeControls = nodes.filter( ( node ) => node !== root );
+		const controls = nativeControls.length
+			? nativeControls
 			: query( root, interactive ).filter( owned );
 		matches.push( ...( controls.length ? controls : [ root ] ) );
 	}
@@ -128,14 +129,17 @@ function targetNodes( doc, target, selectors ) {
 
 /**
  * Apply reversible state to one preview document, including late-loaded styles.
- * @param doc
- * @param preview
- * @param selectors
+ * @param {Document} doc       The preview document.
+ * @param {Object}   preview   State and native style target.
+ * @param {Object}   selectors Native element and block selectors.
+ * @return {() => void} Restore native selectors and remove simulated state.
  */
 export function simulateDocument( doc, preview, selectors ) {
 	const state = preview?.state?.slice( 1 );
 	if (
 		! states.includes( state ) ||
+		! Array.isArray( preview.target ) ||
+		! preview.target.length ||
 		! doc?.documentElement ||
 		! doc.defaultView
 	) {
@@ -200,6 +204,7 @@ export function simulateDocument( doc, preview, selectors ) {
 			return;
 		}
 		const seen = new Set();
+		const currentRules = new Set();
 		const visit = ( sheet ) => {
 			if ( ! sheet || seen.has( sheet ) ) {
 				return;
@@ -208,6 +213,7 @@ export function simulateDocument( doc, preview, selectors ) {
 			try {
 				for ( const rule of Array.from( sheet.cssRules || [] ) ) {
 					if ( typeof rule.selectorText === 'string' ) {
+						currentRules.add( rule );
 						const current = rule.selectorText;
 						const previous = modified.get( rule );
 						if ( ! previous || current !== previous.after ) {
@@ -242,6 +248,11 @@ export function simulateDocument( doc, preview, selectors ) {
 			...( doc.adoptedStyleSheets || [] ),
 		] ) {
 			visit( sheet );
+		}
+		for ( const rule of modified.keys() ) {
+			if ( ! currentRules.has( rule ) ) {
+				modified.delete( rule );
+			}
 		}
 	};
 	const schedule = () => {
@@ -278,9 +289,10 @@ export function simulateDocument( doc, preview, selectors ) {
 
 /**
  * Bind only this preview's own iframes, rebinding on native navigation.
- * @param root
- * @param preview
- * @param selectors
+ * @param {HTMLElement} root      Preview frame container.
+ * @param {Object}      preview   State and native style target.
+ * @param {Object}      selectors Native element and block selectors.
+ * @return {() => void} Disconnect and restore each preview.
  */
 export function connectPreviewState( root, preview, selectors ) {
 	if ( ! root || ! preview?.state ) {

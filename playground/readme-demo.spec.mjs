@@ -90,8 +90,8 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await expect( hover ).toBeVisible();
 		await hover.click();
 		await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
-		const normalButton = isolate.locator( '.pigment-specimen' ).filter( { has: isolate.getByRole( 'button', { name: 'Default', exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
-		const hoverButton = isolate.locator( '.pigment-specimen' ).filter( { has: hover } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		const normalButton = isolate.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'Default', exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		const hoverButton = isolate.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 		await expect( hoverButton ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
 		const appearance = ( locator ) => locator.evaluate( ( node ) => {
 			const css = node.ownerDocument.defaultView.getComputedStyle( node );
