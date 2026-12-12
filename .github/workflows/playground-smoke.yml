@@ -6,6 +6,10 @@ on:
         description: 'Published playground-build commit SHA (empty uses latest)'
         required: false
         type: string
+      regenerate_readme:
+        description: 'Record and publish README screenshots and walkthrough'
+        type: boolean
+        default: false
   workflow_run:
     workflows: ['Validate and build']
     types: [completed]
@@ -42,10 +46,12 @@ jobs:
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - run: pnpm exec playwright test --config playground/playwright.config.mjs
         env:
-          PLAYGROUND_README_MEDIA: '1'
+          PLAYGROUND_README_MEDIA: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && '1' || '' }}
       - name: Install media encoder
+        if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Encode product walkthrough
+        if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme
         shell: bash
         run: |
           set -euo pipefail
@@ -65,7 +71,7 @@ jobs:
 
   publish-readme:
     needs: homepage
-    if: github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
