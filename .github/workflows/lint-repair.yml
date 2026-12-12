@@ -1,51 +1,141 @@
-name: One-time source formatting
+name: Automatic lint repair
 on:
-  push:
-    branches: [design-language-explorations]
-    paths: ['.github/workflows/lint-repair.yml']
+  workflow_run:
+    workflows: [Validate and build]
+    types: [completed]
+
+# Read-only default. The optional environment token is used only for the push.
 permissions:
-  contents: write
+  actions: read
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: lint-repair-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
 jobs:
-  format:
+  repair:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login == github.repository_owner &&
+      github.event.workflow_run.triggering_actor.login == github.repository_owner }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: lint-repair
     steps:
+      # Never check out or execute PR code with access to the write token.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Locate pnpm store
-        id: pnpm-store
-        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: pnpm-cache
-        with:
-          path: ${{ steps.pnpm-store.outputs.dir }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: ${{ runner.os }}-${{ runner.arch }}-pnpm10-
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache/save@v4
-        if: steps.pnpm-cache.outputs.cache-hit != 'true'
-        with:
-          path: ${{ steps.pnpm-store.outputs.dir }}
-          key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
-      - name: Apply existing lint autofixes
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Find current trusted PR and lint patch
+        id: candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          OWNER: ${{ github.repository_owner }}
         run: |
-          pnpm run lint:js --fix || true
-          pnpm run lint:css --fix || true
-      - name: Commit source-only autofixes
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src
-          if ! git diff --cached --quiet; then
-            git commit -m "Apply WordPress JavaScript and CSS lint autofixes"
-            git push origin HEAD:design-language-explorations
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git check-ref-format "refs/heads/$HEAD_BRANCH"
+          [[ "$HEAD_BRANCH" != main && "$HEAD_BRANCH" != playground-build ]] || exit 0
+          pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=main -f "head=$OWNER:$HEAD_BRANCH" |
+            jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" --arg owner "$OWNER" \
+              '[.[] | select(.head.sha == $sha and .head.repo.full_name == $repo and .user.login == $owner)] | if length == 1 then .[0].number else empty end')
+          if [[ -z "$pr" ]]; then
+            echo 'No matching current owner-authored PR.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-      - name: Validate JavaScript
-        run: pnpm run lint:js
-      - name: Validate CSS
-        if: always()
-        run: pnpm run lint:css
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" |
+            jq -r '[.artifacts[] | select(.name == "lint-repair" and .expired == false and .size_in_bytes <= 1048576)] | if length == 1 then .[0].id else empty end')
+          if [[ -z "$artifact" ]]; then
+            echo 'No applicable lint repair artifact.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git fetch --no-tags origin "refs/pull/$pr/head"
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$HEAD_SHA" ]]; then
+            echo 'PR head changed; skipping stale patch.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Stop after a single mechanical repair per developer commit.
+          if [[ "$(git log -1 --format=%s "$HEAD_SHA")" == 'Apply automatic lint repairs' ]]; then
+            echo 'Automatic repair already attempted; remaining failures require review.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name lint-repair --dir "$RUNNER_TEMP/lint-repair"
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+      - name: Apply source-only patch to the exact PR index
+        id: patch
+        if: steps.candidate.outputs.pr != ''
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          repair="$RUNNER_TEMP/lint-repair"
+          [[ -f "$repair/source.txt" && -f "$repair/repair.patch" ]]
+          grep -Fxq "PR head: $HEAD_SHA" "$repair/source.txt"
+          # Read the head into the index only; do not check out its files.
+          git read-tree "$HEAD_SHA"
+          if ! git apply --cached --check "$repair/repair.patch"; then
+            echo 'Patch does not apply to the exact PR head; manual review required.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git apply --cached "$repair/repair.patch"
+          # Reject renames, adds/deletes, binaries, mode changes, symlinks and
+          # anything beyond the existing formatter source scope.
+          python3 - "$HEAD_SHA" <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          head = sys.argv[1]
+          records = git("diff", "--cached", "--raw", "--no-renames", "-z", head).split(b"\0")
+          assert records[-1] == b"" and len(records) > 1, "Empty patch"
+          for metadata, path in zip(records[:-1:2], records[1:-1:2]):
+              assert re.fullmatch(rb":100644 100644 [0-9a-f]+ [0-9a-f]+ M", metadata), "Unexpected file or mode change"
+              assert re.fullmatch(rb"(?:src/[^\\\n\r]+\.(?:js|jsx|css)|inc/[^\\\n\r]+\.php|plugin\.php|tests/[^\\\n\r]+\.(?:php|cjs))", path), "Path outside lint scope"
+          for record in git("diff", "--cached", "--numstat", "-z", head).split(b"\0"):
+              if record:
+                  assert not record.startswith(b"-\t"), "Binary patch"
+          PY
+          git diff --cached --check "$HEAD_SHA"
+          tree=$(git write-tree)
+          commit=$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" -p "$HEAD_SHA" -m 'Apply automatic lint repairs')
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          git diff --cached --stat "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Push repair and trigger normal PR validation
+        if: steps.patch.outputs.commit != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.LINT_REPAIR_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          COMMIT: ${{ steps.patch.outputs.commit }}
+          PR: ${{ steps.candidate.outputs.pr }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'No LINT_REPAIR_TOKEN configured; patch retained for manual application.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open" and .base.ref == "main") | .head.sha')
+          if [[ "$current" != "$HEAD_SHA" ]]; then
+            echo 'PR closed or head changed; no push.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The new commit is a direct child of HEAD_SHA. The lease prevents
+          # replacing concurrent edits, including a branch rewind.
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --force-with-lease="refs/heads/$HEAD_BRANCH:$HEAD_SHA" \
+            origin "$COMMIT:refs/heads/$HEAD_BRANCH"
+          echo 'Repair pushed. Normal required PR checks must pass on the new head.' >> "$GITHUB_STEP_SUMMARY"
