@@ -26,27 +26,40 @@
 > **Development preview** — try on a disposable site, not production.
 
 <!-- BEGIN GENERATED DEMO -->
-[Explore the live demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) · [Browser test evidence](https://github.com/g-elwell/pigment/actions/workflows/playground-smoke.yml)
+[![Pigment product walkthrough](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.gif)](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4)
+
+[Watch the full video](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4) · [Capture provenance](https://github.com/g-elwell/pigment/blob/playground-build/readme/BUILD.txt)
 <!-- END GENERATED DEMO -->
 
 ## Features
 
 <!-- BEGIN GENERATED FEATURES -->
-### Design system
-
-- **Design tokens** — Manage colours, gradients, typography, spacing and shadows.
-- **Global and block styles** — Edit global and block styles with reset, undo and redo.
-- **Style isolation** — Inspect individual style targets and interaction states.
-
 ### Canvas and compositions
 
 - **Visual canvas** — Compare responsive layouts on a free-position canvas.
 - **Native content and compositions** — Preview real pages, patterns and templates; build private compositions.
 
+![Responsive desktop, tablet and mobile canvas](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/canvas.png)
+
+### Design system
+
+- **Design tokens** — Manage colours, gradients, typography, spacing and shadows.
+
+![Design tokens and the native style inspector](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/design-tokens.png)
+
+### Style inspection
+
+- **Global and block styles** — Edit global and block styles with reset, undo and redo.
+- **Style isolation** — Inspect individual style targets and interaction states.
+
+![Isolated button styles and interaction states](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/block-styles.png)
+
 ### Design lifecycle and preview
 
 - **Draft and live designs** — Create draft designs and publish explicitly.
 - **Frontend browsing preview** — Browse your site with draft styles applied.
+
+![Explicit draft publication confirmation](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/publication-confirmation.png)
 
 ### AI and automation
 

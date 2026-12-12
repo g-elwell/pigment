@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -80,6 +81,13 @@ const demo = media.published
 const generated = replaceSection(replaceSection(replaceSection(original, 'FEATURES', sections.join('\n\n')), 'METADATA', metadata), 'DEMO', demo);
 if (process.argv.includes('--check')) {
   assert(original === generated, 'README is stale; run pnpm run docs:generate');
+  // Check public media only in CI so offline development remains possible.
+  if (media.published && process.env.CI === 'true') {
+    execFileSync('git', ['fetch', '--no-tags', '--depth=1', 'origin', 'refs/heads/playground-build'], { cwd: root, stdio: 'inherit' });
+    const published = new Set(execFileSync('git', ['ls-tree', '-r', '--name-only', 'FETCH_HEAD', 'readme'], { cwd: root, encoding: 'utf8' }).trim().split('\n'));
+    const required = ['BUILD.txt', 'walkthrough.gif', 'walkthrough.mp4', ...map.groups.flatMap((group) => group.image ? [group.image.file] : [])];
+    for (const file of required) assert(published.has('readme/' + file), 'Missing published README media: ' + file);
+  }
   console.log('Feature map and README are current (' + ids.size + ' features, ' + abilities.size + ' declared abilities).');
 } else {
   writeFileSync(resolve(root, 'README.md'), generated);

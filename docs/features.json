@@ -2,18 +2,6 @@
   "version": 1,
   "groups": [
     {
-      "name": "Design system",
-      "features": [
-        "design.tokens",
-        "design.styles",
-        "design.isolate"
-      ],
-      "image": {
-        "file": "design-tokens.png",
-        "alt": "Design tokens and the native style inspector"
-      }
-    },
-    {
       "name": "Canvas and compositions",
       "features": [
         "canvas.frames",
@@ -22,6 +10,27 @@
       "image": {
         "file": "canvas.png",
         "alt": "Responsive desktop, tablet and mobile canvas"
+      }
+    },
+    {
+      "name": "Design system",
+      "features": [
+        "design.tokens"
+      ],
+      "image": {
+        "file": "design-tokens.png",
+        "alt": "Design tokens and the native style inspector"
+      }
+    },
+    {
+      "name": "Style inspection",
+      "features": [
+        "design.styles",
+        "design.isolate"
+      ],
+      "image": {
+        "file": "block-styles.png",
+        "alt": "Isolated button styles and interaction states"
       }
     },
     {
@@ -235,7 +244,7 @@
     }
   ],
   "readmeMedia": {
-    "published": false,
+    "published": true,
     "baseUrl": "https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/"
   }
 }
