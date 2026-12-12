@@ -28,7 +28,7 @@ export function generateBehaviours(map, root) {
       // Behaviour IDs belong in literal test names or PHP smoke assertion messages.
       const pattern = file.endsWith('.php')
         ? /['"]\[([A-Z][A-Z0-9]+-\d{3})\] ([^'"\r\n]+)['"]/g
-        : /\btest\(\s*['"]\[([A-Z][A-Z0-9]+-\d{3})\] ([^'"\r\n]+)['"]/g;
+        : /^\s*test\(\s*['"]\[([A-Z][A-Z0-9]+-\d{3})\] ([^'"\r\n]+)['"]/gm;
       for (const match of source.matchAll(pattern)) {
         const contract = contracts.get(match[1]);
         if (!contract) throw Error('Unknown behaviour ' + match[1] + ' in ' + path);
