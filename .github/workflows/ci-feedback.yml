@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci-feedback.cjs
       - uses: actions/upload-artifact@v4
-        if: steps.feedback.outputs.report == 'true'
+        if: ${{ !cancelled() && steps.feedback.outputs.report == 'true' }}
         with:
           name: ci-feedback
           path: ${{ runner.temp }}/ci-feedback.json
