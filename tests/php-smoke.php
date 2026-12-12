@@ -74,15 +74,20 @@ check( Pigment\declared_value( $source, array( 'styles', 'color', 'background' )
 check( Pigment\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), '[DISCOVERY-001] Missing declaration distinguished' );
 
 $initial = Pigment\initial_canvas();
-check( $initial['active'] === 'homepage' && $initial['mode'] === 'focus' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 5, 'Server initial canvas selects the responsive board' );
+check( $initial['active'] === 'homepage' && $initial['mode'] === 'focus' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 10, 'Server initial canvas selects the responsive board' );
 $expected_frames = array(
 	array_replace( Pigment\canvas_frame( 'homepage' ), array( 'name' => 'Homepage – Desktop', 'source' => 'url', 'renderer' => 'frontend', 'width' => 1280, 'height' => 900, 'x' => 32, 'y' => 32, 'heightMode' => 'fixed' ) ),
 	array_replace( Pigment\canvas_frame( 'homepage-tablet' ), array( 'name' => 'Homepage – Tablet', 'source' => 'url', 'renderer' => 'frontend', 'width' => 768, 'height' => 1024, 'x' => 1376, 'y' => 32, 'heightMode' => 'fixed' ) ),
 	array_replace( Pigment\canvas_frame( 'homepage-mobile' ), array( 'name' => 'Homepage – Mobile', 'source' => 'url', 'renderer' => 'frontend', 'width' => 390, 'height' => 844, 'x' => 2208, 'y' => 32, 'heightMode' => 'fixed' ) ),
 	array_replace( Pigment\canvas_frame( 'style-guide-editor' ), array( 'name' => 'Style guide – Editor', 'source' => 'style-book', 'renderer' => 'editor', 'width' => 960, 'height' => 1500, 'x' => 32, 'y' => 1152, 'heightMode' => 'fixed' ) ),
 	array_replace( Pigment\canvas_frame( 'style-guide-frontend' ), array( 'name' => 'Style guide – Front end', 'source' => 'style-book', 'renderer' => 'frontend', 'width' => 960, 'height' => 1500, 'x' => 1056, 'y' => 1152, 'heightMode' => 'fixed' ) ),
+	array_replace( Pigment\canvas_frame( 'typography' ), array( 'name' => 'Typography', 'source' => 'block', 'block' => 'core/heading', 'width' => 640, 'height' => 600, 'x' => 32, 'y' => 2720 ) ),
+	array_replace( Pigment\canvas_frame( 'button-default' ), array( 'name' => 'Button – Default', 'source' => 'block', 'block' => 'core/button', 'width' => 420, 'height' => 200, 'x' => 736, 'y' => 2720, 'previewState' => array( 'state' => '', 'target' => array( 'elements', 'button' ) ) ) ),
+	array_replace( Pigment\canvas_frame( 'button-hover' ), array( 'name' => 'Button – Hover', 'source' => 'block', 'block' => 'core/button', 'width' => 420, 'height' => 200, 'x' => 1220, 'y' => 2720, 'previewState' => array( 'state' => ':hover', 'target' => array( 'elements', 'button' ) ) ) ),
+	array_replace( Pigment\canvas_frame( 'image' ), array( 'name' => 'Image', 'source' => 'block', 'block' => 'core/image', 'width' => 560, 'height' => 420, 'x' => 1704, 'y' => 2720 ) ),
+	array_replace( Pigment\canvas_frame( 'quote' ), array( 'name' => 'Quote', 'source' => 'block', 'block' => 'core/quote', 'width' => 480, 'height' => 420, 'x' => 2328, 'y' => 2720 ) ),
 );
-check( $initial['frames'] === $expected_frames, 'Server default matches browser responsive viewports and paired style guides' );
+check( $initial['frames'] === $expected_frames, '[CANVAS-005] Server default matches browser responsive viewports, guides and starter specimens' );
 check( Pigment\validate_canvas( $initial ) === $initial, 'Server default canvas is valid' );
 $changes = array(
 	array( 'operation' => 'add-frame', 'frameId' => 'desktop', 'frame' => array( 'source' => 'composition', 'name' => 'Card', 'width' => 1200, 'markup' => '<!-- wp:paragraph /-->' ) ),
@@ -90,12 +95,12 @@ $changes = array(
 	array( 'operation' => 'set-view', 'view' => array( 'active' => 'mobile', 'mode' => 'canvas' ) ),
 );
 $board = Pigment\apply_canvas_changes( $initial, $changes );
-check( count( $board['frames'] ) === 7 && $board['frames'][6]['width'] === 390 && $board['active'] === 'mobile', 'Agent creates responsive composition frames' );
-check( $board['frames'][5]['markup'] === $board['frames'][6]['markup'] && count( $initial['frames'] ) === 5, 'Composition markup preserved; original canvas unchanged' );
+check( count( $board['frames'] ) === 12 && $board['frames'][11]['width'] === 390 && $board['active'] === 'mobile', 'Agent creates responsive composition frames' );
+check( $board['frames'][10]['markup'] === $board['frames'][11]['markup'] && count( $initial['frames'] ) === 10, 'Composition markup preserved; original canvas unchanged' );
 $moved = Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'x' => 1300 ) ) ) );
-check( $moved['frames'][5] === $board['frames'][5] && $moved['frames'][6]['markup'] === $board['frames'][6]['markup'] && $moved['frames'][6]['x'] === 1300, 'Frame patch preserves unrelated content' );
+check( $moved['frames'][10] === $board['frames'][10] && $moved['frames'][11]['markup'] === $board['frames'][11]['markup'] && $moved['frames'][11]['x'] === 1300, 'Frame patch preserves unrelated content' );
 $removed = Pigment\apply_canvas_changes( $moved, array( array( 'operation' => 'remove-frame', 'frameId' => 'mobile' ) ) );
-check( count( $removed['frames'] ) === 6 && $removed['active'] === $initial['active'], 'Removing active frame chooses a valid fallback' );
+check( count( $removed['frames'] ) === 11 && $removed['active'] === $initial['active'], 'Removing active frame chooses a valid fallback' );
 check( Pigment\apply_canvas_changes( $board, $changes ) instanceof WP_Error, 'Duplicate frame rejected' );
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'id' => 'different' ) ) ) ) instanceof WP_Error, 'Frame identity is immutable' );
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'missing', 'frame' => array( 'width' => 400 ) ) ) ) instanceof WP_Error, 'Unknown frame rejected' );
@@ -104,7 +109,7 @@ check( Pigment\valid_preview_state( array( 'state' => ':any-link', 'target' => a
 check( Pigment\valid_preview_state( array( 'state' => ':focus', 'target' => array( 'elements', 'textInput' ) ) ), 'Native camel-case element accepted' );
 $preview_state = array( 'state' => ':hover', 'target' => array( 'blocks', 'core/button', 'elements', 'button' ) );
 $pinned = Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'previewState' => $preview_state ) ) ) );
-check( $pinned['frames'][6]['previewState'] === $preview_state && $pinned['frames'][6]['markup'] === $board['frames'][6]['markup'] && $pinned['frames'][5] === $board['frames'][5], '[CANVAS-004] Preview state is isolated frame metadata and preserves markup' );
+check( $pinned['frames'][11]['previewState'] === $preview_state && $pinned['frames'][11]['markup'] === $board['frames'][11]['markup'] && $pinned['frames'][10] === $board['frames'][10], '[CANVAS-004] Preview state is isolated frame metadata and preserves markup' );
 foreach ( array( null, array( 'state' => ':hover', 'target' => array() ), array( 'state' => ':hover', 'target' => array( 'elements', 'a,body' ) ), array( 'state' => ':unknown', 'target' => array( 'elements', 'button' ) ), array( 'state' => ':hover', 'target' => array( 'blocks', 'core/button', 'unexpected' ) ) ) as $invalid_state ) {
 	check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'previewState' => $invalid_state ) ) ) ) instanceof WP_Error, 'Invalid preview state rejected' );
 }

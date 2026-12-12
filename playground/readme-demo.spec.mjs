@@ -58,7 +58,7 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await capture( 'token-edit' );
 		await admin.getByRole( 'button', { name: 'Close token editor' } ).click();
 		await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
-		await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 5 );
+		await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 10 );
 		await toolbar.getByRole( 'button', { name: 'Fit', exact: true } ).press( 'Enter' );
 		for ( const name of [ 'Homepage – Desktop', 'Homepage – Tablet', 'Homepage – Mobile' ] ) {
 			const card = admin.locator( '.pigment-preview-card' ).filter( {
