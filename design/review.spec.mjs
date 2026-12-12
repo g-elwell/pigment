@@ -704,7 +704,7 @@ test( 'Pigment loads local Inter and uses one consistent application icon family
 	expect( fonts.family ).toContain( 'Inter Variable' );
 } );
 
-test( 'block style catalogue renders registered icon descriptors and supports disclosure', { tag: '@merge' }, async ( { page } ) => {
+test( '[NAV-001] block style catalogue renders registered icon descriptors and supports disclosure', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	const errors = [];
 	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
@@ -720,7 +720,7 @@ test( 'block style catalogue renders registered icon descriptors and supports di
 	expect( errors ).toEqual( [] );
 } );
 
-test( 'isolate follows catalogue selection without changing saved frames', { tag: '@merge' }, async ( { page } ) => {
+test( '[NAV-002] isolate follows catalogue selection without changing saved frames', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
 	const stage = page.locator( '.pigment-stage' );
