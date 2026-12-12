@@ -43,6 +43,8 @@ jobs:
       - run: pnpm exec playwright test --config playground/playwright.config.mjs
         env:
           PLAYGROUND_README_MEDIA: '1'
+      - name: Install media encoder
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Encode product walkthrough
         shell: bash
         run: |

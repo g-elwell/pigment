@@ -21,7 +21,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 		}
 		bundle = `https://raw.githubusercontent.com/g-elwell/pigment/${ ref }/playground.zip`;
 	}
-	const url = `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }`;
+	const url = `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }${ process.env.PLAYGROUND_README_MEDIA ? '&dock=minimized' : '' }`;
 	page.on( 'pageerror', ( error ) => console.log( 'Browser error:', error.message ) );
 	console.log( 'Testing bundle:', candidate || bundle );
 	await page.goto( url, { waitUntil: 'domcontentloaded' } );
