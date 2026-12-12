@@ -69,7 +69,7 @@
 
 ## Getting started
 
-- **Try it:** [WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) opens a disposable site, with Pigment and sample content ready to use.
+- **Try it:** [WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) opens a disposable WordPress 7.2 site with Pigment, sample content and five block themes. Switch via **Appearance → Themes** (use the back arrow in Pigment).
 - **Install it:** download the plugin ZIP from a successful [build](https://github.com/g-elwell/pigment/actions/workflows/ci.yml), upload and activate it, then open **Appearance → Pigment**. Requires an active block theme.
 
 Create a draft before experimenting, then use **Preview site** to browse your changes. See [preview safety and known limits](docs/USAGE.md) before using a real site.

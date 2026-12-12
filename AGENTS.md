@@ -98,3 +98,5 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 ## Proactive engineering research
 
 - Scheduled research produces evidence-based recommendations, not automatic code changes. A proactive implementation needs explicit approval, a review-only draft PR, and a separate explicit merge decision. Never enable auto-merge for proactive changes. Prioritise native WordPress APIs, simplifying architecture, and addressing recurring validation failures or material behavioural gaps; do not manufacture maintenance work.
+
+- Keep multiple demo themes in the Playground Blueprint, never in the Pigment plugin ZIP. Preserve the stock Twenty Twenty-Five regression reference; verify each included theme can activate and open the workspace through native WordPress. Pin unreleased source themes to a reviewed commit. Do not include commercial or unavailable packages without a verified authorised installation source. Keep native theme activation and theme-scoped designs/canvases; do not introduce a parallel theme manager solely for the demo.

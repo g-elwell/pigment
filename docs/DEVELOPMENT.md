@@ -41,3 +41,7 @@ pnpm dlx @wp-playground/cli --blueprint=/tmp/pigment-playground.zip server
 ## Source attribution
 
 Derived from the source snapshot supplied by its original contributor. Original upstream commit: `23807fd51cc1e49644ff1a0ab0d79f85a4e7dc9d`. The supplied archive has no upstream Git history.
+
+### Playground theme selection
+
+The demo Blueprint runs WordPress 7.2 with Twenty Twenty-Five active to keep the existing reference tests and screenshots comparable. Ipsum is bundled with WordPress 7.2; Suede and Ollie are installed from the official theme directory. Mētis is installed from its official GPL repository at a pinned development commit rather than a mutable branch (see `playground/blueprint.json`). Update that pin deliberately and switch to a released package when available. These are demo resources, not plugin ZIP dependencies. The native smoke test checks all five themes, switches through WordPress's own activation actions, and verifies theme-scoped draft isolation. Vert is not bundled until an official installable package is available. Theme selection for custom local or manual media runs can use the native Themes screen; no automatic media matrix is added.
