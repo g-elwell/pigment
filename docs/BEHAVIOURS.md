@@ -2,7 +2,7 @@
 
 Generated from [the feature map](features.json) and tagged test declarations. Edit the source, not this file.
 
-14 of 22 contracts have direct automated evidence; 8 have explicitly recorded gaps.
+15 of 23 contracts have direct automated evidence; 8 have explicitly recorded gaps.
 
 Linked means a test declaration exists, not that CI passed or that runtime coverage is exhaustive. Unit tests, PHP smoke tests, Storybook fixtures and native WordPress integration provide different levels of evidence.
 
@@ -102,6 +102,14 @@ Pinned preview state is private frame metadata, survives normalisation and dupli
 
 - [tests/frames.test.cjs](../tests/frames.test.cjs) — pinned state survives serialisation and duplicates without mutating markup (unit or PHP smoke)
 - [tests/php-smoke.php](../tests/php-smoke.php) — Preview state is isolated frame metadata and preserves markup (unit or PHP smoke)
+
+### CANVAS-005
+
+A missing canvas exposes curated native starter frames; existing saved or intentionally empty canvases retain their arrangement.
+
+- [tests/frames.test.cjs](../tests/frames.test.cjs) — a missing canvas includes responsive pages, paired guides and focused starter specimens (unit or PHP smoke)
+- [tests/frames.test.cjs](../tests/frames.test.cjs) — previously saved and empty canvases are not replaced by starter frames (unit or PHP smoke)
+- [tests/php-smoke.php](../tests/php-smoke.php) — Server default matches browser responsive viewports, guides and starter specimens (unit or PHP smoke)
 
 ## Native content and compositions
 

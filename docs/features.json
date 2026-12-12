@@ -171,7 +171,7 @@
     {
       "id": "canvas.frames",
       "name": "Visual canvas",
-      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views. Pin independent interaction states for visual comparison.",
+      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views. Pin independent interaction states for visual comparison. Start with responsive pages, paired style guides and focused native specimens.",
       "status": "preview",
       "source": [
         "src/canvas.js",
@@ -212,6 +212,11 @@
         {
           "id": "CANVAS-004",
           "description": "Pinned preview state is private frame metadata, survives normalisation and duplication, and leaves markup and other frames unchanged.",
+          "evidence": "linked"
+        },
+        {
+          "id": "CANVAS-005",
+          "description": "A missing canvas exposes curated native starter frames; existing saved or intentionally empty canvases retain their arrangement.",
           "evidence": "linked"
         }
       ]

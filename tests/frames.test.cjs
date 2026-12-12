@@ -12,7 +12,7 @@ test( '[CANVAS-002] frame source and renderer are independent and dimensions sur
  canvas = changeCanvas( canvas, { type: 'mode', mode: 'canvas' } );
  assert.deepEqual( canvas.frames.at( -1 ), frame );
  assert.equal( canvas.zoom, 20 );
- assert.equal( start.frames.length, 5 );
+ assert.equal( start.frames.length, 10 );
 } );
 test( '[COMPOSE-001] duplicate content and renderer changes do not affect the original', async () => {
  const { initialCanvas, makeFrame, changeCanvas } = await modulePromise;
@@ -76,14 +76,18 @@ test( 'auto height follows the native preview measurement only at its current vi
 	assert.equal( normalizeFrame( { ...frame, heightMode: 'invalid' } ).heightMode, 'auto' );
 } );
 
-test( 'a missing canvas defaults to responsive homepages and paired style guides', async () => {
+test( '[CANVAS-005] a missing canvas includes responsive pages, paired guides and focused starter specimens', async () => {
 	const { initialCanvas, normalizeCanvas } = await modulePromise;
 	const canvas = initialCanvas();
 	assert.equal( canvas.active, 'homepage' );
 	assert.equal( canvas.mode, 'focus' );
 	assert.equal( canvas.zoom, 35 );
-	assert.deepEqual( canvas.frames.map( ( { id, name, source, renderer, width, height, x, y } ) => ( { id, name, source, renderer, width, height, x, y } ) ), [{"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":32,"y":32},{"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1376,"y":32},{"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":2208,"y":32},{"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":1152},{"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":1056,"y":1152}] );
-	assert.ok( canvas.frames.every( ( frame ) => frame.heightMode === 'fixed' && frame.url === '' ) );
+	assert.deepEqual( canvas.frames.map( ( { id, name, source, renderer, width, height, x, y } ) => ( { id, name, source, renderer, width, height, x, y } ) ), [{"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":32,"y":32},{"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1376,"y":32},{"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":2208,"y":32},{"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":1152},{"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":1056,"y":1152},{"id":"typography","name":"Typography","source":"block","renderer":"editor","width":640,"height":600,"x":32,"y":2720},{"id":"button-default","name":"Button – Default","source":"block","renderer":"editor","width":420,"height":200,"x":736,"y":2720},{"id":"button-hover","name":"Button – Hover","source":"block","renderer":"editor","width":420,"height":200,"x":1220,"y":2720},{"id":"image","name":"Image","source":"block","renderer":"editor","width":560,"height":420,"x":1704,"y":2720},{"id":"quote","name":"Quote","source":"block","renderer":"editor","width":480,"height":420,"x":2328,"y":2720}] );
+	assert.ok( canvas.frames.slice( 0, 5 ).every( ( frame ) => frame.heightMode === 'fixed' && frame.url === '' ) );
+	assert.deepEqual( canvas.frames.slice( 5 ).map( ( frame ) => frame.block ), [ 'core/heading', 'core/button', 'core/button', 'core/image', 'core/quote' ] );
+	assert.deepEqual( canvas.frames[6].previewState, { state: '', target: [ 'elements', 'button' ] } );
+	assert.deepEqual( canvas.frames[7].previewState, { state: ':hover', target: [ 'elements', 'button' ] } );
+	assert.ok( canvas.frames.slice( 5 ).every( ( frame ) => frame.heightMode === 'auto' && frame.markup === '' ) );
 	for ( const [ index, a ] of canvas.frames.entries() ) {
 		for ( const b of canvas.frames.slice( index + 1 ) ) {
 			assert.ok( a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y );
@@ -93,7 +97,7 @@ test( 'a missing canvas defaults to responsive homepages and paired style guides
 	assert.deepEqual( normalizeCanvas( JSON.parse( JSON.stringify( canvas ) ) ), canvas );
 } );
 
-test( 'previously saved style-book and empty canvases are not replaced by the homepage', async () => {
+test( '[CANVAS-005] previously saved and empty canvases are not replaced by starter frames', async () => {
 	const { makeFrame, normalizeCanvas } = await modulePromise;
 	const saved = { version: 1, mode: 'focus', zoom: 50, active: 'style-book', frames: [ makeFrame( 'style-book' ) ] };
 	assert.deepEqual( normalizeCanvas( saved ), saved );

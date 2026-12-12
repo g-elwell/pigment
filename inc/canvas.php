@@ -181,6 +181,74 @@ function initial_canvas(): array {
 					'heightMode' => 'fixed',
 				)
 			),
+			array_replace(
+				canvas_frame( 'typography' ),
+				array(
+					'name'   => 'Typography',
+					'source' => 'block',
+					'block'  => 'core/heading',
+					'width'  => 640,
+					'height' => 600,
+					'x'      => 32,
+					'y'      => 2720,
+				)
+			),
+			array_replace(
+				canvas_frame( 'button-default' ),
+				array(
+					'name'         => 'Button – Default',
+					'source'       => 'block',
+					'block'        => 'core/button',
+					'width'        => 420,
+					'height'       => 200,
+					'x'            => 736,
+					'y'            => 2720,
+					'previewState' => array(
+						'state'  => '',
+						'target' => array( 'elements', 'button' ),
+					),
+				)
+			),
+			array_replace(
+				canvas_frame( 'button-hover' ),
+				array(
+					'name'         => 'Button – Hover',
+					'source'       => 'block',
+					'block'        => 'core/button',
+					'width'        => 420,
+					'height'       => 200,
+					'x'            => 1220,
+					'y'            => 2720,
+					'previewState' => array(
+						'state'  => ':hover',
+						'target' => array( 'elements', 'button' ),
+					),
+				)
+			),
+			array_replace(
+				canvas_frame( 'image' ),
+				array(
+					'name'   => 'Image',
+					'source' => 'block',
+					'block'  => 'core/image',
+					'width'  => 560,
+					'height' => 420,
+					'x'      => 1704,
+					'y'      => 2720,
+				)
+			),
+			array_replace(
+				canvas_frame( 'quote' ),
+				array(
+					'name'   => 'Quote',
+					'source' => 'block',
+					'block'  => 'core/quote',
+					'width'  => 480,
+					'height' => 420,
+					'x'      => 2328,
+					'y'      => 2720,
+				)
+			),
 		),
 	);
 }

@@ -16,7 +16,7 @@ Pigment is a WordPress-native visual and programmatic design environment. It imp
 
 See [the product hierarchy and low-setup principles](../PRODUCT.md). Use the hierarchy to organise discovery and starter previews, not as an alternative to native WordPress style resolution.
 
-The current baseline already includes responsive homepage frames, editor and frontend style books, a style target catalogue, isolated specimens and state pins. Improve these first rather than introducing a separate design workflow. Initial canvas reads are non-persistent; saved arrangements, including empty canvases, must remain authoritative.
+The current baseline includes responsive homepage frames, editor and frontend style books, a style target catalogue, isolated specimens and state pins. New canvases also offer focused typography, default and hover button, image and quote frames using the existing block source and state-pin contract. These are ordinary removable previews, not a new canvas type. Improve these first rather than introducing a separate design workflow. Initial canvas reads are non-persistent; saved arrangements, including empty canvases, must remain authoritative.
 
 Suggested next increment:
 
