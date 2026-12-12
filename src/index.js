@@ -420,11 +420,22 @@ function ContextInspector( {
 							base={ bootstrap.base }
 							schema={ bootstrap.schema }
 						/>
-						{ previewStateForTarget( target ).state && pinPreviewState && (
-							<Button variant="secondary" onClick={ () => pinPreviewState( previewStateForTarget( target ) ) }>
-								{ __( 'Pin state to active frame', 'pigment' ) }
-							</Button>
-						) }
+						{ previewStateForTarget( target ).state &&
+							pinPreviewState && (
+								<Button
+									variant="secondary"
+									onClick={ () =>
+										pinPreviewState(
+											previewStateForTarget( target )
+										)
+									}
+								>
+									{ __(
+										'Pin state to active frame',
+										'pigment'
+									) }
+								</Button>
+							) }
 					</details>
 				) }
 				<Inspector
@@ -544,7 +555,8 @@ function App() {
 		};
 	}, [] );
 	const actions = useDispatch( store );
-	const { copy: copyCanvas, change: changeCanvas } = useDispatch( canvasStore );
+	const { copy: copyCanvas, change: changeCanvas } =
+		useDispatch( canvasStore );
 	const draftId = data.editor?.id ?? 0;
 	const selection = useSelect(
 		( selectData ) => selectData( selectionStore ).getSelection( draftId ),
@@ -928,7 +940,18 @@ function App() {
 						selection={ selection }
 						styleTarget={ styleTarget }
 						setStyleTarget={ setStyleTarget }
-						pinPreviewState={ currentCanvas?.active ? ( previewState ) => changeCanvas( editor.id, { type: 'update', id: selection.frameId || currentCanvas.active, patch: { previewState } } ) : undefined }
+						pinPreviewState={
+							currentCanvas?.active
+								? ( previewState ) =>
+										changeCanvas( editor.id, {
+											type: 'update',
+											id:
+												selection.frameId ||
+												currentCanvas.active,
+											patch: { previewState },
+										} )
+								: undefined
+						}
 						chooseSelection={ chooseSelection }
 						panelExpansion={ panelExpansion }
 						setPanelExpansion={ setPanelExpansion }

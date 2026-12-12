@@ -31,12 +31,19 @@ export const previewStates = [
 ];
 
 export function validPreviewTarget( target ) {
-	if ( ! Array.isArray( target ) || ! target.every( ( part ) => typeof part === 'string' && part.length <= 100 ) ) {
+	if (
+		! Array.isArray( target ) ||
+		! target.every(
+			( part ) => typeof part === 'string' && part.length <= 100
+		)
+	) {
 		return false;
 	}
 	let index = 0;
 	if ( target[ index ] === 'blocks' ) {
-		if ( ! /^[a-z0-9_-]+\/[a-z0-9_-]+$/.test( target[ index + 1 ] || '' ) ) {
+		if (
+			! /^[a-z0-9_-]+\/[a-z0-9_-]+$/.test( target[ index + 1 ] || '' )
+		) {
 			return false;
 		}
 		index += 2;
@@ -57,9 +64,14 @@ export function validPreviewTarget( target ) {
 }
 
 export function normalizePreviewState( value ) {
-	const target = validPreviewTarget( value?.target ) ? [ ...value.target ] : [];
+	const target = validPreviewTarget( value?.target )
+		? [ ...value.target ]
+		: [];
 	return {
-		state: target.length && previewStates.includes( value?.state ) ? value.state : '',
+		state:
+			target.length && previewStates.includes( value?.state )
+				? value.state
+				: '',
 		target,
 	};
 }

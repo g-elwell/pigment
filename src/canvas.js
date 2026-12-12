@@ -29,7 +29,15 @@ import {
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { canvasStore } from './canvas-store';
-import { makeFrame, nextPosition, MAX_FRAMES, frameHeight, previewStateForTarget, normalizePreviewState, previewStates } from './frames';
+import {
+	makeFrame,
+	nextPosition,
+	MAX_FRAMES,
+	frameHeight,
+	previewStateForTarget,
+	normalizePreviewState,
+	previewStates,
+} from './frames';
 import { stableJSON } from './document';
 import { fitViewport } from './canvas-view';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
@@ -420,7 +428,11 @@ function usePreviewState( ref, preview, selectors, enabled = true ) {
 	const key = JSON.stringify( preview || {} );
 	useEffect( () => {
 		if ( enabled ) {
-			return connectPreviewState( ref.current, JSON.parse( key ), selectors );
+			return connectPreviewState(
+				ref.current,
+				JSON.parse( key ),
+				selectors
+			);
 		}
 	}, [ ref, key, selectors, enabled ] );
 }
@@ -887,14 +899,41 @@ export function FrameInspector( {
 			</p>
 			{ frame.previewState?.target.length > 0 && (
 				<>
-					<p className="pigment-muted">{ targetName( frame.previewState.target, blockTypes ) }</p>
+					<p className="pigment-muted">
+						{ targetName( frame.previewState.target, blockTypes ) }
+					</p>
 					<SelectControl
 						label={ __( 'Preview state', 'pigment' ) }
 						value={ frame.previewState.state }
-						options={ previewStates.map( ( state ) => ( { value: state, label: state || __( 'Default', 'pigment' ) } ) ) }
-						onChange={ ( state ) => change( editor.id, { type: 'update', id: frame.id, patch: { previewState: { ...frame.previewState, state } } } ) }
+						options={ previewStates.map( ( state ) => ( {
+							value: state,
+							label: state || __( 'Default', 'pigment' ),
+						} ) ) }
+						onChange={ ( state ) =>
+							change( editor.id, {
+								type: 'update',
+								id: frame.id,
+								patch: {
+									previewState: {
+										...frame.previewState,
+										state,
+									},
+								},
+							} )
+						}
 					/>
-					<Button variant="tertiary" onClick={ () => change( editor.id, { type: 'update', id: frame.id, patch: { previewState: normalizePreviewState() } } ) }>
+					<Button
+						variant="tertiary"
+						onClick={ () =>
+							change( editor.id, {
+								type: 'update',
+								id: frame.id,
+								patch: {
+									previewState: normalizePreviewState(),
+								},
+							} )
+						}
+					>
 						{ __( 'Clear preview state', 'pigment' ) }
 					</Button>
 				</>
@@ -964,11 +1003,18 @@ export function FrameInspector( {
 }
 function IsolatedBlockPreview( { item, selectors, width } ) {
 	const root = useRef();
-	usePreviewState( root, previewStateForTarget( item.target || [] ), selectors );
+	usePreviewState(
+		root,
+		previewStateForTarget( item.target || [] ),
+		selectors
+	);
 	if ( ! item.blocks?.length ) {
 		return (
 			<p className="pigment-isolate-empty">
-				{ __( 'Preview unavailable. Styles remain editable.', 'pigment' ) }
+				{ __(
+					'Preview unavailable. Styles remain editable.',
+					'pigment'
+				) }
 			</p>
 		);
 	}
@@ -1396,7 +1442,8 @@ export default function Canvas( {
 																canvas.active
 															),
 															name: item.label,
-															previewState: item.previewState,
+															previewState:
+																item.previewState,
 															source: 'composition',
 															markup: serialize(
 																item.blocks
@@ -1442,7 +1489,14 @@ export default function Canvas( {
 										document={ editor.document }
 										reload={ reloads[ frame.id ] || 0 }
 										selectors={ selectors }
-										previewState={ transientState.state && frame.id === ( selection.frameId || canvas.active ) ? transientState : frame.previewState }
+										previewState={
+											transientState.state &&
+											frame.id ===
+												( selection.frameId ||
+													canvas.active )
+												? transientState
+												: frame.previewState
+										}
 										onSelect={ () =>
 											selectFrame( frame.id )
 										}

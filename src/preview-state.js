@@ -35,7 +35,13 @@ export function simulatedSelector( selector, activeState = '' ) {
 				return activeState === 'visited' ? attr : match;
 			}
 			if ( state === 'link' ) {
-				return ':is(:link,' + attr + '):not(:where([' + marker + '~="visited"]))';
+				return (
+					':is(:link,' +
+					attr +
+					'):not(:where([' +
+					marker +
+					'~="visited"]))'
+				);
 			}
 			return ':is(' + match + ',' + attr + ')';
 		}
@@ -51,17 +57,39 @@ function query( root, selector ) {
 }
 
 function targetNodes( doc, target, selectors ) {
-	const block = target.includes( 'blocks' ) ? target[ target.indexOf( 'blocks' ) + 1 ] : '';
-	const element = target.includes( 'elements' ) ? target[ target.indexOf( 'elements' ) + 1 ] : '';
-	const variation = target.includes( 'variations' ) ? target[ target.indexOf( 'variations' ) + 1 ] : '';
+	const block = target.includes( 'blocks' )
+		? target[ target.indexOf( 'blocks' ) + 1 ]
+		: '';
+	const element = target.includes( 'elements' )
+		? target[ target.indexOf( 'elements' ) + 1 ]
+		: '';
+	const variation = target.includes( 'variations' )
+		? target[ target.indexOf( 'variations' ) + 1 ]
+		: '';
 	const nativeElement = selectors?.elements?.[ element ];
-	const elementSelector = element && ( typeof nativeElement === 'string' ? nativeElement : fallbackElements[ element ] || ( /^h[1-6]$/.test( element ) ? element : '.wp-element-' + element ) );
+	const elementSelector =
+		element &&
+		( typeof nativeElement === 'string'
+			? nativeElement
+			: fallbackElements[ element ] ||
+				( /^h[1-6]$/.test( element )
+					? element
+					: '.wp-element-' + element ) );
 	if ( ! block ) {
 		return elementSelector ? query( doc, elementSelector ) : [];
 	}
-	const roots = query( doc, '[data-type="' + block + '"], [data-pigment-block="' + block + '"]' );
+	const roots = query(
+		doc,
+		'[data-type="' + block + '"], [data-pigment-block="' + block + '"]'
+	);
 	if ( ! roots.length ) {
-		roots.push( ...query( doc, '.wp-block-' + block.replace( /^core\//, '' ).replace( '/', '-' ) ) );
+		roots.push(
+			...query(
+				doc,
+				'.wp-block-' +
+					block.replace( /^core\//, '' ).replace( '/', '-' )
+			)
+		);
 	}
 	const matches = [];
 	for ( const root of roots ) {
@@ -82,17 +110,35 @@ function targetNodes( doc, target, selectors ) {
 			return ! owner || owner === root;
 		};
 		const native = selectors?.blocks?.[ block ];
-		const nodes = typeof native === 'string' ? query( doc, native ).filter( ( node ) => ( node === root || root.contains( node ) ) && owned( node ) ) : [];
-		const controls = nodes.length ? nodes : query( root, interactive ).filter( owned );
+		const nodes =
+			typeof native === 'string'
+				? query( doc, native ).filter(
+						( node ) =>
+							( node === root || root.contains( node ) ) &&
+							owned( node )
+					)
+				: [];
+		const controls = nodes.length
+			? nodes
+			: query( root, interactive ).filter( owned );
 		matches.push( ...( controls.length ? controls : [ root ] ) );
 	}
 	return matches;
 }
 
-/** Apply reversible state to one preview document, including late-loaded styles. */
+/**
+ * Apply reversible state to one preview document, including late-loaded styles.
+ * @param doc
+ * @param preview
+ * @param selectors
+ */
 export function simulateDocument( doc, preview, selectors ) {
 	const state = preview?.state?.slice( 1 );
-	if ( ! states.includes( state ) || ! doc?.documentElement || ! doc.defaultView ) {
+	if (
+		! states.includes( state ) ||
+		! doc?.documentElement ||
+		! doc.defaultView
+	) {
 		return () => {};
 	}
 	const view = doc.defaultView;
@@ -114,9 +160,20 @@ export function simulateDocument( doc, preview, selectors ) {
 			if ( state === 'focus-visible' ) {
 				add( node, 'focus' );
 			}
-			if ( [ 'hover', 'focus', 'focus-visible', 'focus-within' ].includes( state ) ) {
-				for ( let ancestor = node; ancestor; ancestor = ancestor.parentElement ) {
-					add( ancestor, state === 'hover' ? 'hover' : 'focus-within' );
+			if (
+				[ 'hover', 'focus', 'focus-visible', 'focus-within' ].includes(
+					state
+				)
+			) {
+				for (
+					let ancestor = node;
+					ancestor;
+					ancestor = ancestor.parentElement
+				) {
+					add(
+						ancestor,
+						state === 'hover' ? 'hover' : 'focus-within'
+					);
 				}
 			}
 		}
@@ -154,11 +211,17 @@ export function simulateDocument( doc, preview, selectors ) {
 						const current = rule.selectorText;
 						const previous = modified.get( rule );
 						if ( ! previous || current !== previous.after ) {
-							const selector = simulatedSelector( current, state );
+							const selector = simulatedSelector(
+								current,
+								state
+							);
 							if ( selector !== current ) {
 								rule.selectorText = selector;
 								if ( rule.selectorText !== current ) {
-									modified.set( rule, { before: current, after: rule.selectorText } );
+									modified.set( rule, {
+										before: current,
+										after: rule.selectorText,
+									} );
 								}
 							}
 						}
@@ -174,7 +237,10 @@ export function simulateDocument( doc, preview, selectors ) {
 				// Inaccessible cross-origin sheets remain native and untouched.
 			}
 		};
-		for ( const sheet of [ ...doc.styleSheets, ...( doc.adoptedStyleSheets || [] ) ] ) {
+		for ( const sheet of [
+			...doc.styleSheets,
+			...( doc.adoptedStyleSheets || [] ),
+		] ) {
 			visit( sheet );
 		}
 	};
@@ -210,7 +276,12 @@ export function simulateDocument( doc, preview, selectors ) {
 	};
 }
 
-/** Bind only this preview's own iframes, rebinding on native navigation. */
+/**
+ * Bind only this preview's own iframes, rebinding on native navigation.
+ * @param root
+ * @param preview
+ * @param selectors
+ */
 export function connectPreviewState( root, preview, selectors ) {
 	if ( ! root || ! preview?.state ) {
 		return () => {};
@@ -231,7 +302,11 @@ export function connectPreviewState( root, preview, selectors ) {
 			const bind = () => {
 				remove?.();
 				try {
-					remove = simulateDocument( iframe.contentDocument, preview, selectors );
+					remove = simulateDocument(
+						iframe.contentDocument,
+						preview,
+						selectors
+					);
 				} catch {
 					// Navigations can make the document inaccessible.
 				}
@@ -244,7 +319,9 @@ export function connectPreviewState( root, preview, selectors ) {
 			} );
 		}
 	};
-	const observer = new root.ownerDocument.defaultView.MutationObserver( attach );
+	const observer = new root.ownerDocument.defaultView.MutationObserver(
+		attach
+	);
 	observer.observe( root, { subtree: true, childList: true } );
 	attach();
 	return () => {

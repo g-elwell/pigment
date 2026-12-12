@@ -216,18 +216,22 @@ export function SpecimenLayout( {
 									) : (
 										<span>{ item.label }</span>
 									) }
-									{ onAdd &&
-										item.blocks?.length > 0 && (
-											<Button
-												variant="tertiary"
-												onClick={ () => onAdd( { ...item, previewState: previewStateForTarget( item.target || [] ) } ) }
-											>
-												{ __(
-													'Add to canvas',
-													'pigment'
-												) }
-											</Button>
-										) }
+									{ onAdd && item.blocks?.length > 0 && (
+										<Button
+											variant="tertiary"
+											onClick={ () =>
+												onAdd( {
+													...item,
+													previewState:
+														previewStateForTarget(
+															item.target || []
+														),
+												} )
+											}
+										>
+											{ __( 'Add to canvas', 'pigment' ) }
+										</Button>
+									) }
 								</div>
 								{ renderPreview( item ) }
 							</article>
