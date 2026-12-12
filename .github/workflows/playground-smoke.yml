@@ -1,20 +1,12 @@
-name: Published Playground smoke
+name: Bootstrap README media (trusted one-off)
 on:
-  workflow_dispatch:
-    inputs:
-      build_ref:
-        description: 'Published playground-build commit SHA (empty uses latest)'
-        required: false
-        type: string
-  workflow_run:
-    workflows: ['Validate and build']
-    types: [completed]
-    branches: [main]
+  push:
+    branches: [docs/media-bootstrap]
 permissions:
   contents: read
 jobs:
   homepage:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/docs/media-bootstrap'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
@@ -31,7 +23,7 @@ jobs:
       - name: Select immutable published bundle
         id: bundle
         env:
-          REQUESTED_REF: ${{ inputs.build_ref }}
+          REQUESTED_REF: ''
         run: |
           ref="$REQUESTED_REF"
           if [ -z "$ref" ]; then
@@ -63,7 +55,7 @@ jobs:
 
   publish-readme:
     needs: homepage
-    if: github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/docs/media-bootstrap' && needs.homepage.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
