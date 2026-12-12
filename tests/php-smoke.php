@@ -61,17 +61,17 @@ check( Pigment\apply_style_changes( $document, array( array( 'operation' => 'set
 require __DIR__ . '/../inc/site-preview.php';
 $cookie = Pigment\sign_site_preview( 42, 1600, 'session-a', 'secret' );
 check( Pigment\verify_site_preview( $cookie, 'session-a', 'secret', 1000 ) === 42, 'Preview signature accepted' );
-check( Pigment\verify_site_preview( $cookie, 'session-b', 'secret', 1000 ) === 0, 'Other browser login session rejected' );
+check( Pigment\verify_site_preview( $cookie, 'session-b', 'secret', 1000 ) === 0, '[PREVIEW-001] Other browser login session rejected' );
 foreach ( array( ' ' . $cookie, $cookie . "\n", '<b>' . $cookie . '</b>', $cookie . '.', strtoupper( $cookie ) ) as $malformed_cookie ) {
 	check( Pigment\verify_site_preview( $malformed_cookie, 'session-a', 'secret', 1000 ) === 0, 'Malformed signed preview rejected without normalisation' );
 }
-check( Pigment\verify_site_preview( $cookie, 'session-a', 'secret', 1600 ) === 0, 'Expired preview rejected' );
-check( Pigment\verify_site_preview( str_replace( '42.', '43.', $cookie ), 'session-a', 'secret', 1000 ) === 0, 'Tampered draft ID rejected' );
+check( Pigment\verify_site_preview( $cookie, 'session-a', 'secret', 1600 ) === 0, '[PREVIEW-001] Expired preview rejected' );
+check( Pigment\verify_site_preview( str_replace( '42.', '43.', $cookie ), 'session-a', 'secret', 1000 ) === 0, '[PREVIEW-001] Tampered draft ID rejected' );
 check( Pigment\verify_site_preview( Pigment\sign_site_preview( 42, 99999, 'session-a', 'secret' ), 'session-a', 'secret', 1000 ) === 0, 'Overlong preview lifetime rejected' );
 $source = json_decode( '{"styles":{"color":{"text":null,"background":false}}}' );
-check( Pigment\declared_value( $source, array( 'styles', 'color', 'text' ) ) === array( 'present' => true, 'valueJson' => 'null' ), 'Declared null is not missing' );
-check( Pigment\declared_value( $source, array( 'styles', 'color', 'background' ) ) === array( 'present' => true, 'valueJson' => 'false' ), 'Declared false preserved' );
-check( Pigment\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), 'Missing declaration distinguished' );
+check( Pigment\declared_value( $source, array( 'styles', 'color', 'text' ) ) === array( 'present' => true, 'valueJson' => 'null' ), '[DISCOVERY-001] Declared null is not missing' );
+check( Pigment\declared_value( $source, array( 'styles', 'color', 'background' ) ) === array( 'present' => true, 'valueJson' => 'false' ), '[DISCOVERY-001] Declared false preserved' );
+check( Pigment\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), '[DISCOVERY-001] Missing declaration distinguished' );
 
 $initial = Pigment\initial_canvas();
 check( $initial['active'] === 'homepage' && $initial['mode'] === 'focus' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 5, 'Server initial canvas selects the responsive board' );

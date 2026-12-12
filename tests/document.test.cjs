@@ -4,7 +4,7 @@ const { readFileSync } = require( 'node:fs' );
 const { join } = require( 'node:path' );
 const modulePromise = import( 'data:text/javascript;base64,' + readFileSync( join( __dirname, '../src/document.js' ) ).toString( 'base64' ) );
 const doc = () => ( { version: 3, settings: {}, styles: { typography: { lineHeight: '1.5' }, future: { untouched: true } } } );
-test( 'changes only the requested override, preserving unknown properties', async () => {
+test( '[STYLES-001] changes only the requested override, preserving unknown properties', async () => {
 	const { editDocument } = await modulePromise;
 	const original = doc();
 	const next = editDocument( original, [ 'styles', 'typography', 'fontSize' ], '20px' );
@@ -12,7 +12,7 @@ test( 'changes only the requested override, preserving unknown properties', asyn
 	assert.equal( original.styles.typography.fontSize, undefined );
 	assert.equal( next.styles.future, original.styles.future );
 } );
-test( 'reset removes override and prunes empty paths', async () => {
+test( '[STYLES-001] reset removes override and prunes empty paths', async () => {
 	const { editDocument } = await modulePromise;
 	const initial = { version: 3, settings: {}, styles: { blocks: { 'core/button': { color: { text: '#fff' } } } } };
 	assert.deepEqual( editDocument( initial, [ 'styles', 'blocks', 'core/button', 'color', 'text' ], undefined ), { version: 3, settings: {}, styles: {} } );
@@ -22,7 +22,7 @@ test( 'array replacement never merges by index', async () => {
 	const initial = { version: 3, settings: { color: { palette: [ { slug: 'a' }, { slug: 'b' } ] } }, styles: {} };
 	assert.deepEqual( editDocument( initial, [ 'settings', 'color', 'palette' ], [ { slug: 'b' } ] ).settings.color.palette, [ { slug: 'b' } ] );
 } );
-test( 'preset changes identify entries by slug, not array index', async () => {
+test( '[TOKENS-001] preset changes identify entries by slug, not array index', async () => {
 	const { updatePreset, removePreset } = await modulePromise;
 	const initial = [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'blue', custom: true } ];
 	assert.deepEqual( updatePreset( initial, 'b', { color: 'green' } ), [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'green', custom: true } ] );
@@ -71,7 +71,7 @@ test( 'reset drops empty overrides and preserves other origin arrays', async () 
 	assert.deepEqual( writeTokenList( undefined, [ { slug: 'new' } ] ), [ { slug: 'new' } ] );
 } );
 
-test( 'structured field display retains inherited siblings without writing them', async () => {
+test( '[TOKENS-002] structured field display retains inherited siblings without writing them', async () => {
 	const { fieldValue, editDocument } = await modulePromise;
 	const own = { top: '12px' };
 	const effective = { top: '8px', right: '16px', bottom: '8px', left: '16px' };

@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { generateBehaviours } from './behaviours.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -79,7 +80,9 @@ const demo = media.published
   ? '[![Pigment product walkthrough](' + media.baseUrl + 'walkthrough.gif)](' + media.baseUrl + 'walkthrough.mp4)\n\n[Watch the full video](' + media.baseUrl + 'walkthrough.mp4)'
   : '[Explore the live demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)';
 const generated = replaceSection(replaceSection(replaceSection(original, 'FEATURES', sections.join('\n\n')), 'METADATA', metadata), 'DEMO', demo);
+const behaviours = generateBehaviours(map, root);
 if (process.argv.includes('--check')) {
+  assert(read('docs/BEHAVIOURS.md') === behaviours, 'Behavioural contracts are stale; run pnpm run docs:generate');
   assert(original === generated, 'README is stale; run pnpm run docs:generate');
   // Check public media only in CI so offline development remains possible.
   if (media.published && process.env.CI === 'true') {
@@ -91,4 +94,5 @@ if (process.argv.includes('--check')) {
   console.log('Feature map and README are current (' + ids.size + ' features, ' + abilities.size + ' declared abilities).');
 } else {
   writeFileSync(resolve(root, 'README.md'), generated);
+  writeFileSync(resolve(root, 'docs/BEHAVIOURS.md'), behaviours);
 }

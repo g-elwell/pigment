@@ -6,7 +6,7 @@ const source = ( name ) => readFileSync( join( __dirname, '../src/' + name ), 'u
 const url = ( value ) => 'data:text/javascript;base64,' + Buffer.from( value ).toString( 'base64' );
 const modulePromise = import( url( source( 'editor-abilities.js' ).replace( "'./document'", JSON.stringify( url( source( 'document.js' ) ) ) ) ) );
 
-test( 'contextual abilities share editor state, preserve draft identity and reject stale context', async () => {
+test( '[EDITOR-001] contextual abilities share editor state, preserve draft identity and reject stale context', async () => {
 	const { createEditorAbilityController } = await modulePromise;
 	const original = { version: 3, settings: {}, styles: {} };
 	let editor = { id: 42, name: 'Draft', savedName: 'Draft', document: original, savedDocument: original, undo: [] };
