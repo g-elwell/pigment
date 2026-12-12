@@ -83,7 +83,7 @@ export function styleTargetCatalogue( blocks, schema, base, document ) {
 }
 
 export function targetContains( parent, child = [] ) {
-	return parent.every((part,index)=>child[index]===part)
+	return parent.every( ( part, index ) => child[ index ] === part );
 }
 
 export function interactionTarget( target, state ) {
