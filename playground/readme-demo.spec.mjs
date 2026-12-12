@@ -85,6 +85,9 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 			const actions = window.wp.data.dispatch( 'pigment/design' );
 			const live = store.getBootstrap().live;
 			actions.openDesign( live, 'Button interaction styles' );
+			// Native fluid typography turns literal sizes into viewport-dependent
+			// clamp() rules. Use fixed typography in this disposable demo only.
+			actions.edit( [ 'settings', 'typography', 'fluid' ], false );
 			const path = [ 'styles', 'elements', 'button' ];
 			const defaultStyles = {
 				color: { background: '#3030e8', text: '#ffffff' },
