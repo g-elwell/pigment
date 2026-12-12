@@ -100,6 +100,12 @@ check( Pigment\apply_canvas_changes( $board, $changes ) instanceof WP_Error, 'Du
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'id' => 'different' ) ) ) ) instanceof WP_Error, 'Frame identity is immutable' );
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'missing', 'frame' => array( 'width' => 400 ) ) ) ) instanceof WP_Error, 'Unknown frame rejected' );
 check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'width' => 10000 ) ) ) ) instanceof WP_Error, 'Invalid viewport rejected' );
+$preview_state = array( 'state' => ':hover', 'target' => array( 'blocks', 'core/button', 'elements', 'button' ) );
+$pinned = Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'previewState' => $preview_state ) ) ) );
+check( $pinned['frames'][6]['previewState'] === $preview_state && $pinned['frames'][6]['markup'] === $board['frames'][6]['markup'] && $pinned['frames'][5] === $board['frames'][5], '[CANVAS-004] Preview state is isolated frame metadata and preserves markup' );
+foreach ( array( null, array( 'state' => ':hover', 'target' => array() ), array( 'state' => ':hover', 'target' => array( 'elements', 'a,body' ) ), array( 'state' => ':unknown', 'target' => array( 'elements', 'button' ) ), array( 'state' => ':hover', 'target' => array( 'blocks', 'core/button', 'unexpected' ) ) ) as $invalid_state ) {
+	check( Pigment\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'previewState' => $invalid_state ) ) ) ) instanceof WP_Error, 'Invalid preview state rejected' );
+}
 function wp_slash( $value ) { return addslashes( $value ); }
 function add_user_meta( $user, $key, $value, $unique ) {
 	if ( isset( $GLOBALS['canvas_meta'] ) ) { return false; }

@@ -22,7 +22,7 @@ const fallbackElements = {
 
 // Skip strings, escaped characters, attribute selectors and pseudo-elements.
 // :is() adds an alternative with the specificity of the original pseudo-class.
-export function simulatedSelector( selector ) {
+export function simulatedSelector( selector, activeState = '' ) {
 	return selector.replace(
 		/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|\[(?:\\.|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\]"'])*\]|::[\w-]+|:([\w-]+)/g,
 		( match, state ) => {
@@ -32,7 +32,7 @@ export function simulatedSelector( selector ) {
 			const attr = '[' + marker + '~="' + state + '"]';
 			if ( state === 'visited' ) {
 				// Never inspect or rely on browser history.
-				return attr;
+				return activeState === 'visited' ? attr : match;
 			}
 			if ( state === 'link' ) {
 				return ':is(:link,' + attr + '):not(:where([' + marker + '~="visited"]))';
@@ -133,6 +133,15 @@ export function simulateDocument( doc, preview, selectors ) {
 			}
 			marked.add( node );
 		}
+		if ( ! targets.length ) {
+			for ( const [ rule, pair ] of modified ) {
+				if ( rule.selectorText === pair.after ) {
+					rule.selectorText = pair.before;
+				}
+			}
+			modified.clear();
+			return;
+		}
 		const seen = new Set();
 		const visit = ( sheet ) => {
 			if ( ! sheet || seen.has( sheet ) ) {
@@ -145,7 +154,7 @@ export function simulateDocument( doc, preview, selectors ) {
 						const current = rule.selectorText;
 						const previous = modified.get( rule );
 						if ( ! previous || current !== previous.after ) {
-							const selector = simulatedSelector( current );
+							const selector = simulatedSelector( current, state );
 							if ( selector !== current ) {
 								rule.selectorText = selector;
 								if ( rule.selectorText !== current ) {

@@ -21,6 +21,47 @@ function canvas_key( int $id ): string {
 }
 
 /**
+ * Validate optional preview-only state. No arbitrary CSS selectors or markup.
+ *
+ * @param mixed $preview Preview state and native style target.
+ * @return bool Whether the state is safe and structurally valid.
+ */
+function valid_preview_state( $preview ): bool {
+	if ( ! is_array( $preview ) || array_diff( array_keys( $preview ), array( 'state', 'target' ) ) || ! in_array( $preview['state'] ?? null, array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link' ), true ) || ! is_array( $preview['target'] ?? null ) || array_values( $preview['target'] ) !== $preview['target'] ) {
+		return false;
+	}
+	$target = $preview['target'];
+	if ( ! $target ) {
+		return '' === $preview['state'];
+	}
+	foreach ( $target as $part ) {
+		if ( ! is_string( $part ) || strlen( $part ) > 100 ) {
+			return false;
+		}
+	}
+	$index = 0;
+	if ( 'blocks' === ( $target[ $index ] ?? '' ) ) {
+		if ( ! preg_match( '/^[a-z0-9_-]+\/[a-z0-9_-]+$/D', $target[ $index + 1 ] ?? '' ) ) {
+			return false;
+		}
+		$index += 2;
+		if ( 'variations' === ( $target[ $index ] ?? '' ) ) {
+			if ( ! preg_match( '/^[a-zA-Z0-9_-]+$/D', $target[ $index + 1 ] ?? '' ) ) {
+				return false;
+			}
+			$index += 2;
+		}
+	}
+	if ( 'elements' === ( $target[ $index ] ?? '' ) ) {
+		if ( ! preg_match( '/^[a-z0-9-]+$/D', $target[ $index + 1 ] ?? '' ) ) {
+			return false;
+		}
+		$index += 2;
+	}
+	return $index > 0 && count( $target ) === $index;
+}
+
+/**
  * Validate canvas shape and bounds without changing its contents.
  *
  * @param mixed $canvas Candidate canvas configuration.
@@ -37,6 +78,9 @@ function validate_canvas( $canvas ) {
 		}
 		if ( isset( $frame['heightMode'] ) && ! in_array( $frame['heightMode'], array( 'auto', 'fixed' ), true ) ) {
 			return new WP_Error( 'pigment_frame_height_mode', __( 'Invalid frame height mode.', 'pigment' ), array( 'status' => 400 ) );
+		}
+		if ( array_key_exists( 'previewState', $frame ) && ! valid_preview_state( $frame['previewState'] ) ) {
+			return new WP_Error( 'pigment_frame_preview_state', __( 'Invalid preview state or target.', 'pigment' ), array( 'status' => 400 ) );
 		}
 		$ids[ $frame['id'] ] = true;
 		foreach ( array(
@@ -163,6 +207,10 @@ function canvas_frame( string $id ): array {
 		'post'       => '',
 		'url'        => '',
 		'markup'     => '',
+		'previewState' => array(
+			'state'  => '',
+			'target' => array(),
+		),
 	);
 }
 

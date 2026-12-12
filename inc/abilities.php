@@ -522,6 +522,23 @@ function register_canvas_abilities(): void {
 			'description' => 'Native post ID, or template query context.',
 		),
 		'url'        => $string,
+		'previewState' => array(
+			'type' => 'object',
+			'properties' => array(
+				'state'  => array(
+					'type' => 'string',
+					'enum' => array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link' ),
+				),
+				'target' => array(
+					'type' => 'array',
+					'items' => $string,
+					'maxItems' => 6,
+				),
+			),
+			'required' => array( 'state', 'target' ),
+			'additionalProperties' => false,
+			'description' => 'Preview-only interaction state and native style target path without the pseudo-selector. Empty state is default. Does not modify global styles or block markup.',
+		),
 		'markup'     => array(
 			'type'        => 'string',
 			'maxLength'   => 262144,
@@ -579,7 +596,7 @@ function register_canvas_abilities(): void {
 			$common,
 			array(
 				'label'            => __( 'Read design canvas', 'pigment' ),
-				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes and revision. Does not read unsaved browser state.', 'pigment' ),
+				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes, pinned interaction states and revision. Does not read unsaved browser state.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array( 'draftId' => $id ),

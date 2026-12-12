@@ -100,3 +100,19 @@ test( 'previously saved style-book and empty canvases are not replaced by the ho
 	const empty = { ...saved, active: '', frames: [] };
 	assert.deepEqual( normalizeCanvas( empty ), empty );
 } );
+
+test( '[CANVAS-004] pinned state survives serialisation and duplicates without mutating markup', async () => {
+ const { initialCanvas, makeFrame, changeCanvas, normalizeCanvas, previewStateForTarget } = await modulePromise;
+ const previewState = previewStateForTarget( [ 'blocks', 'core/button', 'tablet', 'elements', 'button', ':hover' ] );
+ assert.deepEqual( previewState, { state: ':hover', target: [ 'blocks', 'core/button', 'elements', 'button' ] } );
+ const frame = makeFrame( 'specimen', { source: 'composition', markup: '<!-- wp:button /-->', previewState } );
+ let canvas = changeCanvas( initialCanvas(), { type: 'add', frame } );
+ canvas = changeCanvas( canvas, { type: 'add', frame: makeFrame( 'copy', { ...frame, id: 'copy' } ) } );
+ canvas = changeCanvas( canvas, { type: 'update', id: 'copy', patch: { previewState: { ...previewState, state: ':focus' } } } );
+ const restored = normalizeCanvas( JSON.parse( JSON.stringify( canvas ) ) );
+ assert.deepEqual( restored.frames.at( -2 ).previewState, previewState );
+ assert.equal( restored.frames.at( -1 ).previewState.state, ':focus' );
+ assert.equal( restored.frames.at( -1 ).markup, frame.markup );
+ assert.deepEqual( makeFrame( 'old' ).previewState, { state: '', target: [] } );
+ assert.deepEqual( makeFrame( 'invalid', { previewState: { state: ':hover', target: [ 'elements', 'a,body' ] } } ).previewState, { state: '', target: [] } );
+} );
