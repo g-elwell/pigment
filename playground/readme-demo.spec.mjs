@@ -26,7 +26,7 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 	let from;
 	let to;
 	try {
-		await page.goto( `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }`, { waitUntil: 'domcontentloaded' } );
+		await page.goto( `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }&dock=minimized`, { waitUntil: 'domcontentloaded' } );
 		let admin;
 		await expect.poll( async () => {
 			for ( const frame of page.frames() ) {
@@ -41,7 +41,7 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		const root = admin.locator( '#pigment-root' );
 		const capture = async ( name ) => {
 			await admin.evaluate( () => document.fonts.ready );
-			await page.waitForTimeout( 1100 ); // Deliberate dwell for the product recording only.
+			await page.waitForTimeout( 1800 ); // Deliberate dwell for the product recording only.
 			await root.screenshot( { path: testInfo.outputPath( name + '.png' ), animations: 'disabled' } );
 		};
 		await expect( admin.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Design with intention.' } ) ).toBeVisible();
@@ -53,8 +53,23 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
 		await expect( inspector.locator( '.pigment-palette-grid' ) ).toBeVisible();
 		await capture( 'design-tokens' );
+		await inspector.locator( '.pigment-palette-tile' ).first().click();
+		await expect( admin.locator( '.pigment-token-detail' ) ).toBeVisible();
+		await capture( 'token-edit' );
+		await admin.getByRole( 'button', { name: 'Close token editor' } ).click();
 		await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
 		await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 5 );
+		await toolbar.getByRole( 'button', { name: 'Fit', exact: true } ).press( 'Enter' );
+		for ( const name of [ 'Homepage – Desktop', 'Homepage – Tablet', 'Homepage – Mobile' ] ) {
+			const card = admin.locator( '.pigment-preview-card' ).filter( {
+				has: admin.locator( '.pigment-frame-name', { hasText: name } ),
+			} );
+			await expect( card.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Design with intention.' } ) ).toBeVisible();
+		}
+		const frontGuide = admin.locator( '.pigment-preview-card' ).filter( {
+			has: admin.locator( '.pigment-frame-name', { hasText: 'Style guide – Front end' } ),
+		} );
+		await expect( frontGuide.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Heading 1', exact: true } ) ).toBeVisible();
 		await capture( 'canvas' );
 		const catalogue = admin.locator( '.pigment-style-targets' );
 		await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
