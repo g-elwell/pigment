@@ -1,0 +1,33 @@
+name: One-off theme gallery verification
+on:
+  push:
+    branches: [test/theme-gallery]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Retrieve verified candidate plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49008922243 --repo "$GITHUB_REPOSITORY" --name pigment-plugin --dir "$RUNNER_TEMP/plugin"
+      - run: python3 playground/build-bundle.py "$RUNNER_TEMP/plugin/pigment.zip" "$RUNNER_TEMP/playground.zip"
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify gallery on the actual five-theme candidate
+        run: PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" PLAYGROUND_README_MEDIA=1 pnpm exec playwright test --config playground/playwright.config.mjs theme-gallery.spec.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-gallery-verification
+          path: playground-results
+          if-no-files-found: warn
