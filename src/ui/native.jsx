@@ -317,8 +317,7 @@ export function NativeDuotoneField( {
 	);
 	const visible = ( items ) =>
 		items.filter(
-			( item ) =>
-				showDefaults || ! defaultTokenGroup( item.pigmentGroup )
+			( item ) => showDefaults || ! defaultTokenGroup( item.pigmentGroup )
 		);
 	return (
 		<div className="pigment-value-field">
