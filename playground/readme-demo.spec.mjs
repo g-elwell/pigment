@@ -78,24 +78,75 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await expect( inspector ).toContainText( 'Preview only' );
 		await toolbar.getByRole( 'button', { name: 'Fit', exact: true } ).press( 'Enter' );
 		await capture( 'canvas' );
+		// Demonstrate genuinely authored native states in a disposable unsaved
+		// draft. Keep the unmodified theme in the routine integration test.
+		await admin.evaluate( () => {
+			const store = window.wp.data.select( 'pigment/design' );
+			const actions = window.wp.data.dispatch( 'pigment/design' );
+			const live = store.getBootstrap().live;
+			actions.openDesign( live, 'Button interaction styles' );
+			const path = [ 'styles', 'elements', 'button' ];
+			const defaultStyles = {
+				color: { background: '#3030e8', text: '#ffffff' },
+				typography: { fontSize: '24px', fontWeight: '600' },
+				spacing: { padding: { top: '12px', bottom: '12px', left: '24px', right: '24px' } },
+				border: { radius: '6px' },
+			};
+			for ( const [ key, value ] of Object.entries( defaultStyles ) ) {
+				for ( const [ property, declaration ] of Object.entries( value ) ) {
+					actions.edit( [ ...path, key, property ], declaration );
+				}
+			}
+			for ( const [ state, background ] of [
+				[ ':hover', '#5252b8' ],
+				[ ':active', '#191960' ],
+				[ ':focus', '#3030e8' ],
+				[ ':focus-visible', '#3030e8' ],
+			] ) {
+				actions.edit( [ ...path, state, 'color', 'background' ], background );
+				actions.edit( [ ...path, state, 'color', 'text' ], '#ffffff' );
+			}
+			for ( const state of [ ':focus', ':focus-visible' ] ) {
+				for ( const [ key, value ] of Object.entries( { color: '#147d72', style: 'solid', width: '4px', offset: '4px' } ) ) {
+					actions.edit( [ ...path, state, 'outline', key ], value );
+				}
+			}
+			// WordPress's native focus cascade can be shared between focus and
+			// focus-visible; they need not have different colours.
+		} );
+		await expect( admin.locator( '.pigment-design-breadcrumb' ) ).toContainText( 'Draft' );
 		const catalogue = admin.locator( '.pigment-style-targets' );
-		// Use core/button, not the generic button element. Registered block
-		// variations also provide a visible, meaningful distinction.
-		await catalogue.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
-		await catalogue.getByRole( 'searchbox', { name: 'Search style targets' } ).fill( 'core/button' );
-		const button = catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } );
-		await button.click();
-		await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( catalogue ).toBeVisible();
+		const elements = catalogue.getByRole( 'button', { name: 'Elements', exact: true } );
+		if ( await elements.getAttribute( 'aria-expanded' ) !== 'true' ) {
+			await elements.click();
+		}
+		await catalogue.locator( '#pigment-targets-elements' ).getByRole( 'button', { name: 'button', exact: true } ).click();
 		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
 		const isolate = admin.locator( '.pigment-isolate' );
 		await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
-		await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
+		const stateButton = ( name ) => isolate.locator( '.pigment-specimen' ).filter( {
+			has: admin.getByRole( 'button', { name, exact: true } ),
+		} ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		// A merely different computed property is not sufficient for public
+		// media: require the intended, clearly distinguishable native styles.
+		await expect( stateButton( 'Default' ) ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+		await expect( stateButton( 'hover' ) ).toHaveCSS( 'background-color', 'rgb(82, 82, 184)' );
+		await expect( stateButton( 'active' ) ).toHaveCSS( 'background-color', 'rgb(25, 25, 96)' );
+		for ( const name of [ 'focus', 'focus-visible' ] ) {
+			const button = stateButton( name );
+			await expect( button ).toHaveCSS( 'outline-style', 'solid' );
+			await expect( button ).toHaveCSS( 'outline-width', '4px' );
+			await expect( button ).toHaveCSS( 'outline-color', 'rgb(20, 125, 114)' );
+		}
+		await expect( stateButton( 'Default' ) ).toHaveCSS( 'font-size', '24px' );
 		const hover = isolate.getByRole( 'button', { name: 'hover', exact: true } );
-		await expect( hover ).toBeVisible();
 		await hover.click();
 		await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
-		for ( const specimen of await isolate.locator( '.pigment-specimen' ).all() ) {
-			await expect( specimen.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toBeVisible();
+		// Open a real style panel so the screenshot also demonstrates editing.
+		const color = inspector.getByRole( 'button', { name: 'Color', exact: true } );
+		if ( await color.count() && await color.getAttribute( 'aria-expanded' ) === 'false' ) {
+			await color.click();
 		}
 		await capture( 'block-styles' );
 		await admin.locator( '.pigment-design-switcher-toggle' ).click();
