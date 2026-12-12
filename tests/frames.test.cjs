@@ -3,7 +3,7 @@ const assert = require( 'node:assert/strict' );
 const { readFileSync } = require( 'node:fs' );
 const { join } = require( 'node:path' );
 const modulePromise = import( 'data:text/javascript;base64,' + readFileSync( join( __dirname, '../src/frames.js' ) ).toString( 'base64' ) );
-test( 'frame source and renderer are independent and dimensions survive zoom', async () => {
+test( '[CANVAS-002] frame source and renderer are independent and dimensions survive zoom', async () => {
  const { initialCanvas, makeFrame, changeCanvas } = await modulePromise;
  const start = initialCanvas();
  const frame = makeFrame( 'mobile', { source: 'template', renderer: 'frontend', width: 390, height: 844, record: 'theme//single' } );
@@ -14,7 +14,7 @@ test( 'frame source and renderer are independent and dimensions survive zoom', a
  assert.equal( canvas.zoom, 20 );
  assert.equal( start.frames.length, 5 );
 } );
-test( 'duplicate content and renderer changes do not affect the original', async () => {
+test( '[COMPOSE-001] duplicate content and renderer changes do not affect the original', async () => {
  const { initialCanvas, makeFrame, changeCanvas } = await modulePromise;
  let canvas = { ...initialCanvas(), active: 'style-book', frames: [ makeFrame( 'style-book' ) ] };
  canvas = changeCanvas( canvas, { type: 'add', frame: makeFrame( 'copy', { ...canvas.frames[0], id: 'copy', markup: '<!-- wp:paragraph /-->' } ) } );
