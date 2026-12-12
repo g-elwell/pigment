@@ -102,6 +102,7 @@ function main() {
     const failed = (job.steps || []).filter(s => s.conclusion === 'failure');
     for (const step of failed.length ? failed : [{ name: 'Unknown failed step' }]) {
       report.failures.push({ check: required.job, step: step.name, ...classify(step.name),
+        contractIds: [...new Set(diagnostics.join('\n').match(/\b[A-Z][A-Z0-9]+-\d{3}\b/g) || [])],
         jobUrl: base + '/job/' + job.id, lintPatchAvailable: check.artifacts.some(a => a.name === 'lint-repair'), diagnostics, diagnosticError });
     }
   }
