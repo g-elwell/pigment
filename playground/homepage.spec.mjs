@@ -322,4 +322,40 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await admin.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
 	await expect( breadcrumb ).toContainText( 'Draft' );
 	expect( ( await read() ).id ).toBe( initial.id );
+	// Use WordPress's native theme activation, not a Pigment-specific switcher.
+	// Preserve the full stock-theme test above and verify that each installed
+	// alternative opens a fresh native design without leaking another theme's drafts.
+	const pigmentURL = admin.url();
+	const themesURL = new URL( 'themes.php', pigmentURL ).href;
+	for ( const slug of [ 'ipsum', 'suede', 'ollie', 'metis', 'twentytwentyfive' ] ) {
+		await admin.goto( themesURL, { waitUntil: 'domcontentloaded' } );
+		const theme = admin.locator( '.theme[data-slug="' + slug + '"]' );
+		await expect( theme ).toHaveCount( 1 );
+		const activate = theme.locator( 'a.activate' );
+		if ( await activate.count() ) {
+			// Follow the nonce-bearing native action without relying on the
+			// hover-only theme tile controls or the Playground dock.
+			const href = await activate.getAttribute( 'href' );
+			expect( href ).toBeTruthy();
+			await admin.goto( new URL( href, admin.url() ).href, { waitUntil: 'domcontentloaded' } );
+		}
+		await admin.goto( pigmentURL, { waitUntil: 'domcontentloaded' } );
+		await expect( admin.locator( '#pigment-root .pigment-preview-card' ).first() ).toBeVisible();
+		await expect.poll( async () => {
+			const result = await api( '/bootstrap' );
+			return result.ok ? result.data.theme : result.message;
+		} ).toBe( slug );
+		const active = await read();
+		const designs = await api( '/designs' );
+		expect( designs.ok, designs.message ).toBe( true );
+		if ( slug === 'twentytwentyfive' ) {
+			expect( active.id ).toBe( initial.id );
+			expect( designs.data.some( ( item ) => item.id === draft.id ) ).toBe( true );
+		} else {
+			expect( active.id ).not.toBe( initial.id );
+			expect( designs.data.some( ( item ) => item.id === draft.id ) ).toBe( false );
+		}
+		await admin.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+		await expect( admin.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	}
 } );

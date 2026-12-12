@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#ai-and-agents">AI and agents</a> · <a href="#development">Development</a>
+  <a href="#features">Features</a> · <a href="https://github.com/g-elwell/pigment/tree/playground-build/readme">Theme gallery</a> · <a href="#getting-started">Getting started</a> · <a href="#ai-and-agents">AI and agents</a> · <a href="#development">Development</a>
 </p>
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/g-elwell/pigment/ci.yml?branch=main&label=tests)](https://github.com/g-elwell/pigment/actions/workflows/ci.yml)
@@ -30,6 +30,8 @@
 
 [Watch the full video](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4)
 <!-- END GENERATED DEMO -->
+
+[Explore the theme screenshot gallery](https://github.com/g-elwell/pigment/tree/playground-build/readme) — compare the same workspace across native block themes.
 
 ## Features
 
@@ -69,7 +71,7 @@
 
 ## Getting started
 
-- **Try it:** [WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) opens a disposable site, with Pigment and sample content ready to use.
+- **Try it:** [WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) opens a disposable WordPress 7.2 site with Pigment, sample content and five block themes. Switch via **Appearance → Themes** (use the back arrow in Pigment).
 - **Install it:** download the plugin ZIP from a successful [build](https://github.com/g-elwell/pigment/actions/workflows/ci.yml), upload and activate it, then open **Appearance → Pigment**. Requires an active block theme.
 
 Create a draft before experimenting, then use **Preview site** to browse your changes. See [preview safety and known limits](docs/USAGE.md) before using a real site.

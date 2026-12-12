@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig( {
 	testDir: '.',
-	testMatch: [ 'homepage.spec.mjs', 'readme-demo.spec.mjs' ],
+	testMatch: [ 'homepage.spec.mjs', 'readme-demo.spec.mjs', 'theme-gallery.spec.mjs' ],
 	timeout: 240000,
 	expect: { timeout: 30000 },
 	workers: 1,
