@@ -974,6 +974,7 @@ export function FrameHeader( { frame, onConfigure, ...events } ) {
 			<span className="pigment-frame-name" title={ frame.name }>
 				{ frame.name }
 			</span>
+			{ frame.previewState?.state && <span className="pigment-frame-size">{ frame.previewState.state }</span> }
 			<span className="pigment-frame-size">
 				{ frame.width } × { frame.height }
 			</span>
