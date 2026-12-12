@@ -212,7 +212,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( focusedName );
 	await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
-	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 5 );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 10 );
 
 	// The candidate must prove actual native persistence, not merely a fixture
 	// changing its Live label. These writes occur only in the disposable site.
