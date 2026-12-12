@@ -357,5 +357,16 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 		}
 		await admin.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 		await expect( admin.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+		const tokenInspector = admin.locator( '.pigment-inspector' );
+		await tokenInspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+		const themeGroup = tokenInspector.locator( '[data-token-group="theme"]' );
+		await expect( themeGroup ).toHaveAttribute( 'open', '' );
+		await expect( themeGroup.locator( '.pigment-palette-tile' ).first() ).toBeVisible();
+		const coreGroup = tokenInspector.locator( '[data-token-group="default"]' );
+		if ( await coreGroup.count() ) {
+			await expect( coreGroup ).not.toHaveAttribute( 'open' );
+		}
+		const palette = await admin.evaluate( () => window.wp.data.select( 'pigment/design' ).getBootstrap().base.settings.color.palette.theme.map( ( entry ) => entry.name || entry.slug ) );
+		await expect( themeGroup.locator( '.pigment-palette-tile' ) ).toHaveCount( palette.length );
 	}
 } );

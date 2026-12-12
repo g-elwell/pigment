@@ -1780,3 +1780,27 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 	padding: var(--pigment-space-4);
 	color: var(--pigment-muted);
 }
+
+/* Native disclosure keeps inherited preset catalogues out of the main flow. */
+.pigment-token-group {
+	margin-block: var(--pigment-space-2);
+	min-width: 0;
+}
+
+.pigment-token-group > summary {
+	cursor: pointer;
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	font-weight: var(--pigment-weight-medium);
+	padding: var(--pigment-space-2) 0;
+}
+
+.pigment-token-group > summary > small {
+	float: right;
+	font-weight: var(--pigment-weight-regular);
+}
+
+.pigment-token-group > summary:focus-visible {
+	outline: 2px solid var(--pigment-accent);
+	outline-offset: 2px;
+}

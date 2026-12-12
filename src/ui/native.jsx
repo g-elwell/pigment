@@ -15,7 +15,7 @@ import {
 import { __experimentalBorderRadiusControl as BorderRadiusControl } from '@wordpress/block-editor'; // eslint-disable-line import/no-unresolved, @wordpress/no-unsafe-wp-apis
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { boxOverride, boxValues } from '../document';
+import { boxOverride, boxValues, defaultTokenGroup } from '../document';
 
 /* All experimental WordPress imports are contained in this adapter.
  * Keep application state, token identity and the Apply boundary here. */
@@ -221,9 +221,21 @@ export function NativeBoxField( {
 	const initial = boxValues( value, keys );
 	const [ draft, setDraft ] = useState( initial );
 	const changed = keys.some( ( key ) => draft[ key ] !== initial[ key ] );
-	const presetProps = tokens.length
+	const [ showDefaults, setShowDefaults ] = useState( false );
+	const inherited = tokens.filter( ( token ) =>
+		defaultTokenGroup( token.pigmentGroup )
+	);
+	const visible = tokens.filter(
+		( token ) =>
+			showDefaults ||
+			! defaultTokenGroup( token.pigmentGroup ) ||
+			[ ...Object.values( initial ), ...Object.values( draft ) ].includes(
+				'var:preset|spacing|' + token.slug
+			)
+	);
+	const presetProps = visible.length
 		? {
-				presets: tokens.map( ( token ) => ( {
+				presets: visible.map( ( token ) => ( {
 					name: token.name || token.slug,
 					slug: token.slug,
 					value: token.size,
@@ -237,6 +249,17 @@ export function NativeBoxField( {
 	} ) );
 	return (
 		<div className="pigment-native-box pigment-value-field">
+			{ inherited.length > 0 && (
+				<Button
+					variant="tertiary"
+					aria-expanded={ showDefaults }
+					onClick={ () => setShowDefaults( ! showDefaults ) }
+				>
+					{ showDefaults
+						? __( 'Hide inherited presets', 'pigment' )
+						: __( 'Show inherited presets', 'pigment' ) }
+				</Button>
+			) }
 			{ radius ? (
 				<BorderRadiusControl
 					values={ draft }
@@ -288,12 +311,31 @@ export function NativeDuotoneField( {
 	const [ draft, setDraft ] = useState(
 		Array.isArray( value ) ? value : undefined
 	);
+	const [ showDefaults, setShowDefaults ] = useState( false );
+	const hasDefaults = [ ...tokens, ...colours ].some( ( token ) =>
+		defaultTokenGroup( token.pigmentGroup )
+	);
+	const visible = ( items ) =>
+		items.filter(
+			( item ) => showDefaults || ! defaultTokenGroup( item.pigmentGroup )
+		);
 	return (
 		<div className="pigment-value-field">
+			{ hasDefaults && (
+				<Button
+					variant="tertiary"
+					aria-expanded={ showDefaults }
+					onClick={ () => setShowDefaults( ! showDefaults ) }
+				>
+					{ showDefaults
+						? __( 'Hide inherited presets', 'pigment' )
+						: __( 'Show inherited presets', 'pigment' ) }
+				</Button>
+			) }
 			<DuotonePicker
 				aria-label={ label }
-				colorPalette={ colours }
-				duotonePalette={ tokens }
+				colorPalette={ visible( colours ) }
+				duotonePalette={ visible( tokens ) }
 				value={ draft }
 				onChange={ setDraft }
 				unsetable={ false }

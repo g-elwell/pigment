@@ -24,6 +24,7 @@ import {
 	ImageValueField,
 	StructuredSettingsField,
 	PRESET_FIELDS,
+	TokenGroup,
 	fieldDefinition,
 } from './ui';
 import {
@@ -32,7 +33,8 @@ import {
 	fieldValue,
 	updatePreset,
 	removePreset,
-	tokenRows,
+	designTokenRows,
+	groupTokens,
 	writeTokenList,
 } from './document';
 
@@ -566,12 +568,12 @@ function TokenPreview( { type, item } ) {
 	);
 }
 
-function Tokens( { type, document, base, onChange, panel } ) {
+function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
 	const custom = Array.isArray( current?.custom ) ? current.custom : [];
 	const list = Array.isArray( current ) ? current : custom;
-	const rows = tokenRows( readPath( base, path ), current );
+	const rows = designTokenRows( base, document, type.path, presetFlags );
 	const [ slug, setSlug ] = useState( '' );
 	const [ selected, setSelected ] = useState( '' );
 	const [ anchor, setAnchor ] = useState( null );
@@ -606,39 +608,61 @@ function Tokens( { type, document, base, onChange, panel } ) {
 				</span>
 				<span>{ __( 'Select to edit', 'pigment' ) }</span>
 			</div>
-			<div className="pigment-palette-grid pigment-token-grid">
-				{ rows.map( ( entry ) => (
-					<Button
-						key={ entry.item.slug }
-						className={
-							'pigment-palette-tile ' +
-							( selected === entry.item.slug
-								? 'is-selected'
-								: '' )
-						}
-						onClick={ ( event ) => {
-							if ( selected === entry.item.slug ) {
-								close();
-							} else {
-								setAnchor( event.currentTarget );
-								setSelected( entry.item.slug );
-							}
-						} }
-						aria-pressed={ selected === entry.item.slug }
-					>
-						<TokenPreview type={ type } item={ entry.item } />
-						<span>{ entry.item.name || entry.item.slug }</span>
-						<small
-							title={ displayToken( entry.item[ type.field ] ) }
-						>
-							{ displayToken( entry.item[ type.field ] ) }
-						</small>
-						<small className="pigment-token-origin">
-							{ originLabel( entry.origin ) }
-						</small>
-					</Button>
-				) ) }
-			</div>
+			{ groupTokens( rows ).map( ( group ) => (
+				<TokenGroup
+					key={ group.group }
+					group={ group.group }
+					count={ group.items.length }
+					reveal={ group.items.some(
+						( entry ) => entry.item.slug === selected
+					) }
+				>
+					<div className="pigment-palette-grid pigment-token-grid">
+						{ group.items.map( ( entry ) => (
+							<Button
+								key={ entry.item.slug }
+								className={
+									'pigment-palette-tile ' +
+									( selected === entry.item.slug
+										? 'is-selected'
+										: '' )
+								}
+								onClick={ ( event ) => {
+									if ( selected === entry.item.slug ) {
+										close();
+									} else {
+										setAnchor( event.currentTarget );
+										setSelected( entry.item.slug );
+									}
+								} }
+								aria-pressed={ selected === entry.item.slug }
+							>
+								<TokenPreview
+									type={ type }
+									item={ entry.item }
+								/>
+								<span>
+									{ entry.item.name || entry.item.slug }
+								</span>
+								<small
+									title={ displayToken(
+										entry.item[ type.field ]
+									) }
+								>
+									{ displayToken( entry.item[ type.field ] ) }
+								</small>
+								<small className="pigment-token-origin">
+									{ entry.origin === 'custom' &&
+										entry.group !== 'custom' &&
+										__( 'Override', 'pigment' ) }
+									{ ! entry.available &&
+										__( 'Disabled by design', 'pigment' ) }
+								</small>
+							</Button>
+						) ) }
+					</div>
+				</TokenGroup>
+			) ) }
 			{ item && (
 				<TokenEditor
 					{ ...( narrow
@@ -733,6 +757,14 @@ function Tokens( { type, document, base, onChange, panel } ) {
 									change( { [ type.field ]: value } )
 								}
 							/>
+						) }
+						{ ! row.available && (
+							<Notice status="info" isDismissible={ false }>
+								{ __(
+									'This WordPress preset is disabled for selection by the current design. Existing references are preserved.',
+									'pigment'
+								) }
+							</Notice>
 						) }
 						<div className="pigment-token-layers">
 							<strong>
@@ -860,26 +892,21 @@ export default function Inspector( {
 			.includes( query );
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
-			const root = [ 'settings', ...metadata.path ];
-			const scoped = [ 'settings', ...target, ...metadata.path ];
-			const global = tokenRows(
-				readPath( base, root ) || readPath( effective, root ),
-				readPath( document, root )
-			);
-			const local = target.length
-				? tokenRows(
-						readPath( base, scoped ) ||
-							readPath( effective, scoped ),
-						readPath( document, scoped )
-					)
-				: [];
-			const items = new Map(
-				[ ...global, ...local ].map( ( row ) => [
-					row.item.slug,
-					row.item,
-				] )
-			);
-			return [ type, [ ...items.values() ] ];
+			return [
+				type,
+				designTokenRows(
+					base,
+					document,
+					metadata.path,
+					schema?.presetFlags,
+					target
+				)
+					.filter( ( row ) => row.available )
+					.map( ( row ) => ( {
+						...row.item,
+						pigmentGroup: row.group,
+					} ) ),
+			];
 		} )
 	);
 	if ( mode === 'tokens' ) {
@@ -908,6 +935,7 @@ export default function Inspector( {
 							panel={ panel( type.path.join( '/' ) ) }
 							document={ document }
 							base={ base }
+							presetFlags={ schema?.presetFlags }
 							effective={ effective }
 							onChange={ onChange }
 						/>

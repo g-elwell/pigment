@@ -21,7 +21,7 @@ for ( const item of manifest ) {
 		}
 	} );
 }
-test( 'navigation and real token inspector', { tag: '@merge' }, async ( { page } ) => {
+test( '[TOKENS-003] navigation and real token inspector prioritises theme presets', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
 	await page.getByRole( 'button', { name: 'Global', exact: true } ).click();
@@ -29,6 +29,12 @@ test( 'navigation and real token inspector', { tag: '@merge' }, async ( { page }
 	await page.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
 	await page.locator( '.pigment-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	const defaults = page.locator( '.pigment-inspector [data-token-group="default"]' );
+	await expect( defaults ).not.toHaveAttribute( 'open' );
+	await expect( page.locator( '.pigment-inspector [data-token-group="theme"]' ) ).toHaveAttribute( 'open', '' );
+	await defaults.locator( 'summary' ).click();
+	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
+	await defaults.locator( 'summary' ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );

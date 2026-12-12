@@ -7,7 +7,8 @@ import {
 	getBlockPreview,
 	getElementPreview,
 } from './block-previews';
-import { readPath, tokenRows } from './document';
+import { designTokenRows, groupTokens } from './document';
+import { TokenGroup } from './ui';
 import { interactionTarget, targetName } from './style-targets';
 import { previewStateForTarget } from './frames';
 
@@ -52,7 +53,7 @@ export function specimenBlocks( target ) {
 	return element ? getElementPreview( element ) || [] : getDefaultPreview();
 }
 
-function tokenSpecimens( base, document ) {
+function tokenSpecimens( base, document, schema ) {
 	const groups = [
 		[
 			__( 'Colours', 'pigment' ),
@@ -79,18 +80,20 @@ function tokenSpecimens( base, document ) {
 			} ),
 		],
 	];
-	return groups
-		.map( ( [ title, path, attributes ] ) => ( {
+	return groups.flatMap( ( [ title, path, attributes ] ) =>
+		groupTokens(
+			designTokenRows( base, document, path, schema?.presetFlags ).filter(
+				( row ) => row.available
+			)
+		).map( ( group ) => ( {
 			title,
-			items: tokenRows(
-				readPath( base, [ 'settings', ...path ] ),
-				readPath( document, [ 'settings', ...path ] )
-			).map( ( { item } ) => ( {
+			origin: group.group,
+			items: group.items.map( ( { item } ) => ( {
 				label: item.name || item.slug,
 				blocks: [ createBlock( 'core/paragraph', attributes( item ) ) ],
 			} ) ),
 		} ) )
-		.filter( ( group ) => group.items.length );
+	);
 }
 
 export function specimenGroups(
@@ -102,7 +105,7 @@ export function specimenGroups(
 	document
 ) {
 	if ( selection.type === 'tokens' ) {
-		return tokenSpecimens( base, document );
+		return tokenSpecimens( base, document, schema );
 	}
 	if (
 		! [
@@ -188,12 +191,8 @@ export function SpecimenLayout( {
 	}
 	return (
 		<div className="pigment-isolate">
-			{ groups.map( ( group ) => (
-				<section
-					key={ group.title }
-					className="pigment-specimen-section"
-				>
-					<h2>{ group.title }</h2>
+			{ groups.map( ( group ) => {
+				const grid = (
 					<div className="pigment-specimen-grid">
 						{ group.items.map( ( item, index ) => (
 							<article
@@ -237,8 +236,26 @@ export function SpecimenLayout( {
 							</article>
 						) ) }
 					</div>
-				</section>
-			) ) }
+				);
+				return (
+					<section
+						key={ group.title + ( group.origin || '' ) }
+						className="pigment-specimen-section"
+					>
+						<h2>{ group.title }</h2>
+						{ group.origin ? (
+							<TokenGroup
+								group={ group.origin }
+								count={ group.items.length }
+							>
+								{ grid }
+							</TokenGroup>
+						) : (
+							grid
+						) }
+					</section>
+				);
+			} ) }
 		</div>
 	);
 }

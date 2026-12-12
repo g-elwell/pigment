@@ -283,6 +283,12 @@ function theme_context(): array {
 			$selectors[ $name ] = $selector;
 		}
 	}
+	$preset_flags = array();
+	foreach ( WP_Theme_JSON::PRESETS_METADATA as $preset ) {
+		if ( is_array( $preset['prevent_override'] ?? null ) ) {
+			$preset_flags[ implode( '/', $preset['path'] ) ] = $preset['prevent_override'];
+		}
+	}
 	return array(
 		'theme'           => get_stylesheet(),
 		'themeName'       => wp_get_theme()->get( 'Name' ),
@@ -297,6 +303,7 @@ function theme_context(): array {
 			'settings'         => WP_Theme_JSON::VALID_SETTINGS,
 			'elements'         => array_keys( WP_Theme_JSON::ELEMENTS ),
 			'elementStates'    => WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS,
+			'presetFlags'      => $preset_flags,
 			'previewSelectors' => array(
 				'elements' => WP_Theme_JSON::ELEMENTS,
 				'blocks'   => $selectors,

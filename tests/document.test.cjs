@@ -120,3 +120,22 @@ test( 'local agent changes use the existing document operations and reject ambig
 		{ operation: 'reset', path: [ 'styles', 'missing', 'leaf' ] },
 	] ), original );
 } );
+
+test( '[TOKENS-003] theme presets retain source identity and disabled defaults are not selectable', async () => {
+	const { designTokenRows, groupTokens } = await modulePromise;
+	const base = { settings: { color: { defaultPalette: false, palette: {
+		default: [ { slug: 'core', color: '#000' }, { slug: 'shared', color: '#aaa' } ],
+		blocks: [ { slug: 'block', color: '#bbb' } ],
+		theme: [ { slug: 'shared', color: '#ccc' }, { slug: 'brand', color: '#ddd' } ],
+	} } } };
+	const document = { settings: { color: { palette: [ { slug: 'brand', color: '#eee' }, { slug: 'new', color: '#fff' } ] } } };
+	const flags = { 'color/palette': [ 'color', 'defaultPalette' ] };
+	const rows = designTokenRows( base, document, [ 'color', 'palette' ], flags );
+	assert.deepEqual( groupTokens( rows ).map( ( group ) => group.group ), [ 'theme', 'custom', 'default', 'blocks' ] );
+	assert.equal( rows.find( ( row ) => row.item.slug === 'brand' ).group, 'theme' );
+	assert.equal( rows.find( ( row ) => row.item.slug === 'brand' ).origin, 'custom' );
+	assert.equal( rows.find( ( row ) => row.item.slug === 'core' ).available, false );
+	assert.equal( rows.find( ( row ) => row.item.slug === 'shared' ).available, true );
+	assert.equal( designTokenRows( base, { settings: { color: { defaultPalette: true } } }, [ 'color', 'palette' ], flags ).find( ( row ) => row.item.slug === 'core' ).available, true );
+	assert.equal( designTokenRows( base, { settings: { blocks: { 'core/button': { color: { defaultPalette: true } } } } }, [ 'color', 'palette' ], flags, [ 'blocks', 'core/button', ':hover' ] ).find( ( row ) => row.item.slug === 'core' ).available, true );
+} );

@@ -63,11 +63,16 @@
         "src/inspector.js",
         "src/document.js",
         "src/store.js",
-        "inc/class-rest-design-controller.php"
+        "inc/class-rest-design-controller.php",
+        "src/isolate.js",
+        "src/ui/index.jsx",
+        "inc/designs.php"
       ],
       "tests": [
         "tests/document.test.cjs",
-        "tests/ui-foundations.test.cjs"
+        "tests/ui-foundations.test.cjs",
+        "design/review.spec.mjs",
+        "playground/homepage.spec.mjs"
       ],
       "abilities": [],
       "contract": "Preserve preset slugs and unknown fields; do not copy inherited values into user overrides.",
@@ -81,6 +86,11 @@
         {
           "id": "TOKENS-002",
           "description": "Editing a property preserves inherited siblings without copying them into the user layer.",
+          "evidence": "linked"
+        },
+        {
+          "id": "TOKENS-003",
+          "description": "Theme and custom presets are prioritised; inherited defaults are disclosed separately, overrides retain source identity, and disabled native defaults are excluded from selectable presets.",
           "evidence": "linked"
         }
       ]

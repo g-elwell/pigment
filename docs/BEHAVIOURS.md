@@ -2,7 +2,7 @@
 
 Generated from [the feature map](features.json) and tagged test declarations. Edit the source, not this file.
 
-15 of 23 contracts have direct automated evidence; 8 have explicitly recorded gaps.
+16 of 24 contracts have direct automated evidence; 8 have explicitly recorded gaps.
 
 Linked means a test declaration exists, not that CI passed or that runtime coverage is exhaustive. Unit tests, PHP smoke tests, Storybook fixtures and native WordPress integration provide different levels of evidence.
 
@@ -21,6 +21,13 @@ Changing a preset preserves its slug rather than using an array index.
 Editing a property preserves inherited siblings without copying them into the user layer.
 
 - [tests/document.test.cjs](../tests/document.test.cjs) — structured field display retains inherited siblings without writing them (unit or PHP smoke)
+
+### TOKENS-003
+
+Theme and custom presets are prioritised; inherited defaults are disclosed separately, overrides retain source identity, and disabled native defaults are excluded from selectable presets.
+
+- [tests/document.test.cjs](../tests/document.test.cjs) — theme presets retain source identity and disabled defaults are not selectable (unit or PHP smoke)
+- [design/review.spec.mjs](../design/review.spec.mjs) — navigation and real token inspector prioritises theme presets (Storybook fixture)
 
 ## Global and block styles
 

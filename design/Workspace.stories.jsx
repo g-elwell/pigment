@@ -9,7 +9,7 @@ import { DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeadi
 
 export default { title: 'Workspace/Reference layouts', id: 'patterns-workspace' };
 
-const base = { version: 3, settings: { color: { palette: { theme: [ { slug: 'ink', name: 'Ink', color: '#20252c' }, { slug: 'paper', name: 'Paper', color: '#faf8f1' }, { slug: 'moss', name: 'Moss', color: '#44644a' }, { slug: 'clay', name: 'Clay', color: '#bd7757' }, { slug: 'sky', name: 'Sky', color: '#b3ceda' }, { slug: 'sand', name: 'Sand', color: '#dec9a3' } ] } }, typography: { fontSizes: { theme: [ { slug: 'small', name: 'Small', size: '14px' }, { slug: 'large', name: 'Large', size: '32px' } ] } } }, styles: { typography: { fontSize: '16px', lineHeight: '1.6' }, color: { text: '#20252c', background: '#fff' } } };
+const base = { version: 3, settings: { color: { palette: { default: [ { slug: 'core-black', name: 'Core black', color: '#000000' } ], blocks: [ { slug: 'block-blue', name: 'Block blue', color: '#2255cc' } ], theme: [ { slug: 'ink', name: 'Ink', color: '#20252c' }, { slug: 'paper', name: 'Paper', color: '#faf8f1' }, { slug: 'moss', name: 'Moss', color: '#44644a' }, { slug: 'clay', name: 'Clay', color: '#bd7757' }, { slug: 'sky', name: 'Sky', color: '#b3ceda' }, { slug: 'sand', name: 'Sand', color: '#dec9a3' } ] } }, typography: { fontSizes: { theme: [ { slug: 'small', name: 'Small', size: '14px' }, { slug: 'large', name: 'Large', size: '32px' } ] } } }, styles: { typography: { fontSize: '16px', lineHeight: '1.6' }, color: { text: '#20252c', background: '#fff' } } };
 const initial = { version: 3, settings: {}, styles: {} };
 
 function TokenInspector( { mode = 'tokens', selectionTitle, target = [], onModeChange, panelExpansion, setPanelExpansion } ) {
