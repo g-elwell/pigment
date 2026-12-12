@@ -54,7 +54,7 @@ async function harness() {
 	return { initialCanvas, requests, read, write, select, dispatch, load };
 }
 
-test( 'queued browser writes use the latest acknowledged revision', async () => {
+test( '[CANVAS-001] queued browser writes use the latest acknowledged revision', async () => {
 	const h = await harness();
 	await h.load( 1 );
 	await Promise.all( [
@@ -66,7 +66,7 @@ test( 'queued browser writes use the latest acknowledged revision', async () => 
 	assert.equal( h.select.getStatus( 1 ), 'saved' );
 } );
 
-test( 'an agent change blocks queued and subsequent stale browser writes until reload', async () => {
+test( '[CANVAS-001] an agent change blocks queued and subsequent stale browser writes until reload', async () => {
 	const h = await harness();
 	await h.load( 1 );
 	h.write( 1, { ...h.initialCanvas(), zoom: 80 } );
