@@ -79,24 +79,25 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await toolbar.getByRole( 'button', { name: 'Fit', exact: true } ).press( 'Enter' );
 		await capture( 'canvas' );
 		const catalogue = admin.locator( '.pigment-style-targets' );
-		// Use core/button, not the generic button element. Registered block
-		// variations also provide a visible, meaningful distinction.
-		await catalogue.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
-		await catalogue.getByRole( 'searchbox', { name: 'Search style targets' } ).fill( 'core/button' );
-		const button = catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } );
-		await button.click();
-		await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
+		// Show native element states: Twenty Twenty-Five defines button
+		// hover/focus primarily at the element level.
+		await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
+		await catalogue.locator( '#pigment-targets-elements' ).getByRole( 'button', { name: 'button', exact: true } ).click();
 		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
 		const isolate = admin.locator( '.pigment-isolate' );
 		await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
-		await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
 		const hover = isolate.getByRole( 'button', { name: 'hover', exact: true } );
 		await expect( hover ).toBeVisible();
 		await hover.click();
 		await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
-		for ( const specimen of await isolate.locator( '.pigment-specimen' ).all() ) {
-			await expect( specimen.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toBeVisible();
-		}
+		const normalButton = isolate.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'Default', exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		const hoverButton = isolate.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		await expect( hoverButton ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+		const appearance = ( locator ) => locator.evaluate( ( node ) => {
+			const css = node.ownerDocument.defaultView.getComputedStyle( node );
+			return [ css.backgroundColor, css.color, css.opacity, css.outlineColor, css.outlineStyle, css.outlineWidth ];
+		} );
+		await expect.poll( () => appearance( hoverButton ) ).not.toEqual( await appearance( normalButton ) );
 		await capture( 'block-styles' );
 		await admin.locator( '.pigment-design-switcher-toggle' ).click();
 		await expect( admin.locator( '.pigment-design-switcher-toggle' ) ).toHaveAttribute( 'aria-expanded', 'true' );

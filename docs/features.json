@@ -30,7 +30,7 @@
       ],
       "image": {
         "file": "block-styles.png",
-        "alt": "Button block styles, interaction states and variations"
+        "alt": "Button element styles and interaction states"
       }
     },
     {
@@ -129,7 +129,8 @@
         "src/isolate.js",
         "src/style-targets.js",
         "src/style-target-navigation.js",
-        "src/selection-store.js"
+        "src/selection-store.js",
+        "src/preview-state.js"
       ],
       "tests": [
         "tests/selection.test.cjs",
@@ -137,7 +138,7 @@
         "design/review.spec.mjs"
       ],
       "abilities": [],
-      "contract": "Isolate is transient; specimens never modify saved compositions or canvas arrangement.",
+      "contract": "Isolate and inspector state selection are transient; only explicit pin/add actions persist preview metadata. Native CSS remains authoritative.",
       "summary": "Inspect individual style targets and interaction states.",
       "behaviours": [
         {
@@ -154,32 +155,44 @@
           "id": "NAV-003",
           "description": "The Blocks catalogue and real registered icons operate in a native WordPress installation.",
           "evidence": "gap"
+        },
+        {
+          "id": "NAV-004",
+          "description": "Simulated states preserve native CSS specificity and cascade, affect only matching targets, update with styles and restore on clear.",
+          "evidence": "linked"
+        },
+        {
+          "id": "NAV-005",
+          "description": "Native theme interaction styles remain visible in element and block specimens, including inherited styles.",
+          "evidence": "linked"
         }
       ]
     },
     {
       "id": "canvas.frames",
       "name": "Visual canvas",
-      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views.",
+      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views. Pin independent interaction states for visual comparison.",
       "status": "preview",
       "source": [
         "src/canvas.js",
         "src/canvas-view.js",
         "src/frames.js",
         "src/canvas-store.js",
-        "inc/canvas.php"
+        "inc/canvas.php",
+        "src/preview-state.js"
       ],
       "tests": [
         "tests/frames.test.cjs",
         "tests/canvas-persistence.test.cjs",
-        "playground/homepage.spec.mjs"
+        "playground/homepage.spec.mjs",
+        "tests/php-smoke.php"
       ],
       "abilities": [
         "pigment/get-canvas",
         "pigment/update-canvas"
       ],
       "contract": "Canvas persistence is personal and theme/design-scoped; it never becomes part of published Global Styles.",
-      "summary": "Compare responsive layouts on a free-position canvas.",
+      "summary": "Compare responsive layouts and interaction states on a free-position canvas.",
       "behaviours": [
         {
           "id": "CANVAS-001",
@@ -195,6 +208,11 @@
           "id": "CANVAS-003",
           "description": "Saved frame arrangement survives reload and is isolated across users, designs and themes in native WordPress.",
           "evidence": "gap"
+        },
+        {
+          "id": "CANVAS-004",
+          "description": "Pinned preview state is private frame metadata, survives normalisation and duplication, and leaves markup and other frames unchanged.",
+          "evidence": "linked"
         }
       ]
     },

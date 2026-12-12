@@ -476,53 +476,70 @@ function register_canvas_abilities(): void {
 		'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
 	);
 	$fields   = array(
-		'name'       => array(
+		'name'         => array(
 			'type'      => 'string',
 			'maxLength' => 100,
 		),
-		'source'     => array(
+		'source'       => array(
 			'type' => 'string',
 			'enum' => array( 'style-book', 'block', 'composition', 'pattern', 'template', 'part', 'post', 'url' ),
 		),
-		'renderer'   => array(
+		'renderer'     => array(
 			'type' => 'string',
 			'enum' => array( 'editor', 'frontend' ),
 		),
-		'heightMode' => array(
+		'heightMode'   => array(
 			'type' => 'string',
 			'enum' => array( 'auto', 'fixed' ),
 		),
-		'width'      => array(
+		'width'        => array(
 			'type'    => 'integer',
 			'minimum' => 240,
 			'maximum' => 1920,
 		),
-		'height'     => array(
+		'height'       => array(
 			'type'    => 'integer',
 			'minimum' => 120,
 			'maximum' => 2400,
 		),
-		'x'          => array(
+		'x'            => array(
 			'type'    => 'integer',
 			'minimum' => 0,
 			'maximum' => 30000,
 		),
-		'y'          => array(
+		'y'            => array(
 			'type'    => 'integer',
 			'minimum' => 0,
 			'maximum' => 30000,
 		),
-		'block'      => $string,
-		'record'     => array(
+		'block'        => $string,
+		'record'       => array(
 			'type'        => 'string',
 			'description' => 'Native source record or registered pattern identifier, as used in the editor.',
 		),
-		'post'       => array(
+		'post'         => array(
 			'type'        => 'string',
 			'description' => 'Native post ID, or template query context.',
 		),
-		'url'        => $string,
-		'markup'     => array(
+		'url'          => $string,
+		'previewState' => array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'state'  => array(
+					'type' => 'string',
+					'enum' => array( '', ':hover', ':focus', ':focus-visible', ':focus-within', ':active', ':visited', ':link', ':any-link' ),
+				),
+				'target' => array(
+					'type'     => 'array',
+					'items'    => $string,
+					'maxItems' => 6,
+				),
+			),
+			'required'             => array( 'state', 'target' ),
+			'additionalProperties' => false,
+			'description'          => 'Preview-only interaction state and native style target path without the pseudo-selector. Empty state is default. Does not modify global styles or block markup.',
+		),
+		'markup'       => array(
 			'type'        => 'string',
 			'maxLength'   => 262144,
 			'description' => 'Native serialized WordPress block markup for a private composition.',
@@ -579,7 +596,7 @@ function register_canvas_abilities(): void {
 			$common,
 			array(
 				'label'            => __( 'Read design canvas', 'pigment' ),
-				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes and revision. Does not read unsaved browser state.', 'pigment' ),
+				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes, pinned interaction states and revision. Does not read unsaved browser state.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array( 'draftId' => $id ),

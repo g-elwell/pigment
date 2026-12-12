@@ -9,6 +9,7 @@ import {
 } from './block-previews';
 import { readPath, tokenRows } from './document';
 import { interactionTarget, targetName } from './style-targets';
+import { previewStateForTarget } from './frames';
 
 const headingLevels = [ 1, 2, 3, 4, 5, 6 ];
 
@@ -49,47 +50,6 @@ export function specimenBlocks( target ) {
 		];
 	}
 	return element ? getElementPreview( element ) || [] : getDefaultPreview();
-}
-
-// Only the isolated preview receives a synthetic state. Preserve native declarations,
-// selector specificity and conditional groups; never change the authored document.
-export function simulatedStateCSS( css, state ) {
-	if ( ! state || ! css ) {
-		return css;
-	}
-	const sheet = new window.CSSStyleSheet();
-	sheet.replaceSync( css );
-	const rewrite = ( rules ) =>
-		Array.from( rules )
-			.map( ( rule ) => {
-				if ( rule.selectorText ) {
-					const selector = rule.selectorText.replace(
-						/:(hover|focus-visible|focus-within|focus|active|visited|link)(?![\w-])/g,
-						( match ) => {
-							if ( match === ':link' && state !== ':visited' ) {
-								return match;
-							}
-							return match === state
-								? ':not([data-pigment-never])'
-								: ':is([data-pigment-never])';
-						}
-					);
-					return selector + ' {' + rule.style.cssText + '}';
-				}
-				if ( rule.cssRules ) {
-					return (
-						rule.cssText.slice(
-							0,
-							rule.cssText.indexOf( '{' ) + 1
-						) +
-						rewrite( rule.cssRules ) +
-						'}'
-					);
-				}
-				return rule.cssText;
-			} )
-			.join( '\n' );
-	return rewrite( sheet.cssRules );
 }
 
 function tokenSpecimens( base, document ) {
@@ -256,19 +216,22 @@ export function SpecimenLayout( {
 									) : (
 										<span>{ item.label }</span>
 									) }
-									{ onAdd &&
-										item.blocks?.length > 0 &&
-										! item.state && (
-											<Button
-												variant="tertiary"
-												onClick={ () => onAdd( item ) }
-											>
-												{ __(
-													'Add to canvas',
-													'pigment'
-												) }
-											</Button>
-										) }
+									{ onAdd && item.blocks?.length > 0 && (
+										<Button
+											variant="tertiary"
+											onClick={ () =>
+												onAdd( {
+													...item,
+													previewState:
+														previewStateForTarget(
+															item.target || []
+														),
+												} )
+											}
+										>
+											{ __( 'Add to canvas', 'pigment' ) }
+										</Button>
+									) }
 								</div>
 								{ renderPreview( item ) }
 							</article>

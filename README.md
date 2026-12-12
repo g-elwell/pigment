@@ -36,7 +36,7 @@
 <!-- BEGIN GENERATED FEATURES -->
 ### Canvas and compositions
 
-- **Visual canvas** — Compare responsive layouts on a free-position canvas.
+- **Visual canvas** — Compare responsive layouts and interaction states on a free-position canvas.
 - **Native content and compositions** — Preview real pages, patterns and templates; build private compositions.
 
 ![Responsive desktop, tablet and mobile canvas with frame inspector](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/canvas.png)
@@ -52,7 +52,7 @@
 - **Global and block styles** — Edit global and block styles with reset, undo and redo.
 - **Style isolation** — Inspect individual style targets and interaction states.
 
-![Button block styles, interaction states and variations](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/block-styles.png)
+![Button element styles and interaction states](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/block-styles.png)
 
 ### Design lifecycle and preview
 

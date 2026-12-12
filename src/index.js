@@ -21,7 +21,7 @@ import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
-import { MAX_FRAMES } from './frames';
+import { MAX_FRAMES, previewStateForTarget } from './frames';
 import { inspectorContext, selectionKey } from './selection';
 import { targetName } from './style-targets';
 import StyleTargetNavigation from './style-target-navigation';
@@ -317,6 +317,7 @@ function ContextInspector( {
 	setPanelExpansion,
 	styleTarget,
 	setStyleTarget,
+	pinPreviewState,
 } ) {
 	const [ blockTab, setBlockTab ] = useState( 'styles' );
 	const context = inspectorContext( selection, blockTab );
@@ -345,6 +346,8 @@ function ContextInspector( {
 				<FrameInspector
 					editor={ editor }
 					frameId={ selection.frameId }
+					blockTypes={ blocks }
+					schema={ bootstrap.schema }
 					onRequest={ requestFrame }
 					onClear={ clearSelection }
 					onSelect={ selectFrame }
@@ -418,6 +421,22 @@ function ContextInspector( {
 							base={ bootstrap.base }
 							schema={ bootstrap.schema }
 						/>
+						{ previewStateForTarget( target ).state &&
+							pinPreviewState && (
+								<Button
+									variant="secondary"
+									onClick={ () =>
+										pinPreviewState(
+											previewStateForTarget( target )
+										)
+									}
+								>
+									{ __(
+										'Pin state to active frame',
+										'pigment'
+									) }
+								</Button>
+							) }
 					</details>
 				) }
 				<Inspector
@@ -537,7 +556,8 @@ function App() {
 		};
 	}, [] );
 	const actions = useDispatch( store );
-	const { copy: copyCanvas } = useDispatch( canvasStore );
+	const { copy: copyCanvas, change: changeCanvas } =
+		useDispatch( canvasStore );
 	const draftId = data.editor?.id ?? 0;
 	const selection = useSelect(
 		( selectData ) => selectData( selectionStore ).getSelection( draftId ),
@@ -921,6 +941,18 @@ function App() {
 						selection={ selection }
 						styleTarget={ styleTarget }
 						setStyleTarget={ setStyleTarget }
+						pinPreviewState={
+							currentCanvas?.active
+								? ( previewState ) =>
+										changeCanvas( editor.id, {
+											type: 'update',
+											id:
+												selection.frameId ||
+												currentCanvas.active,
+											patch: { previewState },
+										} )
+								: undefined
+						}
 						chooseSelection={ chooseSelection }
 						panelExpansion={ panelExpansion }
 						setPanelExpansion={ setPanelExpansion }

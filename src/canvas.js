@@ -11,6 +11,7 @@ import {
 	Spinner,
 	Notice,
 	SlotFillProvider,
+	SelectControl,
 } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
@@ -28,12 +29,22 @@ import {
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { canvasStore } from './canvas-store';
-import { makeFrame, nextPosition, MAX_FRAMES, frameHeight } from './frames';
+import {
+	makeFrame,
+	nextPosition,
+	MAX_FRAMES,
+	frameHeight,
+	previewStateForTarget,
+	normalizePreviewState,
+	previewStates,
+} from './frames';
 import { stableJSON } from './document';
 import { fitViewport } from './canvas-view';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
-import Isolate, { simulatedStateCSS } from './isolate';
+import Isolate from './isolate';
+import { connectPreviewState } from './preview-state';
+import { targetName } from './style-targets';
 
 const createFrameId = () =>
 	globalThis.crypto?.randomUUID?.() ||
@@ -413,6 +424,19 @@ function usePreviewSelection( ref, callback, enabled ) {
 		};
 	}, [ ref, enabled ] );
 }
+function usePreviewState( ref, preview, selectors, enabled = true ) {
+	const key = JSON.stringify( preview || {} );
+	useEffect( () => {
+		if ( enabled ) {
+			return connectPreviewState(
+				ref.current,
+				JSON.parse( key ),
+				selectors
+			);
+		}
+	}, [ ref, key, selectors, enabled ] );
+}
+
 // BlockPreview already calculates intrinsic content height; measure its normal-flow
 // wrapper in unscaled CSS pixels, rather than trying to infer block layout.
 function MeasuredBlockPreview( { blocks, context, width, onMeasure } ) {
@@ -451,6 +475,8 @@ function PreviewFrame( {
 	home,
 	document,
 	reload,
+	previewState,
+	selectors,
 	onSelect,
 	onInspect,
 	onConfigure,
@@ -481,6 +507,7 @@ function PreviewFrame( {
 		observer.observe( root.current );
 		return () => observer.disconnect();
 	}, [ focus ] );
+	usePreviewState( body, previewState, selectors, visible );
 	usePreviewSelection(
 		body,
 		( block, element, clientId ) => {
@@ -838,6 +865,8 @@ export function FrameNavigator( {
 export function FrameInspector( {
 	editor,
 	frameId: selectedId,
+	blockTypes,
+	schema,
 	onRequest,
 	onClear,
 	onSelect,
@@ -855,6 +884,22 @@ export function FrameInspector( {
 			</p>
 		);
 	}
+	const target = frame.previewState?.target || [];
+	const block = target.includes( 'blocks' )
+		? target[ target.indexOf( 'blocks' ) + 1 ]
+		: '';
+	const element = target.includes( 'elements' )
+		? target[ target.indexOf( 'elements' ) + 1 ]
+		: '';
+	const nativeStates = element
+		? schema?.elementStates?.[ element ] || []
+		: schema?.blockStates?.[ block ] || [];
+	const stateOptions = previewStates.filter(
+		( state ) =>
+			! state ||
+			nativeStates.includes( state ) ||
+			state === frame.previewState?.state
+	);
 	return (
 		<div className="pigment-frame-inspector">
 			<strong>{ frame.name }</strong>
@@ -869,6 +914,47 @@ export function FrameInspector( {
 					? __( 'Fit content', 'pigment' )
 					: frame.height + ' px' }
 			</p>
+			{ frame.previewState?.target.length > 0 && (
+				<>
+					<p className="pigment-muted">
+						{ targetName( frame.previewState.target, blockTypes ) }
+					</p>
+					<SelectControl
+						label={ __( 'Preview state', 'pigment' ) }
+						value={ frame.previewState.state }
+						options={ stateOptions.map( ( state ) => ( {
+							value: state,
+							label: state || __( 'Default', 'pigment' ),
+						} ) ) }
+						onChange={ ( state ) =>
+							change( editor.id, {
+								type: 'update',
+								id: frame.id,
+								patch: {
+									previewState: {
+										...frame.previewState,
+										state,
+									},
+								},
+							} )
+						}
+					/>
+					<Button
+						variant="tertiary"
+						onClick={ () =>
+							change( editor.id, {
+								type: 'update',
+								id: frame.id,
+								patch: {
+									previewState: normalizePreviewState(),
+								},
+							} )
+						}
+					>
+						{ __( 'Clear preview state', 'pigment' ) }
+					</Button>
+				</>
+			) }
 			<Button
 				variant="secondary"
 				onClick={ () =>
@@ -932,24 +1018,14 @@ export function FrameInspector( {
 		</div>
 	);
 }
-function IsolatedBlockPreview( { item, settings, width } ) {
-	const simulated = useMemo( () => {
-		if ( ! item.state ) {
-			return settings;
-		}
-		try {
-			return {
-				...settings,
-				styles: settings.styles.map( ( style ) => ( {
-					...style,
-					css: simulatedStateCSS( style.css, item.state ),
-				} ) ),
-			};
-		} catch {
-			return null;
-		}
-	}, [ settings, item.state ] );
-	if ( ! simulated || ! item.blocks?.length ) {
+function IsolatedBlockPreview( { item, selectors, width } ) {
+	const root = useRef();
+	usePreviewState(
+		root,
+		previewStateForTarget( item.target || [] ),
+		selectors
+	);
+	if ( ! item.blocks?.length ) {
 		return (
 			<p className="pigment-isolate-empty">
 				{ __(
@@ -960,14 +1036,9 @@ function IsolatedBlockPreview( { item, settings, width } ) {
 		);
 	}
 	return (
-		<BlockEditorProvider
-			value={ emptyArray }
-			settings={ simulated }
-			onInput={ noop }
-			onChange={ noop }
-		>
+		<div ref={ root }>
 			<BlockPreview blocks={ item.blocks } viewportWidth={ width } />
-		</BlockEditorProvider>
+		</div>
 	);
 }
 
@@ -1157,6 +1228,8 @@ export default function Canvas( {
 	}
 	const dispatch = ( action ) => change( editor.id, action );
 	const focus = ! isolate && canvas.mode === 'focus';
+	const transientState = previewStateForTarget( styleTarget );
+	const selectors = bootstrap.schema?.previewSelectors;
 	const scale = focus
 		? Math.min(
 				1,
@@ -1386,6 +1459,8 @@ export default function Canvas( {
 																canvas.active
 															),
 															name: item.label,
+															previewState:
+																item.previewState,
 															source: 'composition',
 															markup: serialize(
 																item.blocks
@@ -1398,7 +1473,7 @@ export default function Canvas( {
 								renderPreview={ ( item ) => (
 									<IsolatedBlockPreview
 										item={ item }
-										settings={ settings }
+										selectors={ selectors }
 										width={ Math.max(
 											240,
 											Math.min( 560, stageWidth - 64 )
@@ -1430,6 +1505,15 @@ export default function Canvas( {
 										home={ bootstrap.home }
 										document={ editor.document }
 										reload={ reloads[ frame.id ] || 0 }
+										selectors={ selectors }
+										previewState={
+											transientState.state &&
+											frame.id ===
+												( selection.frameId ||
+													canvas.active )
+												? transientState
+												: frame.previewState
+										}
 										onSelect={ () =>
 											selectFrame( frame.id )
 										}

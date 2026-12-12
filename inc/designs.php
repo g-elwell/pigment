@@ -275,7 +275,14 @@ function list_style_drafts(): array {
 
 /** Shared installed-runtime theme context for the editor and agents. */
 function theme_context(): array {
-	$base = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
+	$base      = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
+	$selectors = array();
+	foreach ( \WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $block ) {
+		$selector = $block->selectors['root'] ?? $block->supports['__experimentalSelector'] ?? null;
+		if ( is_string( $selector ) && '' !== $selector ) {
+			$selectors[ $name ] = $selector;
+		}
+	}
 	return array(
 		'theme'           => get_stylesheet(),
 		'themeName'       => wp_get_theme()->get( 'Name' ),
@@ -286,12 +293,16 @@ function theme_context(): array {
 		'base'            => $base->get_raw_data(),
 		'blocks'          => array_keys( \WP_Block_Type_Registry::get_instance()->get_all_registered() ),
 		'schema'          => array(
-			'styles'        => WP_Theme_JSON::VALID_STYLES,
-			'settings'      => WP_Theme_JSON::VALID_SETTINGS,
-			'elements'      => array_keys( WP_Theme_JSON::ELEMENTS ),
-			'elementStates' => WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS,
-			'blockStates'   => defined( 'WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS' ) ? WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS : array(),
-			'breakpoints'   => method_exists( WP_Theme_JSON::class, 'get_viewport_media_queries' ) ? array_keys( WP_Theme_JSON::get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ) ) : array(),
+			'styles'           => WP_Theme_JSON::VALID_STYLES,
+			'settings'         => WP_Theme_JSON::VALID_SETTINGS,
+			'elements'         => array_keys( WP_Theme_JSON::ELEMENTS ),
+			'elementStates'    => WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS,
+			'previewSelectors' => array(
+				'elements' => WP_Theme_JSON::ELEMENTS,
+				'blocks'   => $selectors,
+			),
+			'blockStates'      => defined( 'WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS' ) ? WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS : array(),
+			'breakpoints'      => method_exists( WP_Theme_JSON::class, 'get_viewport_media_queries' ) ? array_keys( WP_Theme_JSON::get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ) ) : array(),
 		),
 	);
 }

@@ -18,6 +18,80 @@ const number = ( value, fallback, min, max ) =>
 	Number.isFinite( Number( value ) )
 		? Math.round( Math.min( max, Math.max( min, Number( value ) ) ) )
 		: fallback;
+
+export const previewStates = [
+	'',
+	':hover',
+	':focus',
+	':focus-visible',
+	':focus-within',
+	':active',
+	':visited',
+	':link',
+	':any-link',
+];
+
+export function validPreviewTarget( target ) {
+	if (
+		! Array.isArray( target ) ||
+		! target.every(
+			( part ) => typeof part === 'string' && part.length <= 100
+		)
+	) {
+		return false;
+	}
+	let index = 0;
+	if ( target[ index ] === 'blocks' ) {
+		if (
+			! /^[a-z0-9_-]+\/[a-z0-9_-]+$/.test( target[ index + 1 ] || '' )
+		) {
+			return false;
+		}
+		index += 2;
+		if ( target[ index ] === 'variations' ) {
+			if ( ! /^[a-zA-Z0-9_-]+$/.test( target[ index + 1 ] || '' ) ) {
+				return false;
+			}
+			index += 2;
+		}
+	}
+	if ( target[ index ] === 'elements' ) {
+		if ( ! /^[a-zA-Z0-9-]+$/.test( target[ index + 1 ] || '' ) ) {
+			return false;
+		}
+		index += 2;
+	}
+	return index === target.length && index > 0;
+}
+
+export function normalizePreviewState( value ) {
+	const target = validPreviewTarget( value?.target )
+		? [ ...value.target ]
+		: [];
+	return {
+		state:
+			target.length && previewStates.includes( value?.state )
+				? value.state
+				: '',
+		target,
+	};
+}
+
+// Breakpoints remain authored style scopes, not preview DOM state.
+export function previewStateForTarget( path = [] ) {
+	const target = [];
+	for ( const key of [ 'blocks', 'variations', 'elements' ] ) {
+		const index = path.indexOf( key );
+		if ( index !== -1 ) {
+			target.push( key, path[ index + 1 ] );
+		}
+	}
+	return normalizePreviewState( {
+		target,
+		state: path.find( ( part ) => part.startsWith( ':' ) ) || '',
+	} );
+}
+
 export function makeFrame( id, patch = {} ) {
 	return normalizeFrame( {
 		id,
@@ -50,6 +124,7 @@ export function normalizeFrame( frame ) {
 		post: String( frame.post || '' ),
 		url: String( frame.url || '' ),
 		markup: String( frame.markup || '' ),
+		previewState: normalizePreviewState( frame.previewState ),
 	};
 }
 export function initialCanvas() {
