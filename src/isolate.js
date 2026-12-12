@@ -82,7 +82,9 @@ function tokenSpecimens( base, document, schema ) {
 	];
 	return groups.flatMap( ( [ title, path, attributes ] ) =>
 		groupTokens(
-			designTokenRows( base, document, path, schema?.presetFlags ).filter( ( row ) => row.available )
+			designTokenRows( base, document, path, schema?.presetFlags ).filter(
+				( row ) => row.available
+			)
 		).map( ( group ) => ( {
 			title,
 			origin: group.group,
@@ -236,11 +238,21 @@ export function SpecimenLayout( {
 					</div>
 				);
 				return (
-					<section key={ group.title + ( group.origin || '' ) } className="pigment-specimen-section">
+					<section
+						key={ group.title + ( group.origin || '' ) }
+						className="pigment-specimen-section"
+					>
 						<h2>{ group.title }</h2>
 						{ group.origin ? (
-							<TokenGroup group={ group.origin } count={ group.items.length }>{ grid }</TokenGroup>
-						) : grid }
+							<TokenGroup
+								group={ group.origin }
+								count={ group.items.length }
+							>
+								{ grid }
+							</TokenGroup>
+						) : (
+							grid
+						) }
 					</section>
 				);
 			} ) }

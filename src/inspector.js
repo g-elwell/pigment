@@ -609,39 +609,61 @@ function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 				<span>{ __( 'Select to edit', 'pigment' ) }</span>
 			</div>
 			{ groupTokens( rows ).map( ( group ) => (
-				<TokenGroup key={ group.group } group={ group.group } count={ group.items.length } reveal={ group.items.some( ( entry ) => entry.item.slug === selected ) }>
+				<TokenGroup
+					key={ group.group }
+					group={ group.group }
+					count={ group.items.length }
+					reveal={ group.items.some(
+						( entry ) => entry.item.slug === selected
+					) }
+				>
 					<div className="pigment-palette-grid pigment-token-grid">
-				{ group.items.map( ( entry ) => (
-					<Button
-						key={ entry.item.slug }
-						className={
-							'pigment-palette-tile ' +
-							( selected === entry.item.slug
-								? 'is-selected'
-								: '' )
-						}
-						onClick={ ( event ) => {
-							if ( selected === entry.item.slug ) {
-								close();
-							} else {
-								setAnchor( event.currentTarget );
-								setSelected( entry.item.slug );
-							}
-						} }
-						aria-pressed={ selected === entry.item.slug }
-					>
-						<TokenPreview type={ type } item={ entry.item } />
-						<span>{ entry.item.name || entry.item.slug }</span>
-						<small
-							title={ displayToken( entry.item[ type.field ] ) }
-						>
-							{ displayToken( entry.item[ type.field ] ) }
-						</small>
-						<small className="pigment-token-origin">
-							{ entry.origin === 'custom' && entry.group !== 'custom' ? __( 'Override', 'pigment' ) : ! entry.available ? __( 'Disabled by design', 'pigment' ) : '' }
-						</small>
-					</Button>
-				) ) }
+						{ group.items.map( ( entry ) => (
+							<Button
+								key={ entry.item.slug }
+								className={
+									'pigment-palette-tile ' +
+									( selected === entry.item.slug
+										? 'is-selected'
+										: '' )
+								}
+								onClick={ ( event ) => {
+									if ( selected === entry.item.slug ) {
+										close();
+									} else {
+										setAnchor( event.currentTarget );
+										setSelected( entry.item.slug );
+									}
+								} }
+								aria-pressed={ selected === entry.item.slug }
+							>
+								<TokenPreview
+									type={ type }
+									item={ entry.item }
+								/>
+								<span>
+									{ entry.item.name || entry.item.slug }
+								</span>
+								<small
+									title={ displayToken(
+										entry.item[ type.field ]
+									) }
+								>
+									{ displayToken( entry.item[ type.field ] ) }
+								</small>
+								<small className="pigment-token-origin">
+									{ entry.origin === 'custom' &&
+									entry.group !== 'custom'
+										? __( 'Override', 'pigment' )
+										: ! entry.available
+											? __(
+													'Disabled by design',
+													'pigment'
+												)
+											: '' }
+								</small>
+							</Button>
+						) ) }
 					</div>
 				</TokenGroup>
 			) ) }
@@ -740,7 +762,14 @@ function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 								}
 							/>
 						) }
-						{ ! row.available && <Notice status="info" isDismissible={ false }>{ __( 'This WordPress preset is disabled for selection by the current design. Existing references are preserved.', 'pigment' ) }</Notice> }
+						{ ! row.available && (
+							<Notice status="info" isDismissible={ false }>
+								{ __(
+									'This WordPress preset is disabled for selection by the current design. Existing references are preserved.',
+									'pigment'
+								) }
+							</Notice>
+						) }
 						<div className="pigment-token-layers">
 							<strong>
 								{ __( 'Source layers', 'pigment' ) }
@@ -869,9 +898,18 @@ export default function Inspector( {
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			return [
 				type,
-				designTokenRows( base, document, metadata.path, schema?.presetFlags, target )
+				designTokenRows(
+					base,
+					document,
+					metadata.path,
+					schema?.presetFlags,
+					target
+				)
 					.filter( ( row ) => row.available )
-					.map( ( row ) => ( { ...row.item, pigmentGroup: row.group } ) ),
+					.map( ( row ) => ( {
+						...row.item,
+						pigmentGroup: row.group,
+					} ) ),
 			];
 		} )
 	);

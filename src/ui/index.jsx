@@ -1190,7 +1190,13 @@ export const tokenGroupLabel = ( group ) =>
 		blocks: __( 'Block defaults', 'pigment' ),
 	} )[ group ];
 
-export function TokenGroup( { group, count, children, reveal = false, title } ) {
+export function TokenGroup( {
+	group,
+	count,
+	children,
+	reveal = false,
+	title,
+} ) {
 	const [ expanded, setExpanded ] = useState( ! defaultTokenGroup( group ) );
 	const open = reveal || expanded;
 	return (
@@ -1262,27 +1268,45 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 						onChange={ setQuery }
 					/>
 					<div className="pigment-colour-groups">
-						{ groupTokens( matches, ( token ) => token.pigmentGroup ).map( ( group ) => (
-							<TokenGroup key={ group.group } group={ group.group } count={ group.items.length } reveal={ !! query.trim() || group.items.some( ( token ) => token.slug === slug ) }>
-								<div className="pigment-colour-options">
-						{ group.items.map( ( token ) => (
-							<Button
-								key={ token.slug }
-								className="pigment-colour-option"
-								aria-pressed={ slug === token.slug }
-								onClick={ () =>
-									choose( 'var:preset|color|' + token.slug )
+						{ groupTokens(
+							matches,
+							( token ) => token.pigmentGroup
+						).map( ( group ) => (
+							<TokenGroup
+								key={ group.group }
+								group={ group.group }
+								count={ group.items.length }
+								reveal={
+									!! query.trim() ||
+									group.items.some(
+										( token ) => token.slug === slug
+									)
 								}
 							>
-								<ColourSwatch colour={ token.color } />
-								<span className="pigment-colour-option-label">
-									<strong>
-										{ token.name || token.slug }
-									</strong>
-									<small>{ token.color }</small>
-								</span>
-							</Button>
-						) ) }
+								<div className="pigment-colour-options">
+									{ group.items.map( ( token ) => (
+										<Button
+											key={ token.slug }
+											className="pigment-colour-option"
+											aria-pressed={ slug === token.slug }
+											onClick={ () =>
+												choose(
+													'var:preset|color|' +
+														token.slug
+												)
+											}
+										>
+											<ColourSwatch
+												colour={ token.color }
+											/>
+											<span className="pigment-colour-option-label">
+												<strong>
+													{ token.name || token.slug }
+												</strong>
+												<small>{ token.color }</small>
+											</span>
+										</Button>
+									) ) }
 								</div>
 							</TokenGroup>
 						) ) }
@@ -2126,15 +2150,25 @@ export function ValueField( {
 	const slug = referencedSlug( value, definition.preset );
 	const [ custom, setCustom ] = useState( false );
 	const [ showDefaults, setShowDefaults ] = useState( false );
-	const inherited = tokens.filter( ( token ) => defaultTokenGroup( token.pigmentGroup ) );
-	const visibleTokens = tokens.filter( ( token ) => showDefaults || ! defaultTokenGroup( token.pigmentGroup ) || token.slug === slug );
+	const inherited = tokens.filter( ( token ) =>
+		defaultTokenGroup( token.pigmentGroup )
+	);
+	const visibleTokens = tokens.filter(
+		( token ) =>
+			showDefaults ||
+			! defaultTokenGroup( token.pigmentGroup ) ||
+			token.slug === slug
+	);
 	const presetOptions =
 		allowTokens && metadata
 			? visibleTokens.map( ( item ) => ( {
 					label:
 						( item.name || item.slug ) +
 						' · ' +
-						String( item[ metadata.key ] ) + ( defaultTokenGroup( item.pigmentGroup ) ? ' · ' + tokenGroupLabel( item.pigmentGroup ) : '' ),
+						String( item[ metadata.key ] ) +
+						( defaultTokenGroup( item.pigmentGroup )
+							? ' · ' + tokenGroupLabel( item.pigmentGroup )
+							: '' ),
 					value: 'var:preset|' + definition.preset + '|' + item.slug,
 				} ) )
 			: [];
@@ -2144,9 +2178,13 @@ export function ValueField( {
 	];
 	const hasChoices = options.length > 0;
 	const fontPresets =
-		allowTokens && definition.preset === 'font-size' && visibleTokens.length > 0;
+		allowTokens &&
+		definition.preset === 'font-size' &&
+		visibleTokens.length > 0;
 	const familyPresets =
-		allowTokens && definition.preset === 'font-family' && visibleTokens.length > 0;
+		allowTokens &&
+		definition.preset === 'font-family' &&
+		visibleTokens.length > 0;
 	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
 	if ( slug && presetOptions.length ) {
@@ -2180,8 +2218,14 @@ export function ValueField( {
 				} }
 			/>
 			{ allowTokens && inherited.length > 0 && (
-				<Button variant="tertiary" aria-expanded={ showDefaults } onClick={ () => setShowDefaults( ! showDefaults ) }>
-					{ showDefaults ? __( 'Hide inherited presets', 'pigment' ) : __( 'Show inherited presets', 'pigment' ) }
+				<Button
+					variant="tertiary"
+					aria-expanded={ showDefaults }
+					onClick={ () => setShowDefaults( ! showDefaults ) }
+				>
+					{ showDefaults
+						? __( 'Hide inherited presets', 'pigment' )
+						: __( 'Show inherited presets', 'pigment' ) }
 				</Button>
 			) }
 			{ fontPresets && (

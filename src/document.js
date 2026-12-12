@@ -149,7 +149,9 @@ export function tokenRows( base, current ) {
 	add( Array.isArray( current ) ? current : current?.custom, 'custom' );
 	return [ ...rows.values() ].map( ( row ) => ( {
 		...row,
-		group: row.layers.filter( ( layer ) => layer.origin !== 'custom' ).at( -1 )?.origin || 'custom',
+		group:
+			row.layers.filter( ( layer ) => layer.origin !== 'custom' ).at( -1 )
+				?.origin || 'custom',
 	} ) );
 }
 
@@ -158,7 +160,9 @@ export function groupTokens( items, getGroup = ( item ) => item.group ) {
 	return [ 'theme', 'custom', 'default', 'blocks' ]
 		.map( ( group ) => ( {
 			group,
-			items: items.filter( ( item ) => ( getGroup( item ) || 'theme' ) === group ),
+			items: items.filter(
+				( item ) => ( getGroup( item ) || 'theme' ) === group
+			),
 		} ) )
 		.filter( ( group ) => group.items.length );
 }
@@ -169,23 +173,43 @@ export function defaultTokenGroup( group ) {
 
 // The installed runtime supplies the native default-preset setting paths.
 // Resolve these scalar flags for selection only, not CSS generation.
-export function designTokenRows( base, document, path, presetFlags = {}, target = [] ) {
+export function designTokenRows(
+	base,
+	document,
+	path,
+	presetFlags = {},
+	target = []
+) {
 	const scope = target[ 0 ] === 'blocks' ? target.slice( 0, 2 ) : [];
 	const root = [ 'settings', ...path ];
-	const global = tokenRows( readPath( base, root ), readPath( document, root ) );
+	const global = tokenRows(
+		readPath( base, root ),
+		readPath( document, root )
+	);
 	const scoped = [ 'settings', ...scope, ...path ];
-	const local = scope.length ? tokenRows( readPath( base, scoped ), readPath( document, scoped ) ) : [];
+	const local = scope.length
+		? tokenRows( readPath( base, scoped ), readPath( document, scoped ) )
+		: [];
 	const rows = new Map( global.map( ( row ) => [ row.item.slug, row ] ) );
 	for ( const row of local ) {
 		const inherited = rows.get( row.item.slug );
 		rows.set( row.item.slug, {
 			...row,
-			group: row.origin === 'custom' && row.group === 'custom' && inherited ? inherited.group : row.group,
+			group:
+				row.origin === 'custom' && row.group === 'custom' && inherited
+					? inherited.group
+					: row.group,
 		} );
 	}
 	const flag = presetFlags[ path.join( '/' ) ];
-	const setting = ( prefix ) => readPath( document, [ 'settings', ...prefix, ...flag ] ) ?? readPath( base, [ 'settings', ...prefix, ...flag ] );
-	const defaults = Array.isArray( flag ) ? ( scope.length ? setting( scope ) ?? setting( [] ) : setting( [] ) ) !== false : true;
+	const setting = ( prefix ) =>
+		readPath( document, [ 'settings', ...prefix, ...flag ] ) ??
+		readPath( base, [ 'settings', ...prefix, ...flag ] );
+	const defaults = Array.isArray( flag )
+		? ( scope.length
+				? ( setting( scope ) ?? setting( [] ) )
+				: setting( [] ) ) !== false
+		: true;
 	return groupTokens(
 		[ ...rows.values() ].map( ( row ) => ( {
 			...row,
