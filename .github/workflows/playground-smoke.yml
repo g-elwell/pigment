@@ -96,9 +96,15 @@ jobs:
             echo 'Published branch advanced; keep previous screenshots.'
             exit 0
           fi
+          set -euo pipefail
+          # Locate the gallery first: its per-theme canvas.png files must not
+          # be mistaken for the main README's canvas screenshot.
+          mapfile -t galleries < <(find evidence -type d -name theme-gallery)
+          [[ "${#galleries[@]}" -eq 1 ]]
+          gallery="${galleries[0]}"
           mkdir -p readme
           for name in design-tokens canvas block-styles publication-confirmation; do
-            mapfile -t matches < <(find evidence -type f -name "$name.png")
+            mapfile -t matches < <(find evidence -path "$gallery" -prune -o -type f -name "$name.png" -print)
             [[ "${#matches[@]}" -eq 1 ]]
             cp "${matches[0]}" "readme/$name.png"
           done
@@ -109,9 +115,6 @@ jobs:
           done
           # The gallery is generated alongside the captures and is published
           # atomically with the existing README media, never on routine merges.
-          mapfile -t galleries < <(find evidence -type d -name theme-gallery)
-          [[ "${#galleries[@]}" -eq 1 ]]
-          gallery="${galleries[0]}"
           test -s "$gallery/README.md"
           for theme in twentytwentyfive ipsum suede ollie metis; do
             for view in canvas tokens buttons style-guide; do
