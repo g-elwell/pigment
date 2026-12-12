@@ -1,0 +1,74 @@
+import { test, expect } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+
+test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) => {
+	test.skip( ! process.env.PLAYGROUND_README_MEDIA, 'Documentation media is opt-in.' );
+	const ref = process.env.PLAYGROUND_BUILD_REF;
+	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
+	if ( ! candidate && ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
+		throw new Error( 'Set PLAYGROUND_BUILD_REF or PLAYGROUND_CANDIDATE_BUNDLE.' );
+	}
+	const bundle = candidate ? 'https://pigment-candidate.invalid/playground.zip' : `https://raw.githubusercontent.com/g-elwell/pigment/${ ref }/playground.zip`;
+	const context = await browser.newContext( {
+		viewport: { width: 1440, height: 900 },
+		recordVideo: { dir: testInfo.outputPath( 'recordings' ), size: { width: 1440, height: 900 } },
+	} );
+	if ( candidate ) {
+		await context.route( bundle, ( route ) => route.fulfill( {
+			path: candidate,
+			contentType: 'application/zip',
+			headers: { 'access-control-allow-origin': '*' },
+		} ) );
+	}
+	const page = await context.newPage();
+	const video = page.video();
+	const started = Date.now();
+	let from;
+	let to;
+	try {
+		await page.goto( `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }`, { waitUntil: 'domcontentloaded' } );
+		let admin;
+		await expect.poll( async () => {
+			for ( const frame of page.frames() ) {
+				if ( await frame.locator( '#pigment-root .pigment-preview-card' ).count().catch( () => 0 ) ) {
+					admin = frame;
+					return true;
+				}
+			}
+			return false;
+		}, { timeout: 180000 } ).toBe( true );
+		const toolbar = admin.locator( '.pigment-floating-tools' );
+		const root = admin.locator( '#pigment-root' );
+		const capture = async ( name ) => {
+			await admin.evaluate( () => document.fonts.ready );
+			await page.waitForTimeout( 1100 ); // Deliberate dwell for the product recording only.
+			await root.screenshot( { path: testInfo.outputPath( name + '.png' ), animations: 'disabled' } );
+		};
+		await expect( admin.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Design with intention.' } ) ).toBeVisible();
+		from = ( Date.now() - started ) / 1000;
+		await capture( 'focus' );
+		await admin.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+		const inspector = admin.locator( '.pigment-inspector' );
+		await expect( inspector ).toContainText( 'Tokens' );
+		await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+		await expect( inspector.locator( '.pigment-palette-grid' ) ).toBeVisible();
+		await capture( 'design-tokens' );
+		await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
+		await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 5 );
+		await capture( 'canvas' );
+		const catalogue = admin.locator( '.pigment-style-targets' );
+		await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
+		await catalogue.getByRole( 'button', { name: 'button', exact: true } ).click();
+		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
+		await expect( admin.locator( '.pigment-isolate' ).getByRole( 'button', { name: 'hover', exact: true } ) ).toBeVisible();
+		await capture( 'block-styles' );
+		await admin.locator( '.pigment-design-switcher-toggle' ).click();
+		await expect( admin.locator( '.pigment-design-switcher-toggle' ) ).toHaveAttribute( 'aria-expanded', 'true' );
+		await capture( 'design-switcher' );
+		to = ( Date.now() - started ) / 1000;
+	} finally {
+		await context.close();
+	}
+	await video.saveAs( testInfo.outputPath( 'walkthrough.webm' ) );
+	writeFileSync( testInfo.outputPath( 'walkthrough-timing.json' ), JSON.stringify( { from, to } ) );
+} );

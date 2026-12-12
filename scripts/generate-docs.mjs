@@ -14,7 +14,7 @@ const abilities = new Set();
 for (const feature of map.features) {
   assert(/^[a-z][a-z-]*\.[a-z][a-z-]*$/.test(feature.id) && !ids.has(feature.id), 'Invalid or duplicate feature: ' + feature.id);
   ids.set(feature.id, feature);
-  for (const key of ['name', 'description', 'contract']) {
+  for (const key of ['name', 'description', 'summary', 'contract']) {
     assert(typeof feature[key] === 'string' && feature[key].trim() && !/[\r\n]/.test(feature[key]), feature.id + ': invalid ' + key);
   }
   assert(['preview', 'stable', 'internal', 'planned'].includes(feature.status), feature.id + ': invalid status');
@@ -37,6 +37,8 @@ const registered = [
 assert(registered.length > 0 && JSON.stringify(registered) === JSON.stringify([...abilities].sort()), 'Feature map ability inventory differs from source registration declarations');
 const seen = new Set();
 const sections = [];
+const media = map.readmeMedia;
+assert(media && typeof media.published === 'boolean' && media.baseUrl === 'https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/', 'Invalid README media configuration');
 for (const group of map.groups) {
   assert(typeof group.name === 'string' && group.name.trim() && !/[\r\n]/.test(group.name) && Array.isArray(group.features), 'Invalid feature group');
   const bullets = [];
@@ -44,9 +46,15 @@ for (const group of map.groups) {
     assert(ids.has(id) && !seen.has(id), 'Unknown or duplicate grouped feature: ' + id);
     seen.add(id);
     const feature = ids.get(id);
-    if (['preview', 'stable'].includes(feature.status)) bullets.push('- **' + feature.name + '** — ' + feature.description);
+    if (['preview', 'stable'].includes(feature.status)) bullets.push('- **' + feature.name + '** — ' + feature.summary);
   }
-  if (bullets.length) sections.push('### ' + group.name + '\n\n' + bullets.join('\n'));
+  if (group.image) {
+    assert(/^[a-z][a-z-]+\.png$/.test(group.image.file) && typeof group.image.alt === 'string' && !/[\[\]\r\n]/.test(group.image.alt), 'Invalid group image: ' + group.name);
+  }
+  if (bullets.length) {
+    const image = media.published && group.image ? '\n\n![' + group.image.alt + '](' + media.baseUrl + group.image.file + ')' : '';
+    sections.push('### ' + group.name + '\n\n' + bullets.join('\n') + image);
+  }
 }
 assert(seen.size === ids.size, 'Every feature must belong to exactly one group');
 const pkg = JSON.parse(read('package.json'));
@@ -66,7 +74,10 @@ function replaceSection(content, name, body) {
   assert(content.split(start).length === 2 && content.split(end).length === 2 && content.indexOf(start) < content.indexOf(end), 'Invalid generated markers: ' + name);
   return content.slice(0, content.indexOf(start) + start.length) + '\n' + body + '\n' + content.slice(content.indexOf(end));
 }
-const generated = replaceSection(replaceSection(original, 'FEATURES', sections.join('\n\n')), 'METADATA', metadata);
+const demo = media.published
+  ? '[![Pigment product walkthrough](' + media.baseUrl + 'walkthrough.gif)](' + media.baseUrl + 'walkthrough.mp4)\n\n[Watch the full video](' + media.baseUrl + 'walkthrough.mp4) · [Capture provenance](https://github.com/g-elwell/pigment/blob/playground-build/readme/BUILD.txt)'
+  : '[Explore the live demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) · [Browser test evidence](https://github.com/g-elwell/pigment/actions/workflows/playground-smoke.yml)';
+const generated = replaceSection(replaceSection(replaceSection(original, 'FEATURES', sections.join('\n\n')), 'METADATA', metadata), 'DEMO', demo);
 if (process.argv.includes('--check')) {
   assert(original === generated, 'README is stale; run pnpm run docs:generate');
   console.log('Feature map and README are current (' + ids.size + ' features, ' + abilities.size + ' declared abilities).');

@@ -1,0 +1,34 @@
+# Using Pigment
+
+## Getting started
+
+### Try it without installing anything
+
+[**Launch the WordPress Playground demo**](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)
+
+The demo opens Pigment in a disposable WordPress site with Twenty Twenty-Five and sample content. Nothing touches your own website.
+
+1. Open the canvas to compare desktop, tablet and mobile views.
+2. Select a design token or global style and inspect its controls.
+3. Create a draft before experimenting with changes.
+4. Save the draft; use Preview site to explore it on the frontend. Follow the preview/cache guidance below for real sites.
+
+The [published bundle provenance](https://github.com/g-elwell/pigment/blob/playground-build/BUILD.txt) identifies its source commit. Failed builds leave the previous preview intact.
+
+### Install on a test site
+
+On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block theme, upload the supplied preview ZIP via Plugins → Add New → Upload Plugin. Activate it and open Appearance → Pigment. Use the canonical CI-built plugin ZIP and do not use it on production until the release checks pass.
+
+### Upgrading from the earlier WPigma preview
+
+The technical naming change introduces new plugin, REST, ability, browser-storage and canvas metadata identifiers. Existing installations must deactivate the previous plugin before installing Pigment. Published Global Styles and native style draft posts are unaffected; existing personal canvases and sidebar preferences are not automatically migrated. Update external integrations and cache bypass rules to use the new identifiers.
+
+## Scope and limits
+
+This is a development preview, not a production release. It does not yet guarantee full theme.json schema coverage, computed CSS inheritance, native rendering parity, instant front-end updates, native multi-frame rendering parity, full theme-file export, template editing, or comprehensive browser compatibility. Canvas is initially limited to 16 frames and 1 MB of persisted configuration, with 256 KB per front-end block fragment; dimensions can be changed in the frame settings dialog (not by dragging resize handles). The entity selector initially loads up to 100 published records per content type. The layout is personal, not shared or collaborative; concurrent edits in different browser tabs are last-write-wins. Canvas scroll offset is not persisted. Real multi-frame performance has not been profiled. Unsupported properties are preserved in draft JSON; native WordPress may normalise or discard them during publication. The raw JSON editor is a fallback, not full visual coverage.
+
+The front-end preview is a privileged view of the real site. Configure any CDN, reverse proxy or advanced page cache to bypass logged-in requests, `pigment_preview` query requests and the `pigment_site_preview_*` cookie before PHP executes. Persistent full-site preview is disabled when an external object cache is active unless the operator explicitly defines `PIGMENT_ALLOW_PERSISTENT_PREVIEW_CACHE` as true after validating cache isolation. Full-site preview is frontend-only and does not change the native editor's published style state. WordPress cannot override a cache hit before PHP executes. A site's own JavaScript may still have side effects. Never treat the iframe as a security sandbox for untrusted themes or plugins. Same-origin admin and site cookies are required for front-end preview.
+
+## Licence
+
+GPL v2 or later; see LICENSE.txt. Derived from the source snapshot supplied by its original contributor. Original upstream commit: `23807fd51cc1e49644ff1a0ab0d79f85a4e7dc9d`. The supplied archive has no upstream Git history.

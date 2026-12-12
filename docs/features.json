@@ -7,21 +7,33 @@
         "design.tokens",
         "design.styles",
         "design.isolate"
-      ]
+      ],
+      "image": {
+        "file": "design-tokens.png",
+        "alt": "Design tokens and the native style inspector"
+      }
     },
     {
       "name": "Canvas and compositions",
       "features": [
         "canvas.frames",
         "canvas.compositions"
-      ]
+      ],
+      "image": {
+        "file": "canvas.png",
+        "alt": "Responsive desktop, tablet and mobile canvas"
+      }
     },
     {
       "name": "Design lifecycle and preview",
       "features": [
         "design.lifecycle",
         "preview.site"
-      ]
+      ],
+      "image": {
+        "file": "publication-confirmation.png",
+        "alt": "Explicit draft publication confirmation"
+      }
     },
     {
       "name": "AI and automation",
@@ -49,7 +61,8 @@
         "tests/ui-foundations.test.cjs"
       ],
       "abilities": [],
-      "contract": "Preserve preset slugs and unknown fields; do not copy inherited values into user overrides."
+      "contract": "Preserve preset slugs and unknown fields; do not copy inherited values into user overrides.",
+      "summary": "Manage colours, gradients, typography, spacing and shadows."
     },
     {
       "id": "design.styles",
@@ -71,7 +84,8 @@
         "pigment/get-styles",
         "pigment/update-styles"
       ],
-      "contract": "The editable user layer is separate from native resolved styles. Agent writes require an explicit saved draft and expected revision."
+      "contract": "The editable user layer is separate from native resolved styles. Agent writes require an explicit saved draft and expected revision.",
+      "summary": "Edit global and block styles with reset, undo and redo."
     },
     {
       "id": "design.isolate",
@@ -89,7 +103,8 @@
         "playground/homepage.spec.mjs"
       ],
       "abilities": [],
-      "contract": "Isolate is transient; specimens never modify saved compositions or canvas arrangement."
+      "contract": "Isolate is transient; specimens never modify saved compositions or canvas arrangement.",
+      "summary": "Inspect individual style targets and interaction states."
     },
     {
       "id": "canvas.frames",
@@ -112,7 +127,8 @@
         "pigment/get-canvas",
         "pigment/update-canvas"
       ],
-      "contract": "Canvas persistence is personal and theme/design-scoped; it never becomes part of published Global Styles."
+      "contract": "Canvas persistence is personal and theme/design-scoped; it never becomes part of published Global Styles.",
+      "summary": "Compare responsive layouts on a free-position canvas."
     },
     {
       "id": "canvas.compositions",
@@ -131,7 +147,8 @@
         "tests/php-smoke.php"
       ],
       "abilities": [],
-      "contract": "Use native block markup and BlockPreview; do not introduce an alternative content format or modify source entities."
+      "contract": "Use native block markup and BlockPreview; do not introduce an alternative content format or modify source entities.",
+      "summary": "Preview real pages, patterns and templates; build private compositions."
     },
     {
       "id": "design.lifecycle",
@@ -152,7 +169,8 @@
         "pigment/list-style-drafts",
         "pigment/create-style-draft"
       ],
-      "contract": "Draft saves do not write live styles. Publication requires both revisions and an explicit privileged action."
+      "contract": "Draft saves do not write live styles. Publication requires both revisions and an explicit privileged action.",
+      "summary": "Create draft designs and publish explicitly."
     },
     {
       "id": "preview.site",
@@ -170,7 +188,8 @@
       "abilities": [
         "pigment/get-preview-url"
       ],
-      "contract": "Frontend only; cache isolation and logged-in session validation are essential. See release validation and cache setup."
+      "contract": "Frontend only; cache isolation and logged-in session validation are essential. See release validation and cache setup.",
+      "summary": "Browse your site with draft styles applied."
     },
     {
       "id": "agent.discovery",
@@ -189,7 +208,8 @@
         "pigment/get-theme-context",
         "pigment/get-style-provenance"
       ],
-      "contract": "Declared provenance and resolved configuration are not browser-computed CSS."
+      "contract": "Declared provenance and resolved configuration are not browser-computed CSS.",
+      "summary": "Discover native styles and theme context through WordPress abilities."
     },
     {
       "id": "agent.editor",
@@ -210,7 +230,12 @@
         "pigment/edit-local-styles",
         "pigment/undo-editor-change"
       ],
-      "contract": "Local operations require explicit context and never implicitly save or publish."
+      "contract": "Local operations require explicit context and never implicitly save or publish.",
+      "summary": "Let agents navigate and make undoable editor changes."
     }
-  ]
+  ],
+  "readmeMedia": {
+    "published": false,
+    "baseUrl": "https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/"
+  }
 }
