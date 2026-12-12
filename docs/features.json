@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "name": "Canvas and compositions",
+      "features": [
+        "canvas.frames",
+        "canvas.compositions"
+      ],
+      "image": {
+        "file": "canvas.png",
+        "alt": "Responsive desktop, tablet and mobile canvas with frame inspector"
+      }
+    },
+    {
+      "name": "Design system",
+      "features": [
+        "design.tokens"
+      ],
+      "image": {
+        "file": "design-tokens.png",
+        "alt": "Design tokens and the native style inspector"
+      }
+    },
+    {
+      "name": "Style inspection",
+      "features": [
+        "design.styles",
+        "design.isolate"
+      ],
+      "image": {
+        "file": "block-styles.png",
+        "alt": "Button block styles, interaction states and variations"
+      }
+    },
+    {
+      "name": "Design lifecycle and preview",
+      "features": [
+        "design.lifecycle",
+        "preview.site"
+      ],
+      "image": {
+        "file": "publication-confirmation.png",
+        "alt": "Explicit draft publication confirmation"
+      }
+    },
+    {
+      "name": "AI and automation",
+      "features": [
+        "agent.discovery",
+        "agent.editor"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "design.tokens",
+      "name": "Design tokens",
+      "description": "Edit native colour and gradient palettes, typography, spacing and shadow presets while retaining preset identity.",
+      "status": "preview",
+      "source": [
+        "src/tokens.css",
+        "src/inspector.js",
+        "src/document.js",
+        "src/store.js",
+        "inc/class-rest-design-controller.php"
+      ],
+      "tests": [
+        "tests/document.test.cjs",
+        "tests/ui-foundations.test.cjs"
+      ],
+      "abilities": [],
+      "contract": "Preserve preset slugs and unknown fields; do not copy inherited values into user overrides.",
+      "summary": "Manage colours, gradients, typography, spacing and shadows."
+    },
+    {
+      "id": "design.styles",
+      "name": "Global and block styles",
+      "description": "Inspect and edit global, element and block styles, with property-level reset, undo and redo, and advanced JSON editing.",
+      "status": "preview",
+      "source": [
+        "src/inspector.js",
+        "src/document.js",
+        "src/store.js",
+        "src/style-targets.js",
+        "inc/class-rest-design-controller.php"
+      ],
+      "tests": [
+        "tests/document.test.cjs",
+        "tests/ui-foundations.test.cjs"
+      ],
+      "abilities": [
+        "pigment/get-styles",
+        "pigment/update-styles"
+      ],
+      "contract": "The editable user layer is separate from native resolved styles. Agent writes require an explicit saved draft and expected revision.",
+      "summary": "Edit global and block styles with reset, undo and redo."
+    },
+    {
+      "id": "design.isolate",
+      "name": "Style isolation",
+      "description": "Explore element and block specimens independently of existing preview frames, including supported interaction states.",
+      "status": "preview",
+      "source": [
+        "src/isolate.js",
+        "src/style-targets.js",
+        "src/style-target-navigation.js",
+        "src/selection-store.js"
+      ],
+      "tests": [
+        "tests/selection.test.cjs",
+        "playground/homepage.spec.mjs"
+      ],
+      "abilities": [],
+      "contract": "Isolate is transient; specimens never modify saved compositions or canvas arrangement.",
+      "summary": "Inspect individual style targets and interaction states."
+    },
+    {
+      "id": "canvas.frames",
+      "name": "Visual canvas",
+      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views.",
+      "status": "preview",
+      "source": [
+        "src/canvas.js",
+        "src/canvas-view.js",
+        "src/frames.js",
+        "src/canvas-store.js",
+        "inc/canvas.php"
+      ],
+      "tests": [
+        "tests/frames.test.cjs",
+        "tests/canvas-persistence.test.cjs",
+        "playground/homepage.spec.mjs"
+      ],
+      "abilities": [
+        "pigment/get-canvas",
+        "pigment/update-canvas"
+      ],
+      "contract": "Canvas persistence is personal and theme/design-scoped; it never becomes part of published Global Styles.",
+      "summary": "Compare responsive layouts on a free-position canvas."
+    },
+    {
+      "id": "canvas.compositions",
+      "name": "Native content and compositions",
+      "description": "Preview blocks, patterns, pages, templates and template parts; edit private block compositions without changing source content.",
+      "status": "preview",
+      "source": [
+        "src/block-previews.js",
+        "src/frames.js",
+        "src/canvas.js",
+        "inc/preview.php",
+        "inc/canvas.php"
+      ],
+      "tests": [
+        "tests/frames.test.cjs",
+        "tests/php-smoke.php"
+      ],
+      "abilities": [],
+      "contract": "Use native block markup and BlockPreview; do not introduce an alternative content format or modify source entities.",
+      "summary": "Preview real pages, patterns and templates; build private compositions."
+    },
+    {
+      "id": "design.lifecycle",
+      "name": "Draft and live designs",
+      "description": "Save independent native Global Styles drafts, switch designs, and explicitly publish with revision checks.",
+      "status": "preview",
+      "source": [
+        "inc/designs.php",
+        "inc/class-rest-design-controller.php",
+        "src/store.js",
+        "src/document.js"
+      ],
+      "tests": [
+        "tests/php-smoke.php",
+        "playground/homepage.spec.mjs"
+      ],
+      "abilities": [
+        "pigment/list-style-drafts",
+        "pigment/create-style-draft"
+      ],
+      "contract": "Draft saves do not write live styles. Publication requires both revisions and an explicit privileged action.",
+      "summary": "Create draft designs and publish explicitly."
+    },
+    {
+      "id": "preview.site",
+      "name": "Frontend browsing preview",
+      "description": "Browse the site with a saved draft applied in an authenticated, temporary browser session.",
+      "status": "preview",
+      "source": [
+        "inc/site-preview.php",
+        "inc/preview.php",
+        "inc/abilities.php"
+      ],
+      "tests": [
+        "tests/php-smoke.php"
+      ],
+      "abilities": [
+        "pigment/get-preview-url"
+      ],
+      "contract": "Frontend only; cache isolation and logged-in session validation are essential. See release validation and cache setup.",
+      "summary": "Browse your site with draft styles applied."
+    },
+    {
+      "id": "agent.discovery",
+      "name": "Native style discovery",
+      "description": "Read native theme context, declared style origins and resolved configuration through WordPress abilities.",
+      "status": "preview",
+      "source": [
+        "inc/abilities.php",
+        "inc/designs.php",
+        "inc/class-rest-design-controller.php"
+      ],
+      "tests": [
+        "tests/php-smoke.php"
+      ],
+      "abilities": [
+        "pigment/get-theme-context",
+        "pigment/get-style-provenance"
+      ],
+      "contract": "Declared provenance and resolved configuration are not browser-computed CSS.",
+      "summary": "Discover native styles and theme context through WordPress abilities."
+    },
+    {
+      "id": "agent.editor",
+      "name": "Contextual editor abilities",
+      "description": "Read the active editor context, navigate style targets and make undoable local style changes through native client abilities.",
+      "status": "preview",
+      "source": [
+        "src/editor-abilities.js",
+        "src/selection-store.js",
+        "src/store.js"
+      ],
+      "tests": [
+        "tests/editor-abilities.test.cjs"
+      ],
+      "abilities": [
+        "pigment/get-editor-context",
+        "pigment/select-editor-target",
+        "pigment/edit-local-styles",
+        "pigment/undo-editor-change"
+      ],
+      "contract": "Local operations require explicit context and never implicitly save or publish.",
+      "summary": "Let agents navigate and make undoable editor changes."
+    }
+  ],
+  "readmeMedia": {
+    "published": true,
+    "baseUrl": "https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/"
+  }
+}

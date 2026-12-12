@@ -21,7 +21,9 @@
     "design:build": "storybook build -o storybook-static",
     "design:serve": "vite preview --outDir storybook-static --host 127.0.0.1 --port 6006 --strictPort",
     "design:test": "playwright test --config design/playwright.config.mjs",
-    "design:approve": "playwright test --config design/playwright.config.mjs --update-snapshots=all"
+    "design:approve": "playwright test --config design/playwright.config.mjs --update-snapshots=all",
+    "docs:generate": "node scripts/generate-docs.mjs",
+    "docs:check": "node scripts/generate-docs.mjs --check"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",
