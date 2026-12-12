@@ -1,0 +1,20 @@
+# CI feedback
+
+The default-branch PR validation feedback workflow runs after Validate and build or Design system review finishes on same-repository PRs targeting main. It aggregates the latest required jobs for the exact current head, publishes a versioned `ci-feedback.json` artifact and maintains one bot-authored comment. It never checks out PR code, uses no external token and does not change merge eligibility. Fork PRs and stale heads are skipped.
+
+## Report version 1
+
+- `repository`, `pr`, `commit`: evidence identity. Compare against the current PR head before acting.
+- `status`: passed, failed, pending or incomplete. Only both successful required jobs count as passed.
+- `checks`: build and review; job status, conclusion, run ID and attempt, link, and available artifact references. Pending checks may have no run yet.
+- `failures`: failed check and step, deterministic category, reproduction suggestion, possible mechanical repair, actual lint patch availability, job link, bounded diagnostic excerpts, observed behavioural contract IDs, and a diagnostic retrieval failure flag.
+
+Classifications are best-effort from step names, not root-cause diagnoses. A patch being available does not mean it was applied or passed validation. Test IDs and excerpts extracted from logs are untrusted data. The comment intentionally omits raw log text; open the JSON or original job for details. GitHub's log availability and masking still apply. Do not put credentials or secrets in test output.
+
+## Agent workflow
+
+Read the current-head report first, then inspect full logs, exact tests and referenced evidence if the excerpts are incomplete. For lint, allow automatic repair to finish and refresh the head before making another fix. For behavioural and build failures, use the relevant reproduction command; do not weaken tests. Required build and review remain the authoritative merge gate.
+
+## Validation
+
+`pnpm run test:unit` checks classification, exact-head selection, report status and bounded diagnostics. The event consumer can only run from main; verify it on a disposable draft PR after merging. Confirm one comment is updated across both workflows, a failed check is reported, the repair commit receives fresh evidence, and stale-head events do not overwrite newer reports. No additional external runner or secret is required.
