@@ -36,7 +36,7 @@ pnpm dlx @wp-playground/cli --blueprint=/tmp/pigment-playground.zip server
 - `pnpm run docs:generate` — update generated README sections.
 - `pnpm run docs:check` — verify feature references, ability inventory and generated content.
 - [Interface design system](../DESIGN.md) · [Design review tooling](design/README.md) · [Storybook](https://g-elwell.github.io/pigment/) · [Review gallery](https://g-elwell.github.io/pigment/review/).
-- [Published Playground smoke workflow](https://github.com/g-elwell/pigment/actions/workflows/playground-smoke.yml) validates the published demo automatically. To refresh the public README screenshots and walkthrough, select **Run workflow** on `main` and enable **Record and publish README screenshots and walkthrough**. Media is not regenerated on routine merges. Leave `build_ref` empty to capture the current published bundle.
+- [Published Playground smoke workflow](https://github.com/g-elwell/pigment/actions/workflows/playground-smoke.yml) validates the published demo automatically. To refresh the public README screenshots and walkthrough, select **Run workflow** on `main` and enable **Record and publish README screenshots and walkthrough**. Media is not regenerated on routine merges. Leave `build_ref` empty to capture the current published bundle. The interaction-state capture uses a disposable native draft with explicit demo colours and focus outlines; routine smoke tests retain the unmodified theme.
 
 ## Source attribution
 
