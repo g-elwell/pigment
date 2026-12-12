@@ -56,7 +56,7 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 	const markdown = [
 		'# Pigment theme gallery',
 		'',
-		'The same workspace and sample content, rendered by different native WordPress block themes. These screenshots show each theme’s own design tokens, responsive layouts, button styles and style guide. Interaction states may share an appearance when the theme does not define distinct styles.',
+		'The same workspace rendered by different native WordPress block themes, using their native homepage templates and shared sample content where supported. These screenshots show each theme’s own design tokens, responsive layouts, button styles and style guide. Interaction states may share an appearance when the theme does not define distinct styles.',
 		'',
 		'[Back to Pigment](https://github.com/g-elwell/pigment) · [Try the live Playground demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)',
 		'',
@@ -98,7 +98,8 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 			const iframe = card.locator( 'iframe[title="Front-end preview"]' );
 			await expect( iframe ).toBeVisible();
 			expect( await iframe.evaluate( ( node ) => node.clientWidth ) ).toBe( width );
-			await expect( card.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Design with intention.' } ) ).toBeVisible();
+			const homepageHeading = slug === 'metis' ? 'For Creators in an Unmapped Moment' : 'Design with intention.';
+			await expect( card.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: homepageHeading, exact: true } ) ).toBeVisible();
 		}
 		await expect( cardNamed( 'Style guide – Front end' ).frameLocator( 'iframe' ).locator( 'h1' ) ).toHaveText( 'Heading 1' );
 		await expect( cardNamed( 'Style guide – Editor' ).frameLocator( 'iframe' ).locator( 'h1' ) ).toHaveText( 'Heading 1' );
