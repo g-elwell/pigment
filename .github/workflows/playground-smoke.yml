@@ -7,7 +7,7 @@ on:
         required: false
         type: string
       regenerate_readme:
-        description: 'Record and publish README screenshots and walkthrough'
+        description: 'Record and publish README screenshots, walkthrough and theme gallery'
         type: boolean
         default: false
   workflow_run:
@@ -20,7 +20,7 @@ jobs:
   homepage:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && 25 || 12 }}
     outputs:
       bundle_ref: ${{ steps.bundle.outputs.ref }}
     steps:
@@ -107,6 +107,20 @@ jobs:
             [[ "${#matches[@]}" -eq 1 ]]
             cp "${matches[0]}" "readme/$name"
           done
+          # The gallery is generated alongside the captures and is published
+          # atomically with the existing README media, never on routine merges.
+          mapfile -t galleries < <(find evidence -type d -name theme-gallery)
+          [[ "${#galleries[@]}" -eq 1 ]]
+          gallery="${galleries[0]}"
+          test -s "$gallery/README.md"
+          for theme in twentytwentyfive ipsum suede ollie metis; do
+            for view in canvas tokens buttons style-guide; do
+              test -s "$gallery/themes/$theme/$view.png"
+            done
+          done
+          rm -rf readme/themes
+          cp -R "$gallery/themes" readme/themes
+          cp "$gallery/README.md" readme/README.md
           printf 'Media captured by successful Playground smoke. Bundle commit: %s\nWorkflow run: %s/%s/actions/runs/%s\n' "$TESTED_REF" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > readme/BUILD.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
