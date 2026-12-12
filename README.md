@@ -28,7 +28,7 @@
 <!-- BEGIN GENERATED DEMO -->
 [![Pigment product walkthrough](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.gif)](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4)
 
-[Watch the full video](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4) · [Capture provenance](https://github.com/g-elwell/pigment/blob/playground-build/readme/BUILD.txt)
+[Watch the full video](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/walkthrough.mp4)
 <!-- END GENERATED DEMO -->
 
 ## Features
@@ -39,7 +39,7 @@
 - **Visual canvas** — Compare responsive layouts on a free-position canvas.
 - **Native content and compositions** — Preview real pages, patterns and templates; build private compositions.
 
-![Responsive desktop, tablet and mobile canvas](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/canvas.png)
+![Responsive desktop, tablet and mobile canvas with frame inspector](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/canvas.png)
 
 ### Design system
 
@@ -52,7 +52,7 @@
 - **Global and block styles** — Edit global and block styles with reset, undo and redo.
 - **Style isolation** — Inspect individual style targets and interaction states.
 
-![Isolated button styles and interaction states](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/block-styles.png)
+![Button block styles, interaction states and variations](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/block-styles.png)
 
 ### Design lifecycle and preview
 

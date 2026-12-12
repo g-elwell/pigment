@@ -76,8 +76,8 @@ function replaceSection(content, name, body) {
   return content.slice(0, content.indexOf(start) + start.length) + '\n' + body + '\n' + content.slice(content.indexOf(end));
 }
 const demo = media.published
-  ? '[![Pigment product walkthrough](' + media.baseUrl + 'walkthrough.gif)](' + media.baseUrl + 'walkthrough.mp4)\n\n[Watch the full video](' + media.baseUrl + 'walkthrough.mp4) · [Capture provenance](https://github.com/g-elwell/pigment/blob/playground-build/readme/BUILD.txt)'
-  : '[Explore the live demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip) · [Browser test evidence](https://github.com/g-elwell/pigment/actions/workflows/playground-smoke.yml)';
+  ? '[![Pigment product walkthrough](' + media.baseUrl + 'walkthrough.gif)](' + media.baseUrl + 'walkthrough.mp4)\n\n[Watch the full video](' + media.baseUrl + 'walkthrough.mp4)'
+  : '[Explore the live demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)';
 const generated = replaceSection(replaceSection(replaceSection(original, 'FEATURES', sections.join('\n\n')), 'METADATA', metadata), 'DEMO', demo);
 if (process.argv.includes('--check')) {
   assert(original === generated, 'README is stale; run pnpm run docs:generate');

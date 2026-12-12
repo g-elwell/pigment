@@ -19,7 +19,7 @@ composer lint
 pnpm run plugin-zip
 ```
 
-For a clean local installation, `wp-env` provides the WordPress runtime. Use an active block theme; the plugin does not manage classic themes. See `docs/VALIDATION.md` for the integration gate.
+For a clean local installation, `wp-env` provides the WordPress runtime. Use an active block theme; the plugin does not manage classic themes. See [release validation](VALIDATION.md) for the integration gate.
 
 To run the same bundle locally (including for private development):
 
@@ -35,6 +35,9 @@ pnpm dlx @wp-playground/cli --blueprint=/tmp/pigment-playground.zip server
 
 - `pnpm run docs:generate` — update generated README sections.
 - `pnpm run docs:check` — verify feature references, ability inventory and generated content.
-- [Interface design system](DESIGN.md) · [Design review tooling](docs/design/README.md) · [Storybook](https://g-elwell.github.io/pigment/) · [Review gallery](https://g-elwell.github.io/pigment/review/).
+- [Interface design system](../DESIGN.md) · [Design review tooling](design/README.md) · [Storybook](https://g-elwell.github.io/pigment/) · [Review gallery](https://g-elwell.github.io/pigment/review/).
 - [Published Playground smoke workflow](https://github.com/g-elwell/pigment/actions/workflows/playground-smoke.yml) captures real application screenshots and a short recorded walkthrough, and refreshes README assets after a successful current-bundle run. Storybook fixtures are not live WordPress evidence.
 
+## Source attribution
+
+Derived from the source snapshot supplied by its original contributor. Original upstream commit: `23807fd51cc1e49644ff1a0ab0d79f85a4e7dc9d`. The supplied archive has no upstream Git history.

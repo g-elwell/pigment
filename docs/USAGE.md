@@ -13,8 +13,6 @@ The demo opens Pigment in a disposable WordPress site with Twenty Twenty-Five an
 3. Create a draft before experimenting with changes.
 4. Save the draft; use Preview site to explore it on the frontend. Follow the preview/cache guidance below for real sites.
 
-The [published bundle provenance](https://github.com/g-elwell/pigment/blob/playground-build/BUILD.txt) identifies its source commit. Failed builds leave the previous preview intact.
-
 ### Install on a test site
 
 On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block theme, upload the supplied preview ZIP via Plugins → Add New → Upload Plugin. Activate it and open Appearance → Pigment. Use the canonical CI-built plugin ZIP and do not use it on production until the release checks pass.
@@ -31,4 +29,4 @@ The front-end preview is a privileged view of the real site. Configure any CDN, 
 
 ## Licence
 
-GPL v2 or later; see LICENSE.txt. Derived from the source snapshot supplied by its original contributor. Original upstream commit: `23807fd51cc1e49644ff1a0ab0d79f85a4e7dc9d`. The supplied archive has no upstream Git history.
+[GPL v2 or later](../LICENSE.txt).

@@ -9,7 +9,7 @@
       ],
       "image": {
         "file": "canvas.png",
-        "alt": "Responsive desktop, tablet and mobile canvas"
+        "alt": "Responsive desktop, tablet and mobile canvas with frame inspector"
       }
     },
     {
@@ -30,7 +30,7 @@
       ],
       "image": {
         "file": "block-styles.png",
-        "alt": "Isolated button styles and interaction states"
+        "alt": "Button block styles, interaction states and variations"
       }
     },
     {
