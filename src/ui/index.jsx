@@ -50,6 +50,7 @@ import {
 	NativeDuotoneField,
 } from './native';
 import { MIN_CANVAS_ZOOM } from '../frames';
+import { groupTokens, defaultTokenGroup } from '../document';
 export { SearchSelect } from './native';
 
 const chromeIcons = {
@@ -1181,6 +1182,37 @@ function CustomColour( { initialValue, onApply, allowExpressions } ) {
 	);
 }
 
+export const tokenGroupLabel = ( group ) =>
+	( {
+		theme: __( 'Theme', 'pigment' ),
+		custom: __( 'Custom', 'pigment' ),
+		default: __( 'WordPress defaults', 'pigment' ),
+		blocks: __( 'Block defaults', 'pigment' ),
+	} )[ group ];
+
+export function TokenGroup( { group, count, children, reveal = false, title } ) {
+	const [ expanded, setExpanded ] = useState( ! defaultTokenGroup( group ) );
+	const open = reveal || expanded;
+	return (
+		<details
+			className="pigment-token-group"
+			data-token-group={ group }
+			open={ open }
+			onToggle={ ( event ) => {
+				if ( ! reveal ) {
+					setExpanded( event.currentTarget.open );
+				}
+			} }
+		>
+			<summary>
+				<span>{ title || tokenGroupLabel( group ) }</span>
+				<small>{ count }</small>
+			</summary>
+			{ open && children }
+		</details>
+	);
+}
+
 function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	const slug = colourReference( value );
 	const selected = tokens.find( ( token ) => token.slug === slug );
@@ -1229,8 +1261,11 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 						value={ query }
 						onChange={ setQuery }
 					/>
-					<div className="pigment-colour-options">
-						{ matches.map( ( token ) => (
+					<div className="pigment-colour-groups">
+						{ groupTokens( matches, ( token ) => token.pigmentGroup ).map( ( group ) => (
+							<TokenGroup key={ group.group } group={ group.group } count={ group.items.length } reveal={ !! query.trim() || group.items.some( ( token ) => token.slug === slug ) }>
+								<div className="pigment-colour-options">
+						{ group.items.map( ( token ) => (
 							<Button
 								key={ token.slug }
 								className="pigment-colour-option"
@@ -1247,6 +1282,9 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 									<small>{ token.color }</small>
 								</span>
 							</Button>
+						) ) }
+								</div>
+							</TokenGroup>
 						) ) }
 						{ ! matches.length && (
 							<p className="pigment-muted">
@@ -2087,13 +2125,16 @@ export function ValueField( {
 	const metadata = PRESET_FIELDS[ definition.preset ];
 	const slug = referencedSlug( value, definition.preset );
 	const [ custom, setCustom ] = useState( false );
+	const [ showDefaults, setShowDefaults ] = useState( false );
+	const inherited = tokens.filter( ( token ) => defaultTokenGroup( token.pigmentGroup ) );
+	const visibleTokens = tokens.filter( ( token ) => showDefaults || ! defaultTokenGroup( token.pigmentGroup ) || token.slug === slug );
 	const presetOptions =
 		allowTokens && metadata
-			? tokens.map( ( item ) => ( {
+			? visibleTokens.map( ( item ) => ( {
 					label:
 						( item.name || item.slug ) +
 						' · ' +
-						String( item[ metadata.key ] ),
+						String( item[ metadata.key ] ) + ( defaultTokenGroup( item.pigmentGroup ) ? ' · ' + tokenGroupLabel( item.pigmentGroup ) : '' ),
 					value: 'var:preset|' + definition.preset + '|' + item.slug,
 				} ) )
 			: [];
@@ -2103,9 +2144,9 @@ export function ValueField( {
 	];
 	const hasChoices = options.length > 0;
 	const fontPresets =
-		allowTokens && definition.preset === 'font-size' && tokens.length > 0;
+		allowTokens && definition.preset === 'font-size' && visibleTokens.length > 0;
 	const familyPresets =
-		allowTokens && definition.preset === 'font-family' && tokens.length > 0;
+		allowTokens && definition.preset === 'font-family' && visibleTokens.length > 0;
 	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
 	if ( slug && presetOptions.length ) {
@@ -2138,10 +2179,15 @@ export function ValueField( {
 					setCustom( false );
 				} }
 			/>
+			{ allowTokens && inherited.length > 0 && (
+				<Button variant="tertiary" aria-expanded={ showDefaults } onClick={ () => setShowDefaults( ! showDefaults ) }>
+					{ showDefaults ? __( 'Hide inherited presets', 'pigment' ) : __( 'Show inherited presets', 'pigment' ) }
+				</Button>
+			) }
 			{ fontPresets && (
 				<FontPresetField
 					slug={ slug }
-					tokens={ tokens }
+					tokens={ visibleTokens }
 					onChange={ ( next ) => {
 						onChange( next );
 						setCustom( false );
