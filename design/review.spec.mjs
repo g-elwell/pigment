@@ -613,11 +613,14 @@ test( 'reopening a simple shadow preserves its existing dimensions and colour', 
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
 } );
 
-test( 'native spacing and radius controls stage changes before application', async ( { page } ) => {
+test( 'native spacing and radius controls stage changes before application', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--native-suite&viewMode=story' );
 	const radius = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Native radius' } ) } );
-	await expect( radius.locator( '.components-border-radius-control' ) ).toBeVisible();
+	const radiusControl = radius.locator( '.components-border-radius-control' );
+	await expect( radiusControl ).toBeVisible();
+	await expect( radiusControl ).toHaveCSS( 'padding-top', '0px' );
+	await expect( radiusControl ).toHaveCSS( 'border-top-width', '0px' );
 	const slider = radius.getByRole( 'slider', { name: 'Border radius' } );
 	await slider.focus();
 	await page.keyboard.press( 'ArrowRight' );
