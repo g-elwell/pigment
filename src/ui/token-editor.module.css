@@ -23,7 +23,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--pigment-radius);
+	gap: calc(var(--pigment-space-1) + var(--pigment-space-half));
 	margin-bottom: calc(var(--pigment-space-2) - 1px);
 }
 
@@ -37,7 +37,7 @@
 
 .layers {
 	display: grid;
-	gap: var(--pigment-radius);
+	gap: calc(var(--pigment-space-1) + var(--pigment-space-half));
 	padding: calc(var(--pigment-space-2) + var(--pigment-space-half)) 0;
 	font-size: var(--pigment-text-small);
 }
