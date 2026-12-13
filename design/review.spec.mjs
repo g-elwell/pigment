@@ -888,8 +888,13 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	await field.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
 	await expect( field.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
+	const indicator = field.getByRole( 'img', { name: 'Unsaved changes' } );
+	await expect( indicator ).toHaveCSS( 'background-color', 'rgb(167, 104, 19)' );
+	await expect( indicator ).toHaveCSS( 'width', '7px' );
 	await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'display', 'flex' );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'gap', '8px' );
 	await expect( dialog.getByText( '18px', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
