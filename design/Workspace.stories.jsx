@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
-import Inspector from '../src/inspector';
+import Inspector, { DesignOverview } from '../src/inspector';
 import StyleTargetNavigation from '../src/style-target-navigation';
 import { SpecimenLayout } from '../src/isolate';
 import { blockStyleGroups } from '../src/style-targets';
@@ -135,4 +135,23 @@ export const UnsavedChanges = { render: function Render() {
 	const changes = designChanges( { document, savedDocument: saved, name: 'Draft', savedName: 'Draft' } );
 	const restore = ( path ) => setDocument( ( previous ) => editDocument( previous, path, '18px' ) );
 	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><button type="button" onClick={ () => setReview( true ) }>Review changes ({ changes.length })</button><Inspector mode="styles" target={ [] } document={ document } savedDocument={ saved } base={ base } effective={ base } changes={ changes } onRestore={ restore } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } />{ review && <ChangeReview changes={ changes } onRestore={ restore } onClose={ () => setReview( false ) } /> }</div></div>;
+} };
+
+export const PublicationChanges = { render: function Render() {
+	const [ open, setOpen ] = useState( true );
+	const published = { version: 3, settings: { color: { palette: [ { slug: 'primary', name: 'Primary', color: '#222222' } ] } }, styles: { color: { text: '#222222' }, typography: { fontSize: '16px' } } };
+	const candidate = { ...published, settings: { color: { palette: [ { slug: 'primary', name: 'Primary', color: '#3030e8' } ] } }, styles: { typography: { fontSize: '18px' }, blocks: { 'core/button': { color: { background: 'var:preset|color|primary' } } } } };
+	return <div className="pigment-story-demo"><button type="button" onClick={ () => setOpen( true ) }>Review publication</button>{ open && <PublicationDialog live={ { name: 'Published', document: JSON.stringify( published ) } } design={ { name: 'New design', savedDocument: candidate } } onClose={ () => setOpen( false ) } onPublish={ () => setOpen( false ) } /> }</div>;
+} };
+
+export const DesignOverviewPanel = { render: function Render() {
+	const [ selection, setSelection ] = useState( { type: 'canvas' } );
+	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector">{ selection.type === 'canvas' ? <DesignOverview base={ base } document={ initial } onSelect={ ( next ) => setSelection( next ) } /> : <TokenInspector mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } /> }</div></div>;
+} };
+
+export const PublishedEdits = { render: function Render() {
+	const [ review, setReview ] = useState( false );
+	const live = { id: 1, name: 'Custom Styles', status: 'live' };
+	const changes = [ { path: [ 'styles', 'typography', 'fontSize' ], before: '16px', after: '20px', kind: 'modified' } ];
+	return <div className="pigment-app pigment-story-layout"><DesignHeader themeName="Twenty Twenty-Five" design={ live } live={ live } dirty changeCount={ changes.length } onReview={ () => setReview( true ) } onPublish={ () => setReview( true ) } />{ review && <ChangeReview changes={ changes } live onClose={ () => setReview( false ) } /> }</div>;
 } };

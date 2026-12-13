@@ -206,6 +206,23 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	};
 	const initial = await read();
 	expect( initial.status ).toBe( 'live' );
+	// Editing the current user layer and saving progress must never write live.
+	await admin.evaluate( () => {
+		window.wp.data.dispatch( 'pigment/design' ).edit( [ 'styles', 'color', 'text' ], '#246135' );
+	} );
+	await admin.getByRole( 'button', { name: 'More actions' } ).click();
+	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
+	await expect( admin.getByRole( 'button', { name: 'Publish changes', exact: true } ) ).toBeEnabled();
+	await admin.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	expect( await read() ).toEqual( initial );
+	await admin.getByRole( 'button', { name: 'Save as draft', exact: true } ).click();
+	await expect( admin.locator( '.pigment-design-breadcrumb' ) ).toContainText( 'Draft' );
+	expect( await read() ).toEqual( initial );
+	const savedProgress = await api( '/designs' );
+	expect( savedProgress.ok, savedProgress.message ).toBe( true );
+	expect( savedProgress.data.some( ( item ) => JSON.parse( item.document ).styles.color?.text === '#246135' ) ).toBe( true );
+
 	const candidateDoc = JSON.parse( initial.document );
 	candidateDoc.styles.color = { ...candidateDoc.styles.color, text: '#123456' };
 	const created = await api( '/designs', 'POST', {
@@ -288,9 +305,24 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await choice.click();
 	await expect( breadcrumb ).toContainText( 'Draft' );
 	await admin.getByRole( 'button', { name: 'More actions' } ).click();
+	await admin.getByRole( 'button', { name: 'Edit design JSON' } ).click();
+	const edited = JSON.parse( ( await admin.getByRole( 'dialog' ).getByRole( 'textbox', { name: 'JSON' } ).inputValue() ) );
+	edited.styles.typography = { ...edited.styles.typography, fontSize: '37px' };
+	await admin.getByRole( 'dialog' ).getByRole( 'textbox', { name: 'JSON' } ).fill( JSON.stringify( edited ) );
+	await admin.getByRole( 'button', { name: 'Apply document' } ).click();
+	await admin.locator( '.pigment-review-trigger' ).click();
+	await admin.getByRole( 'dialog', { name: 'Unsaved changes' } ).getByRole( 'button', { name: 'Show in inspector' } ).click();
+	const fontSizeChange = admin.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
+	await expect( fontSizeChange ).toBeVisible();
+	await fontSizeChange.click();
+	await admin.getByRole( 'button', { name: 'Restore saved value' } ).click();
+	await expect( admin.locator( '.pigment-review-trigger' ) ).toHaveCount( 0 );
+	await admin.getByRole( 'button', { name: 'More actions' } ).click();
 	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
 	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
 	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Draft → Live' );
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Changes to published styles' );
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( '#654321' );
 	await page.screenshot( { path: testInfo.outputPath( 'publication-confirmation.png' ) } );
 	await admin.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
 	await expect( breadcrumb ).toContainText( 'Draft' );

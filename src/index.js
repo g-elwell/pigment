@@ -23,7 +23,8 @@ import {
 	designChanges,
 	hasChangesAtPath,
 } from './document';
-import Inspector from './inspector';
+import Inspector, { DesignOverview } from './inspector';
+import { reviewDestination } from './change-review';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
@@ -33,6 +34,7 @@ import {
 	selectionKey,
 	styleTargetParts,
 	buildStyleTarget,
+	validStyleTarget,
 } from './selection';
 import {
 	targetName,
@@ -57,6 +59,7 @@ import './ui/foundations.css';
 import './index.css';
 import './shell.css';
 import './ui/studio.css';
+import './ui/wordpress.css';
 
 function download( text, filename ) {
 	const url = URL.createObjectURL(
@@ -292,23 +295,77 @@ function ContextInspector( {
 	styleTarget,
 	setStyleTarget,
 	pinPreviewState,
+	reviewRequest,
 } ) {
-	const [ blockTab, setBlockTab ] = useState( 'styles' );
+	const [ blockTab, setBlockTab ] = useState(
+		reviewRequest?.mode === 'settings' ? 'settings' : 'styles'
+	);
 	const context = inspectorContext( selection, blockTab );
 	const changes = designChanges( editor );
 	const mode = context.mode;
 	const target = mode === 'styles' ? styleTarget : context.target;
+	const inspectorRef = useRef( null );
+	useEffect( () => {
+		if ( ! reviewRequest || reviewRequest.mode !== mode ) {
+			return;
+		}
+		const frame = window.requestAnimationFrame( () => {
+			const nodes = Array.from(
+				inspectorRef.current?.querySelectorAll(
+					'[data-pigment-change-path]'
+				) || []
+			);
+			const matches = nodes.filter( ( node ) => {
+				const path = JSON.parse( node.dataset.pigmentChangePath );
+				return (
+					path.length <= reviewRequest.path.length &&
+					path.every(
+						( part, index ) => part === reviewRequest.path[ index ]
+					)
+				);
+			} );
+			const token =
+				reviewRequest.tokenSlug === undefined
+					? null
+					: matches.find(
+							( node ) =>
+								node.dataset.pigmentTokenSlug ===
+								reviewRequest.tokenSlug
+						);
+			const field =
+				token ||
+				matches.find( ( node ) => ! node.dataset.pigmentTokenSlug ) ||
+				inspectorRef.current?.querySelector(
+					'[data-pigment-change-fallback]'
+				);
+			if ( field ) {
+				field.scrollIntoView( { block: 'nearest' } );
+				const control = field.matches( 'button' )
+					? field
+					: field.querySelector(
+							'.pigment-change-detail, textarea, button, input, select'
+						);
+				control?.focus( { preventScroll: true } );
+			}
+		} );
+		return () => window.cancelAnimationFrame( frame );
+	}, [ reviewRequest, mode ] );
 	if ( mode === 'canvas' ) {
 		return (
-			<>
-				<InspectorHeading title={ __( 'Canvas', 'pigment' ) } />
-				<p className="pigment-inspector-empty">
-					{ __(
-						'Select a frame or a block to inspect it, or choose a design system item to edit site-wide styles.',
-						'pigment'
-					) }
-				</p>
-			</>
+			<DesignOverview
+				base={ bootstrap.base }
+				document={ editor.document }
+				schema={ bootstrap.schema }
+				onSelect={ ( next, path ) => {
+					if ( path ) {
+						setPanelExpansion( ( current ) => ( {
+							...current,
+							[ 'tokens:' + path.join( '/' ) ]: true,
+						} ) );
+					}
+					chooseSelection( next );
+				} }
+			/>
 		);
 	}
 	if ( mode === 'frame' ) {
@@ -373,7 +430,7 @@ function ContextInspector( {
 					} }
 				/>
 			) }
-			<fieldset disabled={ busy }>
+			<fieldset ref={ inspectorRef } disabled={ busy }>
 				{ mode === 'styles' && (
 					<details
 						className="pigment-inspector-scope"
@@ -430,6 +487,9 @@ function ContextInspector( {
 					savedDocument={ editor.savedDocument }
 					onRestore={ actions.restore }
 					changes={ changes }
+					reviewRequest={
+						reviewRequest?.mode === mode ? reviewRequest : undefined
+					}
 					schema={ bootstrap.schema }
 					panelExpansion={ panelExpansion }
 					setPanelExpansion={ setPanelExpansion }
@@ -549,11 +609,20 @@ function App() {
 	const { selectItem } = useDispatch( selectionStore );
 	const [ scopedTarget, setScopedTarget ] = useState( null );
 	const selectedKey = selectionKey( selection );
-	const styleTarget =
+	const [ reviewJump, setReviewJump ] = useState( null );
+	const jumpSequence = useRef( 0 );
+	const activeReview =
+		reviewJump?.key === selectedKey && reviewJump?.draftId === draftId
+			? reviewJump
+			: null;
+	const normalTarget =
 		scopedTarget?.key === selectedKey
 			? scopedTarget.target
 			: inspectorContext( selection ).target;
+	const styleTarget =
+		activeReview?.mode === 'styles' ? activeReview.target : normalTarget;
 	const setStyleTarget = ( target ) => {
+		setReviewJump( null );
 		if ( selection.type === 'style-target' && target.length ) {
 			selectItem( draftId, { type: 'style-target', target } );
 		} else {
@@ -584,7 +653,10 @@ function App() {
 		panel: mobilePanel,
 		setPanel: setMobilePanel,
 		selection,
-		onSelect: ( item ) => selectItem( draftId, item ),
+		onSelect: ( item ) => {
+			setReviewJump( null );
+			selectItem( draftId, item );
+		},
 		designId: draftId,
 	} );
 	const [ frameRequest, setFrameRequest ] = useState( null );
@@ -603,6 +675,7 @@ function App() {
 		}
 	}, [ panelWidths ] );
 	const chooseSelection = ( item, revealInspector = true ) => {
+		setReviewJump( null );
 		selectItem( draftId, item );
 		if ( revealInspector ) {
 			setRightCollapsed( false );
@@ -635,6 +708,27 @@ function App() {
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
 	const [ review, setReview ] = useState( false );
+	const navigateChange = ( change ) => {
+		const destination = reviewDestination( change );
+		if ( ! destination ) {
+			return;
+		}
+		if (
+			destination.selection.type === 'style-target' &&
+			! validStyleTarget( destination.target )
+		) {
+			destination.selection = { type: 'global-' + destination.mode };
+			destination.target = [];
+		}
+		chooseSelection( destination.selection );
+		setReviewJump( {
+			...destination,
+			key: selectionKey( destination.selection ),
+			draftId,
+			sequence: ++jumpSequence.current,
+		} );
+		setReview( false );
+	};
 	const [ confirm, setConfirm ] = useState( '' );
 	const [ draftConfirmation, setDraftConfirmation ] = useState( null );
 	const [ message, setMessage ] = useState( '' );
@@ -739,11 +833,15 @@ function App() {
 			action: 'Delete draft',
 		},
 	};
-	const onSave = async () => {
-		const result = await actions.save();
+	const onSave = async ( publishLive = false ) => {
+		const draftName =
+			editor.name === editor.savedName
+				? __( 'Untitled design', 'pigment' )
+				: editor.name;
+		const result = await actions.save( draftName, publishLive );
 		if ( result ) {
-			if ( ! editor.id ) {
-				copyCanvas( 0, result.id );
+			if ( editor.id !== result.id ) {
+				copyCanvas( editor.id, result.id );
 				selectItem( result.id, selection );
 			}
 			if (
@@ -760,6 +858,7 @@ function App() {
 				setMessage( '' );
 			}
 		}
+		return result;
 	};
 	return (
 		<div className="pigment-app" aria-busy={ data.busy }>
@@ -798,13 +897,13 @@ function App() {
 				onDelete={ () => setConfirm( 'delete' ) }
 				onPublish={ () => {
 					actions.setError( '' );
-					setConfirm( 'publish' );
+					if ( editor.status === 'live' ) {
+						setReview( true );
+					} else {
+						setConfirm( 'publish' );
+					}
 				} }
-				onSave={
-					editor.status === 'live' && isDirty
-						? () => setReview( true )
-						: onSave
-				}
+				onSave={ () => onSave() }
 				onPreview={
 					editor.status === 'live' || bootstrap.sitePreviewAvailable
 						? () => {
@@ -930,7 +1029,10 @@ function App() {
 				}
 				inspector={
 					<ContextInspector
-						key={ selectedKey }
+						key={
+							selectedKey + ':' + ( activeReview?.sequence || 0 )
+						}
+						reviewRequest={ activeReview }
 						selection={ selection }
 						styleTarget={ styleTarget }
 						setStyleTarget={ setStyleTarget }
@@ -998,13 +1100,25 @@ function App() {
 					changes={ changes }
 					live={ editor.status === 'live' }
 					busy={ data.busy }
+					error={ data.error }
 					onRestore={ actions.restore }
+					onNavigate={ navigateChange }
 					onDiscard={ actions.discardChanges }
 					onClose={ () => setReview( false ) }
 					onSave={ async () => {
-						setReview( false );
-						await onSave();
+						if ( await onSave() ) {
+							setReview( false );
+						}
 					} }
+					onPublish={
+						editor.name.trim()
+							? async () => {
+									if ( await onSave( true ) ) {
+										setReview( false );
+									}
+								}
+							: undefined
+					}
 				/>
 			) }
 			{ code && (

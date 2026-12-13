@@ -6,6 +6,7 @@ import '../src/index.css';
 import '../src/shell.css';
 import '../src/tokens.css';
 import '../src/ui/studio.css';
+import '../src/ui/wordpress.css';
 import './preview.css';
 import '../design/catalogue.css';
 
