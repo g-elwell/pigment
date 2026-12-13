@@ -1,0 +1,129 @@
+.row {
+	display: flex;
+	align-items: center;
+	margin: calc(var(--pigment-space-half) / 2) 0;
+	gap: 0;
+	border-radius: var(--pigment-radius);
+}
+
+.row:not(.selected):hover {
+	background: var(--pigment-hover);
+}
+
+.selected {
+	background: var(--pigment-layer-selected-background, transparent);
+	color: var(--pigment-layer-selected-ink, inherit);
+}
+
+.contains .label {
+	font-weight: var(--pigment-weight-medium);
+}
+
+.toggle:global(.components-button) {
+	flex: 0 0 var(--pigment-space-5);
+	width: var(--pigment-space-5);
+	min-width: var(--pigment-space-5);
+	min-height: var(--pigment-control-height);
+	justify-content: center;
+	padding: 0;
+	color: var(--pigment-muted);
+}
+
+.indent {
+	flex: 0 0 var(--pigment-space-5);
+	width: var(--pigment-space-5);
+}
+
+.name:global(.components-button) {
+	flex: 1;
+	justify-content: flex-start;
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-1);
+	min-width: 0;
+	min-height: var(--pigment-control-height);
+	border-radius: var(--pigment-radius);
+	font-size: var(--pigment-text);
+	overflow: hidden;
+	white-space: nowrap;
+	text-align: left;
+}
+
+.name :global(.pigment-chrome-icon) {
+	color: var(--pigment-muted);
+}
+
+.active .name :global(.pigment-chrome-icon) {
+	color: var(--pigment-layer-selected-ink, var(--pigment-accent-ink));
+}
+
+.selected :global(.pigment-chrome-icon) {
+	color: var(--pigment-layer-selected-ink, var(--pigment-muted));
+}
+
+.label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tree {
+	list-style: disc;
+	margin: 0 0 0 var(--pigment-space-3);
+	margin-inline-start: var(--pigment-space-3);
+	padding: 0 0 0 var(--pigment-space-2);
+	padding-inline-start: var(--pigment-space-2);
+	border-left: 1px solid var(--pigment-border);
+}
+
+/* Keep native list semantics in WebKit. */
+.tree > li::marker {
+	color: transparent;
+	font-size: var(--pigment-hidden-marker-size);
+}
+
+.tree .row {
+	margin: 0;
+}
+
+.tree .name:global(.components-button) {
+	white-space: normal;
+	height: auto;
+	text-align: left;
+}
+
+.frame {
+	padding-bottom: var(--pigment-space-1);
+}
+
+.nativeIcon {
+	width: var(--pigment-icon-size);
+	height: var(--pigment-icon-size);
+	flex: 0 0 auto;
+	display: inline-grid;
+	place-items: center;
+}
+
+.nativeIcon svg {
+	width: 100%;
+	height: 100%;
+}
+
+@media (max-width: 900px) {
+
+	.toggle:global(.components-button),
+	.indent {
+		flex-basis: var(--pigment-touch-height);
+		width: var(--pigment-touch-height);
+	}
+
+	.toggle:global(.components-button) {
+		min-width: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
+	}
+
+	.name:global(.components-button),
+	.tree .name:global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
