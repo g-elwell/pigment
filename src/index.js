@@ -27,7 +27,7 @@ import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
-import { MAX_FRAMES, previewStateForTarget } from './frames';
+import { previewStateForTarget } from './frames';
 import {
 	inspectorContext,
 	selectionKey,
@@ -856,14 +856,7 @@ function App() {
 					{ message }
 				</Notice>
 			) }
-			<MobileTabs
-				active={ mobilePanel }
-				onChange={ setMobilePanel }
-				onAdd={ () => requestFrame( { type: 'add' } ) }
-				canAdd={
-					!! currentCanvas && currentCanvas.frames.length < MAX_FRAMES
-				}
-			/>
+			<MobileTabs active={ mobilePanel } onChange={ setMobilePanel } />
 			<WorkspaceLayout
 				leftCollapsed={ leftCollapsed }
 				rightCollapsed={ rightCollapsed }
