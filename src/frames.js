@@ -1,3 +1,5 @@
+import starterCanvas from '../inc/initial-canvas.json';
+
 /** Frame data is deliberately independent from the published design document. */
 export const MAX_FRAMES = 16;
 export const MIN_CANVAS_ZOOM = 1;
@@ -146,115 +148,10 @@ export function normalizeFrame( frame ) {
 }
 export function initialCanvas() {
 	return {
-		version: 1,
-		mode: 'focus',
-		zoom: 35,
-		active: 'homepage',
-		frames: [
-			makeFrame( 'homepage', {
-				name: 'Homepage – Desktop',
-				source: 'url',
-				renderer: 'frontend',
-				width: 1280,
-				height: 900,
-				x: 32,
-				y: 32,
-				heightMode: 'fixed',
-			} ),
-			makeFrame( 'homepage-tablet', {
-				name: 'Homepage – Tablet',
-				source: 'url',
-				renderer: 'frontend',
-				width: 768,
-				height: 1024,
-				x: 1376,
-				y: 32,
-				heightMode: 'fixed',
-			} ),
-			makeFrame( 'homepage-mobile', {
-				name: 'Homepage – Mobile',
-				source: 'url',
-				renderer: 'frontend',
-				width: 390,
-				height: 844,
-				x: 2208,
-				y: 32,
-				heightMode: 'fixed',
-			} ),
-			makeFrame( 'style-guide-editor', {
-				name: 'Style guide – Editor',
-				source: 'style-book',
-				renderer: 'editor',
-				width: 960,
-				height: 1500,
-				x: 32,
-				y: 1152,
-				heightMode: 'fixed',
-			} ),
-			makeFrame( 'style-guide-frontend', {
-				name: 'Style guide – Front end',
-				source: 'style-book',
-				renderer: 'frontend',
-				width: 960,
-				height: 1500,
-				x: 1056,
-				y: 1152,
-				heightMode: 'fixed',
-			} ),
-			makeFrame( 'typography', {
-				name: 'Typography',
-				source: 'block',
-				block: 'core/heading',
-				width: 640,
-				height: 600,
-				x: 32,
-				y: 2720,
-			} ),
-			makeFrame( 'button-default', {
-				name: 'Button – Default',
-				source: 'block',
-				block: 'core/button',
-				width: 420,
-				height: 200,
-				x: 736,
-				y: 2720,
-				previewState: {
-					state: '',
-					target: [ 'elements', 'button' ],
-				},
-			} ),
-			makeFrame( 'button-hover', {
-				name: 'Button – Hover',
-				source: 'block',
-				block: 'core/button',
-				width: 420,
-				height: 200,
-				x: 1220,
-				y: 2720,
-				previewState: {
-					state: ':hover',
-					target: [ 'elements', 'button' ],
-				},
-			} ),
-			makeFrame( 'image', {
-				name: 'Image',
-				source: 'block',
-				block: 'core/image',
-				width: 560,
-				height: 420,
-				x: 1704,
-				y: 2720,
-			} ),
-			makeFrame( 'quote', {
-				name: 'Quote',
-				source: 'block',
-				block: 'core/quote',
-				width: 480,
-				height: 420,
-				x: 2328,
-				y: 2720,
-			} ),
-		],
+		...starterCanvas,
+		frames: starterCanvas.frames.map( ( { id, ...patch } ) =>
+			makeFrame( id, patch )
+		),
 	};
 }
 export function normalizeCanvas( value ) {

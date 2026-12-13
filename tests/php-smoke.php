@@ -7,6 +7,7 @@ class WP_Theme_JSON { const LATEST_SCHEMA = 3; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function __( $text, $domain = '' ) { return $text; }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function wp_json_file_decode( $path, $options = array() ) { return json_decode( file_get_contents( $path ), $options['associative'] ?? false ); }
 function wp_parse_url( $url ) { return parse_url( $url ); }
 function home_url( $path ) { return 'https://example.test' . $path; }
 function remove_query_arg( $name, $url ) { return $url; }
@@ -47,6 +48,12 @@ check( Pigment\validate_canvas( array_replace( $canvas, array( 'active' => 'miss
 check( Pigment\validate_canvas( array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ) ) === array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ), 'Empty canvas accepted' );
 
 require __DIR__ . '/../inc/abilities.php';
+function wp_register_ability( $name, $args ) { $GLOBALS['registered_pigment_abilities'][ $name ] = $args; }
+Pigment\register_abilities();
+check( count( $GLOBALS['registered_pigment_abilities'] ) === 9, 'All native server abilities registered' );
+foreach ( $GLOBALS['registered_pigment_abilities'] as $name => $args ) {
+	check( $args['required_capabilities'] === array( 'edit_theme_options' ) && $args['permission_callback'] === 'wp_is_block_theme' && $args['meta']['show_in_rest'], 'Native capability and block-theme policy: ' . $name );
+}
 $document = Pigment\parse_document( '{"version":3,"settings":{"custom":{"unrelated":true}},"styles":{"typography":{"fontSize":"16px"},"color":{"text":"#000"}}}' );
 $changed = Pigment\apply_style_changes( $document, array(
 	array( 'operation' => 'set', 'path' => array( 'styles', 'typography', 'fontSize' ), 'valueJson' => '"18px"' ),

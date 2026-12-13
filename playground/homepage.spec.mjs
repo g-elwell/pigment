@@ -1,43 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { openWorkspace } from './workspace.mjs';
 
 test( '[NAV-005] native WordPress specimens render inherited interaction styles', async ( { page }, testInfo ) => {
-	const ref = process.env.PLAYGROUND_BUILD_REF;
-	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
-	let bundle;
-	if ( candidate ) {
-		// Serve the exact CI-built bundle to Playground without publishing an
-		// unmerged branch or relying on a mutable public preview URL.
-		bundle = 'https://pigment-candidate.invalid/playground.zip';
-		await page.context().route( bundle, ( route ) =>
-			route.fulfill( {
-				path: candidate,
-				contentType: 'application/zip',
-				headers: { 'access-control-allow-origin': '*' },
-			} )
-		);
-	} else {
-		if ( ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
-			throw new Error( 'Set PLAYGROUND_BUILD_REF or PLAYGROUND_CANDIDATE_BUNDLE.' );
-		}
-		bundle = `https://raw.githubusercontent.com/g-elwell/pigment/${ ref }/playground.zip`;
-	}
-	const url = `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }${ process.env.PLAYGROUND_README_MEDIA ? '&dock=minimized' : '' }`;
 	page.on( 'pageerror', ( error ) => console.log( 'Browser error:', error.message ) );
-	console.log( 'Testing bundle:', candidate || bundle );
-	await page.goto( url, { waitUntil: 'domcontentloaded' } );
-
-	// Playground serves WordPress inside a separate, service-worker-backed frame.
-	// Do not assume its origin, nesting depth or generated scope.
-	let admin;
-	await expect.poll( async () => {
-		for ( const frame of page.frames() ) {
-			if ( await frame.locator( '#pigment-root .pigment-preview-card' ).count().catch( () => 0 ) ) {
-				admin = frame;
-				return true;
-			}
-		}
-		return false;
-	}, { timeout: 180000, message: 'Pigment must open with a preview frame' } ).toBe( true );
+	const admin = await openWorkspace( page, { minimized: !! process.env.PLAYGROUND_README_MEDIA } );
 
 	const cardNamed = ( name ) => admin.locator( '.pigment-preview-card' ).filter( {
 		has: admin.locator( '.pigment-frame-name', { hasText: name } ),

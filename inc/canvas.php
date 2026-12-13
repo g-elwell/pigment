@@ -105,152 +105,17 @@ function validate_canvas( $canvas ) {
 }
 
 /**
- * Return the initial canvas, matching the browser's default frame.
+ * Return the shared starter canvas with persisted frame defaults.
  *
  * @return array Initial canvas.
  */
 function initial_canvas(): array {
-	return array(
-		'version' => 1,
-		'mode'    => 'focus',
-		'zoom'    => 35,
-		'active'  => 'homepage',
-		'frames'  => array(
-			array_replace(
-				canvas_frame( 'homepage' ),
-				array(
-					'name'       => 'Homepage – Desktop',
-					'source'     => 'url',
-					'renderer'   => 'frontend',
-					'width'      => 1280,
-					'height'     => 900,
-					'x'          => 32,
-					'y'          => 32,
-					'heightMode' => 'fixed',
-				)
-			),
-			array_replace(
-				canvas_frame( 'homepage-tablet' ),
-				array(
-					'name'       => 'Homepage – Tablet',
-					'source'     => 'url',
-					'renderer'   => 'frontend',
-					'width'      => 768,
-					'height'     => 1024,
-					'x'          => 1376,
-					'y'          => 32,
-					'heightMode' => 'fixed',
-				)
-			),
-			array_replace(
-				canvas_frame( 'homepage-mobile' ),
-				array(
-					'name'       => 'Homepage – Mobile',
-					'source'     => 'url',
-					'renderer'   => 'frontend',
-					'width'      => 390,
-					'height'     => 844,
-					'x'          => 2208,
-					'y'          => 32,
-					'heightMode' => 'fixed',
-				)
-			),
-			array_replace(
-				canvas_frame( 'style-guide-editor' ),
-				array(
-					'name'       => 'Style guide – Editor',
-					'source'     => 'style-book',
-					'renderer'   => 'editor',
-					'width'      => 960,
-					'height'     => 1500,
-					'x'          => 32,
-					'y'          => 1152,
-					'heightMode' => 'fixed',
-				)
-			),
-			array_replace(
-				canvas_frame( 'style-guide-frontend' ),
-				array(
-					'name'       => 'Style guide – Front end',
-					'source'     => 'style-book',
-					'renderer'   => 'frontend',
-					'width'      => 960,
-					'height'     => 1500,
-					'x'          => 1056,
-					'y'          => 1152,
-					'heightMode' => 'fixed',
-				)
-			),
-			array_replace(
-				canvas_frame( 'typography' ),
-				array(
-					'name'   => 'Typography',
-					'source' => 'block',
-					'block'  => 'core/heading',
-					'width'  => 640,
-					'height' => 600,
-					'x'      => 32,
-					'y'      => 2720,
-				)
-			),
-			array_replace(
-				canvas_frame( 'button-default' ),
-				array(
-					'name'         => 'Button – Default',
-					'source'       => 'block',
-					'block'        => 'core/button',
-					'width'        => 420,
-					'height'       => 200,
-					'x'            => 736,
-					'y'            => 2720,
-					'previewState' => array(
-						'state'  => '',
-						'target' => array( 'elements', 'button' ),
-					),
-				)
-			),
-			array_replace(
-				canvas_frame( 'button-hover' ),
-				array(
-					'name'         => 'Button – Hover',
-					'source'       => 'block',
-					'block'        => 'core/button',
-					'width'        => 420,
-					'height'       => 200,
-					'x'            => 1220,
-					'y'            => 2720,
-					'previewState' => array(
-						'state'  => ':hover',
-						'target' => array( 'elements', 'button' ),
-					),
-				)
-			),
-			array_replace(
-				canvas_frame( 'image' ),
-				array(
-					'name'   => 'Image',
-					'source' => 'block',
-					'block'  => 'core/image',
-					'width'  => 560,
-					'height' => 420,
-					'x'      => 1704,
-					'y'      => 2720,
-				)
-			),
-			array_replace(
-				canvas_frame( 'quote' ),
-				array(
-					'name'   => 'Quote',
-					'source' => 'block',
-					'block'  => 'core/quote',
-					'width'  => 480,
-					'height' => 420,
-					'x'      => 2328,
-					'y'      => 2720,
-				)
-			),
-		),
+	$canvas           = wp_json_file_decode( __DIR__ . '/initial-canvas.json', array( 'associative' => true ) );
+	$canvas['frames'] = array_map(
+		static fn( $frame ) => array_replace( canvas_frame( $frame['id'] ), $frame ),
+		$canvas['frames']
 	);
+	return $canvas;
 }
 
 /**

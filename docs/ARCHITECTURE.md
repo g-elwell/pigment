@@ -129,3 +129,9 @@ Token presentation groups effective-slug rows by the last inherited source (them
 ## Native responsive styles (WordPress 7.2)
 
 Use `wp_get_viewport_media_queries()` on the native resolved settings, including unsaved draft overrides. Expose the full query map in bootstrap and candidate resolution; retain the bootstrap `breakpoints` keys for existing discovery consumers. The browser authors native `@mobile` and `@tablet` paths; Base means an unconditional declaration, not a desktop-only state. No separate responsive document, CSS generator or persisted viewport state. Browser previews remain actual viewport-sized native BlockPreview or frontend iframes. The block-editor state helpers are for block-instance attributes, not replacements for Global Styles document operations. Native CSS at custom breakpoint boundaries is tested independently of application rendering. See https://make.wordpress.org/core/2026/11/18/api-for-style-state-aware-block-styling-controls/.
+
+## Shared implementation boundaries
+
+The starter canvas is defined once in `inc/initial-canvas.json`; both PHP and JavaScript expand it using their existing frame defaults. Server validation remains independent of browser normalisation. Read-only draft discovery resolves native configuration without generating a stylesheet. WordPress 7.2 enforces the declared `edit_theme_options` capability for server abilities before the block-theme permission callback. All Playground scenarios share immutable candidate/published bundle setup and workspace discovery in `playground/workspace.mjs`.
+
+Style target paths remain native arrays. The selection module provides their common decomposition and construction; the inspector and catalogue share registered and declared element/variation discovery rather than maintaining fallback lists. Existing authored variation slugs remain selectable even when not registered.

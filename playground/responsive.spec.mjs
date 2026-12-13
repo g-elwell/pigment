@@ -1,35 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { openWorkspace } from './workspace.mjs';
 
 test( '[STYLES-003] WordPress 7.2 resolves responsive Global Styles at custom viewport boundaries', async ( { page } ) => {
-	const ref = process.env.PLAYGROUND_BUILD_REF;
-	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
-	let bundle;
-	if ( candidate ) {
-		bundle = 'https://pigment-candidate.invalid/playground.zip';
-		await page.context().route( bundle, ( route ) =>
-			route.fulfill( {
-				path: candidate,
-				contentType: 'application/zip',
-				headers: { 'access-control-allow-origin': '*' },
-			} )
-		);
-	} else {
-		if ( ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
-			throw new Error( 'Set PLAYGROUND_BUILD_REF or PLAYGROUND_CANDIDATE_BUNDLE.' );
-		}
-		bundle = `https://raw.githubusercontent.com/g-elwell/pigment/${ ref }/playground.zip`;
-	}
-	await page.goto( `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }`, { waitUntil: 'domcontentloaded' } );
-	let admin;
-	await expect.poll( async () => {
-		for ( const frame of page.frames() ) {
-			if ( await frame.locator( '#pigment-root .pigment-preview-card' ).count().catch( () => 0 ) ) {
-				admin = frame;
-				return true;
-			}
-		}
-		return false;
-	}, { timeout: 180000 } ).toBe( true );
+	const admin = await openWorkspace( page );
 
 	const result = await admin.evaluate( async () => {
 		const api = window.wp.apiFetch;
