@@ -1,0 +1,81 @@
+.popover {
+	z-index: 100001;
+}
+
+.popover :global(.components-popover__content) {
+	width: 290px;
+	max-width: 90vw;
+	max-height: 80vh;
+	overflow: auto;
+	padding: var(--pigment-space-3);
+	color: var(--pigment-ink);
+}
+
+.detail {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	border-radius: var(--pigment-radius);
+	overflow-wrap: anywhere;
+}
+
+.title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pigment-radius);
+	margin-bottom: calc(var(--pigment-space-2) - 1px);
+}
+
+.title code {
+	font-size: var(--pigment-text-caption);
+}
+
+.close {
+	margin-left: auto;
+}
+
+.layers {
+	display: grid;
+	gap: var(--pigment-radius);
+	padding: calc(var(--pigment-space-2) + var(--pigment-space-half)) 0;
+	font-size: var(--pigment-text-small);
+}
+
+.layers > div {
+	display: grid;
+	gap: calc(var(--pigment-space-half) * 1.5);
+	border: 1px solid var(--pigment-border);
+	border-radius: var(--pigment-radius);
+	padding: var(--pigment-space-2);
+}
+
+.layers > div:first-of-type {
+	border-color: var(--pigment-accent);
+	background: var(--pigment-selected);
+}
+
+.layers code {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	font-size: var(--pigment-text-small);
+}
+
+@media (max-width: 900px) {
+
+	.sheet {
+		width: min(100%, 440px);
+		max-height: 90dvh;
+	}
+
+	.sheet :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
+
+@media (max-width: 782px) {
+
+	.detail :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
