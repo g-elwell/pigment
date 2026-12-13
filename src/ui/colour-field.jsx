@@ -146,11 +146,19 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 									)
 								}
 							>
-								<div className={ styles.options + ' pigment-colour-options' }>
+								<div
+									className={
+										styles.options +
+										' pigment-colour-options'
+									}
+								>
 									{ group.items.map( ( token ) => (
 										<Button
 											key={ token.slug }
-											className={ styles.option + ' pigment-colour-option' }
+											className={
+												styles.option +
+												' pigment-colour-option'
+											}
 											aria-pressed={ slug === token.slug }
 											onClick={ () =>
 												choose(
@@ -162,7 +170,12 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 											<ColourSwatch
 												colour={ token.color }
 											/>
-											<span className={ styles.optionLabel + ' pigment-colour-option-label' }>
+											<span
+												className={
+													styles.optionLabel +
+													' pigment-colour-option-label'
+												}
+											>
 												<strong>
 													{ token.name || token.slug }
 												</strong>
@@ -256,7 +269,11 @@ export function ColourField( {
 				}
 			>
 				<ColourSwatch colour={ slug ? token?.color : value } />
-				<span className={ styles.optionLabel + ' pigment-colour-option-label' }>
+				<span
+					className={
+						styles.optionLabel + ' pigment-colour-option-label'
+					}
+				>
 					<strong>{ display }</strong>
 					<small>{ description }</small>
 				</span>
