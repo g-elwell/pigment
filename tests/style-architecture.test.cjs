@@ -123,3 +123,15 @@ test( 'canvas chrome styles stay in their modules and the UI barrel stays declar
 		/^(?:import |(?:export )?function |(?:export )?const )/m
 	);
 } );
+
+test( 'token presentation stays in its modules', () => {
+	const migrated = /\.pigment-(?:palette-grid|token(?:-title|-grid|-preview|-origin|-detail|-layers|-close|-popover|-sheet)?|spacing-sample|shadow-sample|duotone-sample|overview(?:-link|-samples)?)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+} );

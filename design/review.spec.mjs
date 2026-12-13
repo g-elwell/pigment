@@ -35,7 +35,10 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await defaults.locator( 'summary' ).click();
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
 	await defaults.locator( 'summary' ).click();
-	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
+	const ink = page.getByRole( 'button', { name: /Ink/ } ).first();
+	await expect( ink.locator( '.pigment-token-preview' ) ).toHaveCSS( 'height', '48px' );
+	await expect( ink ).toHaveCSS( 'padding-top', '4px' );
+	await ink.click();
 	const layers = page.locator( 'details' ).filter( { has: page.getByText( 'Source layers', { exact: true } ) } );
 	await expect( layers ).not.toHaveAttribute( 'open' );
 	await layers.locator( 'summary' ).click();
