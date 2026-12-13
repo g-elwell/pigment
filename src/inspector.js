@@ -26,7 +26,6 @@ import {
 	FieldStack,
 	PropertyDetails,
 	ChangeDetails,
-	InspectorHeading,
 	ChangeIndicator,
 	ChromeIcon,
 	ColourField,
