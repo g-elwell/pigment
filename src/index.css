@@ -79,24 +79,6 @@
 	min-width: 100px;
 }
 
-.pigment-token {
-	border-bottom: 1px solid var(--pigment-border);
-	margin-bottom: 9px;
-	padding: 5px 0;
-}
-
-.pigment-token-title {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px;
-	margin-bottom: 7px;
-}
-
-.pigment-token-title code {
-	font-size: var(--pigment-text-caption);
-}
-
 .pigment-swatch {
 	display: block;
 	width: 20px;
@@ -257,50 +239,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	border-top: 1px solid var(--pigment-border);
 	margin-top: 12px;
 	padding-top: 12px;
-}
-
-.pigment-palette-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 8px;
-	margin-bottom: 14px;
-}
-
-.pigment-palette-tile.components-button {
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	height: auto;
-	min-width: 0;
-	gap: 3px;
-	padding: 3px;
-	border: 1px solid transparent;
-	border-radius: 5px;
-	font-size: var(--pigment-text-small);
-	overflow: hidden;
-	text-align: left;
-}
-
-.pigment-palette-tile.is-selected {
-	border-color: var(--pigment-accent);
-	background: var(--pigment-selected);
-}
-
-.pigment-palette-colour {
-	height: 46px;
-	border-radius: 3px;
-	border: 1px solid #0002;
-}
-
-.pigment-palette-tile span,
-.pigment-palette-tile small {
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.pigment-palette-tile small {
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-caption);
 }
 
 .pigment-stage {
