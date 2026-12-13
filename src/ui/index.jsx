@@ -757,7 +757,9 @@ export function PropertyRow( {
 			className={
 				'pigment-field ' + ( wide ? 'is-complex' : 'is-compact' )
 			}
-			data-pigment-change-path={ path ? JSON.stringify( path ) : undefined }
+			data-pigment-change-path={
+				path ? JSON.stringify( path ) : undefined
+			}
 		>
 			<div className="pigment-field-heading">
 				<div className="pigment-property-label">
@@ -1341,7 +1343,9 @@ export function TokenGroup( {
 	initialOpen = false,
 	title,
 } ) {
-	const [ expanded, setExpanded ] = useState( initialOpen || ! defaultTokenGroup( group ) );
+	const [ expanded, setExpanded ] = useState(
+		initialOpen || ! defaultTokenGroup( group )
+	);
 	const open = reveal || expanded;
 	return (
 		<details

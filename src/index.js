@@ -296,7 +296,9 @@ function ContextInspector( {
 	pinPreviewState,
 	reviewRequest,
 } ) {
-	const [ blockTab, setBlockTab ] = useState( reviewRequest?.mode === 'settings' ? 'settings' : 'styles' );
+	const [ blockTab, setBlockTab ] = useState(
+		reviewRequest?.mode === 'settings' ? 'settings' : 'styles'
+	);
 	const context = inspectorContext( selection, blockTab );
 	const changes = designChanges( editor );
 	const mode = context.mode;
@@ -307,16 +309,41 @@ function ContextInspector( {
 			return;
 		}
 		const frame = window.requestAnimationFrame( () => {
-			const nodes = Array.from( inspectorRef.current?.querySelectorAll( '[data-pigment-change-path]' ) || [] );
+			const nodes = Array.from(
+				inspectorRef.current?.querySelectorAll(
+					'[data-pigment-change-path]'
+				) || []
+			);
 			const matches = nodes.filter( ( node ) => {
 				const path = JSON.parse( node.dataset.pigmentChangePath );
-				return path.length <= reviewRequest.path.length && path.every( ( part, index ) => part === reviewRequest.path[ index ] );
+				return (
+					path.length <= reviewRequest.path.length &&
+					path.every(
+						( part, index ) => part === reviewRequest.path[ index ]
+					)
+				);
 			} );
-			const token = reviewRequest.tokenSlug === undefined ? null : matches.find( ( node ) => node.dataset.pigmentTokenSlug === reviewRequest.tokenSlug );
-			const field = token || matches.find( ( node ) => ! node.dataset.pigmentTokenSlug ) || inspectorRef.current?.querySelector( '[data-pigment-change-fallback]' );
+			const token =
+				reviewRequest.tokenSlug === undefined
+					? null
+					: matches.find(
+							( node ) =>
+								node.dataset.pigmentTokenSlug ===
+								reviewRequest.tokenSlug
+						);
+			const field =
+				token ||
+				matches.find( ( node ) => ! node.dataset.pigmentTokenSlug ) ||
+				inspectorRef.current?.querySelector(
+					'[data-pigment-change-fallback]'
+				);
 			if ( field ) {
 				field.scrollIntoView( { block: 'nearest' } );
-				const control = field.matches( 'button' ) ? field : field.querySelector( '.pigment-change-detail, textarea, button, input, select' );
+				const control = field.matches( 'button' )
+					? field
+					: field.querySelector(
+							'.pigment-change-detail, textarea, button, input, select'
+						);
 				control?.focus( { preventScroll: true } );
 			}
 		} );
@@ -457,7 +484,9 @@ function ContextInspector( {
 					savedDocument={ editor.savedDocument }
 					onRestore={ actions.restore }
 					changes={ changes }
-					reviewRequest={ reviewRequest?.mode === mode ? reviewRequest : undefined }
+					reviewRequest={
+						reviewRequest?.mode === mode ? reviewRequest : undefined
+					}
 					schema={ bootstrap.schema }
 					panelExpansion={ panelExpansion }
 					setPanelExpansion={ setPanelExpansion }
@@ -579,12 +608,16 @@ function App() {
 	const selectedKey = selectionKey( selection );
 	const [ reviewJump, setReviewJump ] = useState( null );
 	const jumpSequence = useRef( 0 );
-	const activeReview = reviewJump?.key === selectedKey && reviewJump?.draftId === draftId ? reviewJump : null;
+	const activeReview =
+		reviewJump?.key === selectedKey && reviewJump?.draftId === draftId
+			? reviewJump
+			: null;
 	const normalTarget =
 		scopedTarget?.key === selectedKey
 			? scopedTarget.target
 			: inspectorContext( selection ).target;
-	const styleTarget = activeReview?.mode === 'styles' ? activeReview.target : normalTarget;
+	const styleTarget =
+		activeReview?.mode === 'styles' ? activeReview.target : normalTarget;
 	const setStyleTarget = ( target ) => {
 		setReviewJump( null );
 		if ( selection.type === 'style-target' && target.length ) {
@@ -617,7 +650,10 @@ function App() {
 		panel: mobilePanel,
 		setPanel: setMobilePanel,
 		selection,
-		onSelect: ( item ) => { setReviewJump( null ); selectItem( draftId, item ); },
+		onSelect: ( item ) => {
+			setReviewJump( null );
+			selectItem( draftId, item );
+		},
 		designId: draftId,
 	} );
 	const [ frameRequest, setFrameRequest ] = useState( null );
@@ -674,12 +710,20 @@ function App() {
 		if ( ! destination ) {
 			return;
 		}
-		if ( destination.selection.type === 'style-target' && ! validStyleTarget( destination.target ) ) {
+		if (
+			destination.selection.type === 'style-target' &&
+			! validStyleTarget( destination.target )
+		) {
 			destination.selection = { type: 'global-' + destination.mode };
 			destination.target = [];
 		}
 		chooseSelection( destination.selection );
-		setReviewJump( { ...destination, key: selectionKey( destination.selection ), draftId, sequence: ++jumpSequence.current } );
+		setReviewJump( {
+			...destination,
+			key: selectionKey( destination.selection ),
+			draftId,
+			sequence: ++jumpSequence.current,
+		} );
 		setReview( false );
 	};
 	const [ confirm, setConfirm ] = useState( '' );
@@ -977,7 +1021,9 @@ function App() {
 				}
 				inspector={
 					<ContextInspector
-						key={ selectedKey + ':' + ( activeReview?.sequence || 0 ) }
+						key={
+							selectedKey + ':' + ( activeReview?.sequence || 0 )
+						}
 						reviewRequest={ activeReview }
 						selection={ selection }
 						styleTarget={ styleTarget }

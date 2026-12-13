@@ -158,7 +158,13 @@ export function ChangeList( {
 									afterLabel={ afterLabel }
 								/>
 								{ onNavigate && reviewDestination( change ) && (
-									<Button variant="tertiary" disabled={ busy } onClick={ () => onNavigate( change ) }>{ __( 'Show in inspector', 'pigment' ) }</Button>
+									<Button
+										variant="tertiary"
+										disabled={ busy }
+										onClick={ () => onNavigate( change ) }
+									>
+										{ __( 'Show in inspector', 'pigment' ) }
+									</Button>
 								) }
 								{ onRestore && (
 									<Button
