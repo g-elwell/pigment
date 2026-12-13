@@ -743,6 +743,7 @@ export function PropertyRow( {
 	savedValue,
 	currentValue,
 	onRestore,
+	path,
 	wide = false,
 	children,
 } ) {
@@ -756,6 +757,7 @@ export function PropertyRow( {
 			className={
 				'pigment-field ' + ( wide ? 'is-complex' : 'is-compact' )
 			}
+			data-pigment-change-path={ path ? JSON.stringify( path ) : undefined }
 		>
 			<div className="pigment-field-heading">
 				<div className="pigment-property-label">
@@ -1336,9 +1338,10 @@ export function TokenGroup( {
 	count,
 	children,
 	reveal = false,
+	initialOpen = false,
 	title,
 } ) {
-	const [ expanded, setExpanded ] = useState( ! defaultTokenGroup( group ) );
+	const [ expanded, setExpanded ] = useState( initialOpen || ! defaultTokenGroup( group ) );
 	const open = reveal || expanded;
 	return (
 		<details
@@ -2934,6 +2937,7 @@ export function ChangeReview( {
 	live = false,
 	busy = false,
 	onRestore,
+	onNavigate,
 	onDiscard,
 	onSave,
 	onClose,
@@ -2954,6 +2958,7 @@ export function ChangeReview( {
 				<ChangeList
 					changes={ changes }
 					onRestore={ onRestore }
+					onNavigate={ onNavigate }
 					busy={ busy }
 				/>
 			) : (

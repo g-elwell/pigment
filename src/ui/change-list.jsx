@@ -1,6 +1,6 @@
 import { Button, ColorIndicator } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { groupDesignChanges } from '../change-review';
+import { groupDesignChanges, reviewDestination } from '../change-review';
 import styles from './change-list.module.css';
 
 function humanise( part ) {
@@ -125,6 +125,7 @@ function fieldLabel( change, location ) {
 export function ChangeList( {
 	changes,
 	onRestore,
+	onNavigate,
 	busy,
 	beforeLabel,
 	afterLabel,
@@ -156,6 +157,9 @@ export function ChangeList( {
 									beforeLabel={ beforeLabel }
 									afterLabel={ afterLabel }
 								/>
+								{ onNavigate && reviewDestination( change ) && (
+									<Button variant="tertiary" disabled={ busy } onClick={ () => onNavigate( change ) }>{ __( 'Show in inspector', 'pigment' ) }</Button>
+								) }
 								{ onRestore && (
 									<Button
 										variant="tertiary"

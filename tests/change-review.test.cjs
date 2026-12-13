@@ -21,3 +21,19 @@ test( 'review groups tokens and native scoped style paths without losing identit
 	assert.equal( groups.flatMap( ( group ) => group.changes ).length, changes.length );
 	assert.deepEqual( groups[ 1 ].changes[ 0 ].location.field, [ 'literal.key' ] );
 } );
+
+test( 'review destinations keep native target scope and choose a safe advanced fallback', async () => {
+	const { reviewDestination, reviewPanel } = await modulePromise;
+	const style = reviewDestination( { path: [ 'styles', 'blocks', 'core/button', 'variations', 'outline', ':hover', 'color', 'text' ] } );
+	assert.deepEqual( style.selection, { type: 'style-target', target: [ 'blocks', 'core/button', 'variations', 'outline', ':hover' ] } );
+	assert.equal( reviewPanel( style, { color: { text: null } } ), 'color' );
+	assert.equal( reviewPanel( style, {} ), 'advanced' );
+	const token = reviewDestination( { path: [ 'settings', 'color', 'palette', 'custom' ], tokenSlug: 'brand' } );
+	assert.deepEqual( token.selection, { type: 'tokens' } );
+	assert.equal( token.tokenSlug, 'brand' );
+	assert.equal( reviewPanel( token ), 'color/palette' );
+	const unknown = reviewDestination( { path: [ 'settings', 'blocks', 'core/button', 'variations', 'outline', 'custom' ] } );
+	assert.deepEqual( unknown.selection, { type: 'global-settings' } );
+	assert.equal( reviewPanel( unknown, { blocks: {} } ), 'advanced' );
+	assert.equal( reviewDestination( { path: [ 'name' ] } ), null );
+} );

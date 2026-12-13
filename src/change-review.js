@@ -55,7 +55,7 @@ export function changeLocation( path ) {
 		}
 	}
 	return {
-		section: target[ 0 ] || 'global',
+		section: [ 'blocks', 'elements' ].includes( target[ 0 ] ) ? target[ 0 ] : 'global',
 		target,
 		mode: root,
 		field: parts.slice( index ),
@@ -85,4 +85,55 @@ export function groupDesignChanges( changes ) {
 		( first, second ) =>
 			order.indexOf( first.section ) - order.indexOf( second.section )
 	);
+}
+
+export function reviewDestination( change ) {
+	const location = changeLocation( change.path );
+	if ( location.section === 'tokens' ) {
+		return { selection: { type: 'tokens' }, mode: 'tokens', target: [], path: change.path, tokenSlug: change.tokenSlug };
+	}
+	if ( ! location.mode ) {
+		return null;
+	}
+	const { mode, target } = location;
+	// Settings support block roots; unsupported nested declarations remain
+	// reachable through the global advanced settings document.
+	if ( mode === 'settings' && target.length && !( target[ 0 ] === 'blocks' && target.length === 2 ) ) {
+		return { selection: { type: 'global-settings' }, mode, target: [], path: change.path };
+	}
+	const scoped = [ 'blocks', 'elements' ].includes( target[ 0 ] );
+	return {
+		selection: scoped ? { type: 'style-target', target } : { type: 'global-' + mode },
+		mode,
+		target,
+		path: change.path,
+		tokenSlug: change.tokenSlug,
+	};
+}
+
+export function reviewPanel( request, definitions = {} ) {
+	if ( ! request ) {
+		return '';
+	}
+	if ( request.mode === 'tokens' ) {
+		if ( request.path[ 1 ] === 'custom' ) {
+			return 'custom';
+		}
+		return request.path.slice( 1, 3 ).join( '/' );
+	}
+	const [ group, field ] = request.path.slice( 1 + request.target.length );
+	if ( [ 'blocks', 'elements', 'variations' ].includes( group ) ) {
+		return 'advanced';
+	}
+	if ( Object.hasOwn( definitions, group ) ) {
+		const fields = definitions[ group ];
+		if ( fields && typeof fields === 'object' && ! Array.isArray( fields ) ) {
+			if ( Object.hasOwn( fields, field ) && ( ! request.target.length || fields[ field ] !== 'top' ) ) {
+				return group;
+			}
+		} else if ( ! request.target.length || fields !== 'top' ) {
+			return 'additional';
+		}
+	}
+	return 'advanced';
 }
