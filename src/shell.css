@@ -146,10 +146,6 @@
 
 @media (max-width: 900px) {
 
-	.pigment-sidebar-toggles {
-		display: none;
-	}
-
 	.pigment-mobile-tabs {
 		display: flex;
 		flex: none;
@@ -191,20 +187,6 @@
 		pointer-events: none;
 	}
 
-	.pigment-header {
-		max-height: 34dvh;
-		overflow-y: auto;
-		gap: 6px;
-		padding: 6px;
-	}
-
-	.pigment-header-actions {
-		margin: 0;
-		width: 100%;
-		gap: var(--pigment-space-1);
-	}
-
-	.pigment-header-actions .components-button,
 	.pigment-layer-node.components-button,
 	.pigment-floating-tools .components-button,
 	.pigment-frame-inspector .components-button {
@@ -301,47 +283,6 @@
 
 .pigment-inspector-scope[open] summary {
 	margin-bottom: var(--pigment-space-3);
-}
-
-.pigment-draft-menu {
-	min-width: 0;
-}
-
-.pigment-draft-menu-toggle.components-button {
-	font-size: var(--pigment-text-heading);
-	font-weight: var(--pigment-weight-medium);
-	gap: var(--pigment-space-2);
-	max-width: 260px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.pigment-draft-menu-content {
-	width: min(280px, 90vw);
-	padding: var(--pigment-space-3);
-	box-sizing: border-box;
-}
-
-.pigment-draft-menu-actions {
-	display: grid;
-	gap: var(--pigment-space-half);
-	padding-top: var(--pigment-space-2);
-	border-top: 1px solid var(--pigment-border);
-}
-
-.pigment-draft-menu-actions .components-button {
-	justify-content: flex-start;
-	width: 100%;
-}
-
-@media (max-width: 900px) {
-
-	.pigment-draft-menu-actions .components-button,
-	.pigment-draft-menu-toggle.components-button {
-		min-height: var(--pigment-touch-height);
-		height: auto;
-	}
 }
 
 /* Design system precedes the preview hierarchy. Frame controls live on the
