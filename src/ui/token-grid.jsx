@@ -3,7 +3,9 @@ import styles from './token-grid.module.css';
 
 export function TokenGrid( { children } ) {
 	return (
-		<div className={ styles.grid + ' pigment-palette-grid pigment-token-grid' }>
+		<div
+			className={ styles.grid + ' pigment-palette-grid pigment-token-grid' }
+		>
 			{ children }
 		</div>
 	);
