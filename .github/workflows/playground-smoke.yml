@@ -1,4 +1,5 @@
 name: Published Playground smoke
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && 'Refresh README media and theme gallery' || 'Validate published Playground' }}
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +10,7 @@ on:
       regenerate_readme:
         description: 'Record and publish README screenshots, walkthrough and theme gallery'
         type: boolean
-        default: false
+        default: true
   workflow_run:
     workflows: ['Validate and build']
     types: [completed]
@@ -24,6 +25,11 @@ jobs:
     outputs:
       bundle_ref: ${{ steps.bundle.outputs.ref }}
     steps:
+      - name: Require main for media publication
+        if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && github.ref != 'refs/heads/main'
+        run: |
+          echo '::error::README media must be regenerated from main. Select main or disable regenerate_readme for smoke-only validation.'
+          exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -47,6 +53,9 @@ jobs:
       - run: pnpm exec playwright test --config playground/playwright.config.mjs
         env:
           PLAYGROUND_README_MEDIA: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && '1' || '' }}
+      - name: Report smoke-only result
+        if: success() && (github.event_name != 'workflow_dispatch' || !inputs.regenerate_readme)
+        run: echo 'Playground smoke passed. Media capture and publication were not requested.' >> "$GITHUB_STEP_SUMMARY"
       - name: Install media encoder
         if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
@@ -91,12 +100,14 @@ jobs:
           TESTED_REF: ${{ needs.homepage.outputs.bundle_ref }}
         shell: bash
         run: |
-          # A newer plugin build must never receive screenshots of an older build.
-          if [[ "$(git rev-parse HEAD)" != "$TESTED_REF" ]]; then
-            echo 'Published branch advanced; keep previous screenshots.'
-            exit 0
-          fi
           set -euo pipefail
+          # A newer plugin build must never receive screenshots of an older build.
+          # Fail explicitly rather than reporting a successful media refresh.
+          if [[ "$(git rev-parse HEAD)" != "$TESTED_REF" ]]; then
+            echo '::error::Published branch advanced during capture. Previous screenshots retained; run the workflow again against the latest bundle.'
+            echo 'Media not published: the Playground branch advanced during capture.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           # Locate the gallery first: its per-theme canvas.png files must not
           # be mistaken for the main README's canvas screenshot.
           mapfile -t galleries < <(find evidence -type d -name theme-gallery)
@@ -133,3 +144,13 @@ jobs:
             # Do not force-push; a concurrent preview publication wins.
             git push origin HEAD:playground-build
           fi
+          # Verify the published branch, not just the local capture directory.
+          git fetch origin playground-build
+          for theme in twentytwentyfive ipsum suede ollie metis; do
+            for view in canvas tokens buttons style-guide; do
+              git cat-file -e "FETCH_HEAD:readme/themes/$theme/$view.png"
+            done
+          done
+          git cat-file -e FETCH_HEAD:readme/README.md
+          echo 'Published and verified all 20 theme gallery screenshots and the gallery index.' >> "$GITHUB_STEP_SUMMARY"
+          echo '[View the theme gallery](https://github.com/g-elwell/pigment/blob/main/docs/THEME-GALLERY.md)' >> "$GITHUB_STEP_SUMMARY"
