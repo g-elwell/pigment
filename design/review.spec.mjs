@@ -433,7 +433,11 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
-	await size.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
+	await expect( size ).toHaveCSS( 'padding-top', '8px' );
+	await expect( size.locator( '.pigment-field-heading' ) ).toHaveCSS( 'display', 'flex' );
+	const reset = size.getByRole( 'button', { name: 'Reset: Font Size' } );
+	await expect( reset ).toHaveCSS( 'width', '24px' );
+	await reset.click();
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await expect( size.getByRole( 'spinbutton' ) ).toHaveValue( '16' );
