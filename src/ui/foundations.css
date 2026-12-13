@@ -57,6 +57,7 @@ body:has(#pigment-root) {
 	--pigment-text-heading: 14px;
 	--pigment-text-title: 16px;
 	--pigment-space-half: 2px;
+	--pigment-hidden-marker-size: 0;
 	--pigment-space-1: 4px;
 	--pigment-space-2: 8px;
 	--pigment-space-3: 12px;
@@ -119,4 +120,7 @@ body.pigment-fullscreen {
 	--pigment-focus-ring: 2px solid var(--pigment-nav-focus);
 	--pigment-unsaved-ink: #f4bd65;
 	--pigment-change-indicator-offset: auto;
+	--pigment-layer-selected-background: var(--pigment-selected);
+	--pigment-layer-selected-ink: var(--pigment-nav-ink);
+	--pigment-nav-icon-ink: var(--pigment-muted);
 }
