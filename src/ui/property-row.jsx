@@ -83,12 +83,14 @@ export function PropertyRow( {
 							) }
 						/>
 					) }
-					<span className={
-						styles.source +
-						' pigment-property-source is-' +
-						source +
-						( source === 'override' ? ' ' + styles.override : '' )
-					}>
+					<span
+						className={
+							styles.source +
+							' pigment-property-source is-' +
+							source +
+							( source === 'override' ? ' ' + styles.override : '' )
+						}
+					>
 						{ sourceLabel }
 					</span>
 				</div>
