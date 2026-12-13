@@ -16,14 +16,15 @@ import domReady from '@wordpress/dom-ready';
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { registerEditorAbilities } from './editor-abilities';
-import { dirty, parseDocument, stableJSON, readPath } from './document';
+import { dirty, parseDocument, stableJSON } from './document';
 import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
 import { MAX_FRAMES, previewStateForTarget } from './frames';
 import { inspectorContext, selectionKey } from './selection';
-import { targetName } from './style-targets';
+import { targetName, styleElementNames, blockVariationNames } from './style-targets';
+import { styleTargetParts, buildStyleTarget } from './selection';
 import StyleTargetNavigation from './style-target-navigation';
 import {
 	DesignHeader,
@@ -41,28 +42,6 @@ import './index.css';
 import './shell.css';
 import './ui/studio.css';
 
-const elements = [
-	'button',
-	'link',
-	'heading',
-	'h1',
-	'h2',
-	'h3',
-	'h4',
-	'h5',
-	'h6',
-	'caption',
-	'cite',
-];
-const fallbackStates = [
-	':hover',
-	':focus',
-	':focus-visible',
-	':active',
-	':visited',
-	':link',
-	':any-link',
-];
 function download( text, filename ) {
 	const url = URL.createObjectURL(
 		new Blob( [ text ], { type: 'application/json' } )
@@ -124,65 +103,18 @@ function ScopeOptions( {
 	base,
 	schema,
 } ) {
-	const block = target.includes( 'blocks' )
-		? target[ target.indexOf( 'blocks' ) + 1 ]
-		: '';
-	const element = target.includes( 'elements' )
-		? target[ target.indexOf( 'elements' ) + 1 ]
-		: '';
-	const variation = target.includes( 'variations' )
-		? target[ target.indexOf( 'variations' ) + 1 ]
-		: '';
-	const state = target.find( ( item ) => item.startsWith( ':' ) ) || '';
+	const { block, element, variation, viewport: breakpoint, state } = styleTargetParts( target );
 	const mediaQueries = schema?.viewportMediaQueries || {};
 	const breakpoints = Object.keys( mediaQueries );
-	const breakpoint =
-		target.find( ( item ) => [ '@mobile', '@tablet' ].includes( item ) ) ||
-		'';
 	const [ customVariation, setCustomVariation ] = useState( '' );
-	const selectTarget = ( b, e, s, v, bp = '' ) => {
-		setTarget( [
-			...( b ? [ 'blocks', b ] : [] ),
-			...( v ? [ 'variations', v ] : [] ),
-			...( b && bp ? [ bp ] : [] ),
-			...( e ? [ 'elements', e ] : [] ),
-			...( ! b && bp ? [ bp ] : [] ),
-			...( s ? [ s ] : [] ),
-		] );
-	};
-	const knownElements = [
-		...new Set( [
-			...( schema?.elements || elements ),
-			...Object.keys(
-				readPath( document, [ 'styles', 'elements' ] ) || {}
-			),
-			...Object.keys( readPath( base, [ 'styles', 'elements' ] ) || {} ),
-		] ),
-	];
-	const states = element
-		? schema?.elementStates?.[ element ] ||
-			( ! schema ? fallbackStates : [] )
-		: schema?.blockStates?.[ block ] || [];
-	const variations = [
-		...new Set( [
-			...(
-				blockTypes.find( ( item ) => item.name === block )?.styles || []
-			).map( ( item ) => item.name ),
-			...Object.keys(
-				readPath( base, [ 'styles', 'blocks', block, 'variations' ] ) ||
-					{}
-			),
-			...Object.keys(
-				readPath( document, [
-					'styles',
-					'blocks',
-					block,
-					'variations',
-				] ) || {}
-			),
-			...( variation ? [ variation ] : [] ),
-		] ),
-	];
+	const selectTarget = ( scope ) => setTarget( buildStyleTarget( { block, ...scope } ) );
+	const knownElements = styleElementNames( schema, base, document );
+	const states = ( element ? schema?.elementStates?.[ element ] : schema?.blockStates?.[ block ] ) || [];
+	const registered = blockTypes.find( ( item ) => item.name === block ) || { name: block };
+	const variations = [ ...new Set( [
+		...blockVariationNames( registered, base, document ),
+		...( variation ? [ variation ] : [] ),
+	] ) ];
 
 	return (
 		<div className="pigment-scope-options">
@@ -207,7 +139,7 @@ function ScopeOptions( {
 									} ) ),
 								] }
 								onChange={ ( next ) =>
-									selectTarget( block, '', '', next )
+									selectTarget( { variation: next } )
 								}
 							/>
 							<TextControl
@@ -224,12 +156,7 @@ function ScopeOptions( {
 									! /^[a-z0-9-]+$/.test( customVariation )
 								}
 								onClick={ () =>
-									selectTarget(
-										block,
-										'',
-										'',
-										customVariation
-									)
+									selectTarget( { variation: customVariation } )
 								}
 							>
 								{ __( 'Select variation', 'pigment' ) }
@@ -247,7 +174,7 @@ function ScopeOptions( {
 							} ) ),
 						] }
 						onChange={ ( next ) =>
-							selectTarget( block, next, '', variation )
+							selectTarget( { element: next, variation } )
 						}
 					/>
 					{ ( block || element ) &&
@@ -278,13 +205,7 @@ function ScopeOptions( {
 										: [] ),
 								] }
 								onChange={ ( next ) =>
-									selectTarget(
-										block,
-										element,
-										'',
-										variation,
-										next
-									)
+									selectTarget( { element, variation, viewport: next } )
 								}
 							/>
 						) }
@@ -303,13 +224,7 @@ function ScopeOptions( {
 								} ) ),
 							] }
 							onChange={ ( next ) =>
-								selectTarget(
-									block,
-									element,
-									next,
-									variation,
-									breakpoint
-								)
+								selectTarget( { element, variation, viewport: breakpoint, state: next } )
 							}
 						/>
 					) }

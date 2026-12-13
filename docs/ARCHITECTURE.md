@@ -133,3 +133,5 @@ Use `wp_get_viewport_media_queries()` on the native resolved settings, including
 ## Shared implementation boundaries
 
 The starter canvas is defined once in `inc/initial-canvas.json`; both PHP and JavaScript expand it using their existing frame defaults. Server validation remains independent of browser normalisation. Read-only draft discovery resolves native configuration without generating a stylesheet. WordPress 7.2 enforces the declared `edit_theme_options` capability for server abilities before the block-theme permission callback. All Playground scenarios share immutable candidate/published bundle setup and workspace discovery in `playground/workspace.mjs`.
+
+Style target paths remain native arrays. The selection module provides their common decomposition and construction; the inspector and catalogue share registered and declared element/variation discovery rather than maintaining fallback lists. Existing authored variation slugs remain selectable even when not registered.

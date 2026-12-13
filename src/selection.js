@@ -57,6 +57,30 @@ export function viewportScope( target ) {
 	);
 }
 
+// Keep the native path as the only stored representation of a style target.
+export function styleTargetParts( target ) {
+	const after = ( key ) =>
+		target.includes( key ) ? target[ target.indexOf( key ) + 1 ] : '';
+	return {
+		block: after( 'blocks' ),
+		variation: after( 'variations' ),
+		element: after( 'elements' ),
+		viewport: viewportScope( target ),
+		state: target.find( ( part ) => part.startsWith( ':' ) ) || '',
+	};
+}
+
+export function buildStyleTarget( { block, variation, element, viewport, state } ) {
+	return [
+		...( block ? [ 'blocks', block ] : [] ),
+		...( variation ? [ 'variations', variation ] : [] ),
+		...( block && viewport ? [ viewport ] : [] ),
+		...( element ? [ 'elements', element ] : [] ),
+		...( ! block && viewport ? [ viewport ] : [] ),
+		...( state ? [ state ] : [] ),
+	];
+}
+
 export function validStyleTarget( target ) {
 	return (
 		Array.isArray( target ) &&

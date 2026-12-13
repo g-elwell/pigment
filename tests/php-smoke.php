@@ -48,6 +48,12 @@ check( Pigment\validate_canvas( array_replace( $canvas, array( 'active' => 'miss
 check( Pigment\validate_canvas( array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ) ) === array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ), 'Empty canvas accepted' );
 
 require __DIR__ . '/../inc/abilities.php';
+function wp_register_ability( $name, $args ) { $GLOBALS['registered_pigment_abilities'][ $name ] = $args; }
+Pigment\register_abilities();
+check( count( $GLOBALS['registered_pigment_abilities'] ) === 9, 'All native server abilities registered' );
+foreach ( $GLOBALS['registered_pigment_abilities'] as $name => $args ) {
+	check( $args['required_capabilities'] === array( 'edit_theme_options' ) && $args['permission_callback'] === 'wp_is_block_theme' && $args['meta']['show_in_rest'], 'Native capability and block-theme policy: ' . $name );
+}
 $document = Pigment\parse_document( '{"version":3,"settings":{"custom":{"unrelated":true}},"styles":{"typography":{"fontSize":"16px"},"color":{"text":"#000"}}}' );
 $changed = Pigment\apply_style_changes( $document, array(
 	array( 'operation' => 'set', 'path' => array( 'styles', 'typography', 'fontSize' ), 'valueJson' => '"18px"' ),

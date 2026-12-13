@@ -53,3 +53,16 @@ test( '[STYLES-003] responsive Global Styles targets retain native viewport keys
 		assert.deepEqual( normalizeSelection( { type: 'style-target', target: [ 'blocks', 'core/group', state ] } ), { type: 'canvas' } );
 	}
 } );
+
+test( 'style target parts round-trip native block, variation, element and viewport paths', async () => {
+	const { styleTargetParts, buildStyleTarget } = await modulePromise;
+	for ( const target of [
+		[],
+		[ 'blocks', 'core/button' ],
+		[ 'blocks', 'core/button', 'variations', 'outline', '@mobile', 'elements', 'button', ':hover' ],
+		[ 'elements', 'link', '@tablet' ],
+		[ 'elements', 'button', ':focus' ],
+	] ) {
+		assert.deepEqual( buildStyleTarget( styleTargetParts( target ) ), target );
+	}
+} );
