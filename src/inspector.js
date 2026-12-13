@@ -631,8 +631,8 @@ function Tokens( {
 	const inherited = row?.layers
 		.filter( ( layer ) => layer.origin !== 'custom' )
 		.at( -1 );
-	const change = ( changes ) =>
-		save( updatePreset( list, item.slug, { ...item, ...changes } ) );
+	const change = ( updates ) =>
+		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
 		<PanelBody title={ type.name } { ...panel }>
 			<div className="pigment-token-section-meta">
