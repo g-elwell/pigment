@@ -76,6 +76,10 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	const editor = renderer.getByRole( 'button', { name: 'Editor', exact: true } );
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( renderer ).toHaveCSS( 'display', 'grid' );
+	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
+	await expect( editor ).toHaveCSS( 'min-height', '28px' );
+	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 	await frontend.click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'false' );
@@ -660,6 +664,9 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
 	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
 	await expect( dialog ).toBeVisible();
+	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
+	await expect( renderer ).toHaveCSS( 'display', 'grid' );
+	await expect( renderer.getByRole( 'button', { name: 'Front end', exact: true } ) ).toHaveCSS( 'min-height', '44px' );
 	await dialog.getByRole( 'combobox', { name: 'Content' } ).fill( 'Field notes' );
 	await dialog.getByRole( 'option', { name: 'Field notes' } ).click();
 	await dialog.getByRole( 'button', { name: 'Front end', exact: true } ).click();
