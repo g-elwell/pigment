@@ -3,7 +3,7 @@
 
 :is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
 
-	& :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
+	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 		font-family: var(--pigment-font);
 		font-size: var(--pigment-text);
 		background-color: var(--pigment-surface);
@@ -13,39 +13,39 @@
 		caret-color: var(--pigment-accent);
 	}
 
-	& :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
+	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
 		min-height: var(--pigment-control-height);
 	}
 
-	& .components-input-control__backdrop {
+	.components-input-control__backdrop {
 		border-color: var(--pigment-control-edge);
 		border-radius: var(--pigment-radius);
 	}
 
-	& .components-button {
+	.components-button {
 		font-family: var(--pigment-font);
 		font-size: var(--pigment-text);
 	}
 
-	& :is(.components-button.is-primary, .components-button.is-secondary, .components-button.is-tertiary) {
+	:is(.components-button.is-primary, .components-button.is-secondary, .components-button.is-tertiary) {
 		border-radius: var(--pigment-radius);
 	}
 
-	& :is(.components-button, input, select, textarea, summary):focus-visible {
+	:is(.components-button, input, select, textarea, summary):focus-visible {
 		outline: var(--pigment-focus-ring);
 		outline-offset: 2px;
 	}
 
-	& :is(input, textarea)::placeholder {
+	:is(input, textarea)::placeholder {
 		color: var(--pigment-muted);
 		opacity: 1;
 	}
 
-	& .components-button:disabled {
+	.components-button:disabled {
 		cursor: not-allowed;
 	}
 
-	& ::selection {
+	::selection {
 		background: var(--pigment-selected);
 		color: var(--pigment-ink);
 	}
@@ -85,7 +85,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
    Scope to app chrome and its portals, never the preview's theme. */
 :is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
 
-	& .components-button {
+	.components-button {
 		--wp-components-color-accent: var(--pigment-accent);
 		color: var(--pigment-ink);
 		background-color: transparent;
@@ -93,84 +93,84 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 		border-radius: var(--pigment-radius);
 	}
 
-	& .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-ink);
 		background-color: var(--pigment-hover);
 	}
 
-	& .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):active {
+	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):active {
 		color: var(--pigment-ink);
 		background-color: var(--pigment-pressed);
 	}
 
-	& .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected) {
+	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected) {
 		color: var(--pigment-accent-ink);
 		background-color: var(--pigment-selected);
 	}
 
-	& .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected):not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected):not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-accent-ink);
 		background-color: var(--pigment-selected-hover);
 	}
 
-	& .components-button.is-secondary {
+	.components-button.is-secondary {
 		color: var(--pigment-ink);
 		background-color: var(--pigment-surface);
 		box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
 	}
 
-	& .components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-ink);
 		background-color: var(--pigment-hover);
 		box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
 	}
 
-	& .components-button.is-primary {
+	.components-button.is-primary {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-accent);
 	}
 
-	& .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button.is-primary:not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-accent-hover);
 	}
 
-	& .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):active {
+	.components-button.is-primary:not(:disabled):not([aria-disabled="true"]):active {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-accent-active);
 	}
 
-	& .components-button.is-destructive {
+	.components-button.is-destructive {
 		color: var(--pigment-danger);
 		background-color: transparent;
 	}
 
-	& .components-button.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-danger);
 		background-color: var(--pigment-danger-hover);
 	}
 
-	& .components-button.is-primary.is-destructive {
+	.components-button.is-primary.is-destructive {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-danger);
 	}
 
-	& .components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-danger-active);
 	}
 
-	& .components-button:focus:not(:focus-visible) {
+	.components-button:focus:not(:focus-visible) {
 		box-shadow: none;
 	}
 
-	& .components-button:focus-visible {
+	.components-button:focus-visible {
 		outline: var(--pigment-focus-ring);
 		outline-offset: 2px;
 		box-shadow: none;
 	}
 
-	& .components-button:is(:disabled, [aria-disabled="true"]) {
+	.components-button:is(:disabled, [aria-disabled="true"]) {
 		color: var(--pigment-disabled-ink);
 		background-color: var(--pigment-disabled-surface);
 		box-shadow: none;
@@ -207,7 +207,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 /* Native control typography, scoped to application chrome. */
 :is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
 
-	& :is(.components-base-control__label, .components-input-control__label, .components-select-control__label, .components-toggle-control__label) {
+	:is(.components-base-control__label, .components-input-control__label, .components-select-control__label, .components-toggle-control__label) {
 		font-family: var(--pigment-font);
 		font-size: var(--pigment-text);
 		font-weight: var(--pigment-weight-medium);
@@ -216,13 +216,13 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 		letter-spacing: var(--pigment-tracking-normal);
 	}
 
-	& :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
+	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 		font-weight: var(--pigment-weight-regular);
 		line-height: var(--pigment-leading-normal);
 		letter-spacing: var(--pigment-tracking-normal);
 	}
 
-	& .components-button {
+	.components-button {
 		font-weight: var(--pigment-weight-medium);
 		line-height: var(--pigment-leading-tight);
 	}
