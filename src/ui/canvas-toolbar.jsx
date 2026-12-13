@@ -39,7 +39,9 @@ export function CanvasToolbar( {
 				{ canIsolate && (
 					<Button
 						aria-pressed={ isolate }
-						className={ isolate ? styles.active + ' is-active' : '' }
+						className={
+							isolate ? styles.active + ' is-active' : ''
+						}
 						onClick={ () => onModeChange( 'isolate' ) }
 					>
 						{ __( 'Isolate', 'pigment' ) }
@@ -83,7 +85,12 @@ export function CanvasToolbar( {
 			) }
 			{ ! focus && ! isolate && (
 				<div
-					className={ styles.segment + ' ' + styles.zoom + ' pigment-segment pigment-zoom' }
+					className={
+						styles.segment +
+						' ' +
+						styles.zoom +
+						' pigment-segment pigment-zoom'
+					}
 				>
 					<Button
 						label={ __( 'Zoom out', 'pigment' ) }

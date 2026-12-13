@@ -1,4 +1,8 @@
-import { SelectControl, TextControl, ToggleControl } from '@wordpress/components';
+import {
+	SelectControl,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { choices, dimension } from './field-definitions';
 import { FieldStack } from './field-stack';
