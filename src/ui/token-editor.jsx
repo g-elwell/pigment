@@ -11,13 +11,13 @@ export function TokenEditor( { narrow, anchor, onClose, children } ) {
 						title: __( 'Edit token', 'pigment' ),
 						onRequestClose: onClose,
 						className: styles.sheet + ' pigment-token-sheet',
-				  }
+					}
 				: {
 						anchor,
 						placement: 'left-start',
 						onClose,
 						className: styles.popover + ' pigment-token-popover',
-				  } ) }
+					} ) }
 		>
 			{ children }
 		</Overlay>
@@ -26,7 +26,9 @@ export function TokenEditor( { narrow, anchor, onClose, children } ) {
 
 export function TokenDetail( { children } ) {
 	return (
-		<div className={ styles.detail + ' pigment-token pigment-token-detail' }>
+		<div
+			className={ styles.detail + ' pigment-token pigment-token-detail' }
+		>
 			{ children }
 		</div>
 	);
@@ -42,7 +44,10 @@ export function TokenTitle( { children } ) {
 
 export function TokenClose( props ) {
 	return (
-		<Button { ...props } className={ styles.close + ' pigment-token-close' } />
+		<Button
+			{ ...props }
+			className={ styles.close + ' pigment-token-close' }
+		/>
 	);
 }
 

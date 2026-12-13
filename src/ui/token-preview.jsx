@@ -35,7 +35,9 @@ export function TokenPreview( { type, item } ) {
 		);
 	} else if ( type.field === 'colors' ) {
 		content = (
-			<span className={ styles.duotoneSample + ' pigment-duotone-sample' }>
+			<span
+				className={ styles.duotoneSample + ' pigment-duotone-sample' }
+			>
 				{ ( Array.isArray( value ) ? value : [] ).map(
 					( color, index ) => (
 						<span

@@ -32,7 +32,9 @@ export function DesignOverview( { base, document, schema, onSelect } ) {
 					return (
 						<section key={ key }>
 							<Button
-								className={ styles.link + ' pigment-overview-link' }
+								className={
+									styles.link + ' pigment-overview-link'
+								}
 								onClick={ () =>
 									onSelect( { type: 'tokens' }, path )
 								}
@@ -40,7 +42,11 @@ export function DesignOverview( { base, document, schema, onSelect } ) {
 								{ groupLabel }
 								<ChromeIcon name="chevronRight" />
 							</Button>
-							<div className={ styles.samples + ' pigment-overview-samples' }>
+							<div
+								className={
+									styles.samples + ' pigment-overview-samples'
+								}
+							>
 								{ rows.slice( 0, 6 ).map( ( { item } ) => (
 									<div key={ item.slug } title={ item.name }>
 										<TokenPreview
