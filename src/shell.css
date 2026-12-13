@@ -61,38 +61,6 @@
 	padding-bottom: 76px;
 }
 
-.pigment-token-popover {
-	z-index: 100001;
-}
-
-.pigment-token-popover .components-popover__content {
-	width: 290px;
-	max-width: 90vw;
-	max-height: 80vh;
-	overflow: auto;
-	padding: var(--pigment-space-3);
-	color: var(--pigment-ink);
-}
-
-.pigment-token-popover .pigment-token-detail,
-.pigment-token-sheet .pigment-token-detail {
-	border: 0;
-	padding: 0;
-	margin: 0;
-}
-
-.pigment-token-close {
-	margin-left: auto;
-}
-
-.pigment-token-layers > div {
-	border-color: var(--pigment-border);
-}
-
-.pigment-token-layers > div:first-of-type {
-	border-color: var(--pigment-accent);
-}
-
 @media (max-width: 900px) {
 
 	.pigment-layer-node.components-button,
@@ -104,14 +72,6 @@
 		touch-action: none;
 	}
 
-	.pigment-token-sheet {
-		width: min(100%, 440px);
-		max-height: 90dvh;
-	}
-
-	.pigment-token-sheet .components-button {
-		min-height: var(--pigment-touch-height);
-	}
 }
 
 .pigment-stage:focus-visible {
