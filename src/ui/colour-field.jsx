@@ -36,7 +36,10 @@ export function isLiteralColour( value ) {
 
 function ColourSwatch( { colour } ) {
 	return (
-		<span className={ styles.swatch + ' pigment-colour-swatch' } aria-hidden="true">
+		<span
+			className={ styles.swatch + ' pigment-colour-swatch' }
+			aria-hidden="true"
+		>
 			{ isLiteralColour( colour ) && (
 				<ColorIndicator colorValue={ colour } />
 			) }
@@ -229,7 +232,10 @@ export function ColourField( {
 	);
 	if ( inline ) {
 		return (
-			<fieldset className={ styles.inline + ' pigment-colour-inline' } disabled={ disabled }>
+			<fieldset
+				className={ styles.inline + ' pigment-colour-inline' }
+				disabled={ disabled }
+			>
 				<legend>{ label }</legend>
 				{ chooser }
 			</fieldset>
