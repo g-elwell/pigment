@@ -6,6 +6,7 @@ import {
 	stableJSON,
 	designChanges,
 	restoreDocumentPath,
+	restoreTokenChange,
 } from './document';
 
 const initial = {
@@ -27,7 +28,8 @@ const actions = {
 	setName: ( name ) => ( { type: 'NAME', name } ),
 	edit: ( path, value ) => ( { type: 'EDIT', path, value } ),
 	replaceDocument: ( document ) => ( { type: 'REPLACE', document } ),
-	restore: ( path ) => ( { type: 'RESTORE', path } ),
+	restore: ( path, tokenSlug, kind ) => ( { type: 'RESTORE', path, tokenSlug, kind } ),
+	discardChanges: () => ( { type: 'DISCARD_CHANGES' } ),
 	undo: () => ( { type: 'UNDO' } ),
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
@@ -222,6 +224,13 @@ export const store = createReduxStore( 'pigment/design', {
 						action.value
 					)
 				);
+			case 'DISCARD_CHANGES': {
+				if ( state.busy ) {
+					return state;
+				}
+				const next = change( state, state.editor.savedDocument );
+				return { ...next, editor: { ...next.editor, name: state.editor.savedName } };
+			}
 			case 'RESTORE': {
 				if ( state.busy ) {
 					return state;
@@ -234,6 +243,9 @@ export const store = createReduxStore( 'pigment/design', {
 							name: state.editor.savedName,
 						},
 					};
+				}
+				if ( action.tokenSlug !== undefined || action.kind === 'reordered' ) {
+					return change( state, restoreTokenChange( state.editor.document, state.editor.savedDocument, action.path, action.tokenSlug, action.kind ) );
 				}
 				return change(
 					state,

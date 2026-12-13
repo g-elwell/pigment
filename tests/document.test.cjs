@@ -159,3 +159,30 @@ test( 'change comparison distinguishes explicit null, absent values, and atomic 
 	assert.deepEqual( documentChanges( {}, { x: null } ), [ { path: [ 'x' ], before: undefined, after: null, kind: 'added' } ] );
 	assert.equal( documentChanges( { x: [ 'a', 'b' ] }, { x: [ 'b', 'a' ] } ).length, 1 );
 } );
+
+test( 'preset changes are grouped by slug and restoring a removed token preserves other edits', async () => {
+	const { documentChanges, restoreTokenChange } = await modulePromise;
+	const path = [ 'settings', 'color', 'palette' ];
+	const saved = { version: 3, settings: { color: { palette: [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'blue' } ] } }, styles: {} };
+	const current = { ...saved, settings: { color: { palette: [ { slug: 'b', color: 'green' }, { slug: 'c', color: 'pink' } ] } } };
+	const changes = documentChanges( saved, current );
+	assert.deepEqual( changes.map( ( change ) => [ change.tokenSlug, change.kind ] ), [ [ 'a', 'removed' ], [ 'b', 'modified' ], [ 'c', 'added' ] ] );
+	const restored = restoreTokenChange( current, saved, path, 'a', 'removed' );
+	assert.deepEqual( restored.settings.color.palette, [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'green' }, { slug: 'c', color: 'pink' } ] );
+	const restoredB = restoreTokenChange( restored, saved, path, 'b', 'modified' );
+	assert.deepEqual( documentChanges( saved, restoreTokenChange( restoredB, saved, path, 'c', 'added' ) ), [] );
+} );
+test( 'preset reordering is independently restorable and native origins remain intact', async () => {
+	const { documentChanges, restoreTokenChange } = await modulePromise;
+	const path = [ 'settings', 'color', 'palette', 'custom' ];
+	const a = { slug: 'a', color: 'red' };
+	const b = { slug: 'b', color: 'blue' };
+	const saved = { version: 3, settings: { color: { palette: { theme: [ { slug: 'theme' } ], custom: [ a, b ] } } }, styles: {} };
+	const changedB = { ...b, color: 'green' };
+	const current = { ...saved, settings: { color: { palette: { theme: [ { slug: 'theme' } ], custom: [ changedB, a ] } } } };
+	const changes = documentChanges( saved, current );
+	assert.equal( changes.length, 2 );
+	assert.equal( changes[1].kind, 'reordered' );
+	const restored = restoreTokenChange( current, saved, path, undefined, 'reordered' );
+	assert.deepEqual( restored.settings.color.palette, { theme: [ { slug: 'theme' } ], custom: [ a, changedB ] } );
+} );

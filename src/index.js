@@ -1001,6 +1001,7 @@ function App() {
 					live={ editor.status === 'live' }
 					busy={ data.busy }
 					onRestore={ actions.restore }
+					onDiscard={ actions.discardChanges }
 					onClose={ () => setReview( false ) }
 					onSave={ async () => {
 						setReview( false );

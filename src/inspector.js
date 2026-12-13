@@ -577,12 +577,16 @@ function TokenPreview( { type, item } ) {
 	);
 }
 
-function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
+function Tokens( { type, document, base, onChange, panel, presetFlags, changes = [], onRestore, changesOnly = false } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
 	const custom = Array.isArray( current?.custom ) ? current.custom : [];
 	const list = Array.isArray( current ) ? current : custom;
-	const rows = designTokenRows( base, document, type.path, presetFlags );
+	const allRows = designTokenRows( base, document, type.path, presetFlags );
+	const tokenChanges = changes.filter( ( entry ) => entry.tokenSlug !== undefined && hasChangesAtPath( [ entry ], path ) );
+	const tokenChange = ( slug ) => tokenChanges.find( ( entry ) => entry.tokenSlug === slug );
+	const rows = changesOnly ? allRows.filter( ( entry ) => tokenChange( entry.item.slug ) ) : allRows;
+	const removed = tokenChanges.filter( ( entry ) => entry.kind === 'removed' && ! allRows.some( ( row ) => row.item.slug === entry.tokenSlug ) );
 	const [ slug, setSlug ] = useState( '' );
 	const [ selected, setSelected ] = useState( '' );
 	const [ anchor, setAnchor ] = useState( null );
@@ -652,6 +656,7 @@ function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 								/>
 								<span>
 									{ entry.item.name || entry.item.slug }
+									{ tokenChange( entry.item.slug ) && <ChangeIndicator /> }
 								</span>
 								<small
 									title={ displayToken(
@@ -672,6 +677,17 @@ function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 					</div>
 				</TokenGroup>
 			) ) }
+			{ removed.length > 0 && (
+				<div className="pigment-change-popover">
+					<strong>{ __( 'Removed tokens', 'pigment' ) }</strong>
+					{ removed.map( ( entry ) => (
+						<div key={ entry.tokenSlug }>
+							<span>{ entry.before.name || entry.tokenSlug }</span>{ ' ' }
+							<Button variant="tertiary" disabled={ ! onRestore } onClick={ () => onRestore( entry.path, entry.tokenSlug, entry.kind ) }>{ __( 'Restore token', 'pigment' ) }</Button>
+						</div>
+					) ) }
+				</div>
+			) }
 			{ item && (
 				<TokenEditor
 					{ ...( narrow
@@ -795,6 +811,13 @@ function Tokens( { type, document, base, onChange, panel, presetFlags } ) {
 								</div>
 							) ) }
 						</div>
+						{ tokenChange( item.slug ) && onRestore && (
+							<Button variant="secondary" onClick={ () => {
+								const entry = tokenChange( item.slug );
+								onRestore( entry.path, entry.tokenSlug, entry.kind );
+								close();
+							} }>{ __( 'Restore saved token', 'pigment' ) }</Button>
+						) }
 						{ row.origin === 'custom' && (
 							<Button
 								variant="secondary"
@@ -941,7 +964,9 @@ export default function Inspector( {
 	if ( mode === 'tokens' ) {
 		return (
 			<>
+				<div className="pigment-property-search"><ToggleControl label={ __( 'Show changes only', 'pigment' ) } checked={ changesOnly } onChange={ setChangesOnly } /></div>
 				{ tokenTypes
+					.filter( ( type ) => ! changesOnly || hasChangesAtPath( changes, [ 'settings', ...type.path ] ) )
 					.filter(
 						( type ) =>
 							! schema?.settings ||
@@ -959,10 +984,12 @@ export default function Inspector( {
 					)
 					.map( ( type ) => (
 						<Tokens
+							{ ...changeProps }
+							changesOnly={ changesOnly }
 							key={ type.name }
 							type={ type }
 							panel={ {
-								...panel( type.path.join( '/' ) ),
+								...panel( type.path.join( '/' ), changesOnly ),
 								title: panelTitle( type.name, [
 									'settings',
 									...type.path,
@@ -975,12 +1002,12 @@ export default function Inspector( {
 							onChange={ onChange }
 						/>
 					) ) }
-				<PanelBody
+				{ ( ! changesOnly || hasChangesAtPath( changes, [ 'settings', 'custom' ] ) ) && <PanelBody
 					title={ panelTitle( __( 'Custom variables', 'pigment' ), [
 						'settings',
 						'custom',
 					] ) }
-					{ ...panel( 'custom' ) }
+					{ ...panel( 'custom', changesOnly ) }
 				>
 					<Field
 						{ ...changeProps }
@@ -992,7 +1019,7 @@ export default function Inspector( {
 						onChange={ onChange }
 						presets={ presets }
 					/>
-				</PanelBody>
+				</PanelBody> }
 			</>
 		);
 	}

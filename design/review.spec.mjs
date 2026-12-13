@@ -833,6 +833,6 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	await expect( dialog.getByText( '18px', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
-	await dialog.getByRole( 'button', { name: 'Close' } ).click();
+	await dialog.getByRole( 'button', { name: 'Done' } ).click();
 	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
 } );
