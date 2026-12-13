@@ -83,19 +83,22 @@ jobs:
           path: '*.zip'
           if-no-files-found: error
 
-      - name: Verify candidate acceptance in Playground
+      - name: Determine candidate acceptance scope
+        id: acceptance-scope
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          if [[ "$(node scripts/acceptance.cjs needed)" != true ]]; then
-            echo 'No native acceptance inputs changed.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          echo "needed=$(node scripts/acceptance.cjs needed)" >> "$GITHUB_OUTPUT"
+      - name: Verify candidate acceptance in Playground
+        if: github.event_name == 'pull_request' && steps.acceptance-scope.outputs.needed == 'true'
+        shell: bash
+        run: |
           python3 playground/build-bundle.py pigment.zip "$RUNNER_TEMP/playground.zip"
           pnpm exec playwright install --with-deps chromium
           # Run each journey once. Only changed acceptance files (or shared
           # verification inputs) enable video. Never run public media scenarios.
-          PLAYGROUND_README_MEDIA='' PLAYGROUND_ACCEPTANCE_RECORD="$(node scripts/acceptance.cjs record)" PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" pnpm run test:acceptance
+          PLAYGROUND_README_MEDIA='' PLAYGROUND_ACCEPTANCE_RECORD="$(node scripts/acceptance.cjs record)" PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" PLAYWRIGHT_JSON_OUTPUT_FILE="$PWD/playground-results/acceptance-report.json" pnpm run test:acceptance --reporter=line,json
+          node scripts/acceptance.cjs verify playground-results/acceptance-report.json
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:

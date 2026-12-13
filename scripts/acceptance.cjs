@@ -1,4 +1,5 @@
 const { execFileSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
 
 // Shared, small policy surface. Existing native specs stay in place until the
 // ongoing Playground refactor lands; new journeys belong in acceptance/.
@@ -34,7 +35,23 @@ function acceptanceChanges(files) {
     }));
 }
 
-if (require.main === module) {
+function verifyResults(report) {
+  const stats = report.stats;
+  if (!stats || !Number.isInteger(stats.expected) || stats.expected < 1 || stats.unexpected !== 0 || stats.flaky !== 0 || stats.skipped !== 0) {
+    throw new Error('Acceptance requires at least one passing test and no skipped, failed or flaky tests.');
+  }
+  const specs = suite => [...(suite.specs || []), ...(suite.suites || []).flatMap(specs)];
+  const tests = (report.suites || []).flatMap(specs).flatMap(spec => spec.tests || []);
+  if (tests.length !== stats.expected || tests.some(test => test.expectedStatus !== 'passed' || test.status !== 'expected')) {
+    throw new Error('Acceptance results must contain only normally passing tests.');
+  }
+  return stats.expected;
+}
+
+if (require.main === module && process.argv[2] === 'verify') {
+  const count = verifyResults(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+  console.log(count + ' acceptance tests passed; no skipped or flaky tests.');
+} else if (require.main === module) {
   const paths = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', 'HEAD^1', 'HEAD'], { encoding: 'utf8' }).split('\0').filter(Boolean);
   if (process.argv[2] === 'record') {
     process.stdout.write(JSON.stringify(recordingSelection(paths)));
@@ -44,4 +61,4 @@ if (require.main === module) {
     throw new Error('Expected record or needed');
   }
 }
-module.exports = { isSpec, isBoundary, recordingSelection, titleChanges, acceptanceChanges };
+module.exports = { isSpec, isBoundary, recordingSelection, titleChanges, acceptanceChanges, verifyResults };

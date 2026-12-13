@@ -19,7 +19,7 @@ Read the current-head report first, then inspect full logs, exact tests and refe
 
 `pnpm run test:unit` checks classification, exact-head selection, report status and bounded diagnostics. The event consumer can only run from main; verify it on a disposable draft PR after merging. Confirm one comment is updated across both workflows, a failed check is reported, the repair commit receives fresh evidence, and stale-head events do not overwrite newer reports. No additional external runner or secret is required.
 
-- `acceptance`: native acceptance step status, changed boundary files (including renames and assertion-only edits), best-effort literal declaration additions/removals, incomplete detection flag and candidate evidence link. A successful step without evidence may have been a no-op.
+- `acceptance`: native acceptance step status, changed boundary files (including renames and assertion-only edits), best-effort literal declaration additions/removals, incomplete detection flag and candidate evidence link. A skipped candidate step is not a passing acceptance run. Older workflow runs may have succeeded without executing native tests; use the evidence link.
 - `merge`: advisory current PR state. The same comment can be updated after auto-merge for retrospective review; closed unmerged and stale-head PRs are ignored.
 
 See [acceptance testing](ACCEPTANCE.md). The comment remains concise; recordings, full diffs and logs are linked rather than copied. The reporting workflow never executes PR code with its write token.

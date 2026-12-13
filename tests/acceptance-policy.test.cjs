@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { isBoundary, recordingSelection, acceptanceChanges } = require('../scripts/acceptance.cjs');
+const { isBoundary, recordingSelection, acceptanceChanges, verifyResults } = require('../scripts/acceptance.cjs');
 const { summary } = require('../scripts/ci-feedback.cjs');
 
 test('acceptance recording is scoped to changed journeys or shared verification inputs', () => {
@@ -29,4 +29,12 @@ test('acceptance diff flags assertions, deletion, rename and shared config even 
   assert.match(body, /Removed declaration/);
   assert.match(body, /Acceptance evidence/);
   assert.match(body, /merged/);
+});
+
+test('acceptance results cannot silently skip or mark expected failures', () => {
+  const report = { stats: { expected: 1, unexpected: 0, flaky: 0, skipped: 0 }, suites: [{ specs: [{ tests: [{ expectedStatus: 'passed', status: 'expected' }] }] }] };
+  assert.equal(verifyResults(report), 1);
+  for (const key of ['skipped', 'unexpected', 'flaky']) assert.throws(() => verifyResults({ ...report, stats: { ...report.stats, [key]: 1 } }));
+  assert.throws(() => verifyResults({ ...report, suites: [{ specs: [{ tests: [{ expectedStatus: 'failed', status: 'expected' }] }] }] }));
+  assert.throws(() => verifyResults({ ...report, stats: { ...report.stats, expected: 0 } }));
 });

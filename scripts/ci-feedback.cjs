@@ -123,9 +123,9 @@ function main() {
     if (required.job === 'build') {
       const step = job?.steps?.find(s => /candidate (?:homepage|acceptance)/i.test(s.name));
       report.acceptance.status = step?.conclusion || step?.status || (job?.status === 'completed' ? 'not run' : 'pending');
-      // A successful conditional shell step can be a no-op on unrelated PRs.
+      // Older candidate homepage steps could succeed without running tests.
       report.acceptance.evidenceUrl = check.artifacts.find(a => a.name === 'candidate-homepage-evidence')?.url || null;
-      if (report.acceptance.status === 'success' && !report.acceptance.evidenceUrl) report.acceptance.status = 'step succeeded; no uploaded evidence (may be no-op)';
+      if (report.acceptance.status === 'success' && !report.acceptance.evidenceUrl) report.acceptance.status = 'step succeeded; no uploaded evidence';
     }
     if (!job || !['failure', 'timed_out', 'action_required', 'startup_failure'].includes(check.conclusion)) continue;
     let diagnostics = [], diagnosticError = false;

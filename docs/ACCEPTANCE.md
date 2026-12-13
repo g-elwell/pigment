@@ -64,7 +64,7 @@ PLAYGROUND_CANDIDATE_BUNDLE=/tmp/pigment-playground.zip pnpm run test:acceptance
 PRs affecting runtime or acceptance inputs exercise native acceptance once.
 Record changed acceptance spec files (all when shared verification inputs
 change) within the same run; ordinary product-only PRs do not record videos.
-Failure traces and screenshots remain available. GitHub Actions stores raw
+A JSON test report, failure traces and screenshots remain available. Required PR acceptance rejects skipped, expected-failure, flaky and empty runs; CI forbids focused tests. GitHub Actions stores raw
 Playwright recordings in the existing candidate evidence artifact; the feedback
 comment links to it. No videos are committed or public README media regenerated.
 Recordings are supporting review evidence, not proof of invisible assertions.

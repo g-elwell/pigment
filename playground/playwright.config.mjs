@@ -19,6 +19,7 @@ export default defineConfig( {
 	timeout: 240000,
 	expect: { timeout: 30000 },
 	workers: 1,
+	forbidOnly: Boolean( process.env.CI ),
 	outputDir: '../playground-results',
 	use: {
 		browserName: 'chromium',

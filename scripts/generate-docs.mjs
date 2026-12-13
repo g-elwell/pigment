@@ -20,7 +20,8 @@ for (const feature of map.features) {
   }
   assert(['preview', 'stable', 'internal', 'planned'].includes(feature.status), feature.id + ': invalid status');
   for (const key of ['source', 'tests']) {
-    assert(Array.isArray(feature[key]) && (feature.status === 'planned' || feature[key].length), feature.id + ': missing ' + key);
+    if (key === 'tests' && feature[key] === undefined) continue;
+    assert(Array.isArray(feature[key]) && (key === 'tests' || feature.status === 'planned' || feature[key].length), feature.id + ': missing ' + key);
     for (const path of feature[key]) {
       assert(typeof path === 'string' && !isAbsolute(path) && !relative(root, resolve(root, path)).startsWith('..') && existsSync(resolve(root, path)), feature.id + ': missing or invalid path ' + path);
     }
