@@ -37,6 +37,7 @@ body:has(#pigment-root) {
 	--pigment-control-border: #d5d6dd;
 	--pigment-control-edge: #858895;
 	--pigment-token-surface: #f4f4f6;
+	--pigment-token-ink: #1e1e1e;
 	--pigment-warning: #6a5a29;
 	--pigment-warning-surface: #fbf5df;
 	--pigment-danger: #a4262c;
