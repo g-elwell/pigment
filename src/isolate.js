@@ -200,7 +200,9 @@ export function SpecimenLayout( {
 						{ group.items.map( ( item, index ) => (
 							<article
 								key={ item.label + index }
-								className={ styles.specimen + ' pigment-specimen' }
+								className={
+									styles.specimen + ' pigment-specimen'
+								}
 							>
 								<div className={ styles.heading }>
 									{ item.target ? (
@@ -245,7 +247,9 @@ export function SpecimenLayout( {
 						key={ group.title + ( group.origin || '' ) }
 						className="pigment-specimen-section"
 					>
-						<h2 className={ styles.sectionTitle }>{ group.title }</h2>
+						<h2 className={ styles.sectionTitle }>
+							{ group.title }
+						</h2>
 						{ group.origin ? (
 							<TokenGroup
 								group={ group.origin }
