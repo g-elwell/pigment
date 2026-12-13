@@ -1,4 +1,10 @@
-import { FrameHeader, CanvasToolbar, LayerRow, FrameSection } from './ui';
+import {
+	FrameHeader,
+	CanvasToolbar,
+	LayerRow,
+	FrameSection,
+	NavigationList,
+} from './ui';
 import {
 	FrameSettings,
 	sourceRecords,
@@ -837,7 +843,7 @@ export function FrameNavigator( {
 			onAdd={ () => onRequest( { type: 'add' } ) }
 		>
 			{ !! canvas?.frames.length && (
-				<ul className="pigment-frame-list">
+				<NavigationList>
 					{ canvas?.frames.map( ( frame ) => (
 						<FrameLayer
 							key={ frame.id }
@@ -856,7 +862,7 @@ export function FrameNavigator( {
 							} }
 						/>
 					) ) }
-				</ul>
+				</NavigationList>
 			) }
 			{ ! canvas?.frames.length && (
 				<p className="pigment-layer-empty">
