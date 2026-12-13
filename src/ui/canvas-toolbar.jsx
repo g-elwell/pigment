@@ -29,7 +29,9 @@ export function CanvasToolbar( {
 				</Button>
 				<Button
 					aria-pressed={ ! focus && ! isolate }
-					className={ ! focus && ! isolate ? styles.active + ' is-active' : '' }
+					className={
+						! focus && ! isolate ? styles.active + ' is-active' : ''
+					}
 					onClick={ () => onModeChange( 'canvas' ) }
 				>
 					{ __( 'Canvas', 'pigment' ) }
@@ -47,7 +49,10 @@ export function CanvasToolbar( {
 			{ focus && frameCount > 0 && (
 				<div
 					className={
-						styles.segment + ' ' + styles.zoom + ' pigment-segment pigment-zoom'
+						styles.segment +
+						' ' +
+						styles.zoom +
+						' pigment-segment pigment-zoom'
 					}
 					role="group"
 					aria-label={ __( 'Frame navigation', 'pigment' ) }
