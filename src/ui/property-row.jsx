@@ -1,0 +1,121 @@
+import { Button, Dropdown } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
+import { ChromeIcon } from './chrome-icon';
+import { ChangeIndicator } from './change-indicator';
+import { ChangeDetails, ChangeValues } from './change-list';
+import styles from './property-row.module.css';
+
+/* Source and reset affordance are consistent for every inspector property. */
+export function PropertyRow( {
+	name,
+	source,
+	onReset,
+	modified = false,
+	savedValue,
+	currentValue,
+	onRestore,
+	path,
+	wide = false,
+	children,
+} ) {
+	const sourceLabel = {
+		inherited: __( 'Inherited', 'pigment' ),
+		unset: __( 'Not set', 'pigment' ),
+		override: __( 'Override', 'pigment' ),
+	}[ source ];
+	return (
+		<div
+			className={
+				styles.row +
+				' pigment-field ' +
+				( wide
+					? styles.complex + ' is-complex'
+					: styles.compact + ' is-compact' )
+			}
+			data-pigment-change-path={
+				path ? JSON.stringify( path ) : undefined
+			}
+		>
+			<div className={ styles.heading + ' pigment-field-heading' }>
+				<div className={ styles.label + ' pigment-property-label' }>
+					<strong>{ name }</strong>
+					{ modified && (
+						<Dropdown
+							renderToggle={ ( { isOpen, onToggle } ) => (
+								<Button
+									className={
+										styles.changeDetail + ' pigment-change-detail'
+									}
+									aria-expanded={ isOpen }
+									onClick={ onToggle }
+									label={ sprintf(
+										/* translators: %s: property name. */
+										__(
+											'Inspect unsaved change: %s',
+											'pigment'
+										),
+										name
+									) }
+								>
+									<ChangeIndicator />
+								</Button>
+							) }
+							renderContent={ ( { onClose } ) => (
+								<ChangeDetails>
+									<ChangeValues
+										before={ savedValue }
+										after={ currentValue }
+									/>
+									<Button
+										variant="secondary"
+										onClick={ () => {
+											onRestore?.();
+											onClose();
+										} }
+										disabled={ ! onRestore }
+									>
+										{ __(
+											'Restore saved value',
+											'pigment'
+										) }
+									</Button>
+								</ChangeDetails>
+							) }
+						/>
+					) }
+					<span className={
+						styles.source +
+						' pigment-property-source is-' +
+						source +
+						( source === 'override' ? ' ' + styles.override : '' )
+					}>
+						{ sourceLabel }
+					</span>
+				</div>
+				{ onReset && (
+					<Button
+						className={ styles.reset + ' pigment-property-reset' }
+						variant="tertiary"
+						label={ __( 'Reset', 'pigment' ) + ': ' + name }
+						title={ __( 'Reset to inherited value', 'pigment' ) }
+						onClick={ onReset }
+					>
+						<ChromeIcon name="reset" />
+					</Button>
+				) }
+			</div>
+			<div className={ styles.control + ' pigment-property-control' }>
+				{ children }
+			</div>
+		</div>
+	);
+}
+
+export function PropertyDetails( { label, children } ) {
+	return (
+		<details className={ styles.details + ' pigment-property-complex' }>
+			<summary>{ label }</summary>
+			{ children }
+		</details>
+	);
+}
