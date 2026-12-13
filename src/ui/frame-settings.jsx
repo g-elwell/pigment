@@ -69,7 +69,7 @@ export function FrameSettings( {
 					: __( 'Edit frame', 'pigment' )
 			}
 			onRequestClose={ onClose }
-			className="pigment-frame-dialog"
+			className={ styles.dialog + ' pigment-frame-dialog' }
 		>
 			<TextControl
 				label={ __( 'Name', 'pigment' ) }
@@ -91,13 +91,13 @@ export function FrameSettings( {
 			/>
 			{ draft.source !== 'url' && (
 				<div
-					className="pigment-renderer-switch"
+					className={ styles.rendererSwitch }
 					role="group"
 					aria-label={ __( 'Preview renderer', 'pigment' ) }
 					data-renderer={ draft.renderer }
 				>
 					<span
-						className="pigment-renderer-indicator"
+						className={ styles.rendererIndicator }
 						aria-hidden="true"
 					/>
 					{ [

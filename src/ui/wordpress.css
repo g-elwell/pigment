@@ -1,0 +1,40 @@
+/* Native control integration. Preserve portal scoping and WordPress button
+ * specificity while component modules own local layout and geometry. */
+
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button {
+	height: auto;
+	min-height: var(--pigment-control-compact);
+	padding: var(--pigment-space-half) var(--pigment-space-2);
+	justify-content: center;
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
+	background-color: transparent;
+	white-space: nowrap;
+	box-shadow: none;
+}
+
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button[aria-pressed="true"] {
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-medium);
+	background-color: transparent;
+}
+
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button:not(:disabled):not([aria-pressed="true"]):hover {
+	color: var(--pigment-ink);
+	background-color: transparent;
+}
+
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button:focus-visible {
+	outline-offset: -2px;
+}
+
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button:disabled {
+	color: var(--pigment-disabled-ink);
+}
+
+@media (max-width: 900px) {
+
+	body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button {
+		min-height: var(--pigment-touch-height);
+	}
+}

@@ -57,6 +57,7 @@ import './ui/foundations.css';
 import './index.css';
 import './shell.css';
 import './ui/studio.css';
+import './ui/wordpress.css';
 
 function download( text, filename ) {
 	const url = URL.createObjectURL(
