@@ -31,10 +31,20 @@ export function NavigationList( { children, id, hidden } ) {
 	);
 }
 
-export function NavigationRow( { active, expanded, controls, onClick, children } ) {
+export function NavigationRow( {
+	active,
+	expanded,
+	controls,
+	onClick,
+	children,
+} ) {
 	return (
 		<Button
-			className={ styles.row + ' pigment-nav-item' + ( active ? ' ' + styles.active + ' is-active' : '' ) }
+			className={
+				styles.row +
+				' pigment-nav-item' +
+				( active ? ' ' + styles.active + ' is-active' : '' )
+			}
 			aria-pressed={ expanded === undefined ? !! active : undefined }
 			aria-expanded={ expanded }
 			aria-controls={ controls }
