@@ -24,6 +24,7 @@ import {
 	hasChangesAtPath,
 } from './document';
 import Inspector from './inspector';
+import { reviewDestination } from './change-review';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
@@ -33,6 +34,7 @@ import {
 	selectionKey,
 	styleTargetParts,
 	buildStyleTarget,
+	validStyleTarget,
 } from './selection';
 import {
 	targetName,
@@ -293,12 +295,61 @@ function ContextInspector( {
 	styleTarget,
 	setStyleTarget,
 	pinPreviewState,
+	reviewRequest,
 } ) {
-	const [ blockTab, setBlockTab ] = useState( 'styles' );
+	const [ blockTab, setBlockTab ] = useState(
+		reviewRequest?.mode === 'settings' ? 'settings' : 'styles'
+	);
 	const context = inspectorContext( selection, blockTab );
 	const changes = designChanges( editor );
 	const mode = context.mode;
 	const target = mode === 'styles' ? styleTarget : context.target;
+	const inspectorRef = useRef( null );
+	useEffect( () => {
+		if ( ! reviewRequest || reviewRequest.mode !== mode ) {
+			return;
+		}
+		const frame = window.requestAnimationFrame( () => {
+			const nodes = Array.from(
+				inspectorRef.current?.querySelectorAll(
+					'[data-pigment-change-path]'
+				) || []
+			);
+			const matches = nodes.filter( ( node ) => {
+				const path = JSON.parse( node.dataset.pigmentChangePath );
+				return (
+					path.length <= reviewRequest.path.length &&
+					path.every(
+						( part, index ) => part === reviewRequest.path[ index ]
+					)
+				);
+			} );
+			const token =
+				reviewRequest.tokenSlug === undefined
+					? null
+					: matches.find(
+							( node ) =>
+								node.dataset.pigmentTokenSlug ===
+								reviewRequest.tokenSlug
+						);
+			const field =
+				token ||
+				matches.find( ( node ) => ! node.dataset.pigmentTokenSlug ) ||
+				inspectorRef.current?.querySelector(
+					'[data-pigment-change-fallback]'
+				);
+			if ( field ) {
+				field.scrollIntoView( { block: 'nearest' } );
+				const control = field.matches( 'button' )
+					? field
+					: field.querySelector(
+							'.pigment-change-detail, textarea, button, input, select'
+						);
+				control?.focus( { preventScroll: true } );
+			}
+		} );
+		return () => window.cancelAnimationFrame( frame );
+	}, [ reviewRequest, mode ] );
 	if ( mode === 'canvas' ) {
 		return (
 			<>
@@ -377,7 +428,7 @@ function ContextInspector( {
 					} }
 				/>
 			) }
-			<fieldset disabled={ busy }>
+			<fieldset ref={ inspectorRef } disabled={ busy }>
 				{ mode === 'styles' && (
 					<details
 						className="pigment-inspector-scope"
@@ -434,6 +485,9 @@ function ContextInspector( {
 					savedDocument={ editor.savedDocument }
 					onRestore={ actions.restore }
 					changes={ changes }
+					reviewRequest={
+						reviewRequest?.mode === mode ? reviewRequest : undefined
+					}
 					schema={ bootstrap.schema }
 					panelExpansion={ panelExpansion }
 					setPanelExpansion={ setPanelExpansion }
@@ -553,11 +607,20 @@ function App() {
 	const { selectItem } = useDispatch( selectionStore );
 	const [ scopedTarget, setScopedTarget ] = useState( null );
 	const selectedKey = selectionKey( selection );
-	const styleTarget =
+	const [ reviewJump, setReviewJump ] = useState( null );
+	const jumpSequence = useRef( 0 );
+	const activeReview =
+		reviewJump?.key === selectedKey && reviewJump?.draftId === draftId
+			? reviewJump
+			: null;
+	const normalTarget =
 		scopedTarget?.key === selectedKey
 			? scopedTarget.target
 			: inspectorContext( selection ).target;
+	const styleTarget =
+		activeReview?.mode === 'styles' ? activeReview.target : normalTarget;
 	const setStyleTarget = ( target ) => {
+		setReviewJump( null );
 		if ( selection.type === 'style-target' && target.length ) {
 			selectItem( draftId, { type: 'style-target', target } );
 		} else {
@@ -588,7 +651,10 @@ function App() {
 		panel: mobilePanel,
 		setPanel: setMobilePanel,
 		selection,
-		onSelect: ( item ) => selectItem( draftId, item ),
+		onSelect: ( item ) => {
+			setReviewJump( null );
+			selectItem( draftId, item );
+		},
 		designId: draftId,
 	} );
 	const [ frameRequest, setFrameRequest ] = useState( null );
@@ -607,6 +673,7 @@ function App() {
 		}
 	}, [ panelWidths ] );
 	const chooseSelection = ( item, revealInspector = true ) => {
+		setReviewJump( null );
 		selectItem( draftId, item );
 		if ( revealInspector ) {
 			setRightCollapsed( false );
@@ -639,6 +706,27 @@ function App() {
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
 	const [ review, setReview ] = useState( false );
+	const navigateChange = ( change ) => {
+		const destination = reviewDestination( change );
+		if ( ! destination ) {
+			return;
+		}
+		if (
+			destination.selection.type === 'style-target' &&
+			! validStyleTarget( destination.target )
+		) {
+			destination.selection = { type: 'global-' + destination.mode };
+			destination.target = [];
+		}
+		chooseSelection( destination.selection );
+		setReviewJump( {
+			...destination,
+			key: selectionKey( destination.selection ),
+			draftId,
+			sequence: ++jumpSequence.current,
+		} );
+		setReview( false );
+	};
 	const [ confirm, setConfirm ] = useState( '' );
 	const [ draftConfirmation, setDraftConfirmation ] = useState( null );
 	const [ message, setMessage ] = useState( '' );
@@ -934,7 +1022,10 @@ function App() {
 				}
 				inspector={
 					<ContextInspector
-						key={ selectedKey }
+						key={
+							selectedKey + ':' + ( activeReview?.sequence || 0 )
+						}
+						reviewRequest={ activeReview }
 						selection={ selection }
 						styleTarget={ styleTarget }
 						setStyleTarget={ setStyleTarget }
@@ -1003,6 +1094,7 @@ function App() {
 					live={ editor.status === 'live' }
 					busy={ data.busy }
 					onRestore={ actions.restore }
+					onNavigate={ navigateChange }
 					onDiscard={ actions.discardChanges }
 					onClose={ () => setReview( false ) }
 					onSave={ async () => {

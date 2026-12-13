@@ -103,3 +103,9 @@ Review compares the selected design's saved and editable user layers, not
 resolved CSS. Draft saves remain direct; live saves require a review. Canvas
 persistence is separate. Keep change indicators accessible by name and preserve
 manual disclosure state when changing filters.
+
+Review uses grouped native declaration paths and shared before/after values for
+unsaved edits and draft publication. Display literal colour swatches and named
+preset references without resolving them to CSS or losing their stored identity.
+Publication comparisons are read-only and use the saved draft and the current
+published record; the existing revision checks remain authoritative.
