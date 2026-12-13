@@ -29,6 +29,8 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 ## Interface design and review
 
+- Apply the interface simplicity rules in DESIGN.md. Justify new persistent UI, remove repeated labels and non-actionable counts, and progressively disclose technical details. Preserve scope, inheritance, reset and unsaved-change semantics; verify both narrow desktop and mobile contexts.
+
 - Follow [component styling architecture](docs/design/styling-architecture.md). New component styles use colocated CSS Modules; migrate legacy styles instead of adding corrective overrides to shared sheets. Keep native integration styles scoped and use semantic application tokens. Required unit and CSS lint checks enforce the new-module boundary.
 
 - Read [DESIGN.md](DESIGN.md) and [design review tooling](docs/design/README.md) before interface work. Reuse production components in src/ui and native WordPress primitives before adding new ones. Extend the library only for real application patterns. Application tokens must never depend on the edited theme.

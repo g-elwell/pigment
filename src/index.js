@@ -348,10 +348,10 @@ function ContextInspector( {
 				description={
 					[ 'block', 'style-target' ].includes( selection.type )
 						? __(
-								'Applies to matching blocks or elements site-wide',
+								'Site-wide styles',
 								'pigment'
 							)
-						: __( 'Active theme', 'pigment' )
+						: undefined
 				}
 			/>
 			{ context.tabs.length > 0 && (

@@ -607,7 +607,15 @@ function Tokens( {
 			entry.kind === 'removed' &&
 			! allRows.some( ( row ) => row.item.slug === entry.tokenSlug )
 	);
-	const [ slug, setSlug ] = useState( '' );
+	const [ creating, setCreating ] = useState( false );
+	const [ name, setName ] = useState( '' );
+	const [ slug, setSlug ] = useState( null );
+	const generatedSlug = name
+		.normalize( 'NFKD' )
+		.replace( /[\u0300-\u036f]/g, '' )
+		.toLowerCase()
+		.replace( /[^a-z0-9]+/g, '-' )
+		.replace( /^-+|-+$/g, '' );
 	const [ selected, setSelected ] = useState( '' );
 	const [ anchor, setAnchor ] = useState( null );
 	const [ narrow, setNarrow ] = useState(
@@ -635,17 +643,10 @@ function Tokens( {
 		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
 		<PanelBody title={ type.name } { ...panel }>
-			<div className="pigment-token-section-meta">
-				<span>
-					{ rows.length } { __( 'tokens', 'pigment' ) }
-				</span>
-				<span>{ __( 'Select to edit', 'pigment' ) }</span>
-			</div>
 			{ groupTokens( rows ).map( ( group ) => (
 				<TokenGroup
 					key={ group.group }
 					group={ group.group }
-					count={ group.items.length }
 					reveal={ group.items.some(
 						( entry ) => entry.item.slug === selected
 					) }
@@ -827,10 +828,9 @@ function Tokens( {
 								) }
 							</Notice>
 						) }
-						<div className="pigment-token-layers">
-							<strong>
-								{ __( 'Source layers', 'pigment' ) }
-							</strong>
+						<details>
+							<summary>{ __( 'Source layers', 'pigment' ) }</summary>
+							<div className="pigment-token-layers">
 							{ [ ...row.layers ].reverse().map( ( layer ) => (
 								<div key={ layer.origin }>
 									<span>
@@ -846,7 +846,8 @@ function Tokens( {
 									</code>
 								</div>
 							) ) }
-						</div>
+							</div>
+						</details>
 						{ tokenChange( item.slug ) && onRestore && (
 							<Button
 								variant="secondary"
@@ -885,49 +886,66 @@ function Tokens( {
 					</div>
 				</TokenEditor>
 			) }
-			<div className="pigment-token-create">
-				<TextControl
-					label={ __( 'New preset slug', 'pigment' ) }
-					value={ slug }
-					onChange={ setSlug }
-				/>
-				<Button
-					variant="secondary"
-					disabled={ ! slug.trim() }
-					onClick={ ( event ) => {
-						try {
-							if (
-								rows.some(
-									( entry ) => entry.item.slug === slug
-								)
-							) {
-								throw new Error(
-									__( 'This slug already exists.', 'pigment' )
-								);
-							}
-							save(
-								updatePreset( list, slug, {
-									name: slug,
-									[ type.field ]: type.initial,
-								} )
-							);
-							setAnchor( event.currentTarget );
-							setSelected( slug );
-							setSlug( '' );
-							setError( '' );
-						} catch ( e ) {
-							setError( e.message );
-						}
-					} }
+			<Button
+				variant="tertiary"
+				onClick={ ( event ) => {
+					setName( '' );
+					setSlug( null );
+					setError( '' );
+					setAnchor( event.currentTarget );
+					setCreating( true );
+				} }
+			>
+				<ChromeIcon name="plus" />
+				{ __( 'Add token', 'pigment' ) }
+			</Button>
+			{ creating && (
+				<Modal
+					title={ __( 'Add token', 'pigment' ) }
+					onRequestClose={ () => setCreating( false ) }
 				>
-					<ChromeIcon name="plus" />
-					{ __( 'Add token', 'pigment' ) }
-				</Button>
-			</div>
-			{ error && (
-				<Notice status="error" isDismissible={ false }>
-					{ error }
-				</Notice>
+					<TextControl
+						label={ __( 'Name', 'pigment' ) }
+						value={ name }
+						onChange={ setName }
+					/>
+					<details>
+						<summary>{ __( 'Advanced', 'pigment' ) }</summary>
+						<TextControl
+							label={ __( 'Preset slug', 'pigment' ) }
+							value={ slug ?? generatedSlug }
+							onChange={ setSlug }
+						/>
+					</details>
+					{ error && (
+						<Notice status="error" isDismissible={ false }>
+							{ error }
+						</Notice>
+					) }
+					<Button
+						variant="primary"
+						disabled={ ! name.trim() || ! ( slug ?? generatedSlug ) }
+						onClick={ () => {
+							const nextSlug = slug ?? generatedSlug;
+							try {
+								if ( allRows.some( ( entry ) => entry.item.slug === nextSlug ) ) {
+									throw new Error( __( 'This slug already exists.', 'pigment' ) );
+								}
+								save( updatePreset( list, nextSlug, {
+									name: name.trim(),
+									[ type.field ]: type.initial,
+								} ) );
+								setCreating( false );
+								setSelected( nextSlug );
+								setError( '' );
+							} catch ( e ) {
+								setError( e.message );
+							}
+						} }
+					>
+						{ __( 'Create token', 'pigment' ) }
+					</Button>
+				</Modal>
 			) }
 		</PanelBody>
 	);
@@ -950,7 +968,17 @@ export default function Inspector( {
 	const expanded = panelExpansion ?? localExpansion;
 	const setExpanded = setPanelExpansion ?? setLocalExpansion;
 	const [ search, setSearch ] = useState( '' );
-	const [ changesOnly, setChangesOnly ] = useState( false );
+	const [ filterChanges, setChangesOnly ] = useState( false );
+	const hasRelevantChanges = mode === 'tokens'
+		? tokenTypes.some( ( type ) => hasChangesAtPath( changes, [ 'settings', ...type.path ] ) ) ||
+			hasChangesAtPath( changes, [ 'settings', 'custom' ] )
+		: hasChangesAtPath( changes, [ mode, ...target ] );
+	const changesOnly = hasRelevantChanges && filterChanges;
+	useEffect( () => {
+		if ( ! hasRelevantChanges ) {
+			setChangesOnly( false );
+		}
+	}, [ hasRelevantChanges ] );
 	const query = search.trim().toLowerCase();
 	const panel = ( name, reveal = false ) => {
 		const key = mode + ':' + name;
@@ -1009,13 +1037,17 @@ export default function Inspector( {
 	if ( mode === 'tokens' ) {
 		return (
 			<>
-				<div className="pigment-property-search">
-					<ToggleControl
-						label={ __( 'Show changes only', 'pigment' ) }
-						checked={ changesOnly }
-						onChange={ setChangesOnly }
-					/>
-				</div>
+				{ hasRelevantChanges && (
+					<div className="pigment-property-search">
+						<Button
+						variant="tertiary"
+						aria-pressed={ changesOnly }
+						onClick={ () => setChangesOnly( ! changesOnly ) }
+					>
+						{ __( 'Show changes only', 'pigment' ) }
+					</Button>
+					</div>
+				) }
 				{ tokenTypes
 					.filter(
 						( type ) =>
@@ -1122,11 +1154,15 @@ export default function Inspector( {
 					onChange={ setSearch }
 					__nextHasNoMarginBottom
 				/>
-				<ToggleControl
-					label={ __( 'Show changes only', 'pigment' ) }
-					checked={ changesOnly }
-					onChange={ setChangesOnly }
-				/>
+				{ hasRelevantChanges && (
+					<Button
+						variant="tertiary"
+						aria-pressed={ changesOnly }
+						onClick={ () => setChangesOnly( ! changesOnly ) }
+					>
+						{ __( 'Show changes only', 'pigment' ) }
+					</Button>
+				) }
 			</div>
 			{ ( query || changesOnly ) &&
 				! groups.length &&
