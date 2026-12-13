@@ -1,16 +1,12 @@
 import {
 	Button,
 	Dropdown,
-	ColorPicker,
 	Modal,
-	Popover,
 	TextControl,
 	SelectControl,
 	RangeControl,
 	ToggleControl,
 	GradientPicker,
-	SearchControl,
-	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
 import {
@@ -31,7 +27,7 @@ import {
 	NativeDuotoneField,
 } from './native';
 import { MIN_CANVAS_ZOOM } from '../frames';
-import { groupTokens, defaultTokenGroup, documentChanges } from '../document';
+import { defaultTokenGroup, documentChanges } from '../document';
 import { ChangeList } from './change-list';
 import { PRESET_FIELDS, choices, dimension } from './field-definitions';
 import { ChromeIcon } from './chrome-icon';
@@ -51,6 +47,10 @@ export { LayerRow } from './layer-row';
 export { PropertyRow, PropertyDetails } from './property-row';
 export { InspectorTabs } from './inspector-tabs';
 export { ChangeDetails } from './change-list';
+import { ColourField, isLiteralColour } from './colour-field';
+import { tokenGroupLabel } from './token-group';
+export { ColourField } from './colour-field';
+export { TokenGroup, tokenGroupLabel } from './token-group';
 export { SearchSelect } from './native';
 
 export function Brand( { themeName } ) {
@@ -1008,312 +1008,6 @@ export function CanvasToolbar( {
 
 /* Keep the native WordPress value as the contract. Never infer a reference
  * from a matching hex value: different presets may have the same colour. */
-function colourReference( value ) {
-	return (
-		/^var:preset\|color\|([^|]+)$/.exec( value || '' )?.[ 1 ] ||
-		/^var\(\s*--wp--preset--color--([\w-]+)\s*\)$/.exec(
-			value || ''
-		)?.[ 1 ]
-	);
-}
-
-function isLiteralColour( value ) {
-	return (
-		typeof value === 'string' &&
-		! /\bvar\s*\(/i.test( value ) &&
-		! /^(?:inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test(
-			value
-		) &&
-		window.CSS.supports( 'color', value )
-	);
-}
-
-function ColourSwatch( { colour } ) {
-	return (
-		<span className="pigment-colour-swatch" aria-hidden="true">
-			{ isLiteralColour( colour ) && (
-				<ColorIndicator colorValue={ colour } />
-			) }
-		</span>
-	);
-}
-
-function CustomColour( { initialValue, onApply, allowExpressions } ) {
-	const [ draft, setDraft ] = useState( initialValue || '' );
-	const value = draft.trim();
-	const valid =
-		isLiteralColour( value ) ||
-		( allowExpressions &&
-			! colourReference( value ) &&
-			window.CSS.supports( 'color', value ) );
-	const hex = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(
-		value
-	)
-		? value
-		: '#000000';
-	return (
-		<div className="pigment-colour-custom">
-			<ColorPicker color={ hex } onChange={ setDraft } enableAlpha />
-			<TextControl
-				label={ __( 'CSS colour', 'pigment' ) }
-				value={ draft }
-				onChange={ setDraft }
-				help={ __(
-					'Enter a colour or use the picker above.',
-					'pigment'
-				) }
-			/>
-			<Button
-				variant="primary"
-				disabled={ ! valid }
-				onClick={ () => onApply( value ) }
-			>
-				{ __( 'Apply colour', 'pigment' ) }
-			</Button>
-		</div>
-	);
-}
-
-export const tokenGroupLabel = ( group ) =>
-	( {
-		theme: __( 'Theme', 'pigment' ),
-		custom: __( 'Custom', 'pigment' ),
-		default: __( 'WordPress defaults', 'pigment' ),
-		blocks: __( 'Block defaults', 'pigment' ),
-	} )[ group ];
-
-export function TokenGroup( {
-	group,
-	children,
-	reveal = false,
-	initialOpen = false,
-	title,
-} ) {
-	const [ expanded, setExpanded ] = useState(
-		initialOpen || ! defaultTokenGroup( group )
-	);
-	const open = reveal || expanded;
-	return (
-		<details
-			className="pigment-token-group"
-			data-token-group={ group }
-			open={ open }
-			onToggle={ ( event ) => {
-				if ( ! reveal ) {
-					setExpanded( event.currentTarget.open );
-				}
-			} }
-		>
-			<summary>
-				<span>{ title || tokenGroupLabel( group ) }</span>
-			</summary>
-			{ open && children }
-		</details>
-	);
-}
-
-function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
-	const slug = colourReference( value );
-	const selected = tokens.find( ( token ) => token.slug === slug );
-	const hasTokens = allowTokens && tokens.length > 0;
-	const [ mode, setMode ] = useState(
-		hasTokens && ( slug || ! value ) ? 'tokens' : 'custom'
-	);
-	const [ query, setQuery ] = useState( '' );
-	const choose = ( next ) => {
-		onChange( next );
-		onClose?.();
-	};
-	const matches = tokens.filter( ( token ) =>
-		( ( token.name || '' ) + ' ' + token.slug + ' ' + token.color )
-			.toLowerCase()
-			.includes( query.trim().toLowerCase() )
-	);
-	return (
-		<div className="pigment-colour-chooser">
-			{ hasTokens && (
-				<div
-					className="pigment-colour-modes"
-					role="group"
-					aria-label={ __( 'Colour source', 'pigment' ) }
-				>
-					<Button
-						aria-pressed={ mode === 'tokens' }
-						onClick={ () => setMode( 'tokens' ) }
-					>
-						{ __( 'Tokens', 'pigment' ) }
-					</Button>
-					<Button
-						aria-pressed={ mode === 'custom' }
-						onClick={ () => setMode( 'custom' ) }
-					>
-						{ __( 'Custom', 'pigment' ) }
-					</Button>
-				</div>
-			) }
-			{ hasTokens && mode === 'tokens' && (
-				<>
-					<SearchControl
-						label={ __( 'Search colour tokens', 'pigment' ) }
-						hideLabelFromVision
-						placeholder={ __( 'Search tokens…', 'pigment' ) }
-						value={ query }
-						onChange={ setQuery }
-					/>
-					<div className="pigment-colour-groups">
-						{ groupTokens(
-							matches,
-							( token ) => token.pigmentGroup
-						).map( ( group ) => (
-							<TokenGroup
-								key={ group.group }
-								group={ group.group }
-								reveal={
-									!! query.trim() ||
-									group.items.some(
-										( token ) => token.slug === slug
-									)
-								}
-							>
-								<div className="pigment-colour-options">
-									{ group.items.map( ( token ) => (
-										<Button
-											key={ token.slug }
-											className="pigment-colour-option"
-											aria-pressed={ slug === token.slug }
-											onClick={ () =>
-												choose(
-													'var:preset|color|' +
-														token.slug
-												)
-											}
-										>
-											<ColourSwatch
-												colour={ token.color }
-											/>
-											<span className="pigment-colour-option-label">
-												<strong>
-													{ token.name || token.slug }
-												</strong>
-												<small>{ token.color }</small>
-											</span>
-										</Button>
-									) ) }
-								</div>
-							</TokenGroup>
-						) ) }
-						{ ! matches.length && (
-							<p className="pigment-muted">
-								{ __(
-									'No matching colour tokens.',
-									'pigment'
-								) }
-							</p>
-						) }
-					</div>
-				</>
-			) }
-			{ ( ! hasTokens || mode === 'custom' ) && (
-				<CustomColour
-					key={ value }
-					initialValue={ slug ? selected?.color : value }
-					onApply={ choose }
-					allowExpressions={ allowTokens }
-				/>
-			) }
-		</div>
-	);
-}
-
-/* Controlled colour field for Pigment chrome. Literal-only inline mode is
- * used when defining a palette or duotone, not when referencing a token. */
-export function ColourField( {
-	label,
-	value,
-	tokens = [],
-	onChange,
-	allowTokens = true,
-	inline = false,
-	disabled = false,
-} ) {
-	const [ anchor, setAnchor ] = useState( null );
-	const slug = colourReference( value );
-	const token = tokens.find( ( item ) => item.slug === slug );
-	let display = value || __( 'Not set', 'pigment' );
-	let description = __( 'Custom colour', 'pigment' );
-	if ( slug ) {
-		display = token?.name || slug;
-		description = token
-			? __( 'Linked token', 'pigment' )
-			: __( 'Missing token', 'pigment' );
-	} else if ( ! value ) {
-		description = __( 'Choose colour', 'pigment' );
-	}
-	const close = () => setAnchor( null );
-	const chooser = (
-		<ColourChooser
-			value={ value }
-			tokens={ tokens }
-			onChange={ onChange }
-			allowTokens={ allowTokens }
-			onClose={ inline ? undefined : close }
-		/>
-	);
-	if ( inline ) {
-		return (
-			<fieldset className="pigment-colour-inline" disabled={ disabled }>
-				<legend>{ label }</legend>
-				{ chooser }
-			</fieldset>
-		);
-	}
-	const narrow = window.matchMedia( '(max-width: 900px)' ).matches;
-	return (
-		<div className="pigment-colour-field">
-			<Button
-				className="pigment-colour-trigger"
-				variant="secondary"
-				aria-label={ label }
-				aria-expanded={ !! anchor }
-				aria-haspopup="dialog"
-				disabled={ disabled }
-				onClick={ ( event ) =>
-					setAnchor( anchor ? null : event.currentTarget )
-				}
-			>
-				<ColourSwatch colour={ slug ? token?.color : value } />
-				<span className="pigment-colour-option-label">
-					<strong>{ display }</strong>
-					<small>{ description }</small>
-				</span>
-				<ChromeIcon name="chevronDown" />
-			</Button>
-			{ anchor && narrow && (
-				<Modal
-					title={ label }
-					className="pigment-colour-modal"
-					onRequestClose={ close }
-				>
-					{ chooser }
-				</Modal>
-			) }
-			{ anchor && ! narrow && (
-				<Popover
-					anchor={ anchor }
-					placement="bottom-start"
-					className="pigment-colour-popover"
-					onClose={ close }
-					focusOnMount="firstElement"
-				>
-					<div role="dialog" aria-label={ label }>
-						{ chooser }
-					</div>
-				</Popover>
-			) }
-		</div>
-	);
-}
-
 /* Native theme.json preset metadata. The server still owns property support
  * and resolution. These entries only choose suitable controls and references. */
 function referencedSlug( value, type ) {
