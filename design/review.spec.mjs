@@ -73,6 +73,9 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
 	const frame = page.locator( '.pigment-preview-card' ).first();
+	await expect( frame.locator( '.pigment-frame-bar' ) ).toHaveCSS( 'min-height', '38px' );
+	await expect( page.locator( '.pigment-floating-tools' ) ).toHaveCSS( 'position', 'absolute' );
+	await expect( page.locator( '.pigment-segment' ).first() ).toHaveCSS( 'display', 'flex' );
 	await expect( page.getByRole( 'group', { name: 'Preview renderer' } ) ).toHaveCount( 0 );
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Edit frame' } );

@@ -47,11 +47,6 @@
 	background: var(--pigment-hover);
 }
 
-.pigment-frame-bar {
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-}
-
 .pigment-frame-viewport {
 	box-shadow: var(--pigment-shadow-frame);
 	outline: 1px solid var(--pigment-control-border);
@@ -61,41 +56,10 @@
 	outline: 2px solid var(--pigment-accent);
 }
 
-.pigment-floating-tools {
-	border-radius: var(--pigment-toolbar-radius);
-	box-shadow: var(--pigment-shadow);
-	padding: var(--pigment-space-1);
-	gap: var(--pigment-space-1);
-}
-
-.pigment-segment {
-	background: var(--pigment-subtle);
-	border-radius: var(--pigment-radius);
-}
-
-.pigment-segment .components-button {
-	min-height: var(--pigment-control-height);
-	height: auto;
-	font-size: var(--pigment-text);
-}
-
 .pigment-frame-placeholder {
 	font-size: var(--pigment-text-heading);
 	padding: var(--pigment-space-4);
 	text-align: center;
-}
-
-.pigment-frame-bar .pigment-frame-size,
-.pigment-zoom span {
-	font-variant-numeric: tabular-nums;
-}
-
-.pigment-frame-bar .pigment-frame-name {
-	color: var(--pigment-ink);
-}
-
-.pigment-frame-bar .components-button {
-	flex-shrink: 0;
 }
 
 .pigment-inspector-scope,
@@ -142,13 +106,10 @@
 		padding: var(--pigment-space-2) var(--pigment-space-3);
 	}
 
-	:is(.pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar) .components-button:not(.pigment-palette-tile) {
+	:is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile) {
 		min-height: var(--pigment-touch-height);
 	}
 
-	.pigment-frame-bar {
-		height: var(--pigment-touch-height);
-	}
 }
 
 .pigment-chrome-icon {
@@ -157,11 +118,6 @@
 	stroke-width: var(--pigment-icon-stroke);
 	flex: 0 0 auto;
 	vertical-align: middle;
-}
-
-.pigment-frame-bar .pigment-chrome-icon {
-	width: var(--pigment-icon-size);
-	height: var(--pigment-icon-size);
 }
 
 /* Pigment hierarchy and property rows: separate selection from disclosure,
@@ -190,28 +146,6 @@
 	margin-top: var(--pigment-space-2);
 }
 
-.pigment-frame-bar {
-	height: auto;
-	min-height: 38px;
-	padding: var(--pigment-space-1) var(--pigment-space-1) var(--pigment-space-2);
-	gap: var(--pigment-space-1);
-}
-
-@media (max-width: 900px) {
-
-	.pigment-frame-bar {
-		min-height: var(--pigment-touch-height);
-		height: auto;
-	}
-}
-
-@container (max-width: 360px) {
-
-	.pigment-frame-bar .pigment-frame-size {
-		display: none;
-	}
-}
-
 .pigment-property-search {
 	padding: var(--pigment-space-3);
 }
@@ -228,11 +162,6 @@
 
 	.pigment-layout .pigment-stage {
 		overscroll-behavior: contain;
-	}
-
-	.pigment-layout .pigment-floating-tools {
-		bottom: 8px;
-		gap: var(--pigment-space-1);
 	}
 
 }
