@@ -140,7 +140,7 @@ export function reviewPanel( request, definitions = {} ) {
 		}
 		return request.path.slice( 1, 3 ).join( '/' );
 	}
-	const [ group, field ] = request.path.slice( 1 + request.target.length );
+	const group = request.path[ 1 + request.target.length ];
 	if ( [ 'blocks', 'elements', 'variations' ].includes( group ) ) {
 		return 'advanced';
 	}
@@ -151,6 +151,7 @@ export function reviewPanel( request, definitions = {} ) {
 			typeof fields === 'object' &&
 			! Array.isArray( fields )
 		) {
+			const field = request.path[ 2 + request.target.length ];
 			if (
 				Object.hasOwn( fields, field ) &&
 				( ! request.target.length || fields[ field ] !== 'top' )
