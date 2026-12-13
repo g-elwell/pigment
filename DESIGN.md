@@ -109,3 +109,7 @@ unsaved edits and draft publication. Display literal colour swatches and named
 preset references without resolving them to CSS or losing their stored identity.
 Publication comparisons are read-only and use the saved draft and the current
 published record; the existing revision checks remain authoritative.
+
+### Entry and style lifecycle
+
+Communicate through hierarchy, terminology, specimens and available actions, not instructional panels. Group navigation from foundations to components without numbering, completion indicators or required order. Use the default inspector for a compact visual overview of actual available tokens. Keep the canvas visible. Reserve explanatory copy for consequential actions and disclose help contextually. Use Published styles for the native default live name, Save as draft for preserving live edits, Save draft for existing drafts and Publish for explicit live changes. Keep user-assigned names and the existing native draft promotion mechanism.

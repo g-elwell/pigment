@@ -1752,3 +1752,75 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	gap: 8px;
 	margin-top: 16px;
 }
+
+/* The design overview uses the same native token specimens as the inspector. */
+.pigment-nav-group-label {
+	padding: var(--pigment-space-2) var(--pigment-space-2) var(--pigment-space-1);
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
+}
+
+.pigment-overview {
+	padding: var(--pigment-space-3);
+	display: grid;
+	gap: var(--pigment-space-3);
+}
+
+.pigment-overview-link.components-button {
+	display: flex;
+	width: 100%;
+	justify-content: space-between;
+	font-weight: var(--pigment-weight-medium);
+}
+
+.pigment-overview-samples {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--pigment-space-2);
+}
+
+.pigment-overview-samples > div {
+	min-width: 0;
+	display: grid;
+	gap: var(--pigment-space-1);
+	font-size: var(--pigment-text-small);
+	overflow: hidden;
+}
+
+.pigment-overview-samples > div > span:last-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+
+	.pigment-design-header .pigment-header-publish {
+		display: none;
+	}
+}
+
+.pigment-design-list-heading {
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+}
+
+.pigment-review-count {
+	display: none;
+}
+
+@media (max-width: 600px) {
+
+	.pigment-review-label {
+		display: none;
+	}
+
+	.pigment-review-count {
+		display: inline;
+	}
+
+	.pigment-change-actions {
+		flex-wrap: wrap;
+	}
+}

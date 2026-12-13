@@ -186,3 +186,23 @@ test( 'preset reordering is independently restorable and native origins remain i
 	const restored = restoreTokenChange( current, saved, path, undefined, 'reordered' );
 	assert.deepEqual( restored.settings.color.palette, { theme: [ { slug: 'theme' } ], custom: [ a, changedB ] } );
 } );
+
+
+test( 'saving live edits forks a draft; only explicit publication targets live', async () => {
+	const { fromRecord, designSaveRequest } = await modulePromise;
+	const editor = fromRecord( { id: 42, status: 'live', name: 'Custom Styles', revision: 'live-hash', document: JSON.stringify( doc() ) } );
+	const fork = designSaveRequest( editor, 'Draft A' );
+	assert.equal( fork.id, 0 );
+	assert.equal( fork.status, 'draft' );
+	assert.equal( fork.name, 'Draft A' );
+	assert.equal( fork.revision, null );
+	assert.equal( fork.document, JSON.stringify( editor.document ) );
+	const published = designSaveRequest( editor, undefined, true );
+	assert.equal( published.id, 42 );
+	assert.equal( published.status, 'live' );
+	assert.equal( published.revision, 'live-hash' );
+	const saved = designSaveRequest( { ...editor, id: 43, status: 'draft', revision: 'draft-hash' } );
+	assert.equal( saved.id, 43 );
+	assert.equal( saved.status, 'draft' );
+	assert.equal( saved.revision, 'draft-hash' );
+} );
