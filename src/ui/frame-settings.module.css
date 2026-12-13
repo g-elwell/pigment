@@ -1,0 +1,14 @@
+.viewportPresets {
+	display: flex;
+	flex-wrap: wrap;
+	/* Preserve the existing 6px spacing during migration. */
+	gap: calc(var(--pigment-space-1) + var(--pigment-space-half));
+	margin-bottom: var(--pigment-space-3);
+}
+
+@media (max-width: 900px) {
+
+	.viewportPresets .viewportPreset {
+		min-height: var(--pigment-touch-height);
+	}
+}
