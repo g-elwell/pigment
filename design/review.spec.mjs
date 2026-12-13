@@ -36,7 +36,11 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
 	await defaults.locator( 'summary' ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
-	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
+	const layers = page.locator( 'details' ).filter( { has: page.getByText( 'Source layers', { exact: true } ) } );
+	await expect( layers ).not.toHaveAttribute( 'open' );
+	await layers.locator( 'summary' ).click();
+	await expect( layers ).toHaveAttribute( 'open', '' );
+	await expect( layers.locator( '.pigment-token-layers' ) ).toBeVisible();
 } );
 test( 'mobile gallery exposes previews', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );

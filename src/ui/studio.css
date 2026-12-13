@@ -630,7 +630,6 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	margin-top: var(--pigment-space-2);
 }
 
-
 @media (max-width: 900px) {
 
 	.pigment-layer-toggle.components-button,
@@ -1661,6 +1660,10 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 		top: 0;
 		z-index: 5;
 		padding: 0;
+	}
+
+	.pigment-inspector-heading > .pigment-mobile-sheet-controls {
+		border-bottom: 0;
 	}
 
 	.pigment-inspector-heading.has-sheet-controls > small {

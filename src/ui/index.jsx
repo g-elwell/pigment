@@ -14,7 +14,14 @@ import {
 	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
-import { createContext, useContext, useEffect, useId, useRef, useState } from '@wordpress/element';
+import {
+	createContext,
+	useContext,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	ArrowLeft,
@@ -824,7 +831,12 @@ const InspectorSheetContext = createContext( null );
 export function InspectorHeading( { title, description } ) {
 	const sheet = useContext( InspectorSheetContext );
 	return (
-		<div className={ 'pigment-inspector-heading' + ( sheet ? ' has-sheet-controls' : '' ) }>
+		<div
+			className={
+				'pigment-inspector-heading' +
+				( sheet ? ' has-sheet-controls' : '' )
+			}
+		>
 			{ sheet ? (
 				<MobileSheetControls { ...sheet } title={ title } />
 			) : (
@@ -1026,7 +1038,9 @@ function MobileSheetControls( { title, height, onHeight, onDrag, onClose } ) {
 			{ title ? (
 				<h2 className="pigment-sheet-label">{ title }</h2>
 			) : (
-				<span className="pigment-sheet-label">{ __( 'Layers', 'pigment' ) }</span>
+				<span className="pigment-sheet-label">
+					{ __( 'Layers', 'pigment' ) }
+				</span>
 			) }
 			<Button
 				className="pigment-sheet-close"

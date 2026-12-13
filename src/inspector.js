@@ -608,9 +608,9 @@ function Tokens( {
 			! allRows.some( ( row ) => row.item.slug === entry.tokenSlug )
 	);
 	const [ creating, setCreating ] = useState( false );
-	const [ name, setName ] = useState( '' );
+	const [ newName, setNewName ] = useState( '' );
 	const [ slug, setSlug ] = useState( null );
-	const generatedSlug = name
+	const generatedSlug = newName
 		.normalize( 'NFKD' )
 		.replace( /[\u0300-\u036f]/g, '' )
 		.toLowerCase()
@@ -831,21 +831,21 @@ function Tokens( {
 						<details>
 							<summary>{ __( 'Source layers', 'pigment' ) }</summary>
 							<div className="pigment-token-layers">
-							{ [ ...row.layers ].reverse().map( ( layer ) => (
-								<div key={ layer.origin }>
-									<span>
-										{ originLabel( layer.origin ) }
-										{ layer.origin === row.origin
-											? ' · ' + __( 'Current', 'pigment' )
-											: '' }
-									</span>
-									<code>
-										{ displayToken(
-											layer.item[ type.field ]
-										) }
-									</code>
-								</div>
-							) ) }
+								{ [ ...row.layers ].reverse().map( ( layer ) => (
+									<div key={ layer.origin }>
+										<span>
+											{ originLabel( layer.origin ) }
+											{ layer.origin === row.origin
+												? ' · ' + __( 'Current', 'pigment' )
+												: '' }
+										</span>
+										<code>
+											{ displayToken(
+												layer.item[ type.field ]
+											) }
+										</code>
+									</div>
+								) ) }
 							</div>
 						</details>
 						{ tokenChange( item.slug ) && onRestore && (
@@ -889,7 +889,7 @@ function Tokens( {
 			<Button
 				variant="tertiary"
 				onClick={ ( event ) => {
-					setName( '' );
+					setNewName( '' );
 					setSlug( null );
 					setError( '' );
 					setAnchor( event.currentTarget );
@@ -906,8 +906,8 @@ function Tokens( {
 				>
 					<TextControl
 						label={ __( 'Name', 'pigment' ) }
-						value={ name }
-						onChange={ setName }
+						value={ newName }
+						onChange={ setNewName }
 					/>
 					<details>
 						<summary>{ __( 'Advanced', 'pigment' ) }</summary>
@@ -924,17 +924,25 @@ function Tokens( {
 					) }
 					<Button
 						variant="primary"
-						disabled={ ! name.trim() || ! ( slug ?? generatedSlug ) }
+						disabled={ ! newName.trim() || ! ( slug ?? generatedSlug ) }
 						onClick={ () => {
 							const nextSlug = slug ?? generatedSlug;
 							try {
-								if ( allRows.some( ( entry ) => entry.item.slug === nextSlug ) ) {
-									throw new Error( __( 'This slug already exists.', 'pigment' ) );
+								if (
+									allRows.some(
+										( entry ) => entry.item.slug === nextSlug
+									)
+								) {
+									throw new Error(
+										__( 'This slug already exists.', 'pigment' )
+									);
 								}
-								save( updatePreset( list, nextSlug, {
-									name: name.trim(),
-									[ type.field ]: type.initial,
-								} ) );
+								save(
+									updatePreset( list, nextSlug, {
+										name: newName.trim(),
+										[ type.field ]: type.initial,
+									} )
+								);
 								setCreating( false );
 								setSelected( nextSlug );
 								setError( '' );
@@ -969,10 +977,12 @@ export default function Inspector( {
 	const setExpanded = setPanelExpansion ?? setLocalExpansion;
 	const [ search, setSearch ] = useState( '' );
 	const [ filterChanges, setChangesOnly ] = useState( false );
-	const hasRelevantChanges = mode === 'tokens'
-		? tokenTypes.some( ( type ) => hasChangesAtPath( changes, [ 'settings', ...type.path ] ) ) ||
-			hasChangesAtPath( changes, [ 'settings', 'custom' ] )
-		: hasChangesAtPath( changes, [ mode, ...target ] );
+	const hasRelevantChanges =
+		mode === 'tokens'
+			? tokenTypes.some( ( type ) =>
+					hasChangesAtPath( changes, [ 'settings', ...type.path ] )
+			  ) || hasChangesAtPath( changes, [ 'settings', 'custom' ] )
+			: hasChangesAtPath( changes, [ mode, ...target ] );
 	const changesOnly = hasRelevantChanges && filterChanges;
 	useEffect( () => {
 		if ( ! hasRelevantChanges ) {
@@ -1040,12 +1050,12 @@ export default function Inspector( {
 				{ hasRelevantChanges && (
 					<div className="pigment-property-search">
 						<Button
-						variant="tertiary"
-						aria-pressed={ changesOnly }
-						onClick={ () => setChangesOnly( ! changesOnly ) }
-					>
-						{ __( 'Show changes only', 'pigment' ) }
-					</Button>
+							variant="tertiary"
+							aria-pressed={ changesOnly }
+							onClick={ () => setChangesOnly( ! changesOnly ) }
+						>
+							{ __( 'Show changes only', 'pigment' ) }
+						</Button>
 					</div>
 				) }
 				{ tokenTypes
