@@ -74,6 +74,13 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	}
 }
 
+@media (prefers-reduced-motion: reduce) {
+
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
+		transition: none;
+	}
+}
+
 /* Button state contract: a foreground and background always change together.
    Scope to app chrome and its portals, never the preview's theme. */
 :is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
