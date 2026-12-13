@@ -4,7 +4,13 @@ import styles from './design-status.module.css';
 export function DesignState( { live, breadcrumb, children } ) {
 	return (
 		<span className={
-				[ styles.state, 'pigment-design-state', live && styles.live, live && 'is-live', breadcrumb && styles.breadcrumb ]
+				[
+					styles.state,
+					'pigment-design-state',
+					live && styles.live,
+					live && 'is-live',
+					breadcrumb && styles.breadcrumb,
+				]
 					.filter( Boolean )
 					.join( ' ' )
 			}>
