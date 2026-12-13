@@ -50,12 +50,14 @@ export function TokenPreview( { type, item } ) {
 	return (
 		<span
 			aria-hidden="true"
-			className={ styles.preview +
+			className={
+				styles.preview +
 				' pigment-token-preview is-' +
 				type.path.join( '-' ) +
 				( type.path.join( '-' ) === 'spacing-spacingSizes'
 					? ' ' + styles.spacing
-					: '' ) }
+					: '' )
+			}
 			style={ style }
 		>
 			{ content }
