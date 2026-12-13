@@ -35,7 +35,12 @@ export function DesignSwitcher( {
 				</Button>
 			) }
 			renderContent={ ( { onClose } ) => (
-				<div className={ styles.menu + ' pigment-draft-menu-content pigment-design-menu' }>
+				<div
+					className={
+						styles.menu +
+						' pigment-draft-menu-content pigment-design-menu'
+					}
+				>
 					<div className={ styles.rename + ' pigment-design-rename' }>
 						<TextControl
 							label={ __( 'Design name', 'pigment' ) }
@@ -58,7 +63,12 @@ export function DesignSwitcher( {
 								<Fragment key={ record.id }>
 									{ ( index === 0 ||
 										( index === 1 && live ) ) && (
-										<div className={ styles.listHeading + ' pigment-design-list-heading' }>
+										<div
+											className={
+												styles.listHeading +
+												' pigment-design-list-heading'
+											}
+										>
 											{ record.status === 'live'
 												? __(
 														'Published',
@@ -121,7 +131,14 @@ export function DesignSwitcher( {
 								</Fragment>
 							) ) }
 					</div>
-					<div className={ styles.menuActions + ' ' + styles.create + ' pigment-draft-menu-actions pigment-design-new' }>
+					<div
+						className={
+							styles.menuActions +
+							' ' +
+							styles.create +
+							' pigment-draft-menu-actions pigment-design-new'
+						}
+					>
 						<Button
 							disabled={ busy || ! onNew }
 							title={ __(
