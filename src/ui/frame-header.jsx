@@ -7,7 +7,10 @@ import styles from './frame-header.module.css';
 export function FrameHeader( { frame, onConfigure, ...events } ) {
 	return (
 		<header className={ styles.bar + ' pigment-frame-bar' } { ...events }>
-			<span className={ styles.name + ' pigment-frame-name' } title={ frame.name }>
+			<span
+				className={ styles.name + ' pigment-frame-name' }
+				title={ frame.name }
+			>
 				{ frame.name }
 			</span>
 			{ frame.previewState?.state && (
