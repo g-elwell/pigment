@@ -216,12 +216,6 @@
 	padding: var(--pigment-space-3);
 }
 
-/* Midnight navigation: whole-row selection, never a coloured edge stripe. */
-#pigment-root .pigment-left {
-	color: var(--pigment-ink);
-	background: var(--pigment-surface);
-}
-
 #pigment-root .pigment-left .pigment-add-frame.components-button {
 	padding: 0;
 }
