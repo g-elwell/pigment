@@ -34,7 +34,14 @@ export function DesignOverflow( {
 				</Button>
 			) }
 			renderContent={ ( { onClose } ) => (
-				<div className={ styles.menu + ' ' + styles.overflow + ' pigment-draft-menu-content pigment-header-menu' }>
+				<div
+					className={
+						styles.menu +
+						' ' +
+						styles.overflow +
+						' pigment-draft-menu-content pigment-header-menu'
+					}
+				>
 					<div className={ styles.menuSection + ' pigment-menu-section' }>
 						<Button
 							disabled={ busy || ! onDuplicate }
