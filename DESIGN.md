@@ -12,9 +12,13 @@ The authoritative interface tokens are in `src/ui/foundations.css`. These are **
 
 Use compact 32px desktop navigation/control targets where appropriate, 44px minimum for touch controls, readable labels, visible focus, explicit pressed/selected states and meaningful accessible names. Avoid colour as the sole status signal. Use the token scale for repeated spacing and radius. Keep canvas dimensions independent of zoom.
 
+## Styling architecture
+
+Follow the [component styling contract](docs/design/styling-architecture.md) for CSS Modules, ownership, token usage and lint limits. Migrate legacy styles incrementally without changing approved visuals or native preview content.
+
 ## Pigment contract
 
-- Use a single desktop application header. Sidebar visibility toggles are in the header overflow View group, not beside the logo or in a separate menu bar. Preserve adjustable sidebar widths, collapse/reopen behaviour and keyboard access. Keep Add frame beside the Frames heading. At 900px and below hide desktop toggles and keep the canvas mounted beneath one non-modal Layers or Inspector sheet. The bottom workspace toolbar opens or dismisses panels; Add frame uses the existing frame dialog. Sheets have accessible close and resize controls, three snap heights, and reduced-motion support. Selecting on the canvas does not open the Inspector automatically.
+- Use a single desktop application header. Sidebar visibility toggles are in the header overflow View group, not beside the logo or in a separate menu bar. Preserve adjustable sidebar widths, collapse/reopen behaviour and keyboard access. Keep Add frame beside the Frames heading. At 900px and below hide desktop toggles and keep the canvas mounted beneath one non-modal Layers or Inspector sheet. The bottom workspace toolbar contains Layers, Canvas, Tokens and Inspect. Tokens opens the existing inspector sheet with the token selection; Inspect restores the previous non-token selection for the current design (Global if none exists). Both share the existing sheet and selection store; the floating canvas toolbar contains viewing controls, not frame creation. Add frame beside the Frames heading uses the existing frame dialog. Retain contextual creation in the empty canvas and Isolate specimens. Sheets have accessible close and resize controls, three snap heights, and reduced-motion support. Selecting on the canvas does not open the Inspector automatically.
 - 13px interface text, 12px metadata, 14px headings and 16px dialog titles. Use self-hosted Inter Variable (SIL OFL 1.1), installed as a pinned Fontsource dependency and built locally with WP Scripts. Use the system sans-serif stack only as fallback. Use weight 400 for text and values, 500 for labels and section headings, 600 for significant headings and 700 only for the brand. Use sentence case, 1.25 tight and 1.5 normal leading, and no decorative letter spacing. Never apply these roles to edited theme content. Use tabular numerals for dimensions and zoom; align controls to a 4px spacing rhythm.
 - Use ultramarine (#3030E8) for primary actions, meaningful selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
 - Use the shared ChromeIcon backed by statically imported Lucide React icons (ISC), 16px default with a consistent 1.8 stroke; 20px only when a prominent action needs it. Native registered block icons retain their WordPress identity. Preserve the approved fluid-P brand mark and existing canvas wallpaper exactly; do not replace it with a grid or blank canvas. Do not draw generic icons by hand or substitute Unicode glyphs. Native WordPress components provide semantics, keyboard and focus behaviour. Portal styling must match the application. Never apply native control overrides to theme frame content.
@@ -99,6 +103,12 @@ Review compares the selected design's saved and editable user layers, not
 resolved CSS. Draft saves remain direct; live saves require a review. Canvas
 persistence is separate. Keep change indicators accessible by name and preserve
 manual disclosure state when changing filters.
+
+Review uses grouped native declaration paths and shared before/after values for
+unsaved edits and draft publication. Display literal colour swatches and named
+preset references without resolving them to CSS or losing their stored identity.
+Publication comparisons are read-only and use the saved draft and the current
+published record; the existing revision checks remain authoritative.
 
 ### Entry and style lifecycle
 

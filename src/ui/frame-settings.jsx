@@ -7,6 +7,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { SearchSelect } from './native';
+import styles from './frame-settings.module.css';
 
 export const title = ( item ) =>
 	item.title?.raw ||
@@ -68,7 +69,7 @@ export function FrameSettings( {
 					: __( 'Edit frame', 'pigment' )
 			}
 			onRequestClose={ onClose }
-			className="pigment-frame-dialog"
+			className={ styles.dialog + ' pigment-frame-dialog' }
 		>
 			<TextControl
 				label={ __( 'Name', 'pigment' ) }
@@ -90,13 +91,13 @@ export function FrameSettings( {
 			/>
 			{ draft.source !== 'url' && (
 				<div
-					className="pigment-renderer-switch"
+					className={ styles.rendererSwitch }
 					role="group"
 					aria-label={ __( 'Preview renderer', 'pigment' ) }
 					data-renderer={ draft.renderer }
 				>
 					<span
-						className="pigment-renderer-indicator"
+						className={ styles.rendererIndicator }
 						aria-hidden="true"
 					/>
 					{ [
@@ -171,7 +172,7 @@ export function FrameSettings( {
 				/>
 			) }
 			<div
-				className="pigment-frame-viewport-presets"
+				className={ styles.viewportPresets }
 				role="group"
 				aria-label={ __( 'Viewport presets', 'pigment' ) }
 			>
@@ -182,6 +183,7 @@ export function FrameSettings( {
 				].map( ( [ width, label ] ) => (
 					<Button
 						key={ width }
+						className={ styles.viewportPreset }
 						variant={
 							Number( draft.width ) === width
 								? 'primary'

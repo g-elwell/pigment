@@ -1588,7 +1588,6 @@ export default function Canvas( {
 				</SlotFillProvider>
 			</div>
 			<CanvasToolbar
-				canAdd={ canvas.frames.length < MAX_FRAMES }
 				focus={ focus }
 				isolate={ isolate }
 				canIsolate
@@ -1597,7 +1596,6 @@ export default function Canvas( {
 				onCycleFrame={ cycleFrame }
 				zoom={ zoom }
 				hasSelection={ !! active }
-				onAdd={ newFrame }
 				onModeChange={ ( mode ) => {
 					setIsolate( mode === 'isolate' );
 					if ( mode !== 'isolate' ) {

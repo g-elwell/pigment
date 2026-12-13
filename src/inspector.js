@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
+import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
@@ -417,6 +418,7 @@ function Field( {
 	}
 	return (
 		<PropertyRow
+			path={ path }
 			name={ nameLabel }
 			source={ source }
 			modified={ hasChangesAtPath( changes, path ) }
@@ -647,6 +649,7 @@ function Tokens( {
 	changes = [],
 	onRestore,
 	changesOnly = false,
+	reviewRequest,
 } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
@@ -695,7 +698,10 @@ function Tokens( {
 		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
 		<PanelBody title={ type.name } { ...panel }>
-			<div className="pigment-token-section-meta">
+			<div
+				className="pigment-token-section-meta"
+				data-pigment-change-path={ JSON.stringify( path ) }
+			>
 				<span>
 					{ rows.length } { __( 'tokens', 'pigment' ) }
 				</span>
@@ -706,6 +712,11 @@ function Tokens( {
 					key={ group.group }
 					group={ group.group }
 					count={ group.items.length }
+					initialOpen={ group.items.some(
+						( entry ) =>
+							entry.item.slug === reviewRequest?.tokenSlug &&
+							hasChangesAtPath( [ reviewRequest ], path )
+					) }
 					reveal={ group.items.some(
 						( entry ) => entry.item.slug === selected
 					) }
@@ -714,6 +725,10 @@ function Tokens( {
 						{ group.items.map( ( entry ) => (
 							<Button
 								key={ entry.item.slug }
+								data-pigment-change-path={ JSON.stringify(
+									path
+								) }
+								data-pigment-token-slug={ entry.item.slug }
 								className={
 									'pigment-palette-tile ' +
 									( selected === entry.item.slug
@@ -763,7 +778,11 @@ function Tokens( {
 				<div className="pigment-change-popover">
 					<strong>{ __( 'Removed tokens', 'pigment' ) }</strong>
 					{ removed.map( ( entry ) => (
-						<div key={ entry.tokenSlug }>
+						<div
+							key={ entry.tokenSlug }
+							data-pigment-change-path={ JSON.stringify( path ) }
+							data-pigment-token-slug={ entry.tokenSlug }
+						>
 							<span>
 								{ entry.before.name || entry.tokenSlug }
 							</span>{ ' ' }
@@ -1005,19 +1024,28 @@ export default function Inspector( {
 	savedDocument,
 	onRestore,
 	changes = [],
+	reviewRequest,
 } ) {
 	const [ localExpansion, setLocalExpansion ] = useState( {} );
 	const expanded = panelExpansion ?? localExpansion;
 	const setExpanded = setPanelExpansion ?? setLocalExpansion;
 	const [ search, setSearch ] = useState( '' );
 	const [ changesOnly, setChangesOnly ] = useState( false );
+	const [ reviewDismissed, setReviewDismissed ] = useState( false );
+	let requestedPanel = reviewPanel( reviewRequest );
 	const query = search.trim().toLowerCase();
 	const panel = ( name, reveal = false ) => {
 		const key = mode + ':' + name;
 		return {
-			opened: reveal || !! expanded[ key ],
+			opened:
+				reveal ||
+				( ! reviewDismissed && name === requestedPanel ) ||
+				!! expanded[ key ],
 			onToggle: ( opened ) => {
 				if ( ! reveal ) {
+					if ( name === requestedPanel ) {
+						setReviewDismissed( true );
+					}
 					setExpanded( ( current ) => ( {
 						...current,
 						[ key ]: opened,
@@ -1104,6 +1132,7 @@ export default function Inspector( {
 						<Tokens
 							{ ...changeProps }
 							changesOnly={ changesOnly }
+							reviewRequest={ reviewRequest }
 							key={ type.name }
 							type={ type }
 							panel={ {
@@ -1157,6 +1186,7 @@ export default function Inspector( {
 			] )
 		),
 	};
+	requestedPanel = reviewPanel( reviewRequest, definitions );
 	const groups = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			isObject( fields ) &&
@@ -1258,17 +1288,19 @@ export default function Inspector( {
 				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
-				<JSONField
-					key={ JSON.stringify( readPath( document, prefix ) ) }
-					title={ __( 'Overrides only', 'pigment' ) }
-					value={ readPath( document, prefix ) || {} }
-					onChange={ ( next ) => {
-						if ( ! isObject( next ) ) {
-							throw new Error( 'Expected an object.' );
-						}
-						onChange( prefix, next );
-					} }
-				/>
+				<div data-pigment-change-fallback>
+					<JSONField
+						key={ JSON.stringify( readPath( document, prefix ) ) }
+						title={ __( 'Overrides only', 'pigment' ) }
+						value={ readPath( document, prefix ) || {} }
+						onChange={ ( next ) => {
+							if ( ! isObject( next ) ) {
+								throw new Error( 'Expected an object.' );
+							}
+							onChange( prefix, next );
+						} }
+					/>
+				</div>
 			</PanelBody>
 		</>
 	);

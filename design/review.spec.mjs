@@ -76,6 +76,10 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	const editor = renderer.getByRole( 'button', { name: 'Editor', exact: true } );
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( renderer ).toHaveCSS( 'display', 'grid' );
+	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
+	await expect( editor ).toHaveCSS( 'min-height', '28px' );
+	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 	await frontend.click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'false' );
@@ -137,6 +141,41 @@ test( 'mobile layer selection leaves the Layers panel open', { tag: '@merge' }, 
 	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
 	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
 	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
+} );
+
+
+test( 'mobile Tokens shortcut shares the inspector and restores its previous target', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	const tabs = page.locator( '.pigment-mobile-tabs' );
+	const tokens = tabs.getByRole( 'button', { name: 'Tokens', exact: true } );
+	const inspect = tabs.getByRole( 'button', { name: 'Inspect', exact: true } );
+	const inspector = page.locator( '.pigment-inspector' );
+	await tabs.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const layers = page.locator( '.pigment-left' );
+	await layers.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
+	await layers.getByRole( 'button', { name: 'Hero', exact: true } ).click();
+	await inspect.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
+	await tokens.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await expect( tokens ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( inspect ).toHaveAttribute( 'aria-pressed', 'false' );
+	await expect( layers ).toBeHidden();
+	await expect( page.locator( '.pigment-canvas' ) ).toBeVisible();
+	await tokens.click();
+	await expect( inspector ).toBeHidden();
+	await tokens.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await inspect.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
+	await expect( inspect ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( tokens ).toHaveAttribute( 'aria-pressed', 'false' );
+	for ( const button of await tabs.getByRole( 'button' ).all() ) {
+		const bounds = await button.boundingBox();
+		expect( bounds.width ).toBeGreaterThanOrEqual( 44 );
+		expect( bounds.height ).toBeGreaterThanOrEqual( 44 );
+	}
 } );
 
 
@@ -214,6 +253,7 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( add ).toBeVisible();
 	await expect( add ).toHaveText( '' );
 	await expect( add.locator( 'svg' ) ).toBeVisible();
+	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	const marker = nav.getByRole( 'img', { name: 'Active preview' } );
 	await expect( marker ).toHaveCount( 0 );
 	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
@@ -252,7 +292,12 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
-	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const tabs = page.locator( '.pigment-mobile-tabs' );
+	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 4 );
+	await expect( tabs.getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
+	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
+	await tabs.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( page.locator( '.pigment-left' ).getByRole( 'region', { name: 'Frames' } ).getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeVisible();
 	const row = page.getByRole( 'button', { name: 'Global', exact: true } );
 	await expect( row ).toBeVisible();
 	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
@@ -619,6 +664,9 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
 	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
 	await expect( dialog ).toBeVisible();
+	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
+	await expect( renderer ).toHaveCSS( 'display', 'grid' );
+	await expect( renderer.getByRole( 'button', { name: 'Front end', exact: true } ) ).toHaveCSS( 'min-height', '44px' );
 	await dialog.getByRole( 'combobox', { name: 'Content' } ).fill( 'Field notes' );
 	await dialog.getByRole( 'option', { name: 'Field notes' } ).click();
 	await dialog.getByRole( 'button', { name: 'Front end', exact: true } ).click();
@@ -737,6 +785,14 @@ test( '[NAV-002] isolate follows catalogue selection without changing saved fram
 	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
 	const stage = page.locator( '.pigment-stage' );
 	await expect( stage.locator( '.pigment-specimen' ) ).toHaveCount( 3 );
+	const layout = stage.locator( '.pigment-isolate' );
+	await expect( layout ).toHaveCSS( 'display', 'grid' );
+	await expect( layout ).toHaveCSS( 'gap', '24px' );
+	await expect( layout ).toHaveCSS( 'padding-bottom', '96px' );
+	const specimen = layout.locator( '.pigment-specimen' ).first();
+	await expect( specimen ).toHaveCSS( 'border-radius', '6px' );
+	await expect( specimen ).toHaveCSS( 'border-top-width', '1px' );
+	await expect( layout.getByRole( 'heading' ).first() ).toHaveCSS( 'font-size', '14px' );
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'Elements', exact: true } ).click();
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'link', exact: true } ).click();
 	await expect( stage.getByRole( 'heading', { name: 'Link' } ) ).toBeVisible();
@@ -835,6 +891,20 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Done' } ).click();
 	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+} );
+
+test( 'publication review groups native changes without offering restoration', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 393, height: 850 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--publication-changes&viewMode=story' );
+	const dialog = page.getByRole( 'dialog', { name: 'Publish design?' } );
+	await expect( dialog.getByRole( 'heading', { name: 'Tokens / Colours' } ) ).toBeVisible();
+	await expect( dialog.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	await expect( dialog.getByRole( 'heading', { name: 'Blocks / Button' } ) ).toBeVisible();
+	await expect( dialog.getByText( 'Primary · Color token', { exact: true } ) ).toBeVisible();
+	await expect( dialog.getByText( 'No override', { exact: true } ).first() ).toBeVisible();
+	await expect( dialog.getByRole( 'button', { name: 'Restore saved value' } ) ).toHaveCount( 0 );
+	await dialog.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
+	await expect( dialog ).not.toBeVisible();
 } );
 
 

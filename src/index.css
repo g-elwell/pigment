@@ -656,10 +656,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	text-align: center;
 }
 
-.pigment-frame-dialog {
-	width: min(480px, 95vw);
-}
-
 .pigment-composition-dialog {
 	width: min(1000px, 95vw);
 }

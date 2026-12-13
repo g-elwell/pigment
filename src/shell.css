@@ -477,13 +477,6 @@
 	border-bottom: 0;
 }
 
-.pigment-frame-viewport-presets {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin-bottom: var(--pigment-space-3);
-}
-
 .pigment-measured-preview {
 	display: flow-root;
 	width: 100%;
@@ -506,10 +499,6 @@
 }
 
 @media (max-width: 900px) {
-
-	.pigment-frame-viewport-presets .components-button {
-		min-height: var(--pigment-touch-height);
-	}
 
 	.pigment-frame-bar {
 		height: 44px;

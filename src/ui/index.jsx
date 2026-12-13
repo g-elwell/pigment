@@ -14,7 +14,7 @@ import {
 	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
-import { Fragment, useId, useRef, useState } from '@wordpress/element';
+import { Fragment, useEffect, useId, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	ArrowLeft,
@@ -50,7 +50,8 @@ import {
 	NativeDuotoneField,
 } from './native';
 import { MIN_CANVAS_ZOOM } from '../frames';
-import { groupTokens, defaultTokenGroup } from '../document';
+import { groupTokens, defaultTokenGroup, documentChanges } from '../document';
+import { ChangeList, ChangeValues } from './change-list';
 export { SearchSelect } from './native';
 
 const chromeIcons = {
@@ -530,6 +531,13 @@ export function PublicationDialog( {
 	busy = false,
 	error = '',
 } ) {
+	const changes =
+		typeof live.document === 'string' && design.savedDocument
+			? documentChanges(
+					JSON.parse( live.document ),
+					design.savedDocument
+				)
+			: null;
 	return (
 		<Modal
 			title={ __( 'Publish design?', 'pigment' ) }
@@ -553,6 +561,25 @@ export function PublicationDialog( {
 					</span>
 				</div>
 			</div>
+			{ changes && (
+				<>
+					<h2>{ __( 'Changes to published styles', 'pigment' ) }</h2>
+					{ changes.length ? (
+						<ChangeList
+							changes={ changes }
+							beforeLabel={ __( 'Published', 'pigment' ) }
+							afterLabel={ __( 'Draft', 'pigment' ) }
+						/>
+					) : (
+						<p>
+							{ __(
+								'No style differences. The selected design will become live.',
+								'pigment'
+							) }
+						</p>
+					) }
+				</>
+			) }
 			{ error && <p role="alert">{ error }</p> }
 			<div className="pigment-publication-actions">
 				<Button
@@ -807,6 +834,7 @@ export function PropertyRow( {
 	savedValue,
 	currentValue,
 	onRestore,
+	path,
 	wide = false,
 	children,
 } ) {
@@ -819,6 +847,9 @@ export function PropertyRow( {
 		<div
 			className={
 				'pigment-field ' + ( wide ? 'is-complex' : 'is-compact' )
+			}
+			data-pigment-change-path={
+				path ? JSON.stringify( path ) : undefined
 			}
 		>
 			<div className="pigment-field-heading">
@@ -954,16 +985,53 @@ export function SidebarToggles( {
 	);
 }
 
-export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
+// Tokens and Inspect share the existing inspector sheet and selection.
+export function useMobileWorkspaceTabs( {
+	panel,
+	setPanel,
+	selection,
+	onSelect,
+	designId,
+} ) {
+	const previous = useRef( null );
+	useEffect( () => {
+		if ( selection.type !== 'tokens' ) {
+			previous.current = { designId, selection };
+		}
+	}, [ designId, selection ] );
+	const active =
+		panel === 'inspector' && selection.type === 'tokens' ? 'tokens' : panel;
+	const onChange = ( next ) => {
+		if ( next === 'tokens' ) {
+			if ( selection.type !== 'tokens' ) {
+				previous.current = { designId, selection };
+				onSelect( { type: 'tokens' } );
+			}
+			setPanel( 'inspector' );
+			return;
+		}
+		if ( next === 'inspector' && selection.type === 'tokens' ) {
+			onSelect(
+				previous.current?.designId === designId
+					? previous.current.selection
+					: { type: 'global-styles' }
+			);
+		}
+		setPanel( next );
+	};
+	return { active, onChange };
+}
+
+export function MobileTabs( { active, onChange } ) {
 	const items = [
 		[ 'layers', __( 'Layers', 'pigment' ), 'layers' ],
 		[ 'canvas', __( 'Canvas', 'pigment' ), 'frame' ],
+		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
 		[ 'inspector', __( 'Inspect', 'pigment' ), 'styles' ],
 	];
 	return (
 		<div
 			className="pigment-mobile-tabs"
-			data-has-add={ !! onAdd }
 			role="group"
 			aria-label={ __( 'Workspace tools', 'pigment' ) }
 		>
@@ -981,12 +1049,6 @@ export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 					{ label }
 				</Button>
 			) ) }
-			{ onAdd && (
-				<Button disabled={ ! canAdd } onClick={ onAdd }>
-					<ChromeIcon name="plus" />
-					{ __( 'Add frame', 'pigment' ) }
-				</Button>
-			) }
 		</div>
 	);
 }
@@ -1174,7 +1236,6 @@ export function FrameHeader( { frame, onConfigure, ...events } ) {
 }
 
 export function CanvasToolbar( {
-	canAdd,
 	focus,
 	isolate = false,
 	canIsolate = false,
@@ -1183,16 +1244,12 @@ export function CanvasToolbar( {
 	onCycleFrame,
 	zoom,
 	hasSelection,
-	onAdd,
 	onModeChange,
 	onZoomChange,
 	onFit,
 } ) {
 	return (
 		<div className="pigment-floating-tools">
-			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>
-				<ChromeIcon name="plus" /> { __( 'Add frame', 'pigment' ) }
-			</Button>
 			<div className="pigment-segment">
 				<Button
 					aria-pressed={ focus }
@@ -1374,9 +1431,12 @@ export function TokenGroup( {
 	count,
 	children,
 	reveal = false,
+	initialOpen = false,
 	title,
 } ) {
-	const [ expanded, setExpanded ] = useState( ! defaultTokenGroup( group ) );
+	const [ expanded, setExpanded ] = useState(
+		initialOpen || ! defaultTokenGroup( group )
+	);
 	const open = reveal || expanded;
 	return (
 		<details
@@ -2967,41 +3027,13 @@ export function ChangeIndicator() {
 	);
 }
 
-function changeValue( value ) {
-	if ( value === undefined ) {
-		return __( 'No override', 'pigment' );
-	}
-	return typeof value === 'string' ? value : JSON.stringify( value );
-}
-
-function ChangeValues( { before, after } ) {
-	return (
-		<dl className="pigment-change-values">
-			<dt>{ __( 'Last saved', 'pigment' ) }</dt>
-			<dd>{ changeValue( before ) }</dd>
-			<dt>{ __( 'Current', 'pigment' ) }</dt>
-			<dd>{ changeValue( after ) }</dd>
-		</dl>
-	);
-}
-
-function changeLabel( path ) {
-	return path
-		.map( ( part ) =>
-			part
-				.replace( /^core\//, '' )
-				.replace( /([a-z])([A-Z])/g, '$1 $2' )
-				.replace( /^./, ( letter ) => letter.toUpperCase() )
-		)
-		.join( ' / ' );
-}
-
 export function ChangeReview( {
 	changes,
 	live = false,
 	busy = false,
 	error = '',
 	onRestore,
+	onNavigate,
 	onDiscard,
 	onSave,
 	onPublish,
@@ -3021,45 +3053,12 @@ export function ChangeReview( {
 			) }
 			{ error && <p role="alert">{ error }</p> }
 			{ changes.length ? (
-				<ul className="pigment-change-list">
-					{ changes.map( ( change ) => (
-						<li
-							key={ JSON.stringify( [
-								change.path,
-								change.tokenSlug,
-								change.kind,
-							] ) }
-						>
-							<strong>
-								{ changeLabel( change.path ) }
-								{ change.tokenSlug !== undefined &&
-									' / ' +
-										( change.after?.name ||
-											change.before?.name ||
-											change.tokenSlug ) }
-								{ change.kind === 'reordered' &&
-									' / ' + __( 'Order', 'pigment' ) }
-							</strong>
-							<ChangeValues
-								before={ change.before }
-								after={ change.after }
-							/>
-							<Button
-								variant="tertiary"
-								disabled={ busy || ! onRestore }
-								onClick={ () =>
-									onRestore(
-										change.path,
-										change.tokenSlug,
-										change.kind
-									)
-								}
-							>
-								{ __( 'Restore saved value', 'pigment' ) }
-							</Button>
-						</li>
-					) ) }
-				</ul>
+				<ChangeList
+					changes={ changes }
+					onRestore={ onRestore }
+					onNavigate={ onNavigate }
+					busy={ busy }
+				/>
 			) : (
 				<p>{ __( 'No unsaved changes.', 'pigment' ) }</p>
 			) }
