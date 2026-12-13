@@ -89,3 +89,13 @@ Tokens and Global sit above Frames without a visible design-system heading; reta
 ### Isolate and style target navigation
 
 Elements and Blocks expose frame-independent native style targets in the existing left sidebar, collapsed by default with search and an overrides filter. Canvas and Focus preserve their current frame behaviour; Isolate is a transient third mode that follows style selection without changing saved frames. Native block previews use the same resolved draft CSS and editor settings. Specimens compare heading levels, token values, registered variations and supported interaction states. Simulated states are preview-only; browser-computed state parity is a separate validation gate. Adding a specimen creates an ordinary native block composition only on explicit confirmation. Start in Focus on all devices. Selecting catalogue entries does not change the open mobile panel.
+
+### Unsaved changes
+
+Modification is independent of selection and property source. Use a compact amber
+indicator on changed properties and their containing navigation groups. Reset
+removes a declared override; Restore saved value restores the saved declaration.
+Review compares the selected design's saved and editable user layers, not
+resolved CSS. Draft saves remain direct; live saves require a review. Canvas
+persistence is separate. Keep change indicators accessible by name and preserve
+manual disclosure state when changing filters.

@@ -139,3 +139,50 @@ test( '[TOKENS-003] theme presets retain source identity and disabled defaults a
 	assert.equal( designTokenRows( base, { settings: { color: { defaultPalette: true } } }, [ 'color', 'palette' ], flags ).find( ( row ) => row.item.slug === 'core' ).available, true );
 	assert.equal( designTokenRows( base, { settings: { blocks: { 'core/button': { color: { defaultPalette: true } } } } }, [ 'color', 'palette' ], flags, [ 'blocks', 'core/button', ':hover' ] ).find( ( row ) => row.item.slug === 'core' ).available, true );
 } );
+
+test( 'net change comparison detects removed overrides and preserves unrelated edits on restore', async () => {
+	const { editDocument, documentChanges, restoreDocumentPath, hasChangesAtPath } = await modulePromise;
+	const saved = doc();
+	const path = [ 'styles', 'typography', 'lineHeight' ];
+	const changed = editDocument( editDocument( saved, path, undefined ), [ 'styles', 'typography', 'fontSize' ], '24px' );
+	const changes = documentChanges( saved, changed );
+	assert.equal( changes.length, 2 );
+	assert.equal( changes.find( ( entry ) => entry.kind === 'removed' ).before, '1.5' );
+	assert.equal( hasChangesAtPath( changes, [ 'styles', 'typography' ] ), true );
+	const restored = restoreDocumentPath( changed, saved, path );
+	assert.deepEqual( restored.styles.typography, { lineHeight: '1.5', fontSize: '24px' } );
+	assert.equal( documentChanges( saved, restored ).length, 1 );
+	assert.deepEqual( documentChanges( saved, saved ), [] );
+} );
+test( 'change comparison distinguishes explicit null, absent values, and atomic arrays', async () => {
+	const { documentChanges } = await modulePromise;
+	assert.deepEqual( documentChanges( {}, { x: null } ), [ { path: [ 'x' ], before: undefined, after: null, kind: 'added' } ] );
+	assert.equal( documentChanges( { x: [ 'a', 'b' ] }, { x: [ 'b', 'a' ] } ).length, 1 );
+} );
+
+test( 'preset changes are grouped by slug and restoring a removed token preserves other edits', async () => {
+	const { documentChanges, restoreTokenChange } = await modulePromise;
+	const path = [ 'settings', 'color', 'palette' ];
+	const saved = { version: 3, settings: { color: { palette: [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'blue' } ] } }, styles: {} };
+	const current = { ...saved, settings: { color: { palette: [ { slug: 'b', color: 'green' }, { slug: 'c', color: 'pink' } ] } } };
+	const changes = documentChanges( saved, current );
+	assert.deepEqual( changes.map( ( change ) => [ change.tokenSlug, change.kind ] ), [ [ 'a', 'removed' ], [ 'b', 'modified' ], [ 'c', 'added' ] ] );
+	const restored = restoreTokenChange( current, saved, path, 'a', 'removed' );
+	assert.deepEqual( restored.settings.color.palette, [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'green' }, { slug: 'c', color: 'pink' } ] );
+	const restoredB = restoreTokenChange( restored, saved, path, 'b', 'modified' );
+	assert.deepEqual( documentChanges( saved, restoreTokenChange( restoredB, saved, path, 'c', 'added' ) ), [] );
+} );
+test( 'preset reordering is independently restorable and native origins remain intact', async () => {
+	const { documentChanges, restoreTokenChange } = await modulePromise;
+	const path = [ 'settings', 'color', 'palette', 'custom' ];
+	const a = { slug: 'a', color: 'red' };
+	const b = { slug: 'b', color: 'blue' };
+	const saved = { version: 3, settings: { color: { palette: { theme: [ { slug: 'theme' } ], custom: [ a, b ] } } }, styles: {} };
+	const changedB = { ...b, color: 'green' };
+	const current = { ...saved, settings: { color: { palette: { theme: [ { slug: 'theme' } ], custom: [ changedB, a ] } } } };
+	const changes = documentChanges( saved, current );
+	assert.equal( changes.length, 2 );
+	assert.equal( changes[1].kind, 'reordered' );
+	const restored = restoreTokenChange( current, saved, path, undefined, 'reordered' );
+	assert.deepEqual( restored.settings.color.palette, { theme: [ { slug: 'theme' } ], custom: [ a, changedB ] } );
+} );

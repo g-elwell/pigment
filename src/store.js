@@ -1,6 +1,13 @@
 import apiFetch from '@wordpress/api-fetch';
 import { createReduxStore, register } from '@wordpress/data';
-import { editDocument, fromRecord, stableJSON } from './document';
+import {
+	editDocument,
+	fromRecord,
+	stableJSON,
+	designChanges,
+	restoreDocumentPath,
+	restoreTokenChange,
+} from './document';
 
 const initial = {
 	bootstrap: null,
@@ -21,6 +28,13 @@ const actions = {
 	setName: ( name ) => ( { type: 'NAME', name } ),
 	edit: ( path, value ) => ( { type: 'EDIT', path, value } ),
 	replaceDocument: ( document ) => ( { type: 'REPLACE', document } ),
+	restore: ( path, tokenSlug, kind ) => ( {
+		type: 'RESTORE',
+		path,
+		tokenSlug,
+		kind,
+	} ),
+	discardChanges: () => ( { type: 'DISCARD_CHANGES' } ),
 	undo: () => ( { type: 'UNDO' } ),
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
@@ -215,6 +229,53 @@ export const store = createReduxStore( 'pigment/design', {
 						action.value
 					)
 				);
+			case 'DISCARD_CHANGES': {
+				if ( state.busy ) {
+					return state;
+				}
+				const next = change( state, state.editor.savedDocument );
+				return {
+					...next,
+					editor: { ...next.editor, name: state.editor.savedName },
+				};
+			}
+			case 'RESTORE': {
+				if ( state.busy ) {
+					return state;
+				}
+				if ( action.path[ 0 ] === 'name' ) {
+					return {
+						...state,
+						editor: {
+							...state.editor,
+							name: state.editor.savedName,
+						},
+					};
+				}
+				if (
+					action.tokenSlug !== undefined ||
+					action.kind === 'reordered'
+				) {
+					return change(
+						state,
+						restoreTokenChange(
+							state.editor.document,
+							state.editor.savedDocument,
+							action.path,
+							action.tokenSlug,
+							action.kind
+						)
+					);
+				}
+				return change(
+					state,
+					restoreDocumentPath(
+						state.editor.document,
+						state.editor.savedDocument,
+						action.path
+					)
+				);
+			}
 			case 'REPLACE':
 				return change( state, action.document );
 			case 'UNDO': {
@@ -289,6 +350,7 @@ export const store = createReduxStore( 'pigment/design', {
 		getBootstrap: ( state ) => state.bootstrap,
 		getDesigns: ( state ) => state.designs,
 		getEditor: ( state ) => state.editor,
+		getChanges: ( state ) => designChanges( state.editor ),
 		getError: ( state ) => state.error,
 		isBusy: ( state ) => state.busy,
 		getResolved: ( state ) => state.resolved,

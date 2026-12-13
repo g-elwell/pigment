@@ -821,3 +821,18 @@ test( '[NAV-004] native CSS state simulation preserves cascade and unrelated tar
 	await page.evaluate( () => window.clearSimulation() );
 	await expect( primary ).not.toHaveAttribute( 'data-pigment-preview-state' );
 } );
+
+test( 'reset remains an unsaved change and saved value can be restored', { tag: '@merge' }, async ( { page } ) => {
+	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Typography' } ).click();
+	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
+	await field.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
+	await expect( field.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
+	const dialog = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
+	await expect( dialog.getByText( '18px', { exact: true } ) ).toBeVisible();
+	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
+	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
+	await dialog.getByRole( 'button', { name: 'Done' } ).click();
+	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+} );

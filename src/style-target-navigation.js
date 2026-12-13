@@ -1,8 +1,8 @@
 import { useState } from '@wordpress/element';
 import { Button, SearchControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { ChromeIcon, LayerRow } from './ui';
-import { readPath } from './document';
+import { ChromeIcon, LayerRow, ChangeIndicator } from './ui';
+import { readPath, hasChangesAtPath } from './document';
 import { baseStyleTarget } from './selection';
 import { styleTargetCatalogue, targetContains } from './style-targets';
 
@@ -13,10 +13,16 @@ export default function StyleTargetNavigation( {
 	document,
 	selection,
 	onSelect,
+	changes = [],
 } ) {
 	const [ expanded, setExpanded ] = useState( {} );
 	const [ search, setSearch ] = useState( '' );
 	const [ overrides, setOverrides ] = useState( false );
+	const [ changesOnly, setChangesOnly ] = useState( false );
+	const modified = ( target ) =>
+		[ 'styles', 'settings' ].some( ( mode ) =>
+			hasChangesAtPath( changes, [ mode, ...target ] )
+		);
 	const query = search.trim().toLowerCase();
 	const catalogue = styleTargetCatalogue( blocks, schema, base, document );
 	const selected =
@@ -33,6 +39,7 @@ export default function StyleTargetNavigation( {
 			ancestor + ' ' + item.name + ' ' + item.target.join( ' ' );
 		const own =
 			( ! query || label.toLowerCase().includes( query ) ) &&
+			( ! changesOnly || modified( item.target ) ) &&
 			( ! overrides ||
 				Object.keys(
 					readPath( document, [ 'styles', ...item.target ] ) || {}
@@ -44,7 +51,7 @@ export default function StyleTargetNavigation( {
 	};
 	const renderItem = ( item ) => {
 		const key = item.target.join( '/' );
-		const open = !! expanded[ key ] || !! query || overrides;
+		const open = !! expanded[ key ] || !! query || overrides || changesOnly;
 		const active = targetContains( item.target, selected );
 		const exact = active && selected.length === item.target.length;
 		return (
@@ -52,6 +59,7 @@ export default function StyleTargetNavigation( {
 				key={ key }
 				name={ item.name }
 				active={ exact }
+				modified={ modified( item.target ) }
 				containsSelection={ active && ! exact && ! open }
 				nativeIcon={ item.icon }
 				expanded={ open }
@@ -75,7 +83,8 @@ export default function StyleTargetNavigation( {
 				[ 'elements', __( 'Elements', 'pigment' ) ],
 				[ 'blocks', __( 'Blocks', 'pigment' ) ],
 			].map( ( [ key, label ] ) => {
-				const open = !! expanded[ key ] || !! query || overrides;
+				const open =
+					!! expanded[ key ] || !! query || overrides || changesOnly;
 				const items = catalogue[ key ]
 					.map( ( item ) => filter( item ) )
 					.filter( Boolean );
@@ -91,6 +100,7 @@ export default function StyleTargetNavigation( {
 								name={ open ? 'chevronDown' : 'chevronRight' }
 							/>
 							{ label }
+							{ modified( [ key ] ) && <ChangeIndicator /> }
 						</Button>
 						<ul
 							id={ 'pigment-targets-' + key }
@@ -105,7 +115,8 @@ export default function StyleTargetNavigation( {
 			{ ( expanded.elements ||
 				expanded.blocks ||
 				query ||
-				overrides ) && (
+				overrides ||
+				changesOnly ) && (
 				<div className="pigment-target-search">
 					<SearchControl
 						label={ __( 'Search style targets', 'pigment' ) }
@@ -115,7 +126,22 @@ export default function StyleTargetNavigation( {
 					<ToggleControl
 						label={ __( 'Overrides only', 'pigment' ) }
 						checked={ overrides }
-						onChange={ setOverrides }
+						onChange={ ( next ) => {
+							setOverrides( next );
+							if ( next ) {
+								setChangesOnly( false );
+							}
+						} }
+					/>
+					<ToggleControl
+						label={ __( 'Show changes only', 'pigment' ) }
+						checked={ changesOnly }
+						onChange={ ( next ) => {
+							setChangesOnly( next );
+							if ( next ) {
+								setOverrides( false );
+							}
+						} }
 					/>
 				</div>
 			) }

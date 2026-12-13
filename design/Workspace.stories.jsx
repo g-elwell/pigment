@@ -3,10 +3,10 @@ import Inspector from '../src/inspector';
 import StyleTargetNavigation from '../src/style-target-navigation';
 import { SpecimenLayout } from '../src/isolate';
 import { blockStyleGroups } from '../src/style-targets';
-import { editDocument } from '../src/document';
+import { editDocument, designChanges } from '../src/document';
 import { FrameSettings } from '../src/ui/frame-settings';
 import { fitViewport } from '../src/canvas-view';
-import { DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeading, InspectorTabs, NavigationRow, LayerRow, FrameSection, SidebarToggles, MobileTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
+import { ChangeReview, DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeading, InspectorTabs, NavigationRow, LayerRow, FrameSection, SidebarToggles, MobileTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
 
 export default { title: 'Workspace/Reference layouts', id: 'patterns-workspace' };
 
@@ -125,4 +125,13 @@ export const IsolateTools = { render: function Render() {
 	const scopes = target[ 0 ] === 'blocks' ? blockStyleGroups( target[ 1 ], fixtureBlocks, {}, base, initial ) : [ { title: element === 'link' ? 'Link' : 'Button', target: target.filter( ( part ) => ! part.startsWith( ':' ) ) } ];
 	const groups = scopes.map( ( scope ) => ( { title: scope.title, items: [ '', ':hover', ':focus' ].map( ( state ) => ( { label: state ? state.slice( 1 ) : 'Default', target: [ ...scope.target, ...( state ? [ state ] : [] ) ], state, blocks: [ {} ] } ) ) } ) );
 	return <div className="pigment-app pigment-story-layout"><WorkspaceLayout left={ <StyleTargetNavigation blocks={ [ { name: 'core/button', title: 'Button', icon: { src: <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="2" /></svg> }, styles: [ { name: 'outline' } ] }, { name: 'core/paragraph', title: 'Paragraph' } ] } schema={ { elements: [ 'button', 'link', 'heading', 'h2' ] } } base={ base } document={ initial } selection={ selection } onSelect={ setSelection } /> } canvas={ <div className="pigment-canvas"><div className={ 'pigment-stage is-' + mode }>{ mode === 'isolate' ? <SpecimenLayout groups={ groups } target={ target } onSelect={ ( next ) => setSelection( { type: 'style-target', target: next } ) } renderPreview={ ( item ) => <div style={ { padding: 24, background: '#faf8f1', color: '#20252c' } }><span style={ { display: 'inline-block', padding: 8, border: item.state === ':focus' ? '3px solid #44644a' : '1px solid #20252c', background: item.state === ':hover' ? '#44644a' : '#faf8f1', color: item.state === ':hover' ? '#fff' : '#20252c' } }>Sample { element || 'block' }</span></div> } onAdd={ () => setAdded( ( count ) => count + 1 ) } /> : <p className="pigment-isolate-empty">Saved frames: { 2 + added }</p> }</div><CanvasToolbar canAdd={ false } focus={ mode === 'focus' } isolate={ mode === 'isolate' } canIsolate zoom={ 80 } onModeChange={ setMode } onZoomChange={ () => {} } onFit={ () => setMode( 'canvas' ) } /></div> } inspector={ <InspectorHeading title={ target.join( ' / ' ) } description="Style target fixture" /> } /></div>;
+} };
+
+export const UnsavedChanges = { render: function Render() {
+	const saved = { ...initial, styles: { typography: { fontSize: '18px' } } };
+	const [ document, setDocument ] = useState( { ...saved, styles: { typography: { fontSize: '24px' } } } );
+	const [ review, setReview ] = useState( false );
+	const changes = designChanges( { document, savedDocument: saved, name: 'Draft', savedName: 'Draft' } );
+	const restore = ( path ) => setDocument( ( previous ) => editDocument( previous, path, '18px' ) );
+	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><button type="button" onClick={ () => setReview( true ) }>Review changes ({ changes.length })</button><Inspector mode="styles" target={ [] } document={ document } savedDocument={ saved } base={ base } effective={ base } changes={ changes } onRestore={ restore } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } />{ review && <ChangeReview changes={ changes } onRestore={ restore } onClose={ () => setReview( false ) } /> }</div></div>;
 } };

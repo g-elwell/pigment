@@ -373,3 +373,228 @@ export function applyLocalStyleChanges( document, changes ) {
 	}
 	return parseDocument( json, document.version );
 }
+
+/**
+ * Compare the declared user layer, never the resolved appearance. Arrays and
+ * shape changes remain atomic so restoration cannot manufacture inheritance.
+ * @param {*}     before Saved declaration.
+ * @param {*}     after  Current declaration.
+ * @param {Array} path   Native document path.
+ */
+export function documentChanges( before, after, path = [] ) {
+	if ( before === after || stableJSON( before ) === stableJSON( after ) ) {
+		return [];
+	}
+	const tokens = presetListChanges( before, after, path );
+	if ( tokens ) {
+		return tokens;
+	}
+	if (
+		( isObject( before ) || before === undefined ) &&
+		( isObject( after ) || after === undefined ) &&
+		Object.keys( before || {} ).length + Object.keys( after || {} ).length
+	) {
+		return [
+			...new Set( [
+				...Object.keys( before || {} ),
+				...Object.keys( after || {} ),
+			] ),
+		]
+			.sort()
+			.flatMap( ( key ) =>
+				documentChanges( before?.[ key ], after?.[ key ], [
+					...path,
+					key,
+				] )
+			);
+	}
+	return [ { path, before, after, kind: changeKind( before, after ) } ];
+}
+
+export function pathsOverlap( first, second ) {
+	const length = Math.min( first.length, second.length );
+	return first
+		.slice( 0, length )
+		.every( ( key, index ) => key === second[ index ] );
+}
+
+export function hasChangesAtPath( changes, path ) {
+	return changes.some( ( change ) => pathsOverlap( change.path, path ) );
+}
+
+// Immutable documents retain their identity across selection and preview updates.
+const changeCache = new WeakMap();
+export function designChanges( editor ) {
+	if ( ! editor ) {
+		return [];
+	}
+	if ( ! changeCache.has( editor ) ) {
+		const changes = documentChanges(
+			editor.savedDocument,
+			editor.document
+		);
+		if ( editor.name !== editor.savedName ) {
+			changes.unshift( {
+				path: [ 'name' ],
+				before: editor.savedName,
+				after: editor.name,
+				kind: 'modified',
+			} );
+		}
+		changeCache.set( editor, changes );
+	}
+	return changeCache.get( editor );
+}
+
+export function restoreDocumentPath( document, savedDocument, path ) {
+	// Restore a shape change at its actual boundary, never write into a scalar.
+	const ancestor = documentChanges( savedDocument, document ).find(
+		( change ) =>
+			change.path.length < path.length &&
+			pathsOverlap( change.path, path )
+	);
+	const target = ancestor?.path || path;
+	return editDocument( document, target, readPath( savedDocument, target ) );
+}
+
+function changeKind( before, after ) {
+	if ( before === undefined ) {
+		return 'added';
+	}
+	return after === undefined ? 'removed' : 'modified';
+}
+
+const presetPaths = new Set( [
+	'color/palette',
+	'color/gradients',
+	'color/duotone',
+	'typography/fontSizes',
+	'typography/fontFamilies',
+	'typography/textShadowPresets',
+	'spacing/spacingSizes',
+	'shadow/presets',
+	'border/radiusSizes',
+	'dimensions/dimensionSizes',
+	'dimensions/aspectRatios',
+] );
+
+function isPresetPath( path ) {
+	if ( path[ 0 ] !== 'settings' ) {
+		return false;
+	}
+	let parts = path.slice( path[ 1 ] === 'blocks' ? 3 : 1 );
+	if ( parts.at( -1 ) === 'custom' ) {
+		parts = parts.slice( 0, -1 );
+	}
+	return presetPaths.has( parts.join( '/' ) );
+}
+
+function validPresetList( list ) {
+	return (
+		list === undefined ||
+		( Array.isArray( list ) &&
+			list.every(
+				( item ) => isObject( item ) && typeof item.slug === 'string'
+			) &&
+			new Set( list.map( ( item ) => item.slug ) ).size === list.length )
+	);
+}
+
+function presetListChanges( before, after, path ) {
+	if (
+		! isPresetPath( path ) ||
+		! validPresetList( before ) ||
+		! validPresetList( after ) ||
+		! ( ( before || [] ).length + ( after || [] ).length )
+	) {
+		return null;
+	}
+	const saved = new Map(
+		( before || [] ).map( ( item ) => [ item.slug, item ] )
+	);
+	const current = new Map(
+		( after || [] ).map( ( item ) => [ item.slug, item ] )
+	);
+	const changes = [];
+	for ( const slug of new Set( [ ...saved.keys(), ...current.keys() ] ) ) {
+		const previous = saved.get( slug );
+		const next = current.get( slug );
+		if ( stableJSON( previous ) !== stableJSON( next ) ) {
+			changes.push( {
+				path,
+				tokenSlug: slug,
+				before: previous,
+				after: next,
+				kind: changeKind( previous, next ),
+			} );
+		}
+	}
+	const oldOrder = [ ...saved.keys() ].filter( ( slug ) =>
+		current.has( slug )
+	);
+	const newOrder = [ ...current.keys() ].filter( ( slug ) =>
+		saved.has( slug )
+	);
+	if ( stableJSON( oldOrder ) !== stableJSON( newOrder ) ) {
+		changes.push( {
+			path,
+			before: oldOrder,
+			after: newOrder,
+			kind: 'reordered',
+		} );
+	}
+	return changes;
+}
+
+export function restoreTokenChange(
+	document,
+	savedDocument,
+	path,
+	slug,
+	kind
+) {
+	const saved = readPath( savedDocument, path );
+	const current = readPath( document, path );
+	if (
+		! validPresetList( saved ) ||
+		! validPresetList( current ) ||
+		! isPresetPath( path )
+	) {
+		return document;
+	}
+	const previous = saved || [];
+	const list = current || [];
+	let next;
+	if ( kind === 'reordered' ) {
+		const bySlug = new Map( list.map( ( item ) => [ item.slug, item ] ) );
+		const ordered = previous
+			.filter( ( item ) => bySlug.has( item.slug ) )
+			.map( ( item ) => bySlug.get( item.slug ) );
+		const savedSlugs = new Set( ordered.map( ( item ) => item.slug ) );
+		next = list.map( ( item ) =>
+			savedSlugs.has( item.slug ) ? ordered.shift() : item
+		);
+	} else {
+		const item = previous.find( ( entry ) => entry.slug === slug );
+		const index = list.findIndex( ( entry ) => entry.slug === slug );
+		next = list.filter( ( entry ) => entry.slug !== slug );
+		if ( item ) {
+			let insertAt = index;
+			if ( insertAt < 0 ) {
+				const following = previous
+					.slice( previous.indexOf( item ) + 1 )
+					.find( ( entry ) =>
+						next.some( ( other ) => other.slug === entry.slug )
+					);
+				insertAt = following
+					? next.findIndex(
+							( entry ) => entry.slug === following.slug
+						)
+					: next.length;
+			}
+			next.splice( insertAt, 0, item );
+		}
+	}
+	const value = next.length || Array.isArray( saved ) ? next : undefined;
+	return editDocument( document, path, value );
+}
