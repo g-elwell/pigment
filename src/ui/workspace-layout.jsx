@@ -37,8 +37,12 @@ export function WorkspaceLayout( {
 			className={
 				styles.layout +
 				' pigment-layout' +
-				( leftCollapsed ? ' ' + styles.leftCollapsed + ' is-left-collapsed' : '' ) +
-				( rightCollapsed ? ' ' + styles.rightCollapsed + ' is-right-collapsed' : '' )
+				( leftCollapsed
+					? ' ' + styles.leftCollapsed + ' is-left-collapsed'
+					: '' ) +
+				( rightCollapsed
+					? ' ' + styles.rightCollapsed + ' is-right-collapsed'
+					: '' )
 			}
 			data-panel={ mobilePanel }
 			data-sheet-dragging={ dragHeight !== null ? 'true' : undefined }
@@ -53,7 +57,9 @@ export function WorkspaceLayout( {
 				{ left }
 			</aside>
 			{ canvas }
-			<aside className={ styles.panel + ' ' + styles.right + ' pigment-inspector' }>
+			<aside
+				className={ styles.panel + ' ' + styles.right + ' pigment-inspector' }
+			>
 				<InspectorSheetContext.Provider value={ sheet }>
 					{ inspector }
 				</InspectorSheetContext.Provider>
