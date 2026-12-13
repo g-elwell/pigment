@@ -95,3 +95,15 @@ test( 'migrated lifecycle styles stay in their modules', () => {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
 	}
 } );
+
+test( 'migrated workspace styles stay in their modules', () => {
+	const migrated = /\.pigment-(?:mobile-tabs|mobile-sheet-controls|sheet-(?:grabber|label|close)|inspector-heading|panel-resizer)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+} );
