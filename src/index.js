@@ -22,13 +22,17 @@ import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
 import { MAX_FRAMES, previewStateForTarget } from './frames';
-import { inspectorContext, selectionKey } from './selection';
+import {
+	inspectorContext,
+	selectionKey,
+	styleTargetParts,
+	buildStyleTarget,
+} from './selection';
 import {
 	targetName,
 	styleElementNames,
 	blockVariationNames,
 } from './style-targets';
-import { styleTargetParts, buildStyleTarget } from './selection';
 import StyleTargetNavigation from './style-target-navigation';
 import {
 	DesignHeader,
