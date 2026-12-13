@@ -5,7 +5,7 @@ Preserve the approved Pigment design and native WordPress controls. This contrac
 ## Ownership
 
 - Foundations own semantic palette, type, space, radius and size tokens and contextual aliases.
-- Use one deliberately scoped WordPress integration stylesheet for shared native controls and portal treatments; never target native theme content. Existing global styles are transitional.
+- Use `src/ui/wordpress.css` for shared native controls and portal treatments; never target native theme content. Group repeated chrome scope selectors using native CSS nesting, preserving specificity and state order. Existing global styles are transitional.
 - New component styles use a colocated CSS Module. Prefer a component directory with index.jsx and styles.module.css; a same-named sibling module is also valid for an existing component.
 - Parents own placement of children, not their internal appearance. Expose a variant or shared primitive when required. Do not import another component's module, depend on generated names, or append corrective overrides to unrelated global styles.
 - Prefer native WordPress props and explicit local classes. A locally scoped native class override is acceptable only when necessary. Document exceptions and keep portals correctly scoped.
