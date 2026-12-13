@@ -497,12 +497,16 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
 } );
 
-test( 'mobile colour field uses a dialog and selects a token', async ( { page } ) => {
+test( 'mobile colour field uses a dialog and selects a token', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
-	await page.getByRole( 'button', { name: 'Border colour', exact: true } ).click();
+	const trigger = page.getByRole( 'button', { name: 'Border colour', exact: true } );
+	await expect( trigger ).toHaveCSS( 'min-height', '44px' );
+	await expect( trigger.locator( '.pigment-colour-swatch' ) ).toHaveCSS( 'width', '28px' );
+	await trigger.click();
 	const dialog = page.getByRole( 'dialog', { name: 'Border colour' } );
 	await expect( dialog ).toBeVisible();
+	await expect( dialog.locator( '.pigment-colour-chooser' ) ).toHaveCSS( 'display', 'grid' );
 	await dialog.getByRole( 'button', { name: /Paper/ } ).click();
 	await expect( page.getByTestId( 'border-value' ) ).toHaveText( 'var:preset|color|paper' );
 	await expect( dialog ).toBeHidden();

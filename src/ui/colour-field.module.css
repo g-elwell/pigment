@@ -1,0 +1,142 @@
+.trigger:global(.components-button) {
+	display: flex;
+	width: 100%;
+	height: auto;
+	min-height: var(--pigment-control-height);
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-2);
+	text-align: left;
+}
+
+.swatch {
+	display: block;
+	position: relative;
+	flex: 0 0 var(--pigment-control-compact);
+	width: var(--pigment-control-compact);
+	height: var(--pigment-control-compact);
+	border: 1px solid var(--pigment-control-border);
+	border-radius: var(--pigment-radius);
+	overflow: hidden;
+	background-color: var(--pigment-surface);
+	background-image: conic-gradient(var(--pigment-border) 25%, transparent 0 50%, var(--pigment-border) 0 75%, transparent 0);
+	background-size: 10px 10px;
+}
+
+.swatch > span {
+	position: absolute;
+	inset: 0;
+}
+
+.optionLabel {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+	gap: var(--pigment-space-half);
+	line-height: var(--pigment-leading-label);
+}
+
+.optionLabel strong,
+.optionLabel small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.optionLabel small {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+}
+
+.popover :global(.components-popover__content) {
+	border-radius: var(--pigment-panel-radius);
+	box-shadow: var(--pigment-shadow);
+}
+
+.popover .chooser {
+	width: min(280px, 86vw);
+	box-sizing: border-box;
+	padding: var(--pigment-space-3);
+}
+
+.chooser {
+	display: grid;
+	gap: var(--pigment-space-2);
+	font: var(--pigment-text) / var(--pigment-leading-picker) var(--pigment-font);
+	color: var(--pigment-ink);
+}
+
+.modes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--pigment-space-half);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
+	padding: var(--pigment-space-half);
+}
+
+.modes :global(.components-button) {
+	justify-content: center;
+	min-height: var(--pigment-control-height);
+}
+
+.options {
+	display: grid;
+	gap: var(--pigment-space-half);
+	max-height: min(280px, 40dvh);
+	overflow-y: auto;
+	padding: var(--pigment-space-half);
+}
+
+.option:global(.components-button) {
+	height: auto;
+	min-height: var(--pigment-control-height);
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	gap: var(--pigment-space-2);
+	text-align: left;
+}
+
+.custom {
+	display: grid;
+	gap: var(--pigment-space-2);
+	min-width: 0;
+}
+
+.custom > :global(.components-button) {
+	justify-content: center;
+}
+
+.inline {
+	border: 0;
+	padding: 0;
+	margin: 0 0 var(--pigment-space-3);
+	min-width: 0;
+}
+
+.inline legend {
+	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text);
+	margin-bottom: var(--pigment-space-2);
+}
+
+.modal {
+	width: min(420px, 95vw);
+	max-height: 90dvh;
+}
+
+@media (max-width: 900px) {
+
+	.trigger:global(.components-button),
+	.option:global(.components-button),
+	.modes :global(.components-button),
+	.custom > :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
+
+.swatch :global(.component-color-indicator) {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+}

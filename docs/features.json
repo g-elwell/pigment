@@ -69,6 +69,8 @@
         "src/ui/field-definitions.js",
         "src/ui/navigation.jsx",
         "src/ui/property-row.jsx",
+        "src/ui/colour-field.jsx",
+        "src/ui/token-group.jsx",
         "inc/designs.php"
       ],
       "tests": [
@@ -100,6 +102,7 @@
         "src/ui/change-indicator.jsx",
         "src/ui/property-row.jsx",
         "src/ui/inspector-tabs.jsx",
+        "src/ui/colour-field.jsx",
         "src/change-review.js"
       ],
       "tests": [
