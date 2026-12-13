@@ -50,7 +50,8 @@ import {
 	NativeDuotoneField,
 } from './native';
 import { MIN_CANVAS_ZOOM } from '../frames';
-import { groupTokens, defaultTokenGroup } from '../document';
+import { groupTokens, defaultTokenGroup, documentChanges } from '../document';
+import { ChangeList, ChangeValues } from './change-list';
 export { SearchSelect } from './native';
 
 const chromeIcons = {
@@ -442,6 +443,9 @@ export function PublicationDialog( {
 	busy = false,
 	error = '',
 } ) {
+	const changes = typeof live.document === 'string' && design.savedDocument
+		? documentChanges( JSON.parse( live.document ), design.savedDocument )
+		: null;
 	return (
 		<Modal
 			title={ __( 'Publish design?', 'pigment' ) }
@@ -465,6 +469,20 @@ export function PublicationDialog( {
 					</span>
 				</div>
 			</div>
+			{ changes && (
+				<>
+					<h2>{ __( 'Changes to published styles', 'pigment' ) }</h2>
+					{ changes.length ? (
+						<ChangeList
+							changes={ changes }
+							beforeLabel={ __( 'Published', 'pigment' ) }
+							afterLabel={ __( 'Draft', 'pigment' ) }
+						/>
+					) : (
+						<p>{ __( 'No style differences. The selected design will become live.', 'pigment' ) }</p>
+					) }
+				</>
+			) }
 			{ error && <p role="alert">{ error }</p> }
 			<div className="pigment-publication-actions">
 				<Button
@@ -2902,35 +2920,6 @@ export function ChangeIndicator() {
 	);
 }
 
-function changeValue( value ) {
-	if ( value === undefined ) {
-		return __( 'No override', 'pigment' );
-	}
-	return typeof value === 'string' ? value : JSON.stringify( value );
-}
-
-function ChangeValues( { before, after } ) {
-	return (
-		<dl className="pigment-change-values">
-			<dt>{ __( 'Last saved', 'pigment' ) }</dt>
-			<dd>{ changeValue( before ) }</dd>
-			<dt>{ __( 'Current', 'pigment' ) }</dt>
-			<dd>{ changeValue( after ) }</dd>
-		</dl>
-	);
-}
-
-function changeLabel( path ) {
-	return path
-		.map( ( part ) =>
-			part
-				.replace( /^core\//, '' )
-				.replace( /([a-z])([A-Z])/g, '$1 $2' )
-				.replace( /^./, ( letter ) => letter.toUpperCase() )
-		)
-		.join( ' / ' );
-}
-
 export function ChangeReview( {
 	changes,
 	live = false,
@@ -2953,45 +2942,11 @@ export function ChangeReview( {
 					: __( 'Changes since your last save.', 'pigment' ) }
 			</p>
 			{ changes.length ? (
-				<ul className="pigment-change-list">
-					{ changes.map( ( change ) => (
-						<li
-							key={ JSON.stringify( [
-								change.path,
-								change.tokenSlug,
-								change.kind,
-							] ) }
-						>
-							<strong>
-								{ changeLabel( change.path ) }
-								{ change.tokenSlug !== undefined &&
-									' / ' +
-										( change.after?.name ||
-											change.before?.name ||
-											change.tokenSlug ) }
-								{ change.kind === 'reordered' &&
-									' / ' + __( 'Order', 'pigment' ) }
-							</strong>
-							<ChangeValues
-								before={ change.before }
-								after={ change.after }
-							/>
-							<Button
-								variant="tertiary"
-								disabled={ busy || ! onRestore }
-								onClick={ () =>
-									onRestore(
-										change.path,
-										change.tokenSlug,
-										change.kind
-									)
-								}
-							>
-								{ __( 'Restore saved value', 'pigment' ) }
-							</Button>
-						</li>
-					) ) }
-				</ul>
+				<ChangeList
+					changes={ changes }
+					onRestore={ onRestore }
+					busy={ busy }
+				/>
 			) : (
 				<p>{ __( 'No unsaved changes.', 'pigment' ) }</p>
 			) }

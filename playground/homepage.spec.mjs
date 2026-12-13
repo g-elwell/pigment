@@ -291,6 +291,8 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
 	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
 	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Draft → Live' );
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Changes to published styles' );
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( '#654321' );
 	await page.screenshot( { path: testInfo.outputPath( 'publication-confirmation.png' ) } );
 	await admin.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
 	await expect( breadcrumb ).toContainText( 'Draft' );

@@ -877,3 +877,17 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	await dialog.getByRole( 'button', { name: 'Done' } ).click();
 	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
 } );
+
+test( 'publication review groups native changes without offering restoration', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 393, height: 850 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--publication-changes&viewMode=story' );
+	const dialog = page.getByRole( 'dialog', { name: 'Publish design?' } );
+	await expect( dialog.getByRole( 'heading', { name: 'Tokens / Colours' } ) ).toBeVisible();
+	await expect( dialog.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	await expect( dialog.getByRole( 'heading', { name: 'Blocks / Button' } ) ).toBeVisible();
+	await expect( dialog.getByText( 'Primary · Color token', { exact: true } ) ).toBeVisible();
+	await expect( dialog.getByText( 'No override', { exact: true } ).first() ).toBeVisible();
+	await expect( dialog.getByRole( 'button', { name: 'Restore saved value' } ) ).toHaveCount( 0 );
+	await dialog.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
+	await expect( dialog ).not.toBeVisible();
+} );

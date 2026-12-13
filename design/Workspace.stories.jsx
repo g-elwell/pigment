@@ -136,3 +136,10 @@ export const UnsavedChanges = { render: function Render() {
 	const restore = ( path ) => setDocument( ( previous ) => editDocument( previous, path, '18px' ) );
 	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><button type="button" onClick={ () => setReview( true ) }>Review changes ({ changes.length })</button><Inspector mode="styles" target={ [] } document={ document } savedDocument={ saved } base={ base } effective={ base } changes={ changes } onRestore={ restore } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } />{ review && <ChangeReview changes={ changes } onRestore={ restore } onClose={ () => setReview( false ) } /> }</div></div>;
 } };
+
+export const PublicationChanges = { render: function Render() {
+	const [ open, setOpen ] = useState( true );
+	const published = { version: 3, settings: { color: { palette: [ { slug: 'primary', name: 'Primary', color: '#222222' } ] } }, styles: { color: { text: '#222222' }, typography: { fontSize: '16px' } } };
+	const candidate = { ...published, settings: { color: { palette: [ { slug: 'primary', name: 'Primary', color: '#3030e8' } ] } }, styles: { typography: { fontSize: '18px' }, blocks: { 'core/button': { color: { background: 'var:preset|color|primary' } } } } };
+	return <div className="pigment-story-demo"><button type="button" onClick={ () => setOpen( true ) }>Review publication</button>{ open && <PublicationDialog live={ { name: 'Published', document: JSON.stringify( published ) } } design={ { name: 'New design', savedDocument: candidate } } onClose={ () => setOpen( false ) } onPublish={ () => setOpen( false ) } /> }</div>;
+} };

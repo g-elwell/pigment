@@ -91,13 +91,16 @@
         "inc/class-rest-design-controller.php",
         "src/index.js",
         "src/selection.js",
-        "inc/designs.php"
+        "inc/designs.php",
+        "src/ui/change-list.jsx",
+        "src/change-review.js"
       ],
       "tests": [
         "tests/document.test.cjs",
         "tests/ui-foundations.test.cjs",
         "tests/selection.test.cjs",
-        "playground/responsive.spec.mjs"
+        "playground/responsive.spec.mjs",
+        "tests/change-review.test.cjs"
       ],
       "abilities": [
         "pigment/get-styles",
@@ -183,11 +186,14 @@
         "inc/designs.php",
         "inc/class-rest-design-controller.php",
         "src/store.js",
-        "src/document.js"
+        "src/document.js",
+        "src/ui/change-list.jsx",
+        "src/change-review.js"
       ],
       "tests": [
         "tests/php-smoke.php",
-        "playground/homepage.spec.mjs"
+        "playground/homepage.spec.mjs",
+        "tests/change-review.test.cjs"
       ],
       "abilities": [
         "pigment/list-style-drafts",

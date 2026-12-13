@@ -534,5 +534,13 @@
     "height": 850,
     "category": "Workspace",
     "reference": true
+  },
+  {
+    "id": "patterns-workspace--publication-changes",
+    "title": "Publication changes",
+    "width": 393,
+    "height": 850,
+    "category": "Workspace",
+    "reference": true
   }
 ]
