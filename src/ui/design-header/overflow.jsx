@@ -42,7 +42,11 @@ export function DesignOverflow( {
 						' pigment-draft-menu-content pigment-header-menu'
 					}
 				>
-					<div className={ styles.menuSection + ' pigment-menu-section' }>
+					<div
+						className={
+							styles.menuSection + ' pigment-menu-section'
+						}
+					>
 						<Button
 							disabled={ busy || ! onDuplicate }
 							onClick={ () => {
@@ -67,40 +71,34 @@ export function DesignOverflow( {
 										onClose();
 									} }
 								>
-									{ __(
-										'Publish design…',
-										'pigment'
-									) }
+									{ __( 'Publish design…', 'pigment' ) }
 								</Button>
 								{ ! isLive && (
 									<Button
 										isDestructive
 										disabled={
-											busy ||
-											! design.id ||
-											! onDelete
+											busy || ! design.id || ! onDelete
 										}
 										onClick={ () => {
 											onDelete();
 											onClose();
 										} }
 									>
-										{ __(
-											'Delete design',
-											'pigment'
-										) }
+										{ __( 'Delete design', 'pigment' ) }
 									</Button>
 								) }
 							</>
 						) }
 					</div>
 					{ sidebars }
-					<div className={ styles.menuActions + ' pigment-draft-menu-actions' }>
+					<div
+						className={
+							styles.menuActions + ' pigment-draft-menu-actions'
+						}
+					>
 						<Button
 							disabled={
-								busy ||
-								! onUndo ||
-								! design.undo?.length
+								busy || ! onUndo || ! design.undo?.length
 							}
 							onClick={ () => {
 								onUndo();
@@ -111,9 +109,7 @@ export function DesignOverflow( {
 						</Button>
 						<Button
 							disabled={
-								busy ||
-								! onRedo ||
-								! design.redo?.length
+								busy || ! onRedo || ! design.redo?.length
 							}
 							onClick={ () => {
 								onRedo();
@@ -124,10 +120,7 @@ export function DesignOverflow( {
 						</Button>
 						<Button
 							disabled={
-								! onPreview ||
-								busy ||
-								dirty ||
-								! design.id
+								! onPreview || busy || dirty || ! design.id
 							}
 							onClick={ () => {
 								onPreview();

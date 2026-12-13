@@ -44,7 +44,11 @@ export function DesignHeader( {
 		changeCount
 	);
 	return (
-		<header className={ styles.header + ' pigment-header pigment-design-header' }>
+		<header
+			className={
+				styles.header + ' pigment-header pigment-design-header'
+			}
+		>
 			<Button
 				className={ styles.back + ' pigment-header-back' }
 				href={ backUrl }
@@ -55,10 +59,16 @@ export function DesignHeader( {
 			</Button>
 			<Brand compact />
 			<div className={ styles.breadcrumb + ' pigment-design-breadcrumb' }>
-				<span className={ styles.theme + ' pigment-design-theme' } title={ themeName }>
+				<span
+					className={ styles.theme + ' pigment-design-theme' }
+					title={ themeName }
+				>
 					{ themeName }
 				</span>
-				<span className={ styles.separator + ' pigment-design-separator' } aria-hidden="true">
+				<span
+					className={ styles.separator + ' pigment-design-separator' }
+					aria-hidden="true"
+				>
 					/
 				</span>
 				<DesignSwitcher
@@ -70,7 +80,9 @@ export function DesignHeader( {
 					onRename={ onRename }
 					onNew={ onNew }
 				/>
-				<DesignState live={ isLive } breadcrumb>{ status }</DesignState>
+				<DesignState live={ isLive } breadcrumb>
+					{ status }
+				</DesignState>
 			</div>
 			<div className={ styles.actions + ' pigment-header-actions' }>
 				{ dirty && onReview && (
@@ -81,11 +93,17 @@ export function DesignHeader( {
 						disabled={ busy }
 					>
 						<ChangeIndicator />
-						<span className={ styles.reviewLabel + ' pigment-review-label' }>
+						<span
+							className={
+								styles.reviewLabel + ' pigment-review-label'
+							}
+						>
 							{ reviewLabel }
 						</span>
 						<span
-							className={ styles.reviewCount + ' pigment-review-count' }
+							className={
+								styles.reviewCount + ' pigment-review-count'
+							}
 							aria-hidden="true"
 						>
 							{ changeCount }

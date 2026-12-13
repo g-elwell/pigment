@@ -21,7 +21,10 @@ export function DesignSwitcher( {
 			popoverProps={ { placement: 'bottom-start' } }
 			renderToggle={ ( { isOpen, onToggle } ) => (
 				<Button
-					className={ styles.switcherToggle + ' pigment-design-switcher-toggle' }
+					className={
+						styles.switcherToggle +
+						' pigment-design-switcher-toggle'
+					}
 					aria-expanded={ isOpen }
 					onClick={ onToggle }
 				>
@@ -46,8 +49,7 @@ export function DesignSwitcher( {
 							label={ __( 'Design name', 'pigment' ) }
 							hideLabelFromVision
 							value={
-								designDisplayName( design ) ===
-								design.name
+								designDisplayName( design ) === design.name
 									? design.name
 									: ''
 							}
@@ -70,59 +72,43 @@ export function DesignSwitcher( {
 											}
 										>
 											{ record.status === 'live'
-												? __(
-														'Published',
-														'pigment'
-													)
-												: __(
-														'Drafts',
-														'pigment'
-													) }
+												? __( 'Published', 'pigment' )
+												: __( 'Drafts', 'pigment' ) }
 										</div>
 									) }
 									<Button
-										className={ styles.choice + ' pigment-design-choice' }
+										className={
+											styles.choice +
+											' pigment-design-choice'
+										}
 										aria-label={
-											designDisplayName(
-												record
-											) +
+											designDisplayName( record ) +
 											' ' +
 											( record.status === 'live'
-												? __(
-														'Live',
-														'pigment'
-													)
-												: __(
-														'Draft',
-														'pigment'
-													) )
+												? __( 'Live', 'pigment' )
+												: __( 'Draft', 'pigment' ) )
 										}
-										aria-pressed={
-											design.id === record.id
-										}
+										aria-pressed={ design.id === record.id }
 										disabled={ busy }
 										onClick={ () => {
-											onSwitch(
-												String( record.id )
-											);
+											onSwitch( String( record.id ) );
 											onClose();
 										} }
 									>
-										<span className={ styles.choiceName + ' pigment-design-choice-name' }>
-											{ designDisplayName(
-												record
-											) }
+										<span
+											className={
+												styles.choiceName +
+												' pigment-design-choice-name'
+											}
+										>
+											{ designDisplayName( record ) }
 										</span>
-										<DesignState live={ record.status === 'live' }>
+										<DesignState
+											live={ record.status === 'live' }
+										>
 											{ record.status === 'live'
-												? __(
-														'Live',
-														'pigment'
-													)
-												: __(
-														'Draft',
-														'pigment'
-													) }
+												? __( 'Live', 'pigment' )
+												: __( 'Draft', 'pigment' ) }
 										</DesignState>
 										{ design.id === record.id && (
 											<ChromeIcon name="check" />
@@ -141,10 +127,7 @@ export function DesignSwitcher( {
 					>
 						<Button
 							disabled={ busy || ! onNew }
-							title={ __(
-								'Start from live styles',
-								'pigment'
-							) }
+							title={ __( 'Start from live styles', 'pigment' ) }
 							onClick={ () => {
 								onNew();
 								onClose();

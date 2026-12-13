@@ -2,9 +2,13 @@ import styles from './brand.module.css';
 
 export function Brand( { themeName, compact = false } ) {
 	return (
-		<div className={
-				styles.brand + ' pigment-brand' + ( compact ? ' ' + styles.compact : '' )
-			}>
+		<div
+			className={
+				styles.brand +
+				' pigment-brand' +
+				( compact ? ' ' + styles.compact : '' )
+			}
+		>
 			<svg
 				className={ styles.mark + ' pigment-mark' }
 				aria-hidden="true"

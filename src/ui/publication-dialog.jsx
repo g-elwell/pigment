@@ -32,7 +32,11 @@ export function PublicationDialog( {
 					'pigment'
 				) }
 			</p>
-			<div className={ styles.transition + ' pigment-publication-transition' }>
+			<div
+				className={
+					styles.transition + ' pigment-publication-transition'
+				}
+			>
 				<div>
 					<strong>{ designDisplayName( live ) }</strong>
 					<span>{ __( 'Live → Draft', 'pigment' ) }</span>
