@@ -1,0 +1,12 @@
+.sample {
+	display: grid;
+	place-items: center;
+	min-height: 42px;
+	max-height: 100px;
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid var(--pigment-control-border);
+	background-color: var(--pigment-subtle);
+	overflow: hidden;
+	line-height: var(--pigment-leading-sample);
+}

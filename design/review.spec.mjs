@@ -528,7 +528,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 } );
 
-test( 'shared fields select native presets and edit corners and dimensions deliberately', async ( { page } ) => {
+test( 'shared fields select native presets and edit corners and dimensions deliberately', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
 	const radius = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Border radius', exact: true } ) } );
@@ -589,7 +589,7 @@ test( 'numeric fields, visual choices and media selection preserve explicit appl
 	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/selected.jpg' );
 } );
 
-test( 'shadow layers retain commas inside CSS functions and apply together', async ( { page } ) => {
+test( 'shadow layers retain commas inside CSS functions and apply together', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
 	const shadow = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Shadow', exact: true } ) } );
@@ -597,6 +597,8 @@ test( 'shadow layers retain commas inside CSS functions and apply together', asy
 	await shadow.getByRole( 'textbox', { name: 'Shadow', exact: true } ).fill( '0 2px 4px rgba(0, 0, 0, 0.2)' );
 	await shadow.getByRole( 'button', { name: 'Edit shadow layers…' } ).click();
 	await expect( shadow.getByRole( 'textbox', { name: 'Shadow layer 1' } ) ).toHaveValue( '0 2px 4px rgba(0, 0, 0, 0.2)' );
+	await expect( shadow.locator( '.pigment-shadow-layers' ) ).toHaveCSS( 'display', 'grid' );
+	await expect( shadow.locator( '.pigment-shadow-layer' ).first() ).toHaveCSS( 'padding-top', '8px' );
 	await shadow.getByRole( 'button', { name: 'Add shadow layer' } ).click();
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
 	await shadow.getByRole( 'button', { name: 'Apply value' } ).click();

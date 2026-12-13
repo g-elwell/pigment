@@ -71,6 +71,8 @@
         "src/ui/property-row.jsx",
         "src/ui/colour-field.jsx",
         "src/ui/token-group.jsx",
+        "src/ui/value-field.jsx",
+        "src/ui/box-field.jsx",
         "inc/designs.php"
       ],
       "tests": [
@@ -103,6 +105,11 @@
         "src/ui/property-row.jsx",
         "src/ui/inspector-tabs.jsx",
         "src/ui/colour-field.jsx",
+        "src/ui/value-field.jsx",
+        "src/ui/custom-value.jsx",
+        "src/ui/shadow-layers.jsx",
+        "src/ui/box-field.jsx",
+        "src/ui/field-stack.jsx",
         "src/change-review.js"
       ],
       "tests": [

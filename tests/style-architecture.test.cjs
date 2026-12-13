@@ -71,3 +71,15 @@ test( 'migrated colour and token group styles stay in their modules', () => {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
 	}
 } );
+
+test( 'migrated value and box field styles stay in their modules', () => {
+	const migrated = /\.pigment-(?:value-(?:field|custom|sample|input)|visual-choices|alignment-mark|shadow-layers?|shadow-layer-actions|box-(?:field|modes|grid)|unit-options)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+} );

@@ -16,6 +16,7 @@ import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
+	FieldStack,
 	PropertyDetails,
 	ChangeDetails,
 	InspectorHeading,
@@ -263,7 +264,7 @@ function Field( {
 			);
 		} else {
 			control = (
-				<div className="pigment-value-field">
+				<FieldStack>
 					<ColourField
 						label={ __( 'Colour', 'pigment' ) }
 						value={ value?.color }
@@ -297,7 +298,7 @@ function Field( {
 							setValue( { ...( own || {} ), style: next } )
 						}
 					/>
-				</div>
+				</FieldStack>
 			);
 		}
 	} else if (

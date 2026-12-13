@@ -12,6 +12,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { boxOverride, boxValues, defaultTokenGroup } from '../document';
 import { simpleLength } from './field-definitions';
+import { FieldStack } from './field-stack';
 import styles from './native.module.css';
 
 export { PositionField } from './position-field';
@@ -161,9 +162,7 @@ export function NativeBoxField( {
 		value: unit,
 	} ) );
 	return (
-		<div
-			className={ styles.box + ' pigment-native-box pigment-value-field' }
-		>
+		<FieldStack className={ styles.box + ' pigment-native-box' }>
 			{ inherited.length > 0 && (
 				<Button
 					variant="tertiary"
@@ -212,6 +211,6 @@ export function NativeBoxField( {
 			>
 				{ __( 'Apply value', 'pigment' ) }
 			</Button>
-		</div>
+		</FieldStack>
 	);
 }

@@ -3,6 +3,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { defaultTokenGroup } from '../document';
 import { simpleLength } from './field-definitions';
+import { FieldStack } from './field-stack';
 
 export function NativeDuotoneField( {
 	label,
@@ -23,7 +24,7 @@ export function NativeDuotoneField( {
 			( item ) => showDefaults || ! defaultTokenGroup( item.pigmentGroup )
 		);
 	return (
-		<div className="pigment-value-field">
+		<FieldStack>
 			{ hasDefaults && (
 				<Button
 					variant="tertiary"
@@ -54,7 +55,7 @@ export function NativeDuotoneField( {
 			>
 				{ __( 'Apply colours', 'pigment' ) }
 			</Button>
-		</div>
+		</FieldStack>
 	);
 }
 
@@ -101,7 +102,7 @@ export function NativeBorderField( { label, value, own, onChange } ) {
 		onChange( Object.keys( result ).length ? result : undefined );
 	};
 	return (
-		<div className="pigment-value-field">
+		<FieldStack>
 			<BorderControl
 				label={ label }
 				colors={ [] }
@@ -118,6 +119,6 @@ export function NativeBorderField( { label, value, own, onChange } ) {
 			>
 				{ __( 'Apply border', 'pigment' ) }
 			</Button>
-		</div>
+		</FieldStack>
 	);
 }
