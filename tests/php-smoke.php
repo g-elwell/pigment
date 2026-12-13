@@ -7,6 +7,7 @@ class WP_Theme_JSON { const LATEST_SCHEMA = 3; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function __( $text, $domain = '' ) { return $text; }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function wp_json_file_decode( $path, $options = array() ) { return json_decode( file_get_contents( $path ), $options['associative'] ?? false ); }
 function wp_parse_url( $url ) { return parse_url( $url ); }
 function home_url( $path ) { return 'https://example.test' . $path; }
 function remove_query_arg( $name, $url ) { return $url; }

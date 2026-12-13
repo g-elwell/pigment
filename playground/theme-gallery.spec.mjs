@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openWorkspace } from './workspace.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,31 +20,8 @@ const views = [
 test( 'Capture the native theme comparison gallery', async ( { page }, testInfo ) => {
 	test.skip( ! process.env.PLAYGROUND_README_MEDIA, 'Theme gallery is opt-in with README media.' );
 	test.setTimeout( 600000 );
-	const ref = process.env.PLAYGROUND_BUILD_REF;
-	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
-	if ( ! candidate && ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
-		throw new Error( 'Set PLAYGROUND_BUILD_REF or PLAYGROUND_CANDIDATE_BUNDLE.' );
-	}
-	const bundle = candidate ? 'https://pigment-candidate.invalid/playground.zip' : 'https://raw.githubusercontent.com/g-elwell/pigment/' + ref + '/playground.zip';
-	if ( candidate ) {
-		await page.context().route( bundle, ( route ) => route.fulfill( {
-			path: candidate,
-			contentType: 'application/zip',
-			headers: { 'access-control-allow-origin': '*' },
-		} ) );
-	}
 	await page.setViewportSize( { width: 1440, height: 1000 } );
-	await page.goto( 'https://playground.wordpress.net/?blueprint-url=' + encodeURIComponent( bundle ) + '&dock=minimized', { waitUntil: 'domcontentloaded' } );
-	let admin;
-	await expect.poll( async () => {
-		for ( const frame of page.frames() ) {
-			if ( await frame.locator( '#pigment-root .pigment-preview-card' ).count().catch( () => 0 ) ) {
-				admin = frame;
-				return true;
-			}
-		}
-		return false;
-	}, { timeout: 180000 } ).toBe( true );
+	const admin = await openWorkspace( page, { minimized: true } );
 	const pigmentURL = admin.url();
 	const themesURL = new URL( 'themes.php', pigmentURL ).href;
 	const root = admin.locator( '#pigment-root' );

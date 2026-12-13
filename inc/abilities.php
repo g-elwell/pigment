@@ -20,11 +20,6 @@ function register_ability_category(): void {
 	);
 }
 
-/** Match the existing REST controller's access policy. */
-function design_ability_permissions(): bool {
-	return current_user_can( 'edit_theme_options' ) && wp_is_block_theme();
-}
-
 /**
  * Read the actual user layer and independently resolved configuration.
  *
@@ -41,7 +36,7 @@ function ability_get_styles( ?array $input = null ) {
 	if ( is_wp_error( $document ) ) {
 		return $document;
 	}
-	$resolved = $id ? resolve_design( $document )['config'] : \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
+	$resolved = ( $id ? resolve_user_layer( $document ) : \WP_Theme_JSON_Resolver::get_merged_data() )->get_raw_data();
 	return array(
 		'target'   => $id ? 'draft' : 'published',
 		'id'       => (int) $design['id'],
@@ -155,6 +150,16 @@ function ability_update_styles( array $input ) {
 	);
 }
 
+/** Common native ability registration policy. */
+function design_ability_defaults(): array {
+	return array(
+		'category'              => 'pigment-design',
+		'required_capabilities' => array( 'edit_theme_options' ),
+		'permission_callback'   => 'wp_is_block_theme',
+		'meta'                  => array( 'show_in_rest' => true ),
+	);
+}
+
 /** Register discoverable, permission-checked abilities via core. */
 function register_abilities(): void {
 	register_canvas_abilities();
@@ -182,11 +187,7 @@ function register_abilities(): void {
 		),
 		'required'   => array( 'id', 'name', 'document', 'revision', 'status' ),
 	);
-	$common       = array(
-		'category'            => 'pigment-design',
-		'permission_callback' => __NAMESPACE__ . '\\design_ability_permissions',
-		'meta'                => array( 'show_in_rest' => true ),
-	);
+	$common       = design_ability_defaults();
 	wp_register_ability(
 		'pigment/get-theme-context',
 		array_merge(
@@ -584,12 +585,7 @@ function register_canvas_abilities(): void {
 		),
 		'required'   => array( 'canvas', 'revision', 'stored' ),
 	);
-	$common   = array(
-		'category'            => 'pigment-design',
-		'permission_callback' => __NAMESPACE__ . '\\design_ability_permissions',
-		'output_schema'       => $output,
-		'meta'                => array( 'show_in_rest' => true ),
-	);
+	$common   = array_merge( design_ability_defaults(), array( 'output_schema' => $output ) );
 	wp_register_ability(
 		'pigment/get-canvas',
 		array_merge(

@@ -199,7 +199,8 @@
         "src/frames.js",
         "src/canvas-store.js",
         "inc/canvas.php",
-        "src/preview-state.js"
+        "src/preview-state.js",
+        "inc/initial-canvas.json"
       ],
       "tests": [
         "tests/frames.test.cjs",

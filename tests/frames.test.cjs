@@ -1,8 +1,6 @@
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const { readFileSync } = require( 'node:fs' );
-const { join } = require( 'node:path' );
-const modulePromise = import( 'data:text/javascript;base64,' + readFileSync( join( __dirname, '../src/frames.js' ) ).toString( 'base64' ) );
+const modulePromise = import( require( './frames-module.cjs' ) );
 test( '[CANVAS-002] frame source and renderer are independent and dimensions survive zoom', async () => {
  const { initialCanvas, makeFrame, changeCanvas } = await modulePromise;
  const start = initialCanvas();

@@ -4,7 +4,7 @@ const { readFileSync } = require( 'node:fs' );
 const { join } = require( 'node:path' );
 
 const dataModule = ( source ) => 'data:text/javascript;base64,' + Buffer.from( source ).toString( 'base64' );
-const framesUrl = dataModule( readFileSync( join( __dirname, '../src/frames.js' ) ) );
+const framesUrl = require( './frames-module.cjs' );
 const storeSource = readFileSync( join( __dirname, '../src/canvas-store.js' ), 'utf8' );
 let counter = 0;
 

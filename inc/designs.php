@@ -174,14 +174,24 @@ function write_native_styles( int $id, $doc, string $name ) {
  * @return array Resolved configuration and stylesheet.
  */
 function resolve_design( $document ): array {
-	$base = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
-	$raw  = native_preview_data( $document );
-	$base->merge( new WP_Theme_JSON( $raw, 'custom' ) );
+	$base = resolve_user_layer( $document );
 	return array(
 		'config'               => $base->get_raw_data(),
 		'css'                  => $base->get_stylesheet(),
 		'viewportMediaQueries' => wp_get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ),
 	);
+}
+
+/**
+ * Resolve a candidate user layer with native WordPress inheritance.
+ *
+ * @param object $document Candidate user layer.
+ * @return WP_Theme_JSON Resolved theme JSON.
+ */
+function resolve_user_layer( $document ): WP_Theme_JSON {
+	$base = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
+	$base->merge( new WP_Theme_JSON( native_preview_data( $document ), 'custom' ) );
+	return $base;
 }
 
 /**
@@ -379,7 +389,7 @@ function style_provenance( array $path, int $id = 0 ) {
 	foreach ( $layers as $origin => $layer ) {
 		$declarations[] = array_merge( array( 'origin' => $origin ), declared_value( $layer, $path ) );
 	}
-	$resolved = $id ? resolve_design( $document )['config'] : WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
+	$resolved = ( $id ? resolve_user_layer( $document ) : WP_Theme_JSON_Resolver::get_merged_data() )->get_raw_data();
 	return array(
 		'target'    => $id ? 'draft' : 'published',
 		'path'      => $path,
