@@ -19,7 +19,6 @@ import {
 	TokenClose,
 	TokenLayers,
 } from './ui/token-editor';
-export { DesignOverview } from './ui/design-overview';
 import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
@@ -52,6 +51,8 @@ import {
 	writeTokenList,
 	hasChangesAtPath,
 } from './document';
+
+export { DesignOverview } from './ui/design-overview';
 
 const styleGroups = {
 	color: [ 'text', 'background', 'gradient' ],
