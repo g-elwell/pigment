@@ -52,13 +52,17 @@ export function WorkspaceLayout( {
 				'--pigment-sheet-height': ( dragHeight ?? height ) + '%',
 			} }
 		>
-			<aside className={ styles.panel + ' ' + styles.left + ' pigment-left' }>
+			<aside
+				className={ styles.panel + ' ' + styles.left + ' pigment-left' }
+			>
 				{ sheet && <MobileSheetControls { ...sheet } /> }
 				{ left }
 			</aside>
 			{ canvas }
 			<aside
-				className={ styles.panel + ' ' + styles.right + ' pigment-inspector' }
+				className={
+					styles.panel + ' ' + styles.right + ' pigment-inspector'
+				}
 			>
 				<InspectorSheetContext.Provider value={ sheet }>
 					{ inspector }

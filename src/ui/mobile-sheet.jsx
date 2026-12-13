@@ -123,7 +123,9 @@ export function MobileSheetControls( {
 				<span aria-hidden="true" />
 			</Button>
 			{ title ? (
-				<h2 className={ styles.label + ' pigment-sheet-label' }>{ title }</h2>
+				<h2 className={ styles.label + ' pigment-sheet-label' }>
+					{ title }
+				</h2>
 			) : (
 				<span className={ styles.label + ' pigment-sheet-label' }>
 					{ __( 'Layers', 'pigment' ) }

@@ -61,7 +61,9 @@ export function MobileTabs( { active, onChange } ) {
 					aria-pressed={ active === value }
 					className={
 						styles.tab +
-						( active === value ? ' ' + styles.active + ' is-active' : '' )
+						( active === value
+							? ' ' + styles.active + ' is-active'
+							: '' )
 					}
 					onClick={ () =>
 						onChange( active === value ? 'canvas' : value )
