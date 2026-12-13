@@ -19,7 +19,10 @@ export default function StyleTargetNavigation( {
 	const [ search, setSearch ] = useState( '' );
 	const [ overrides, setOverrides ] = useState( false );
 	const [ changesOnly, setChangesOnly ] = useState( false );
-	const modified = ( target ) => [ 'styles', 'settings' ].some( ( mode ) => hasChangesAtPath( changes, [ mode, ...target ] ) );
+	const modified = ( target ) =>
+		[ 'styles', 'settings' ].some( ( mode ) =>
+			hasChangesAtPath( changes, [ mode, ...target ] )
+		);
 	const query = search.trim().toLowerCase();
 	const catalogue = styleTargetCatalogue( blocks, schema, base, document );
 	const selected =
@@ -80,7 +83,8 @@ export default function StyleTargetNavigation( {
 				[ 'elements', __( 'Elements', 'pigment' ) ],
 				[ 'blocks', __( 'Blocks', 'pigment' ) ],
 			].map( ( [ key, label ] ) => {
-				const open = !! expanded[ key ] || !! query || overrides || changesOnly;
+				const open =
+					!! expanded[ key ] || !! query || overrides || changesOnly;
 				const items = catalogue[ key ]
 					.map( ( item ) => filter( item ) )
 					.filter( Boolean );
@@ -111,7 +115,8 @@ export default function StyleTargetNavigation( {
 			{ ( expanded.elements ||
 				expanded.blocks ||
 				query ||
-				overrides || changesOnly ) && (
+				overrides ||
+				changesOnly ) && (
 				<div className="pigment-target-search">
 					<SearchControl
 						label={ __( 'Search style targets', 'pigment' ) }
@@ -121,9 +126,23 @@ export default function StyleTargetNavigation( {
 					<ToggleControl
 						label={ __( 'Overrides only', 'pigment' ) }
 						checked={ overrides }
-						onChange={ ( next ) => { setOverrides( next ); if ( next ) { setChangesOnly( false ); } } }
+						onChange={ ( next ) => {
+							setOverrides( next );
+							if ( next ) {
+								setChangesOnly( false );
+							}
+						} }
 					/>
-					<ToggleControl label={ __( 'Show changes only', 'pigment' ) } checked={ changesOnly } onChange={ ( next ) => { setChangesOnly( next ); if ( next ) { setOverrides( false ); } } } />
+					<ToggleControl
+						label={ __( 'Show changes only', 'pigment' ) }
+						checked={ changesOnly }
+						onChange={ ( next ) => {
+							setChangesOnly( next );
+							if ( next ) {
+								setOverrides( false );
+							}
+						} }
+					/>
 				</div>
 			) }
 		</nav>

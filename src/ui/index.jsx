@@ -262,9 +262,16 @@ export function DesignHeader( {
 			</div>
 			<div className="pigment-header-actions">
 				{ dirty && onReview && (
-					<Button className="pigment-review-trigger" onClick={ onReview } disabled={ busy }>
+					<Button
+						className="pigment-review-trigger"
+						onClick={ onReview }
+						disabled={ busy }
+					>
 						<ChangeIndicator />
-						{ sprintf( __( 'Unsaved changes (%d)', 'pigment' ), changeCount ) }
+						{ sprintf(
+							__( 'Unsaved changes (%d)', 'pigment' ),
+							changeCount
+						) }
 					</Button>
 				) }
 				<Button
@@ -507,7 +514,11 @@ export function NavigationRow( { active, onClick, children } ) {
 	);
 }
 
-export function DesignSystemNavigation( { selection, onSelect, changes = [] } ) {
+export function DesignSystemNavigation( {
+	selection,
+	onSelect,
+	changes = [],
+} ) {
 	const items = [
 		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
 		[ 'global-styles', __( 'Global', 'pigment' ), 'global' ],
@@ -539,8 +550,21 @@ export function DesignSystemNavigation( { selection, onSelect, changes = [] } ) 
 					{ label }
 					{ changes.some( ( change ) => {
 						const [ root, group, name ] = change.path;
-						const token = root === 'settings' && ( group === 'custom' || Object.values( PRESET_FIELDS ).some( ( field ) => field.path[ 0 ] === group && field.path[ 1 ] === name ) );
-						return type === 'tokens' ? token : [ 'styles', 'settings' ].includes( root ) && ! [ 'blocks', 'elements' ].includes( group ) && ! token;
+						const token =
+							root === 'settings' &&
+							( group === 'custom' ||
+								Object.values( PRESET_FIELDS ).some(
+									( field ) =>
+										field.path[ 0 ] === group &&
+										field.path[ 1 ] === name
+								) );
+						return type === 'tokens'
+							? token
+							: [ 'styles', 'settings' ].includes( root ) &&
+									! [ 'blocks', 'elements' ].includes(
+										group
+									) &&
+									! token;
 					} ) && <ChangeIndicator /> }
 				</NavigationRow>
 			) ) }
@@ -711,12 +735,40 @@ export function PropertyRow( {
 					{ modified && (
 						<Dropdown
 							renderToggle={ ( { isOpen, onToggle } ) => (
-								<Button className="pigment-change-detail" aria-expanded={ isOpen } onClick={ onToggle } label={ sprintf( __( 'Inspect unsaved change: %s', 'pigment' ), name ) }><ChangeIndicator /></Button>
+								<Button
+									className="pigment-change-detail"
+									aria-expanded={ isOpen }
+									onClick={ onToggle }
+									label={ sprintf(
+										__(
+											'Inspect unsaved change: %s',
+											'pigment'
+										),
+										name
+									) }
+								>
+									<ChangeIndicator />
+								</Button>
 							) }
 							renderContent={ ( { onClose } ) => (
 								<div className="pigment-change-popover">
-									<ChangeValues before={ savedValue } after={ currentValue } />
-									<Button variant="secondary" onClick={ () => { onRestore?.(); onClose(); } } disabled={ ! onRestore }>{ __( 'Restore saved value', 'pigment' ) }</Button>
+									<ChangeValues
+										before={ savedValue }
+										after={ currentValue }
+									/>
+									<Button
+										variant="secondary"
+										onClick={ () => {
+											onRestore?.();
+											onClose();
+										} }
+										disabled={ ! onRestore }
+									>
+										{ __(
+											'Restore saved value',
+											'pigment'
+										) }
+									</Button>
 								</div>
 							) }
 						/>
@@ -2813,7 +2865,13 @@ export function StructuredSettingsField( {
 }
 
 export function ChangeIndicator() {
-	return <span className="pigment-change-indicator" role="img" aria-label={ __( 'Unsaved changes', 'pigment' ) } />;
+	return (
+		<span
+			className="pigment-change-indicator"
+			role="img"
+			aria-label={ __( 'Unsaved changes', 'pigment' ) }
+		/>
+	);
 }
 
 function changeValue( value ) {
@@ -2835,27 +2893,70 @@ function ChangeValues( { before, after } ) {
 }
 
 function changeLabel( path ) {
-	return path.map( ( part ) => part.replace( /^core\//, '' ).replace( /([a-z])([A-Z])/g, '$1 $2' ).replace( /^./, ( letter ) => letter.toUpperCase() ) ).join( ' / ' );
+	return path
+		.map( ( part ) =>
+			part
+				.replace( /^core\//, '' )
+				.replace( /([a-z])([A-Z])/g, '$1 $2' )
+				.replace( /^./, ( letter ) => letter.toUpperCase() )
+		)
+		.join( ' / ' );
 }
 
-export function ChangeReview( { changes, live = false, busy = false, onRestore, onSave, onClose } ) {
+export function ChangeReview( {
+	changes,
+	live = false,
+	busy = false,
+	onRestore,
+	onSave,
+	onClose,
+} ) {
 	return (
-		<Modal title={ __( 'Unsaved changes', 'pigment' ) } onRequestClose={ onClose } className="pigment-change-review">
-			<p>{ live ? __( 'Saving will update the live website.', 'pigment' ) : __( 'Changes since your last save.', 'pigment' ) }</p>
+		<Modal
+			title={ __( 'Unsaved changes', 'pigment' ) }
+			onRequestClose={ onClose }
+			className="pigment-change-review"
+		>
+			<p>
+				{ live
+					? __( 'Saving will update the live website.', 'pigment' )
+					: __( 'Changes since your last save.', 'pigment' ) }
+			</p>
 			{ changes.length ? (
 				<ul className="pigment-change-list">
 					{ changes.map( ( change ) => (
 						<li key={ JSON.stringify( change.path ) }>
 							<strong>{ changeLabel( change.path ) }</strong>
-							<ChangeValues before={ change.before } after={ change.after } />
-							<Button variant="tertiary" disabled={ busy || ! onRestore } onClick={ () => onRestore( change.path ) }>{ __( 'Restore saved value', 'pigment' ) }</Button>
+							<ChangeValues
+								before={ change.before }
+								after={ change.after }
+							/>
+							<Button
+								variant="tertiary"
+								disabled={ busy || ! onRestore }
+								onClick={ () => onRestore( change.path ) }
+							>
+								{ __( 'Restore saved value', 'pigment' ) }
+							</Button>
 						</li>
 					) ) }
 				</ul>
-			) : <p>{ __( 'No unsaved changes.', 'pigment' ) }</p> }
+			) : (
+				<p>{ __( 'No unsaved changes.', 'pigment' ) }</p>
+			) }
 			<div className="pigment-change-actions">
-				<Button variant="secondary" onClick={ onClose }>{ __( 'Close', 'pigment' ) }</Button>
-				<Button variant="primary" disabled={ busy || ! changes.length || ! onSave } onClick={ onSave }>{ live ? __( 'Save live styles', 'pigment' ) : __( 'Save draft', 'pigment' ) }</Button>
+				<Button variant="secondary" onClick={ onClose }>
+					{ __( 'Close', 'pigment' ) }
+				</Button>
+				<Button
+					variant="primary"
+					disabled={ busy || ! changes.length || ! onSave }
+					onClick={ onSave }
+				>
+					{ live
+						? __( 'Save live styles', 'pigment' )
+						: __( 'Save draft', 'pigment' ) }
+				</Button>
 			</div>
 		</Modal>
 	);

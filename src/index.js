@@ -16,7 +16,13 @@ import domReady from '@wordpress/dom-ready';
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { registerEditorAbilities } from './editor-abilities';
-import { dirty, parseDocument, stableJSON, designChanges, hasChangesAtPath } from './document';
+import {
+	dirty,
+	parseDocument,
+	stableJSON,
+	designChanges,
+	hasChangesAtPath,
+} from './document';
 import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
@@ -350,7 +356,9 @@ function ContextInspector( {
 			{ context.tabs.length > 0 && (
 				<InspectorTabs
 					mode={ mode }
-					changed={ ( tab ) => hasChangesAtPath( changes, [ tab, ...context.target ] ) }
+					changed={ ( tab ) =>
+						hasChangesAtPath( changes, [ tab, ...context.target ] )
+					}
 					onChange={ ( next ) => {
 						if ( next === mode ) {
 							return;
@@ -787,7 +795,11 @@ function App() {
 					actions.setError( '' );
 					setConfirm( 'publish' );
 				} }
-				onSave={ editor.status === 'live' && isDirty ? () => setReview( true ) : onSave }
+				onSave={
+					editor.status === 'live' && isDirty
+						? () => setReview( true )
+						: onSave
+				}
 				onPreview={
 					editor.status === 'live' || bootstrap.sitePreviewAvailable
 						? () => {

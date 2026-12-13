@@ -1,6 +1,12 @@
 import apiFetch from '@wordpress/api-fetch';
 import { createReduxStore, register } from '@wordpress/data';
-import { editDocument, fromRecord, stableJSON, designChanges, restoreDocumentPath } from './document';
+import {
+	editDocument,
+	fromRecord,
+	stableJSON,
+	designChanges,
+	restoreDocumentPath,
+} from './document';
 
 const initial = {
 	bootstrap: null,
@@ -221,9 +227,22 @@ export const store = createReduxStore( 'pigment/design', {
 					return state;
 				}
 				if ( action.path[ 0 ] === 'name' ) {
-					return { ...state, editor: { ...state.editor, name: state.editor.savedName } };
+					return {
+						...state,
+						editor: {
+							...state.editor,
+							name: state.editor.savedName,
+						},
+					};
 				}
-				return change( state, restoreDocumentPath( state.editor.document, state.editor.savedDocument, action.path ) );
+				return change(
+					state,
+					restoreDocumentPath(
+						state.editor.document,
+						state.editor.savedDocument,
+						action.path
+					)
+				);
 			}
 			case 'REPLACE':
 				return change( state, action.document );

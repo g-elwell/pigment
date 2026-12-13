@@ -899,9 +899,25 @@ export default function Inspector( {
 		};
 	};
 	const matches = ( group, name ) =>
-		( ! query || ( label( group ) + ' ' + label( name ) ).toLowerCase().includes( query ) ) &&
-		( ! changesOnly || hasChangesAtPath( changes, [ mode, ...target, ...( group ? [ group ] : [] ), name ] ) );
-	const panelTitle = ( title, path ) => hasChangesAtPath( changes, path ) ? <>{ title } <ChangeIndicator /></> : title;
+		( ! query ||
+			( label( group ) + ' ' + label( name ) )
+				.toLowerCase()
+				.includes( query ) ) &&
+		( ! changesOnly ||
+			hasChangesAtPath( changes, [
+				mode,
+				...target,
+				...( group ? [ group ] : [] ),
+				name,
+			] ) );
+	const panelTitle = ( title, path ) =>
+		hasChangesAtPath( changes, path ) ? (
+			<>
+				{ title } <ChangeIndicator />
+			</>
+		) : (
+			title
+		);
 	const changeProps = { savedDocument, onRestore, changes };
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
@@ -945,7 +961,13 @@ export default function Inspector( {
 						<Tokens
 							key={ type.name }
 							type={ type }
-							panel={ { ...panel( type.path.join( '/' ) ), title: panelTitle( type.name, [ 'settings', ...type.path ] ) } }
+							panel={ {
+								...panel( type.path.join( '/' ) ),
+								title: panelTitle( type.name, [
+									'settings',
+									...type.path,
+								] ),
+							} }
 							document={ document }
 							base={ base }
 							presetFlags={ schema?.presetFlags }
@@ -954,7 +976,10 @@ export default function Inspector( {
 						/>
 					) ) }
 				<PanelBody
-					title={ panelTitle( __( 'Custom variables', 'pigment' ), [ 'settings', 'custom' ] ) }
+					title={ panelTitle( __( 'Custom variables', 'pigment' ), [
+						'settings',
+						'custom',
+					] ) }
 					{ ...panel( 'custom' ) }
 				>
 					<Field
@@ -1009,13 +1034,19 @@ export default function Inspector( {
 					onChange={ setSearch }
 					__nextHasNoMarginBottom
 				/>
-				<ToggleControl label={ __( 'Show changes only', 'pigment' ) } checked={ changesOnly } onChange={ setChangesOnly } />
+				<ToggleControl
+					label={ __( 'Show changes only', 'pigment' ) }
+					checked={ changesOnly }
+					onChange={ setChangesOnly }
+				/>
 			</div>
-			{ ( query || changesOnly ) && ! groups.length && ! leaves.length && (
-				<p className="pigment-muted pigment-property-search">
-					{ __( 'No matching properties.', 'pigment' ) }
-				</p>
-			) }
+			{ ( query || changesOnly ) &&
+				! groups.length &&
+				! leaves.length && (
+					<p className="pigment-muted pigment-property-search">
+						{ __( 'No matching properties.', 'pigment' ) }
+					</p>
+				) }
 			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody
 					title={ panelTitle( label( group ), [ ...prefix, group ] ) }
