@@ -76,24 +76,7 @@
       ],
       "abilities": [],
       "contract": "Preserve preset slugs and unknown fields; do not copy inherited values into user overrides.",
-      "summary": "Manage colours, gradients, typography, spacing and shadows.",
-      "behaviours": [
-        {
-          "id": "TOKENS-001",
-          "description": "Changing a preset preserves its slug rather than using an array index.",
-          "evidence": "linked"
-        },
-        {
-          "id": "TOKENS-002",
-          "description": "Editing a property preserves inherited siblings without copying them into the user layer.",
-          "evidence": "linked"
-        },
-        {
-          "id": "TOKENS-003",
-          "description": "Theme and custom presets are prioritised; inherited defaults are disclosed separately, overrides retain source identity, and disabled native defaults are excluded from selectable presets.",
-          "evidence": "linked"
-        }
-      ]
+      "summary": "Manage colours, gradients, typography, spacing and shadows."
     },
     {
       "id": "design.styles",
@@ -121,24 +104,7 @@
         "pigment/update-styles"
       ],
       "contract": "The editable user layer is separate from native resolved styles. Agent writes require an explicit saved draft and expected revision.",
-      "summary": "Edit global and block styles with reset, undo and redo.",
-      "behaviours": [
-        {
-          "id": "STYLES-001",
-          "description": "Changing or resetting an override preserves unrelated and unknown properties.",
-          "evidence": "linked"
-        },
-        {
-          "id": "STYLES-002",
-          "description": "Server-side style writes reject stale revisions and require an explicit saved draft.",
-          "evidence": "gap"
-        },
-        {
-          "id": "STYLES-003",
-          "description": "Responsive scope selection preserves native style targets and native styles resolve and reset at configured viewport boundaries without changing published styles.",
-          "evidence": "linked"
-        }
-      ]
+      "summary": "Edit global and block styles with reset, undo and redo."
     },
     {
       "id": "design.isolate",
@@ -159,34 +125,7 @@
       ],
       "abilities": [],
       "contract": "Isolate and inspector state selection are transient; only explicit pin/add actions persist preview metadata. Native CSS remains authoritative.",
-      "summary": "Inspect individual style targets and interaction states.",
-      "behaviours": [
-        {
-          "id": "NAV-001",
-          "description": "Expanding the Blocks catalogue renders registered WordPress-shaped icons and permits variation selection without a browser error.",
-          "evidence": "linked"
-        },
-        {
-          "id": "NAV-002",
-          "description": "Changing isolated style targets and interaction states does not modify saved frames.",
-          "evidence": "linked"
-        },
-        {
-          "id": "NAV-003",
-          "description": "The Blocks catalogue and real registered icons operate in a native WordPress installation.",
-          "evidence": "gap"
-        },
-        {
-          "id": "NAV-004",
-          "description": "Simulated states preserve native CSS specificity and cascade, affect only matching targets, update with styles and restore on clear.",
-          "evidence": "linked"
-        },
-        {
-          "id": "NAV-005",
-          "description": "Native theme interaction styles remain visible in element and block specimens, including inherited styles.",
-          "evidence": "linked"
-        }
-      ]
+      "summary": "Inspect individual style targets and interaction states."
     },
     {
       "id": "canvas.frames",
@@ -213,39 +152,7 @@
         "pigment/update-canvas"
       ],
       "contract": "Canvas persistence is personal and theme/design-scoped; it never becomes part of published Global Styles.",
-      "summary": "Compare responsive layouts and interaction states on a free-position canvas.",
-      "behaviours": [
-        {
-          "id": "CANVAS-001",
-          "description": "Queued canvas writes use the latest acknowledged revision and reject stale writes after an agent change.",
-          "evidence": "linked"
-        },
-        {
-          "id": "CANVAS-002",
-          "description": "Zoom does not change a frame's viewport dimensions or its source and renderer choices.",
-          "evidence": "linked"
-        },
-        {
-          "id": "CANVAS-003",
-          "description": "Saved frame arrangement survives reload and is isolated across users, designs and themes in native WordPress.",
-          "evidence": "gap"
-        },
-        {
-          "id": "CANVAS-004",
-          "description": "Pinned preview state is private frame metadata, survives normalisation and duplication, and leaves markup and other frames unchanged.",
-          "evidence": "linked"
-        },
-        {
-          "id": "CANVAS-005",
-          "description": "A missing canvas exposes curated native starter frames; existing saved or intentionally empty canvases retain their arrangement.",
-          "evidence": "linked"
-        },
-        {
-          "id": "CANVAS-006",
-          "description": "Isolated responsive specimens use a representative viewport width based on native query bounds without resizing saved frames.",
-          "evidence": "linked"
-        }
-      ]
+      "summary": "Compare responsive layouts and interaction states on a free-position canvas."
     },
     {
       "id": "canvas.compositions",
@@ -265,19 +172,7 @@
       ],
       "abilities": [],
       "contract": "Use native block markup and BlockPreview; do not introduce an alternative content format or modify source entities.",
-      "summary": "Preview real pages, patterns and templates; build private compositions.",
-      "behaviours": [
-        {
-          "id": "COMPOSE-001",
-          "description": "Duplicating a frame and changing its content or renderer leaves the original unchanged.",
-          "evidence": "linked"
-        },
-        {
-          "id": "COMPOSE-002",
-          "description": "Editing a private composition never changes the original WordPress post, template or pattern.",
-          "evidence": "gap"
-        }
-      ]
+      "summary": "Preview real pages, patterns and templates; build private compositions."
     },
     {
       "id": "design.lifecycle",
@@ -299,19 +194,7 @@
         "pigment/create-style-draft"
       ],
       "contract": "Draft saves do not write live styles. Publication requires both revisions and an explicit privileged action.",
-      "summary": "Create draft designs and publish explicitly.",
-      "behaviours": [
-        {
-          "id": "DESIGN-001",
-          "description": "Saving a draft leaves published Global Styles unchanged in native WordPress.",
-          "evidence": "gap"
-        },
-        {
-          "id": "DESIGN-002",
-          "description": "Publishing checks the selected draft and current live revisions, rejects stale writes and survives plugin deactivation.",
-          "evidence": "gap"
-        }
-      ]
+      "summary": "Create draft designs and publish explicitly."
     },
     {
       "id": "preview.site",
@@ -330,19 +213,7 @@
         "pigment/get-preview-url"
       ],
       "contract": "Frontend only; cache isolation and logged-in session validation are essential. See release validation and cache setup.",
-      "summary": "Browse your site with draft styles applied.",
-      "behaviours": [
-        {
-          "id": "PREVIEW-001",
-          "description": "Signed draft preview sessions reject expiry, tampered draft IDs and other login sessions.",
-          "evidence": "linked"
-        },
-        {
-          "id": "PREVIEW-002",
-          "description": "Draft preview styles do not leak into anonymous requests, other users or shared caches.",
-          "evidence": "gap"
-        }
-      ]
+      "summary": "Browse your site with draft styles applied."
     },
     {
       "id": "agent.discovery",
@@ -362,14 +233,7 @@
         "pigment/get-style-provenance"
       ],
       "contract": "Declared provenance and resolved configuration are not browser-computed CSS.",
-      "summary": "Discover native styles and theme context through WordPress abilities.",
-      "behaviours": [
-        {
-          "id": "DISCOVERY-001",
-          "description": "Declared null, false and missing style values remain distinguishable.",
-          "evidence": "linked"
-        }
-      ]
+      "summary": "Discover native styles and theme context through WordPress abilities."
     },
     {
       "id": "agent.editor",
@@ -391,19 +255,7 @@
         "pigment/undo-editor-change"
       ],
       "contract": "Local operations require explicit context and never implicitly save or publish.",
-      "summary": "Let agents navigate and make undoable editor changes.",
-      "behaviours": [
-        {
-          "id": "EDITOR-001",
-          "description": "Contextual abilities reject stale context, preserve the saved document and allow local changes to be undone without saving.",
-          "evidence": "linked"
-        },
-        {
-          "id": "EDITOR-002",
-          "description": "The four client abilities register and operate through the native WordPress registry.",
-          "evidence": "gap"
-        }
-      ]
+      "summary": "Let agents navigate and make undoable editor changes."
     }
   ],
   "readmeMedia": {
