@@ -1,0 +1,49 @@
+const { test } = require( 'node:test' );
+const assert = require( 'node:assert/strict' );
+const { readdirSync, readFileSync, existsSync } = require( 'node:fs' );
+const { join } = require( 'node:path' );
+
+const root = join( __dirname, '..' );
+function filesIn( directory ) {
+	return readdirSync( join( root, directory ), { withFileTypes: true } )
+		.flatMap( ( entry ) => {
+			const path = directory + '/' + entry.name;
+			return entry.isDirectory() ? filesIn( path ) : [ path ];
+		} );
+}
+
+const sources = filesIn( 'src' );
+const globalStyles = new Set( [
+	'src/index.css',
+	'src/shell.css',
+	'src/tokens.css',
+	'src/ui/foundations.css',
+	'src/ui/studio.css',
+	'src/ui/wordpress.css',
+] );
+
+function lineCount( path ) {
+	return readFileSync( join( root, path ), 'utf8' )
+		.replace( /\n$/, '' ).split( '\n' ).length;
+}
+
+test( 'new production styles are component modules or approved integration styles', () => {
+	for ( const path of sources.filter( ( file ) => file.endsWith( '.css' ) ) ) {
+		assert.ok( path.endsWith( '.module.css' ) || globalStyles.has( path ), path );
+	}
+} );
+
+test( 'component modules and their colocated owners have bounded size', () => {
+	for ( const path of sources.filter( ( file ) => file.endsWith( '.module.css' ) ) ) {
+		assert.ok( lineCount( path ) <= 250, path + ' exceeds 250 lines' );
+		const stem = path.replace( /\.module\.css$/, '' );
+		const directory = path.slice( 0, path.lastIndexOf( '/' ) );
+		const owner = [ stem + '.jsx', stem + '.js', directory + '/index.jsx', directory + '/index.js' ]
+			.find( ( candidate ) => existsSync( join( root, candidate ) ) );
+		assert.ok( owner, path + ' needs a colocated component' );
+		assert.ok( lineCount( owner ) <= 300, owner + ' exceeds 300 lines' );
+	}
+	for ( const path of sources.filter( ( file ) => /^src\/ui\/components\/.*\.jsx?$/.test( file ) ) ) {
+		assert.ok( lineCount( path ) <= 300, path + ' exceeds 300 lines' );
+	}
+} );
