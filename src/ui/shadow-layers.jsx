@@ -115,7 +115,10 @@ export function ShadowLayers( { value, text, onChange } ) {
 	return (
 		<div className={ styles.layers + ' pigment-shadow-layers' }>
 			{ layers.map( ( layer, index ) => (
-				<div key={ index } className={ styles.layer + ' pigment-shadow-layer' }>
+				<div
+					key={ index }
+					className={ styles.layer + ' pigment-shadow-layer' }
+				>
 					<TextControl
 						label={
 							__( 'Shadow layer', 'pigment' ) +
@@ -131,7 +134,11 @@ export function ShadowLayers( { value, text, onChange } ) {
 							)
 						}
 					/>
-					<div className={ styles.actions + ' pigment-shadow-layer-actions' }>
+					<div
+						className={
+							styles.actions + ' pigment-shadow-layer-actions'
+						}
+					>
 						<Button
 							variant="tertiary"
 							aria-expanded={ editing === index }

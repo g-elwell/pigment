@@ -1,4 +1,8 @@
-import { Button, CustomSelectControl, SelectControl } from '@wordpress/components';
+import {
+	Button,
+	CustomSelectControl,
+	SelectControl,
+} from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { defaultTokenGroup } from '../document';
@@ -55,7 +59,9 @@ function VisualChoices( { definition, value, onChange, label } ) {
 	};
 	return (
 		<div
-			className={ styles.choices + ' pigment-visual-choices is-alignment' }
+			className={
+				styles.choices + ' pigment-visual-choices is-alignment'
+			}
 			role="group"
 			aria-label={ label }
 		>

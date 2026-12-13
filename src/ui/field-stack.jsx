@@ -9,11 +9,9 @@ export function FieldStack( { variant = 'value', className = '', children } ) {
 	}[ variant ];
 	return (
 		<div
-			className={
-				[ styles.stack, styles[ variant ], hook, className ]
-					.filter( Boolean )
-					.join( ' ' )
-			}
+			className={ [ styles.stack, styles[ variant ], hook, className ]
+				.filter( Boolean )
+				.join( ' ' ) }
 		>
 			{ children }
 		</div>
