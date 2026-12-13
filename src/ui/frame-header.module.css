@@ -1,0 +1,50 @@
+.bar {
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-1);
+	height: auto;
+	min-height: var(--pigment-frame-header-height);
+	padding: var(--pigment-space-1) var(--pigment-space-1) var(--pigment-space-2);
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	cursor: move;
+	white-space: nowrap;
+	touch-action: none;
+}
+
+.name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: var(--pigment-weight-medium);
+	color: var(--pigment-ink);
+}
+
+.size {
+	flex: none;
+	font-size: var(--pigment-text-caption);
+	font-variant-numeric: tabular-nums;
+}
+
+.bar :global(.components-button) {
+	flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+
+	.bar {
+		min-height: var(--pigment-touch-height);
+	}
+
+	.bar :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
+
+@container (max-width: 360px) {
+
+	.size {
+		display: none;
+	}
+}
