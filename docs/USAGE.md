@@ -17,7 +17,7 @@ The demo opens Pigment in a disposable WordPress site with Twenty Twenty-Five an
 
 ### Install on a test site
 
-On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block theme, upload the supplied preview ZIP via Plugins → Add New → Upload Plugin. Activate it and open Appearance → Pigment. Use the canonical CI-built plugin ZIP and do not use it on production until the release checks pass.
+On a disposable WordPress 7.2+ installation with PHP 8.0+ and an active block theme, upload the supplied preview ZIP via Plugins → Add New → Upload Plugin. Activate it and open Appearance → Pigment. Use the canonical CI-built plugin ZIP and do not use it on production until the release checks pass.
 
 ### Upgrading from the earlier WPigma preview
 

@@ -134,8 +134,10 @@ function ScopeOptions( {
 		? target[ target.indexOf( 'variations' ) + 1 ]
 		: '';
 	const state = target.find( ( item ) => item.startsWith( ':' ) ) || '';
+	const mediaQueries = schema?.viewportMediaQueries || {};
+	const breakpoints = Object.keys( mediaQueries );
 	const breakpoint =
-		target.find( ( item ) => schema?.breakpoints?.includes( item ) ) || '';
+		target.find( ( item ) => [ '@mobile', '@tablet' ].includes( item ) ) || '';
 	const [ customVariation, setCustomVariation ] = useState( '' );
 	const selectTarget = ( b, e, s, v, bp = '' ) => {
 		setTarget( [
@@ -248,16 +250,22 @@ function ScopeOptions( {
 						}
 					/>
 					{ ( block || element ) &&
-						schema?.breakpoints?.length > 0 && (
+						( breakpoints.length > 0 || breakpoint ) && (
 							<SelectControl
 								label={ __( 'Responsive style', 'pigment' ) }
 								value={ breakpoint }
 								options={ [
-									{ label: 'All viewports', value: '' },
-									...schema.breakpoints.map( ( item ) => ( {
-										label: item,
+									{
+										label: __( 'Base (all viewports)', 'pigment' ),
+										value: '',
+									},
+									...breakpoints.map( ( item ) => ( {
+										label: `${ item } — ${ mediaQueries[ item ].replace( /^@media\s+/, '' ) }`,
 										value: item,
 									} ) ),
+									...( breakpoint && ! breakpoints.includes( breakpoint )
+										? [ { label: `${ breakpoint } — ${ __( 'Not active', 'pigment' ) }`, value: breakpoint } ]
+										: [] ),
 								] }
 								onChange={ ( next ) =>
 									selectTarget(
@@ -419,7 +427,11 @@ function ContextInspector( {
 							blockTypes={ blocks }
 							document={ editor.document }
 							base={ bootstrap.base }
-							schema={ bootstrap.schema }
+							schema={ {
+								...bootstrap.schema,
+								viewportMediaQueries:
+									resolved?.viewportMediaQueries ?? bootstrap.schema.viewportMediaQueries,
+							} }
 						/>
 						{ previewStateForTarget( target ).state &&
 							pinPreviewState && (

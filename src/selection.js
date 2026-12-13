@@ -52,7 +52,8 @@ export function validStyleTarget( target ) {
 		target.every(
 			( part ) =>
 				typeof part === 'string' &&
-				/^[a-zA-Z0-9_:/-]+$/.test( part ) &&
+				( /^[a-zA-Z0-9_:/-]+$/.test( part ) ||
+					[ '@mobile', '@tablet' ].includes( part ) ) &&
 				! [ '__proto__', 'constructor', 'prototype' ].includes( part )
 		)
 	);

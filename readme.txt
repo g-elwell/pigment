@@ -1,5 +1,5 @@
 === Pigment ===
-Requires at least: 7.1
+Requires at least: 7.2
 Requires PHP: 8.0
 Stable tag: 0.2.0
 License: GPL-2.0-or-later

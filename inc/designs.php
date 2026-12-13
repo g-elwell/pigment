@@ -180,6 +180,7 @@ function resolve_design( $document ): array {
 	return array(
 		'config' => $base->get_raw_data(),
 		'css'    => $base->get_stylesheet(),
+		'viewportMediaQueries' => wp_get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ),
 	);
 }
 
@@ -283,6 +284,7 @@ function theme_context(): array {
 			$selectors[ $name ] = $selector;
 		}
 	}
+	$media_queries = wp_get_viewport_media_queries( $base->get_settings()['viewport'] ?? null );
 	$preset_flags = array();
 	foreach ( WP_Theme_JSON::PRESETS_METADATA as $preset ) {
 		if ( is_array( $preset['prevent_override'] ?? null ) ) {
@@ -309,7 +311,8 @@ function theme_context(): array {
 				'blocks'   => $selectors,
 			),
 			'blockStates'      => defined( 'WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS' ) ? WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS : array(),
-			'breakpoints'      => method_exists( WP_Theme_JSON::class, 'get_viewport_media_queries' ) ? array_keys( WP_Theme_JSON::get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ) ) : array(),
+			'breakpoints'      => array_keys( $media_queries ),
+			'viewportMediaQueries' => $media_queries,
 		),
 	);
 }
