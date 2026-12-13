@@ -51,13 +51,21 @@ export function LayerRow( {
 		);
 	}
 	return (
-		<li className={ isFrame ? styles.frame + ' pigment-frame-layer' : undefined }>
+		<li
+			className={
+				isFrame ? styles.frame + ' pigment-frame-layer' : undefined
+			}
+		>
 			<div
 				className={
 					styles.row + ' pigment-layer-row' +
-					( active || containsSelection ? ' ' + styles.selected : '' ) +
+					( active || containsSelection
+						? ' ' + styles.selected
+						: '' ) +
 					( active ? ' ' + styles.active + ' is-active' : '' ) +
-					( containsSelection ? ' ' + styles.contains + ' contains-selection' : '' )
+					( containsSelection
+						? ' ' + styles.contains + ' contains-selection'
+						: '' )
 				}
 			>
 				{ onToggle ? (
@@ -73,7 +81,10 @@ export function LayerRow( {
 						/>
 					</Button>
 				) : (
-					<span className={ styles.indent + ' pigment-layer-indent' } aria-hidden="true" />
+					<span
+						className={ styles.indent + ' pigment-layer-indent' }
+						aria-hidden="true"
+					/>
 				) }
 				<Button
 					className={ styles.name + ' pigment-layer-name' }
@@ -86,7 +97,9 @@ export function LayerRow( {
 				>
 					{ nativeIcon ? (
 						<span
-							className={ styles.nativeIcon + ' pigment-native-block-icon' }
+							className={
+								styles.nativeIcon + ' pigment-native-block-icon'
+							}
 							aria-hidden="true"
 						>
 							<Icon icon={ nativeIcon } size={ 16 } />
@@ -94,7 +107,9 @@ export function LayerRow( {
 					) : (
 						<ChromeIcon name={ icon } />
 					) }
-					<span className={ styles.label + ' pigment-layer-label' }>{ name }</span>
+					<span className={ styles.label + ' pigment-layer-label' }>
+						{ name }
+					</span>
 					{ modified && <ChangeIndicator /> }
 				</Button>
 				{ containsSelection && (
