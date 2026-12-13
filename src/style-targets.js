@@ -13,15 +13,20 @@ export function targetName( target, blocks = [] ) {
 }
 
 function declaredNames( registered, base, document, path ) {
-	return [ ...new Set( [
-		...registered,
-		...Object.keys( readPath( base, path ) || {} ),
-		...Object.keys( readPath( document, path ) || {} ),
-	] ) ].filter( Boolean );
+	return [
+		...new Set( [
+			...registered,
+			...Object.keys( readPath( base, path ) || {} ),
+			...Object.keys( readPath( document, path ) || {} ),
+		] ),
+	].filter( Boolean );
 }
 
 export function styleElementNames( schema, base, document ) {
-	return declaredNames( schema?.elements || [], base, document, [ 'styles', 'elements' ] );
+	return declaredNames( schema?.elements || [], base, document, [
+		'styles',
+		'elements',
+	] );
 }
 
 export function blockVariationNames( block, base, document ) {
@@ -48,16 +53,18 @@ export function styleTargetCatalogue( blocks, schema, base, document ) {
 				target,
 				icon: block.icon?.src,
 				children: [
-					...blockVariationNames( block, base, document ).map( ( name ) => {
-						const path = [ ...target, 'variations', name ];
-						return {
-							name,
-							target: path,
-							children: elementNames.map( ( item ) =>
-								element( path, item )
-							),
-						};
-					} ),
+					...blockVariationNames( block, base, document ).map(
+						( name ) => {
+							const path = [ ...target, 'variations', name ];
+							return {
+								name,
+								target: path,
+								children: elementNames.map( ( item ) =>
+									element( path, item )
+								),
+							};
+						}
+					),
 					...elementNames.map( ( name ) => element( target, name ) ),
 				],
 			};

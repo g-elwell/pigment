@@ -23,7 +23,11 @@ import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
 import { MAX_FRAMES, previewStateForTarget } from './frames';
 import { inspectorContext, selectionKey } from './selection';
-import { targetName, styleElementNames, blockVariationNames } from './style-targets';
+import {
+	targetName,
+	styleElementNames,
+	blockVariationNames,
+} from './style-targets';
 import { styleTargetParts, buildStyleTarget } from './selection';
 import StyleTargetNavigation from './style-target-navigation';
 import {
@@ -103,18 +107,32 @@ function ScopeOptions( {
 	base,
 	schema,
 } ) {
-	const { block, element, variation, viewport: breakpoint, state } = styleTargetParts( target );
+	const {
+		block,
+		element,
+		variation,
+		viewport: breakpoint,
+		state,
+	} = styleTargetParts( target );
 	const mediaQueries = schema?.viewportMediaQueries || {};
 	const breakpoints = Object.keys( mediaQueries );
 	const [ customVariation, setCustomVariation ] = useState( '' );
-	const selectTarget = ( scope ) => setTarget( buildStyleTarget( { block, ...scope } ) );
+	const selectTarget = ( scope ) =>
+		setTarget( buildStyleTarget( { block, ...scope } ) );
 	const knownElements = styleElementNames( schema, base, document );
-	const states = ( element ? schema?.elementStates?.[ element ] : schema?.blockStates?.[ block ] ) || [];
-	const registered = blockTypes.find( ( item ) => item.name === block ) || { name: block };
-	const variations = [ ...new Set( [
-		...blockVariationNames( registered, base, document ),
-		...( variation ? [ variation ] : [] ),
-	] ) ];
+	const states =
+		( element
+			? schema?.elementStates?.[ element ]
+			: schema?.blockStates?.[ block ] ) || [];
+	const registered = blockTypes.find( ( item ) => item.name === block ) || {
+		name: block,
+	};
+	const variations = [
+		...new Set( [
+			...blockVariationNames( registered, base, document ),
+			...( variation ? [ variation ] : [] ),
+		] ),
+	];
 
 	return (
 		<div className="pigment-scope-options">
@@ -156,7 +174,9 @@ function ScopeOptions( {
 									! /^[a-z0-9-]+$/.test( customVariation )
 								}
 								onClick={ () =>
-									selectTarget( { variation: customVariation } )
+									selectTarget( {
+										variation: customVariation,
+									} )
 								}
 							>
 								{ __( 'Select variation', 'pigment' ) }
@@ -205,7 +225,11 @@ function ScopeOptions( {
 										: [] ),
 								] }
 								onChange={ ( next ) =>
-									selectTarget( { element, variation, viewport: next } )
+									selectTarget( {
+										element,
+										variation,
+										viewport: next,
+									} )
 								}
 							/>
 						) }
@@ -224,7 +248,12 @@ function ScopeOptions( {
 								} ) ),
 							] }
 							onChange={ ( next ) =>
-								selectTarget( { element, variation, viewport: breakpoint, state: next } )
+								selectTarget( {
+									element,
+									variation,
+									viewport: breakpoint,
+									state: next,
+								} )
 							}
 						/>
 					) }

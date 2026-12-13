@@ -70,7 +70,13 @@ export function styleTargetParts( target ) {
 	};
 }
 
-export function buildStyleTarget( { block, variation, element, viewport, state } ) {
+export function buildStyleTarget( {
+	block,
+	variation,
+	element,
+	viewport,
+	state,
+} ) {
 	return [
 		...( block ? [ 'blocks', block ] : [] ),
 		...( variation ? [ 'variations', variation ] : [] ),
