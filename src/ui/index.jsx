@@ -205,7 +205,8 @@ export function DesignHeader( {
 									label={ __( 'Design name', 'pigment' ) }
 									hideLabelFromVision
 									value={
-										designDisplayName( design ) === design.name
+										designDisplayName( design ) ===
+										design.name
 											? design.name
 											: ''
 									}
@@ -223,42 +224,67 @@ export function DesignHeader( {
 												( index === 1 && live ) ) && (
 												<div className="pigment-design-list-heading">
 													{ record.status === 'live'
-														? __( 'Published', 'pigment' )
-														: __( 'Drafts', 'pigment' ) }
+														? __(
+																'Published',
+																'pigment'
+															)
+														: __(
+																'Drafts',
+																'pigment'
+															) }
 												</div>
 											) }
 											<Button
 												className="pigment-design-choice"
 												aria-label={
-													designDisplayName( record ) +
+													designDisplayName(
+														record
+													) +
 													' ' +
 													( record.status === 'live'
-														? __( 'Live', 'pigment' )
-														: __( 'Draft', 'pigment' ) )
+														? __(
+																'Live',
+																'pigment'
+															)
+														: __(
+																'Draft',
+																'pigment'
+															) )
 												}
 												aria-pressed={
 													design.id === record.id
 												}
 												disabled={ busy }
 												onClick={ () => {
-													onSwitch( String( record.id ) );
+													onSwitch(
+														String( record.id )
+													);
 													onClose();
 												} }
 											>
 												<span className="pigment-design-choice-name">
-													{ designDisplayName( record ) }
+													{ designDisplayName(
+														record
+													) }
 												</span>
 												<span
 													className={
 														'pigment-design-state' +
-														( record.status === 'live'
+														( record.status ===
+														'live'
 															? ' is-live'
 															: '' )
 													}
 												>
 													{ record.status === 'live'
-														? __( 'Live', 'pigment' )
-														: __( 'Draft', 'pigment' ) }
+														? __(
+																'Live',
+																'pigment'
+															)
+														: __(
+																'Draft',
+																'pigment'
+															) }
 												</span>
 												{ design.id === record.id && (
 													<ChromeIcon name="check" />
@@ -303,8 +329,13 @@ export function DesignHeader( {
 						disabled={ busy }
 					>
 						<ChangeIndicator />
-						<span className="pigment-review-label">{ reviewLabel }</span>
-						<span className="pigment-review-count" aria-hidden="true">
+						<span className="pigment-review-label">
+							{ reviewLabel }
+						</span>
+						<span
+							className="pigment-review-count"
+							aria-hidden="true"
+						>
 							{ changeCount }
 						</span>
 					</Button>
@@ -404,7 +435,10 @@ export function DesignHeader( {
 													onClose();
 												} }
 											>
-												{ __( 'Delete design', 'pigment' ) }
+												{ __(
+													'Delete design',
+													'pigment'
+												) }
 											</Button>
 										) }
 									</>
@@ -2981,7 +3015,9 @@ export function ChangeReview( {
 			className="pigment-change-review"
 		>
 			{ live && (
-				<p>{ __( 'Publishing updates the live website.', 'pigment' ) }</p>
+				<p>
+					{ __( 'Publishing updates the live website.', 'pigment' ) }
+				</p>
 			) }
 			{ error && <p role="alert">{ error }</p> }
 			{ changes.length ? (

@@ -1025,7 +1025,7 @@ function App() {
 									if ( await onSave( true ) ) {
 										setReview( false );
 									}
-							  }
+								}
 							: undefined
 					}
 				/>
