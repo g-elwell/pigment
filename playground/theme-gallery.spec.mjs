@@ -126,7 +126,7 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		const isolate = admin.locator( '.pigment-isolate' );
 		const defaultGroup = isolate.locator( '.pigment-specimen-section' ).first();
 		await expect( defaultGroup.getByRole( 'heading', { name: /^Button/ } ) ).toBeVisible();
-		const outlineGroup = isolate.locator( '.pigment-specimen-section' ).filter( { has: isolate.getByRole( 'heading', { name: /^outline$/i } ) } );
+		const outlineGroup = isolate.locator( '.pigment-specimen-section' ).filter( { has: admin.getByRole( 'heading', { name: /^outline$/i } ) } );
 		await expect( outlineGroup ).toBeVisible();
 		for ( const group of [ defaultGroup, outlineGroup ] ) {
 			const state = ( name ) => group.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name, exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
@@ -142,6 +142,14 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 			// its interaction guard for this native browser reference, not its CSS.
 			const normalFrame = group.locator( '.pigment-specimen' ).first().locator( 'iframe' );
 			await normalFrame.evaluate( ( frame ) => {
+				const container = frame.closest( '.block-editor-block-preview__container' );
+				if ( container ) {
+					container.setAttribute( 'data-test-interactive-preview', '' );
+					const style = frame.ownerDocument.createElement( 'style' );
+					style.id = 'pigment-test-interaction-guard';
+					style.textContent = '[data-test-interactive-preview]::after { pointer-events: none !important; }';
+					frame.ownerDocument.head.append( style );
+				}
 				for ( let node = frame; node; node = node.parentElement ) {
 					if ( node.hasAttribute( 'inert' ) ) {
 						node.setAttribute( 'data-test-inert', '' );
@@ -157,7 +165,9 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 			} finally {
 				await page.mouse.move( 0, 0 );
 				await normalFrame.evaluate( ( frame ) => {
-					frame.style.removeProperty( 'pointer-events' );
+					frame.style.setProperty( 'pointer-events', 'none' );
+					frame.closest( '[data-test-interactive-preview]' )?.removeAttribute( 'data-test-interactive-preview' );
+					frame.ownerDocument.getElementById( 'pigment-test-interaction-guard' )?.remove();
 					for ( let node = frame; node; node = node.parentElement ) {
 						if ( node.hasAttribute( 'data-test-inert' ) ) {
 							node.setAttribute( 'inert', '' );
