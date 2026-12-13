@@ -88,6 +88,19 @@ function summary(report, reportUrl) {
   return lines.join('\n');
 }
 
+// Both workflows and reruns share the branch's serial feedback queue.
+function notifyFailure(report, comments, feedback, request = api) {
+  if (report.status !== 'failed' || report.merge.merged) return;
+  const marker = '<!-- pigment-ci-failure:' + report.commit + ' -->';
+  if (comments.some(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker))) return;
+
+  const base = 'repos/' + report.repository;
+  const latest = request(base + '/pulls/' + report.pr);
+  if (latest.state !== 'open' || latest.head.sha !== report.commit) return;
+  const body = marker + '\nCI failed at `' + report.commit.slice(0, 7) + '`. [View CI feedback](' + feedback.html_url + ')';
+  request(base + '/issues/' + report.pr + '/comments', ['--method', 'POST', '-f', 'body=' + body]);
+}
+
 function main() {
   const repo = process.env.GITHUB_REPOSITORY;
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).workflow_run;
@@ -151,8 +164,9 @@ function main() {
   // Recheck before publishing the shared comment. The exact SHA is always visible.
   const latest = api('repos/' + repo + '/pulls/' + pr.number);
   if ((latest.state !== 'open' && !latest.merged_at) || latest.head.sha !== report.commit) return;
-  api(endpoint, ['--method', existing ? 'PATCH' : 'POST', '-f', 'body=' + body]);
+  const feedback = api(endpoint, ['--method', existing ? 'PATCH' : 'POST', '-f', 'body=' + body]);
+  notifyFailure(report, comments, feedback);
 }
 
-module.exports = { classify, extractDiagnostics, latestRun, overall, summary };
+module.exports = { classify, extractDiagnostics, latestRun, overall, summary, notifyFailure };
 if (require.main === module) main();
