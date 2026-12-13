@@ -404,11 +404,8 @@ function ContextInspector( {
 				title={ titles[ selection.type ] }
 				description={
 					[ 'block', 'style-target' ].includes( selection.type )
-						? __(
-								'Applies to matching blocks or elements site-wide',
-								'pigment'
-							)
-						: __( 'Active theme', 'pigment' )
+						? __( 'Site-wide styles', 'pigment' )
+						: undefined
 				}
 			/>
 			{ context.tabs.length > 0 && (

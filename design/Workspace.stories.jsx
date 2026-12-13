@@ -15,7 +15,7 @@ const initial = { version: 3, settings: {}, styles: {} };
 
 function TokenInspector( { mode = 'tokens', selectionTitle, target = [], onModeChange, panelExpansion, setPanelExpansion } ) {
 	const [ document, setDocument ] = useState( initial );
-	return <><InspectorHeading title={ selectionTitle || ( mode === 'tokens' ? 'Tokens' : 'Global' ) } description={ selectionTitle ? 'Applies to matching blocks site-wide' : 'Active theme' } />{ onModeChange && mode !== 'tokens' && <InspectorTabs mode={ mode } onChange={ onModeChange } /> }<Inspector key={ mode } panelExpansion={ panelExpansion } setPanelExpansion={ setPanelExpansion } mode={ mode } target={ target } document={ document } base={ base } effective={ base } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } /></>;
+	return <><InspectorHeading title={ selectionTitle || ( mode === 'tokens' ? 'Tokens' : 'Global' ) } description={ selectionTitle ? 'Site-wide styles' : undefined } />{ onModeChange && mode !== 'tokens' && <InspectorTabs mode={ mode } onChange={ onModeChange } /> }<Inspector key={ mode } panelExpansion={ panelExpansion } setPanelExpansion={ setPanelExpansion } mode={ mode } target={ target } document={ document } base={ base } effective={ base } changes={ designChanges( { document, savedDocument: initial } ) } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } /></>;
 }
 
 const fixtureLayers = [

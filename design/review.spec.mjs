@@ -36,7 +36,11 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
 	await defaults.locator( 'summary' ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
-	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
+	const layers = page.locator( 'details' ).filter( { has: page.getByText( 'Source layers', { exact: true } ) } );
+	await expect( layers ).not.toHaveAttribute( 'open' );
+	await layers.locator( 'summary' ).click();
+	await expect( layers ).toHaveAttribute( 'open', '' );
+	await expect( layers.locator( '.pigment-token-layers' ) ).toBeVisible();
 } );
 test( 'mobile gallery exposes previews', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
@@ -309,7 +313,7 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	const initial = await inspector.boundingBox();
 	await inspector.getByRole( 'button', { name: 'Resize panel' } ).click();
 	await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );
-	await inspector.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	await inspector.getByRole( 'button', { name: 'Close panel', exact: true } ).click();
 	await expect( inspector ).toBeHidden();
 	await expect( canvas ).toBeVisible();
 	await expect( page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
@@ -925,4 +929,29 @@ test( 'published edits distinguish draft saving from publication review', { tag:
 	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
 	await page.getByRole( 'button', { name: 'Done', exact: true } ).click();
 	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
+} );
+
+
+test( 'mobile token inspector has one contextual heading and progressive creation', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	const inspector = page.locator( '.pigment-inspector' );
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toHaveCount( 1 );
+	await expect( inspector.getByText( 'Active theme', { exact: true } ) ).toHaveCount( 0 );
+	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toHaveCount( 0 );
+	await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	await expect( inspector.getByText( 'Select to edit', { exact: true } ) ).toHaveCount( 0 );
+	await expect( inspector.locator( '.pigment-token-group > summary > small' ) ).toHaveCount( 0 );
+	await expect( inspector.getByLabel( 'Preset slug' ) ).toHaveCount( 0 );
+	await inspector.getByRole( 'button', { name: 'Add token', exact: true } ).click();
+	const create = page.getByRole( 'dialog', { name: 'Add token' } );
+	await create.getByRole( 'textbox', { name: 'Name', exact: true } ).fill( 'Brand accent' );
+	await create.getByText( 'Advanced', { exact: true } ).click();
+	await expect( create.getByLabel( 'Preset slug' ) ).toHaveValue( 'brand-accent' );
+	await create.getByRole( 'button', { name: 'Create token', exact: true } ).click();
+	await expect( page.getByRole( 'dialog', { name: 'Edit token' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Close token editor' } ).click();
+	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toBeVisible();
+	await expect( inspector.getByRole( 'button', { name: /Brand accent/ } ) ).toBeVisible();
 } );

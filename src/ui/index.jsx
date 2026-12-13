@@ -15,7 +15,9 @@ import {
 	CustomSelectControl,
 } from '@wordpress/components';
 import {
+	createContext,
 	Fragment,
+	useContext,
 	useEffect,
 	useId,
 	useRef,
@@ -46,6 +48,7 @@ import {
 	SlidersHorizontal,
 	Square,
 	Type,
+	X,
 } from 'lucide-react';
 import {
 	NativeNumber,
@@ -84,6 +87,7 @@ const chromeIcons = {
 	group: Group,
 	reset: RotateCcw,
 	more: Ellipsis,
+	close: X,
 };
 
 export function ChromeIcon( { name } ) {
@@ -945,10 +949,22 @@ export function InspectorTabs( { mode, onChange, changed } ) {
 	);
 }
 
+const InspectorSheetContext = createContext( null );
+
 export function InspectorHeading( { title, description } ) {
+	const sheet = useContext( InspectorSheetContext );
 	return (
-		<div className="pigment-inspector-heading">
-			<h2>{ title }</h2>
+		<div
+			className={
+				'pigment-inspector-heading' +
+				( sheet ? ' has-sheet-controls' : '' )
+			}
+		>
+			{ sheet ? (
+				<MobileSheetControls { ...sheet } title={ title } />
+			) : (
+				<h2>{ title }</h2>
+			) }
 			{ description && <small>{ description }</small> }
 		</div>
 	);
@@ -1061,7 +1077,7 @@ export function MobileTabs( { active, onChange } ) {
 
 const sheetStops = [ 32, 55, 90 ];
 
-function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
+function MobileSheetControls( { title, height, onHeight, onDrag, onClose } ) {
 	const drag = useRef( null );
 	const moved = useRef( false );
 	const nextHeight = () =>
@@ -1142,13 +1158,19 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 			>
 				<span aria-hidden="true" />
 			</Button>
-			<span className="pigment-sheet-label">
-				{ panel === 'layers'
-					? __( 'Layers', 'pigment' )
-					: __( 'Inspector', 'pigment' ) }
-			</span>
-			<Button className="pigment-sheet-close" onClick={ onClose }>
-				{ __( 'Done', 'pigment' ) }
+			{ title ? (
+				<h2 className="pigment-sheet-label">{ title }</h2>
+			) : (
+				<span className="pigment-sheet-label">
+					{ __( 'Layers', 'pigment' ) }
+				</span>
+			) }
+			<Button
+				className="pigment-sheet-close"
+				label={ __( 'Close panel', 'pigment' ) }
+				onClick={ onClose }
+			>
+				<ChromeIcon name="close" />
 			</Button>
 		</div>
 	);
@@ -1175,16 +1197,14 @@ export function WorkspaceLayout( {
 			?.querySelector( '[data-mobile-tool="canvas"]' )
 			?.focus();
 	};
-	const controls = ( panel ) =>
-		onMobilePanelChange && (
-			<MobileSheetControls
-				panel={ panel }
-				height={ height }
-				onHeight={ setHeight }
-				onDrag={ setDragHeight }
-				onClose={ close }
-			/>
-		);
+	const sheet = onMobilePanelChange
+		? {
+				height,
+				onHeight: setHeight,
+				onDrag: setDragHeight,
+				onClose: close,
+			}
+		: null;
 	return (
 		<div
 			ref={ layout }
@@ -1202,13 +1222,14 @@ export function WorkspaceLayout( {
 			} }
 		>
 			<aside className="pigment-left">
-				{ controls( 'layers' ) }
+				{ sheet && <MobileSheetControls { ...sheet } /> }
 				{ left }
 			</aside>
 			{ canvas }
 			<aside className="pigment-inspector">
-				{ controls( 'inspector' ) }
-				{ inspector }
+				<InspectorSheetContext.Provider value={ sheet }>
+					{ inspector }
+				</InspectorSheetContext.Provider>
 			</aside>
 			{ handles }
 		</div>
@@ -1434,7 +1455,6 @@ export const tokenGroupLabel = ( group ) =>
 
 export function TokenGroup( {
 	group,
-	count,
 	children,
 	reveal = false,
 	initialOpen = false,
@@ -1457,7 +1477,6 @@ export function TokenGroup( {
 		>
 			<summary>
 				<span>{ title || tokenGroupLabel( group ) }</span>
-				<small>{ count }</small>
 			</summary>
 			{ open && children }
 		</details>
@@ -1520,7 +1539,6 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 							<TokenGroup
 								key={ group.group }
 								group={ group.group }
-								count={ group.items.length }
 								reveal={
 									!! query.trim() ||
 									group.items.some(
