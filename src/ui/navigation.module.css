@@ -1,0 +1,104 @@
+.group {
+	padding: var(--pigment-space-2) var(--pigment-space-3);
+	border-bottom: 1px solid var(--pigment-border);
+}
+
+.groupLabel {
+	padding: var(--pigment-space-2) var(--pigment-space-2) var(--pigment-space-1);
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
+}
+
+.row:global(.components-button) {
+	display: flex;
+	width: 100%;
+	justify-content: flex-start;
+	border-radius: var(--pigment-radius);
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text);
+	min-height: var(--pigment-control-height);
+	height: auto;
+	margin: calc(var(--pigment-space-half) / 2) 0;
+	padding: var(--pigment-row-space) var(--pigment-space-2);
+	gap: var(--pigment-space-2);
+}
+
+.row.active {
+	background: var(--pigment-selected);
+	color: var(--pigment-accent-ink);
+}
+
+.row:not(.active):hover {
+	background: var(--pigment-hover);
+}
+
+.row:not(.active) :global(.pigment-chrome-icon) {
+	color: var(--pigment-nav-icon-ink, currentColor);
+}
+
+.list {
+	list-style: disc;
+	margin: 0;
+	padding: 0;
+}
+
+.list[hidden] {
+	display: none;
+}
+
+/* Hide bullets without removing native list semantics in WebKit. */
+.list > li::marker {
+	color: transparent;
+	font-size: var(--pigment-hidden-marker-size);
+}
+
+.frameSection {
+	padding-inline: var(--pigment-space-3);
+	padding-bottom: var(--pigment-space-2);
+}
+
+.frameSection > .row {
+	margin-inline: var(--pigment-space-2);
+	width: calc(100% - 2 * var(--pigment-space-2));
+}
+
+.sectionRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-section-space) var(--pigment-space-2) var(--pigment-space-2);
+	font-size: var(--pigment-text);
+}
+
+.heading {
+	font-size: var(--pigment-text-heading);
+	font-weight: var(--pigment-weight-medium);
+	margin: 0;
+	color: var(--pigment-ink);
+}
+
+.addFrame:global(.components-button) {
+	min-width: var(--pigment-control-height);
+	min-height: var(--pigment-control-height);
+	width: var(--pigment-control-height);
+	height: var(--pigment-control-compact);
+	justify-content: center;
+	padding: 0;
+	font-size: var(--pigment-text-small);
+}
+
+@media (max-width: 900px) {
+
+	.row:global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+
+	.addFrame:global(.components-button) {
+		width: var(--pigment-touch-height);
+		min-width: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
+		height: auto;
+	}
+}
