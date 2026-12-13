@@ -107,3 +107,19 @@ test( 'migrated workspace styles stay in their modules', () => {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
 	}
 } );
+
+test( 'canvas chrome styles stay in their modules and the UI barrel stays declarative', () => {
+	const migrated = /\.pigment-(?:frame-bar|frame-name|frame-size|floating-tools|segment|zoom)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+	assert.doesNotMatch(
+		readFileSync( join( root, 'src/ui/index.jsx' ), 'utf8' ),
+		/^(?:import |(?:export )?function |(?:export )?const )/m
+	);
+} );
