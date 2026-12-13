@@ -49,6 +49,7 @@ body:has(#pigment-root) {
 	--pigment-weight-brand: 700;
 	--pigment-leading-tight: 1.25;
 	--pigment-leading-normal: 1.5;
+	--pigment-leading-control: 1.35;
 	--pigment-tracking-normal: 0;
 	--pigment-text-caption: 11px;
 	--pigment-text-brand: 20px;
@@ -72,6 +73,8 @@ body:has(#pigment-root) {
 	--pigment-radius: 6px;
 	--pigment-panel-radius: 6px;
 	--pigment-toolbar-radius: 6px;
+	--pigment-control-inline: 20px;
+	--pigment-control-icon: 24px;
 	--pigment-control-compact: 28px;
 	--pigment-control-height: 32px;
 	--pigment-section-height: 36px;
