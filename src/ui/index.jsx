@@ -878,9 +878,7 @@ export function useMobileWorkspaceTabs( {
 		}
 	}, [ designId, selection ] );
 	const active =
-		panel === 'inspector' && selection.type === 'tokens'
-			? 'tokens'
-			: panel;
+		panel === 'inspector' && selection.type === 'tokens' ? 'tokens' : panel;
 	const onChange = ( next ) => {
 		if ( next === 'tokens' ) {
 			if ( selection.type !== 'tokens' ) {
