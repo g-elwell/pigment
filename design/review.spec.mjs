@@ -297,6 +297,7 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
 	const tabs = page.locator( '.pigment-mobile-tabs' );
+	await expect( tabs ).toHaveCSS( 'order', '1' );
 	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 4 );
 	await expect( tabs.getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
@@ -310,6 +311,8 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await expect( inspector.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 	const canvas = page.locator( '.pigment-canvas' );
 	await expect( canvas ).toBeVisible();
+	await expect( inspector ).toHaveCSS( 'position', 'absolute' );
+	await expect( inspector ).toHaveCSS( 'border-top-left-radius', '16px' );
 	const initial = await inspector.boundingBox();
 	await inspector.getByRole( 'button', { name: 'Resize panel' } ).click();
 	await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );

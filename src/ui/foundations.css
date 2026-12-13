@@ -91,6 +91,8 @@ body:has(#pigment-root) {
 	--pigment-row-space: var(--pigment-space-1);
 	--pigment-workspace-inset: 0px;
 	--pigment-swatch-height: 48px;
+	--pigment-sheet-radius: 16px;
+	--pigment-shadow-sheet: 0 -6px 28px #11152b24;
 	--pigment-shadow-panel: none;
 	--pigment-shadow: 0 2px 8px #10101412, 0 8px 20px #1010140a;
 	--pigment-shadow-control: 0 1px 2px #1010141a;

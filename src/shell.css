@@ -3,29 +3,6 @@
 	min-width: 0;
 }
 
-.pigment-layout {
-	--left-width: 240px;
-	--right-width: 320px;
-	grid-template-columns: var(--left-width) minmax(0, 1fr) var(--right-width);
-}
-
-.pigment-layout.is-left-collapsed {
-	--left-width: 0px;
-}
-
-.pigment-layout.is-right-collapsed {
-	--right-width: 0px;
-}
-
-.pigment-layout.is-left-collapsed .pigment-left,
-.pigment-layout.is-right-collapsed .pigment-inspector {
-	visibility: hidden;
-}
-
-.pigment-mobile-tabs {
-	display: none;
-}
-
 .pigment-layer-node.components-button {
 	width: 100%;
 	justify-content: flex-start;
@@ -136,56 +113,7 @@
 	border-color: var(--pigment-accent);
 }
 
-@media (max-width: 1200px) {
-
-	.pigment-layout {
-		--left-width: 200px;
-		--right-width: 290px;
-	}
-}
-
 @media (max-width: 900px) {
-
-	.pigment-mobile-tabs {
-		display: flex;
-		flex: none;
-		justify-content: stretch;
-		background: var(--pigment-surface);
-		border-bottom: 1px solid var(--pigment-border);
-	}
-
-	.pigment-mobile-tabs .components-button {
-		flex: 1;
-		justify-content: center;
-		min-height: var(--pigment-touch-height);
-	}
-
-	.pigment-mobile-tabs .is-active {
-		color: var(--pigment-accent-ink);
-		box-shadow: inset 0 -2px var(--pigment-accent);
-	}
-
-	.pigment-layout,
-	.pigment-layout.is-left-collapsed,
-	.pigment-layout.is-right-collapsed {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: minmax(0, 1fr);
-	}
-
-	.pigment-layout .pigment-left,
-	.pigment-layout .pigment-inspector,
-	.pigment-layout .pigment-canvas {
-		visibility: visible;
-		grid-area: 1 / 1;
-	}
-
-	.pigment-layout:not([data-panel="layers"]) .pigment-left,
-	.pigment-layout:not([data-panel="inspector"]) .pigment-inspector,
-	.pigment-layout:not([data-panel="canvas"]) .pigment-canvas {
-		visibility: hidden;
-		pointer-events: none;
-	}
 
 	.pigment-layer-node.components-button,
 	.pigment-floating-tools .components-button,
@@ -209,56 +137,6 @@
 
 	.pigment-token-sheet .components-button {
 		min-height: var(--pigment-touch-height);
-	}
-}
-
-/* Resize handles are overlay separators, not extra grid columns. */
-@media (min-width: 901px) {
-
-	.pigment-layout {
-		position: relative;
-		--left-width: min(var(--left-preferred, 240px), 25vw);
-		--right-width: min(var(--right-preferred, 320px), 31vw);
-	}
-
-	.pigment-layout.is-left-collapsed {
-		--left-width: 0px;
-	}
-
-	.pigment-layout.is-right-collapsed {
-		--right-width: 0px;
-	}
-
-	.pigment-panel-resizer {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		width: 8px;
-		z-index: 5;
-		cursor: col-resize;
-		touch-action: none;
-	}
-
-	.pigment-panel-resizer.is-left {
-		left: calc(var(--left-width) - 4px);
-	}
-
-	.pigment-panel-resizer.is-right {
-		right: calc(var(--right-width) - 4px);
-	}
-
-	.pigment-panel-resizer:hover,
-	.pigment-panel-resizer:focus-visible,
-	.pigment-panel-resizer:active {
-		background: var(--pigment-accent);
-		outline: none;
-	}
-}
-
-@media (max-width: 900px) {
-
-	.pigment-panel-resizer {
-		display: none;
 	}
 }
 

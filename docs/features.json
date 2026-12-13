@@ -163,7 +163,10 @@
         "src/canvas-store.js",
         "inc/canvas.php",
         "src/preview-state.js",
-        "inc/initial-canvas.json"
+        "inc/initial-canvas.json",
+        "src/ui/workspace-layout.jsx",
+        "src/ui/mobile-sheet.jsx",
+        "src/ui/mobile-tabs.jsx"
       ],
       "tests": [
         "tests/frames.test.cjs",
