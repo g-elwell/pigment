@@ -357,6 +357,9 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	const childList = frame.locator( 'ul.pigment-layer-tree' ).first();
 	await expect( disclosure ).toHaveAttribute( 'aria-controls', await childList.getAttribute( 'id' ) );
 	await expect( childList ).toBeHidden();
+	await expect( row ).toHaveCSS( 'display', 'flex' );
+	await expect( disclosure ).toHaveCSS( 'width', '24px' );
+	await expect( select ).toHaveCSS( 'min-height', '32px' );
 	await expect( nav.locator( '.pigment-frame-list > li' ) ).toHaveCount( 2 );
 	await select.click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );

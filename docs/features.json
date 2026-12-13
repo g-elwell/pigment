@@ -67,6 +67,7 @@
         "src/isolate.js",
         "src/ui/index.jsx",
         "src/ui/field-definitions.js",
+        "src/ui/navigation.jsx",
         "inc/designs.php"
       ],
       "tests": [
@@ -121,6 +122,8 @@
         "src/isolate.js",
         "src/style-targets.js",
         "src/style-target-navigation.js",
+        "src/ui/layer-row.jsx",
+        "src/ui/navigation.jsx",
         "src/selection-store.js",
         "src/preview-state.js"
       ],
@@ -141,6 +144,8 @@
       "source": [
         "src/canvas.js",
         "src/canvas-view.js",
+        "src/ui/layer-row.jsx",
+        "src/ui/navigation.jsx",
         "src/frames.js",
         "src/canvas-store.js",
         "inc/canvas.php",

@@ -113,21 +113,6 @@
 	margin-top: 0;
 }
 
-.pigment-nav-item.components-button {
-	display: flex;
-	width: 100%;
-	justify-content: flex-start;
-	border-radius: var(--pigment-radius);
-	color: var(--pigment-ink);
-	font-weight: var(--pigment-weight-medium);
-	margin: 2px 0;
-}
-
-.pigment-nav-item.is-active {
-	background: var(--pigment-selected);
-	color: var(--pigment-accent-ink);
-}
-
 .pigment-muted {
 	font-size: var(--pigment-text);
 	line-height: 1.55;
@@ -307,7 +292,6 @@
 	border: 0;
 }
 
-
 .pigment-code-modal {
 	width: min(760px, 95vw);
 }
@@ -407,13 +391,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	border-left: 1px solid var(--pigment-border);
 	margin-left: 11px;
 	padding-left: 7px;
-}
-
-.pigment-nav-item.components-button {
-	font-size: var(--pigment-text);
-	height: var(--pigment-control-height);
-	min-height: var(--pigment-control-height);
-	padding: 3px 8px;
 }
 
 .pigment-scope-options {
@@ -722,15 +699,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 /* Compact neutral status; use warning only for pending edits. */
 .pigment-draft-label:not(.is-dirty) {
 	color: var(--pigment-muted);
-	background: var(--pigment-subtle);
-}
-
-.pigment-nav-item.components-button {
-	min-height: var(--pigment-control-height);
-	height: auto;
-}
-
-.pigment-nav-item.components-button:hover:not(.is-active) {
 	background: var(--pigment-subtle);
 }
 

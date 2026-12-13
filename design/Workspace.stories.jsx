@@ -6,7 +6,7 @@ import { blockStyleGroups } from '../src/style-targets';
 import { editDocument, designChanges } from '../src/document';
 import { FrameSettings } from '../src/ui/frame-settings';
 import { fitViewport } from '../src/canvas-view';
-import { ChangeReview, DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeading, InspectorTabs, NavigationRow, LayerRow, FrameSection, SidebarToggles, MobileTabs, useMobileWorkspaceTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
+import { ChangeReview, DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeading, InspectorTabs, NavigationRow, LayerRow, FrameSection, NavigationList, SidebarToggles, MobileTabs, useMobileWorkspaceTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
 
 export default { title: 'Workspace/Reference layouts', id: 'patterns-workspace' };
 
@@ -33,7 +33,7 @@ function FixtureLayer( { item, selection, onSelect, parent = '', frame = false, 
 function Navigation( { selection, onSelect } ) {
 	const [ expansion, setExpansion ] = useState( {} );
 	const toggle = ( id ) => setExpansion( ( current ) => ( { ...current, [ id ]: ! current[ id ] } ) );
-	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection canAdd={ false }><ul className="pigment-frame-list">{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame expansion={ expansion } onToggle={ toggle } selection={ selection } onSelect={ onSelect } /> ) }</ul></FrameSection></>;
+	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection canAdd={ false }><NavigationList>{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame expansion={ expansion } onToggle={ toggle } selection={ selection } onSelect={ onSelect } /> ) }</NavigationList></FrameSection></>;
 }
 
 export const NavigationPanel = { render: function Render() {

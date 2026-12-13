@@ -1,7 +1,14 @@
 import { useState } from '@wordpress/element';
-import { Button, SearchControl, ToggleControl } from '@wordpress/components';
+import { SearchControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { ChromeIcon, LayerRow, ChangeIndicator } from './ui';
+import {
+	ChromeIcon,
+	LayerRow,
+	ChangeIndicator,
+	NavigationGroup,
+	NavigationRow,
+	NavigationList,
+} from './ui';
 import { readPath, hasChangesAtPath } from './document';
 import { baseStyleTarget } from './selection';
 import { styleTargetCatalogue, targetContains } from './style-targets';
@@ -75,13 +82,11 @@ export default function StyleTargetNavigation( {
 		);
 	};
 	return (
-		<nav
-			className="pigment-design-system pigment-style-targets"
-			aria-label={ __( 'Style targets', 'pigment' ) }
+		<NavigationGroup
+			className="pigment-style-targets"
+			label={ __( 'Style targets', 'pigment' ) }
+			heading={ __( 'Components', 'pigment' ) }
 		>
-			<div className="pigment-nav-group-label">
-				{ __( 'Components', 'pigment' ) }
-			</div>
 			{ [
 				[ 'elements', __( 'Elements', 'pigment' ) ],
 				[ 'blocks', __( 'Blocks', 'pigment' ) ],
@@ -93,10 +98,9 @@ export default function StyleTargetNavigation( {
 					.filter( Boolean );
 				return (
 					<div key={ key }>
-						<Button
-							className="pigment-nav-item"
-							aria-expanded={ open }
-							aria-controls={ 'pigment-targets-' + key }
+						<NavigationRow
+							expanded={ open }
+							controls={ 'pigment-targets-' + key }
 							onClick={ () => toggle( key ) }
 						>
 							<ChromeIcon
@@ -104,14 +108,13 @@ export default function StyleTargetNavigation( {
 							/>
 							{ label }
 							{ modified( [ key ] ) && <ChangeIndicator /> }
-						</Button>
-						<ul
+						</NavigationRow>
+						<NavigationList
 							id={ 'pigment-targets-' + key }
-							className="pigment-frame-list"
 							hidden={ ! open }
 						>
 							{ open && items.map( renderItem ) }
-						</ul>
+						</NavigationList>
 					</div>
 				);
 			} ) }
@@ -148,6 +151,6 @@ export default function StyleTargetNavigation( {
 					/>
 				</div>
 			) }
-		</nav>
+		</NavigationGroup>
 	);
 }

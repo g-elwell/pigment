@@ -39,32 +39,6 @@
 	padding: 3px 7px;
 }
 
-.pigment-design-system {
-	padding: var(--pigment-space-2);
-}
-
-.pigment-navigation-heading {
-	font-size: var(--pigment-text-heading);
-	font-weight: var(--pigment-weight-medium);
-}
-
-.pigment-frame-navigator .pigment-section-row {
-	padding: var(--pigment-section-space) var(--pigment-space-3) var(--pigment-space-2);
-}
-
-.pigment-nav-item.components-button {
-	min-height: var(--pigment-control-height);
-	height: auto;
-	font-size: var(--pigment-text);
-	margin: 1px 0;
-	padding: var(--pigment-row-space) var(--pigment-space-2);
-}
-
-.pigment-frame-navigator > .pigment-nav-item {
-	margin-inline: var(--pigment-space-2);
-	width: calc(100% - 2 * var(--pigment-space-2));
-}
-
 .pigment-inspector-heading {
 	padding: var(--pigment-section-space);
 }
@@ -188,7 +162,6 @@
 	color: var(--pigment-ink);
 }
 
-
 .pigment-frame-bar .components-button {
 	flex-shrink: 0;
 }
@@ -198,26 +171,9 @@
 	padding: var(--pigment-section-space);
 }
 
-.pigment-layer-name.components-button,
 .pigment-layer-node.components-button {
 	min-height: var(--pigment-control-height);
 	border-radius: var(--pigment-radius);
-}
-
-.pigment-layer-row:not(.is-active, .contains-selection):hover {
-	background: var(--pigment-hover);
-}
-
-.pigment-nav-item.components-button:hover:not(.is-active) {
-	background: var(--pigment-hover);
-}
-
-.pigment-layer-row.is-active .components-button {
-	color: var(--pigment-accent-ink);
-}
-
-.pigment-layer-toggle.components-button {
-	min-height: var(--pigment-control-height);
 }
 
 .pigment-token-detail {
@@ -342,10 +298,6 @@
 	vertical-align: middle;
 }
 
-.pigment-nav-item.components-button {
-	gap: var(--pigment-space-2);
-}
-
 .pigment-frame-bar .pigment-chrome-icon {
 	width: var(--pigment-icon-size);
 	height: var(--pigment-icon-size);
@@ -353,94 +305,6 @@
 
 /* Pigment hierarchy and property rows: separate selection from disclosure,
    group values with their source, and keep advanced editors subordinate. */
-.pigment-design-system,
-.pigment-frame-navigator {
-	padding-inline: var(--pigment-space-2);
-}
-
-.pigment-frame-navigator .pigment-section-row {
-	padding-inline: var(--pigment-space-2);
-}
-
-.pigment-section-row {
-	gap: var(--pigment-space-2);
-}
-
-.pigment-add-frame.components-button {
-	min-width: var(--pigment-control-height);
-	min-height: var(--pigment-control-height);
-	width: var(--pigment-control-height);
-	justify-content: center;
-	padding: 0;
-}
-
-.pigment-layer-row {
-	margin: 1px 0;
-	gap: 0;
-}
-
-.pigment-layer-row.contains-selection .pigment-layer-label {
-	font-weight: var(--pigment-weight-medium);
-}
-
-.pigment-frame-list {
-	list-style: disc;
-	margin: 0;
-	padding: 0;
-}
-
-/* Hide visual bullets without removing native list semantics in WebKit. */
-.pigment-frame-list > li::marker,
-.pigment-layer-tree > li::marker {
-	color: transparent;
-	font-size: 0;
-}
-
-.pigment-layer-toggle.components-button {
-	flex: 0 0 24px;
-	width: 24px;
-	min-width: 24px;
-	padding: 0;
-	color: var(--pigment-muted);
-}
-
-.pigment-layer-indent {
-	flex: 0 0 24px;
-	width: 24px;
-}
-
-.pigment-layer-name.components-button {
-	justify-content: flex-start;
-	gap: var(--pigment-space-2);
-	padding: var(--pigment-space-1);
-	min-width: 0;
-	text-align: left;
-}
-
-.pigment-layer-name .pigment-chrome-icon {
-	color: var(--pigment-muted);
-}
-
-.pigment-layer-row.is-active .pigment-layer-name .pigment-chrome-icon {
-	color: var(--pigment-accent-ink);
-}
-
-.pigment-layer-label {
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.pigment-layer-tree {
-	margin: 0 0 0 var(--pigment-space-3);
-	padding: 0 0 0 var(--pigment-space-2);
-	border-color: var(--pigment-border);
-}
-
-.pigment-frame-layer {
-	padding-bottom: var(--pigment-space-1);
-}
 
 .pigment-layout > .pigment-inspector > .pigment-inspector-heading {
 	position: sticky;
@@ -557,12 +421,6 @@
 
 @media (max-width: 900px) {
 
-	.pigment-layer-toggle.components-button,
-	.pigment-layer-indent {
-		flex-basis: var(--pigment-touch-height);
-		width: var(--pigment-touch-height);
-	}
-
 	.pigment-field .pigment-property-reset.components-button {
 		flex-basis: var(--pigment-touch-height);
 		width: var(--pigment-touch-height);
@@ -577,20 +435,6 @@
 
 .pigment-header-actions {
 	gap: var(--pigment-space-2);
-}
-
-.pigment-design-system,
-.pigment-frame-navigator {
-	padding-inline: var(--pigment-space-3);
-}
-
-.pigment-frame-navigator .pigment-section-row {
-	padding-inline: var(--pigment-space-2);
-}
-
-.pigment-layer-tree {
-	margin-inline-start: var(--pigment-space-3);
-	padding-inline-start: var(--pigment-space-2);
 }
 
 .pigment-frame-bar {
@@ -878,7 +722,6 @@
 	}
 }
 
-
 .pigment-native-box,
 .pigment-value-field .components-font-size-picker {
 	min-width: 0;
@@ -912,34 +755,8 @@
 	background: var(--pigment-surface);
 }
 
-.pigment-left .pigment-navigation-heading {
-	font-weight: var(--pigment-weight-medium);
-	font-size: var(--pigment-text-heading);
-}
-
-.pigment-left .pigment-layer-row:is(.is-active, .contains-selection) {
-	background: var(--pigment-selected);
-	color: var(--pigment-nav-ink);
-}
-
-.pigment-left .pigment-layer-row:is(.is-active, .contains-selection) .pigment-chrome-icon {
-	color: var(--pigment-nav-ink);
-}
-
 #pigment-root .pigment-left .pigment-add-frame.components-button {
 	padding: 0;
-}
-
-.pigment-left .pigment-nav-item:not(.is-active) .pigment-chrome-icon {
-	color: var(--pigment-muted);
-}
-
-@media (max-width: 900px) {
-
-	.pigment-add-frame.components-button {
-		width: var(--pigment-touch-height);
-		min-width: var(--pigment-touch-height);
-	}
 }
 
 .pigment-draft-label {
@@ -980,7 +797,6 @@
 	font-size: var(--pigment-text-title);
 	font-weight: var(--pigment-weight-semibold);
 }
-
 
 /* Design lifecycle header: a single row, with a breadcrumb on wide screens. */
 .pigment-design-header {
@@ -1204,7 +1020,6 @@
 	.pigment-header-menu .pigment-sidebar-toggles {
 		display: none;
 	}
-
 }
 
 @media (max-width: 360px) {
@@ -1212,19 +1027,6 @@
 	.pigment-design-header .pigment-site-action {
 		display: none;
 	}
-}
-
-.pigment-native-block-icon {
-	width: var(--pigment-icon-size);
-	height: var(--pigment-icon-size);
-	flex: 0 0 auto;
-	display: inline-grid;
-	place-items: center;
-}
-
-.pigment-native-block-icon svg {
-	width: 100%;
-	height: 100%;
 }
 
 /* Mobile workspace: canvas remains mounted behind a single non-modal sheet. */
@@ -1383,7 +1185,6 @@
 		gap: var(--pigment-space-1);
 	}
 
-
 	.pigment-design-header {
 		padding-inline: max(var(--pigment-space-1), env(safe-area-inset-left)) max(var(--pigment-space-1), env(safe-area-inset-right));
 	}
@@ -1409,11 +1210,7 @@
 	}
 }
 
-
 /* Isolate is a transient specimen surface, not a saved frame. */
-.pigment-style-targets .pigment-frame-list[hidden] {
-	display: none;
-}
 
 .pigment-target-search {
 	padding: var(--pigment-space-2);
@@ -1486,11 +1283,6 @@
 }
 
 /* The design overview uses the same native token specimens as the inspector. */
-.pigment-nav-group-label {
-	padding: var(--pigment-space-2) var(--pigment-space-2) var(--pigment-space-1);
-	font-size: var(--pigment-text-small);
-	color: var(--pigment-muted);
-}
 
 .pigment-overview {
 	padding: var(--pigment-space-3);
