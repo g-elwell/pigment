@@ -5,7 +5,6 @@ import {
 	ToggleControl,
 	PanelBody,
 	Notice,
-	Popover,
 	Modal,
 	SearchControl,
 } from '@wordpress/components';
@@ -13,7 +12,13 @@ import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { TokenPreview } from './ui/token-preview';
 import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
-import { TokenEditor, TokenDetail, TokenTitle, TokenClose, TokenLayers } from './ui/token-editor';
+import {
+	TokenEditor,
+	TokenDetail,
+	TokenTitle,
+	TokenClose,
+	TokenLayers,
+} from './ui/token-editor';
 export { DesignOverview } from './ui/design-overview';
 import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
@@ -694,7 +699,11 @@ function Tokens( {
 					</ChangeDetails>
 				) }
 				{ item && (
-					<TokenEditor narrow={ narrow } anchor={ anchor } onClose={ close }>
+					<TokenEditor
+						narrow={ narrow }
+						anchor={ anchor }
+						onClose={ close }
+					>
 						<TokenDetail>
 							<TokenTitle>
 								<strong>{ item.name || item.slug }</strong>
