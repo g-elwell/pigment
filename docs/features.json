@@ -110,7 +110,10 @@
         "src/ui/shadow-layers.jsx",
         "src/ui/box-field.jsx",
         "src/ui/field-stack.jsx",
-        "src/change-review.js"
+        "src/change-review.js",
+        "src/ui/structured-settings-field.jsx",
+        "src/ui/image-value-field.jsx",
+        "src/ui/duotone-field.jsx"
       ],
       "tests": [
         "tests/document.test.cjs",
@@ -166,7 +169,9 @@
         "inc/initial-canvas.json",
         "src/ui/workspace-layout.jsx",
         "src/ui/mobile-sheet.jsx",
-        "src/ui/mobile-tabs.jsx"
+        "src/ui/mobile-tabs.jsx",
+        "src/ui/frame-header.jsx",
+        "src/ui/canvas-toolbar.jsx"
       ],
       "tests": [
         "tests/frames.test.cjs",
