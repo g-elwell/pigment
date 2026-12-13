@@ -23,7 +23,7 @@ import {
 	designChanges,
 	hasChangesAtPath,
 } from './document';
-import Inspector from './inspector';
+import Inspector, { DesignOverview } from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
@@ -299,15 +299,12 @@ function ContextInspector( {
 	const target = mode === 'styles' ? styleTarget : context.target;
 	if ( mode === 'canvas' ) {
 		return (
-			<>
-				<InspectorHeading title={ __( 'Canvas', 'pigment' ) } />
-				<p className="pigment-inspector-empty">
-					{ __(
-						'Select a frame or a block to inspect it, or choose a design system item to edit site-wide styles.',
-						'pigment'
-					) }
-				</p>
-			</>
+			<DesignOverview
+				base={ bootstrap.base }
+				document={ editor.document }
+				schema={ bootstrap.schema }
+				onSelect={ chooseSelection }
+			/>
 		);
 	}
 	if ( mode === 'frame' ) {
@@ -734,11 +731,15 @@ function App() {
 			action: 'Delete draft',
 		},
 	};
-	const onSave = async () => {
-		const result = await actions.save();
+	const onSave = async ( publishLive = false ) => {
+		const draftName =
+			editor.name === editor.savedName
+				? __( 'Untitled design', 'pigment' )
+				: editor.name;
+		const result = await actions.save( draftName, publishLive );
 		if ( result ) {
-			if ( ! editor.id ) {
-				copyCanvas( 0, result.id );
+			if ( editor.id !== result.id ) {
+				copyCanvas( editor.id, result.id );
 				selectItem( result.id, selection );
 			}
 			if (
@@ -755,6 +756,7 @@ function App() {
 				setMessage( '' );
 			}
 		}
+		return result;
 	};
 	return (
 		<div className="pigment-app" aria-busy={ data.busy }>
@@ -793,13 +795,13 @@ function App() {
 				onDelete={ () => setConfirm( 'delete' ) }
 				onPublish={ () => {
 					actions.setError( '' );
-					setConfirm( 'publish' );
+					if ( editor.status === 'live' ) {
+						setReview( true );
+					} else {
+						setConfirm( 'publish' );
+					}
 				} }
-				onSave={
-					editor.status === 'live' && isDirty
-						? () => setReview( true )
-						: onSave
-				}
+				onSave={ () => onSave() }
 				onPreview={
 					editor.status === 'live' || bootstrap.sitePreviewAvailable
 						? () => {
@@ -1004,8 +1006,14 @@ function App() {
 					onDiscard={ actions.discardChanges }
 					onClose={ () => setReview( false ) }
 					onSave={ async () => {
-						setReview( false );
-						await onSave();
+						if ( await onSave() ) {
+							setReview( false );
+						}
+					} }
+					onPublish={ async () => {
+						if ( await onSave( true ) ) {
+							setReview( false );
+						}
 					} }
 				/>
 			) }

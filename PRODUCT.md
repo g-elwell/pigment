@@ -29,6 +29,7 @@ Prefer design decisions at the highest appropriate scope. A block that already l
 - Discover the available design surface from native WordPress capabilities and the active site's content. Curate representative, high-value previews first; make the wider catalogue discoverable on demand. Do not indiscriminately render every registered block or assume that all blocks support the same properties or states.
 - Provide useful starter arrangements or optional groups of frames for typography, elements, common content blocks, patterns and responsive layouts. Reuse native specimens, the style book, isolation and existing canvas controls; keep generated frames editable, removable and rearrangeable like any other frame. Respect personal saved arrangements and intentionally empty canvases.
 - Present actual theme output, including inherited styles, rather than imposing a sample aesthetic or creating overrides to make previews look complete.
+- Use concise navigation groups and real visual specimens rather than explanatory onboarding copy. Saving work from published styles must create a draft; publishing must be an explicit decision.
 - Do not require a particular design order, completion score or review checklist. A designer can move between levels freely and inspect the consequences of global changes against real pages.
 - Make discovery and relevant operations equally useful to humans and agents. A structured design brief may be exported for external tools in future; the hierarchy itself does not depend on Figma or any other integration.
 

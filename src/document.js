@@ -115,6 +115,18 @@ export function fromRecord( record, name ) {
 	};
 }
 
+// Save progress is deliberately independent of publication.
+export function designSaveRequest( editor, draftName, publishLive = false ) {
+	const fork = editor.status === 'live' && ! publishLive;
+	return {
+		id: fork ? 0 : editor.id,
+		status: fork ? 'draft' : editor.status,
+		name: fork ? draftName || editor.name : editor.name,
+		document: JSON.stringify( editor.document ),
+		revision: fork ? null : editor.revision,
+	};
+}
+
 /**
  * Resolve preset rows from the immutable base and current user document.
  * @param {Object|Array} base    Base preset data.

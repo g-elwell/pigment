@@ -645,7 +645,7 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await switcher.click();
 	const menu = page.locator( '.pigment-design-menu' );
 	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
-	await expect( menu.getByRole( 'button', { name: 'New design', exact: true } ) ).toBeEnabled();
+	await expect( menu.getByRole( 'button', { name: 'Create draft', exact: true } ) ).toBeEnabled();
 	await expect( menu.getByRole( 'button', { name: 'Duplicate design' } ) ).toHaveCount( 0 );
 	const menuBox = await menu.boundingBox();
 	const toggleBox = await switcher.boundingBox();
@@ -669,7 +669,7 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await expect( breadcrumb ).toContainText( 'Live' );
 	await switcher.click();
 	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
-	await page.getByRole( 'button', { name: 'New design', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Create draft', exact: true } ).click();
 	await expect( switcher ).toHaveText( 'Untitled design' );
 	await switcher.click();
 	await menu.getByRole( 'textbox', { name: 'Design name' } ).fill( 'New direction' );
@@ -687,7 +687,7 @@ test( 'design header does not wrap at mobile widths', async ( { page } ) => {
 	await expect( header ).toHaveCSS( 'flex-wrap', 'nowrap' );
 	expect( ( await header.boundingBox() ).height ).toBeLessThan( 80 );
 	expect( await header.evaluate( ( element ) => element.scrollWidth ) ).toBeLessThanOrEqual( 320 );
-	expect( ( await header.getByRole( 'button', { name: 'Save', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await header.getByRole( 'button', { name: 'Save draft', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
@@ -835,4 +835,12 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Done' } ).click();
 	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+} );
+
+
+test( 'design overview opens the existing token inspector', { tag: '@merge' }, async ( { page } ) => {
+	await page.goto( '/iframe.html?id=patterns-workspace--design-overview-panel&viewMode=story' );
+	await expect( page.getByRole( 'heading', { name: 'Design overview' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	await expect( page.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
 } );

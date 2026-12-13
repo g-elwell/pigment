@@ -206,6 +206,17 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	};
 	const initial = await read();
 	expect( initial.status ).toBe( 'live' );
+	// Editing the current user layer and saving progress must never write live.
+	await admin.evaluate( () => {
+		window.wp.data.dispatch( 'pigment/design' ).edit( [ 'styles', 'color', 'text' ], '#246135' );
+	} );
+	await admin.getByRole( 'button', { name: 'Save as draft', exact: true } ).click();
+	await expect( admin.locator( '.pigment-design-breadcrumb' ) ).toContainText( 'Draft' );
+	expect( await read() ).toEqual( initial );
+	const savedProgress = await api( '/designs' );
+	expect( savedProgress.ok, savedProgress.message ).toBe( true );
+	expect( savedProgress.data.some( ( item ) => JSON.parse( item.document ).styles.color?.text === '#246135' ) ).toBe( true );
+
 	const candidateDoc = JSON.parse( initial.document );
 	candidateDoc.styles.color = { ...candidateDoc.styles.color, text: '#123456' };
 	const created = await api( '/designs', 'POST', {

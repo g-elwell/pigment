@@ -112,6 +112,21 @@ export function Brand( { themeName } ) {
 	);
 }
 
+export function designDisplayName( design ) {
+	const defaults = [
+		'custom styles',
+		__( 'Custom Styles' ).toLowerCase(),
+		'live design',
+		__( 'Live design', 'pigment' ).toLowerCase(),
+	];
+	if ( defaults.includes( design.name?.toLowerCase() ) ) {
+		return design.status === 'live'
+			? __( 'Published styles', 'pigment' )
+			: __( 'Previous published styles', 'pigment' );
+	}
+	return design.name;
+}
+
 export function DesignHeader( {
 	themeName,
 	design,
@@ -171,9 +186,9 @@ export function DesignHeader( {
 						>
 							<span
 								className="pigment-design-name"
-								title={ design.name }
+								title={ designDisplayName( design ) }
 							>
-								{ design.name }
+								{ designDisplayName( design ) }
 							</span>
 							<ChromeIcon name="chevronDown" />
 						</Button>
@@ -197,7 +212,7 @@ export function DesignHeader( {
 											key={ record.id }
 											className="pigment-design-choice"
 											aria-label={
-												record.name +
+												designDisplayName( record ) +
 												' ' +
 												( record.status === 'live'
 													? __( 'Live', 'pigment' )
@@ -213,7 +228,7 @@ export function DesignHeader( {
 											} }
 										>
 											<span className="pigment-design-choice-name">
-												{ record.name }
+												{ designDisplayName( record ) }
 											</span>
 											<span
 												className={
@@ -246,7 +261,7 @@ export function DesignHeader( {
 									} }
 								>
 									<ChromeIcon name="plus" />
-									{ __( 'New design', 'pigment' ) }
+									{ __( 'Create draft', 'pigment' ) }
 								</Button>
 							</div>
 						</div>
@@ -285,7 +300,7 @@ export function DesignHeader( {
 					<ChromeIcon name="external" />
 				</Button>
 				<Button
-					variant="primary"
+					variant={ isLive && dirty ? 'secondary' : 'primary' }
 					disabled={
 						busy ||
 						! design.name.trim() ||
@@ -294,8 +309,21 @@ export function DesignHeader( {
 					}
 					onClick={ onSave }
 				>
-					{ __( 'Save', 'pigment' ) }
+					{ isLive
+						? __( 'Save as draft', 'pigment' )
+						: __( 'Save draft', 'pigment' ) }
 				</Button>
+				{ ( ( isLive && dirty ) ||
+					( ! isLive && design.id && ! dirty ) ) && (
+					<Button
+						className="pigment-header-publish"
+						variant="primary"
+						disabled={ busy || ! onPublish || ! design.name.trim() }
+						onClick={ onPublish }
+					>
+						{ __( 'Publish…', 'pigment' ) }
+					</Button>
+				) }
 				<Dropdown
 					className="pigment-header-more"
 					popoverProps={ { placement: 'bottom-end' } }
@@ -320,13 +348,14 @@ export function DesignHeader( {
 								>
 									{ __( 'Duplicate design', 'pigment' ) }
 								</Button>
-								{ ! isLive && (
+								{ ( ! isLive || dirty ) && (
 									<>
 										<Button
 											disabled={
 												busy ||
 												! design.id ||
-												dirty ||
+												( isLive ? ! dirty : dirty ) ||
+												! design.name.trim() ||
 												! onPublish
 											}
 											onClick={ () => {
@@ -342,6 +371,7 @@ export function DesignHeader( {
 										<Button
 											isDestructive
 											disabled={
+												isLive ||
 												busy ||
 												! design.id ||
 												! onDelete
@@ -455,11 +485,11 @@ export function PublicationDialog( {
 			</p>
 			<div className="pigment-publication-transition">
 				<div>
-					<strong>{ live.name }</strong>
+					<strong>{ designDisplayName( live ) }</strong>
 					<span>{ __( 'Live → Draft', 'pigment' ) }</span>
 				</div>
 				<div>
-					<strong>{ design.name }</strong>
+					<strong>{ designDisplayName( design ) }</strong>
 					<span className="pigment-design-state is-live">
 						{ __( 'Draft → Live', 'pigment' ) }
 					</span>
@@ -529,6 +559,9 @@ export function DesignSystemNavigation( {
 			className="pigment-design-system"
 			aria-label={ __( 'Design system', 'pigment' ) }
 		>
+			<div className="pigment-nav-group-label">
+				{ __( 'Foundations', 'pigment' ) }
+			</div>
 			{ items.map( ( [ type, label, icon ] ) => (
 				<NavigationRow
 					key={ type }
@@ -2912,6 +2945,7 @@ export function ChangeReview( {
 	onRestore,
 	onDiscard,
 	onSave,
+	onPublish,
 	onClose,
 } ) {
 	const [ confirmDiscard, setConfirmDiscard ] = useState( false );
@@ -2921,11 +2955,9 @@ export function ChangeReview( {
 			onRequestClose={ onClose }
 			className="pigment-change-review"
 		>
-			<p>
-				{ live
-					? __( 'Saving will update the live website.', 'pigment' )
-					: __( 'Changes since your last save.', 'pigment' ) }
-			</p>
+			{ live && (
+				<p>{ __( 'Publishing updates the live website.', 'pigment' ) }</p>
+			) }
 			{ changes.length ? (
 				<ul className="pigment-change-list">
 					{ changes.map( ( change ) => (
@@ -3011,14 +3043,23 @@ export function ChangeReview( {
 					{ __( 'Done', 'pigment' ) }
 				</Button>
 				<Button
-					variant="primary"
+					variant={ live ? 'secondary' : 'primary' }
 					disabled={ busy || ! changes.length || ! onSave }
 					onClick={ onSave }
 				>
 					{ live
-						? __( 'Save live styles', 'pigment' )
+						? __( 'Save as draft', 'pigment' )
 						: __( 'Save draft', 'pigment' ) }
 				</Button>
+				{ live && onPublish && (
+					<Button
+						variant="primary"
+						disabled={ busy || ! changes.length }
+						onClick={ onPublish }
+					>
+						{ __( 'Publish changes', 'pigment' ) }
+					</Button>
+				) }
 			</div>
 		</Modal>
 	);

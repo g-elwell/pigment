@@ -99,3 +99,7 @@ Review compares the selected design's saved and editable user layers, not
 resolved CSS. Draft saves remain direct; live saves require a review. Canvas
 persistence is separate. Keep change indicators accessible by name and preserve
 manual disclosure state when changing filters.
+
+### Entry and style lifecycle
+
+Communicate through hierarchy, terminology, specimens and available actions, not instructional panels. Group navigation from foundations to components without numbering, completion indicators or required order. Use the default inspector for a compact visual overview of actual available tokens. Keep the canvas visible. Reserve explanatory copy for consequential actions and disclose help contextually. Use Published styles for the native default live name, Save as draft for preserving live edits, Save draft for existing drafts and Publish for explicit live changes. Keep user-assigned names and the existing native draft promotion mechanism.

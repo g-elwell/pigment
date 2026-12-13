@@ -79,6 +79,9 @@ export default function StyleTargetNavigation( {
 			className="pigment-design-system pigment-style-targets"
 			aria-label={ __( 'Style targets', 'pigment' ) }
 		>
+			<div className="pigment-nav-group-label">
+				{ __( 'Components', 'pigment' ) }
+			</div>
 			{ [
 				[ 'elements', __( 'Elements', 'pigment' ) ],
 				[ 'blocks', __( 'Blocks', 'pigment' ) ],

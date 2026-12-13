@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
-import Inspector from '../src/inspector';
+import Inspector, { DesignOverview } from '../src/inspector';
 import StyleTargetNavigation from '../src/style-target-navigation';
 import { SpecimenLayout } from '../src/isolate';
 import { blockStyleGroups } from '../src/style-targets';
@@ -134,4 +134,9 @@ export const UnsavedChanges = { render: function Render() {
 	const changes = designChanges( { document, savedDocument: saved, name: 'Draft', savedName: 'Draft' } );
 	const restore = ( path ) => setDocument( ( previous ) => editDocument( previous, path, '18px' ) );
 	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><button type="button" onClick={ () => setReview( true ) }>Review changes ({ changes.length })</button><Inspector mode="styles" target={ [] } document={ document } savedDocument={ saved } base={ base } effective={ base } changes={ changes } onRestore={ restore } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } />{ review && <ChangeReview changes={ changes } onRestore={ restore } onClose={ () => setReview( false ) } /> }</div></div>;
+} };
+
+export const DesignOverviewPanel = { render: function Render() {
+	const [ selection, setSelection ] = useState( { type: 'canvas' } );
+	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector">{ selection.type === 'canvas' ? <DesignOverview base={ base } document={ initial } onSelect={ setSelection } /> : <TokenInspector mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } /> }</div></div>;
 } };

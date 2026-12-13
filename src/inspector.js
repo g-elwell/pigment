@@ -15,6 +15,7 @@ import './tokens.css';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
+	InspectorHeading,
 	ChangeIndicator,
 	ChromeIcon,
 	ColourField,
@@ -574,6 +575,63 @@ function TokenPreview( { type, item } ) {
 		>
 			{ content }
 		</span>
+	);
+}
+
+export function DesignOverview( { base, document, schema, onSelect } ) {
+	const groups = [
+		[ 'color', __( 'Colours', 'pigment' ) ],
+		[ 'font-family', __( 'Font families', 'pigment' ) ],
+		[ 'font-size', __( 'Type scale', 'pigment' ) ],
+		[ 'spacing', __( 'Spacing', 'pigment' ) ],
+	];
+	return (
+		<>
+			<InspectorHeading title={ __( 'Design overview', 'pigment' ) } />
+			<div className="pigment-overview">
+				{ groups.map( ( [ key, label ] ) => {
+					const { path, key: field } = PRESET_FIELDS[ key ];
+					const rows = designTokenRows(
+						base,
+						document,
+						path,
+						schema?.presetFlags
+					).filter( ( row ) => row.available );
+					if ( ! rows.length ) {
+						return null;
+					}
+					return (
+						<section key={ key }>
+							<Button
+								className="pigment-overview-link"
+								onClick={ () => onSelect( { type: 'tokens' } ) }
+							>
+								{ label }
+								<ChromeIcon name="chevronRight" />
+							</Button>
+							<div className="pigment-overview-samples">
+								{ rows.slice( 0, 6 ).map( ( { item } ) => (
+									<div key={ item.slug } title={ item.name }>
+										<TokenPreview
+											type={ { path, field } }
+											item={ item }
+										/>
+										<span>{ item.name || item.slug }</span>
+									</div>
+								) ) }
+							</div>
+						</section>
+					);
+				} ) }
+				<Button
+					className="pigment-overview-link"
+					onClick={ () => onSelect( { type: 'global-styles' } ) }
+				>
+					{ __( 'Global styles', 'pigment' ) }
+					<ChromeIcon name="chevronRight" />
+				</Button>
+			</div>
+		</>
 	);
 }
 

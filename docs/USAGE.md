@@ -12,8 +12,8 @@ The demo opens Pigment in a disposable WordPress site with Twenty Twenty-Five an
 
 1. Open the canvas to compare desktop, tablet and mobile views.
 2. Select a design token or global style and inspect its controls.
-3. Create a draft before experimenting with changes.
-4. Save the draft; use Preview site to explore it on the frontend. Follow the preview/cache guidance below for real sites.
+3. Edit the published styles directly or create a draft for an alternative design.
+4. Use Save as draft to keep edits without affecting the website. Save draft preserves further progress; Preview site opens the saved draft on the frontend. Publish explicitly to apply styles. Follow the preview/cache guidance below for real sites.
 
 ### Install on a test site
 
