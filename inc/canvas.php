@@ -110,7 +110,7 @@ function validate_canvas( $canvas ) {
  * @return array Initial canvas.
  */
 function initial_canvas(): array {
-	$canvas = wp_json_file_decode( __DIR__ . '/initial-canvas.json', array( 'associative' => true ) );
+	$canvas           = wp_json_file_decode( __DIR__ . '/initial-canvas.json', array( 'associative' => true ) );
 	$canvas['frames'] = array_map(
 		static fn( $frame ) => array_replace( canvas_frame( $frame['id'] ), $frame ),
 		$canvas['frames']
