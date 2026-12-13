@@ -16,6 +16,8 @@ import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
+	PropertyDetails,
+	ChangeDetails,
 	InspectorHeading,
 	ChangeIndicator,
 	ChromeIcon,
@@ -385,15 +387,14 @@ function Field( {
 			[ 'top', 'right', 'bottom', 'left' ].includes( name ) )
 	) {
 		control = (
-			<details className="pigment-property-complex">
-				<summary>{ __( 'Edit value (JSON)', 'pigment' ) }</summary>
+			<PropertyDetails label={ __( 'Edit value (JSON)', 'pigment' ) }>
 				<JSONField
 					key={ JSON.stringify( value ) }
 					title={ nameLabel }
 					value={ value }
 					onChange={ setValue }
 				/>
-			</details>
+			</PropertyDetails>
 		);
 	} else if ( isColor ) {
 		control = (
@@ -781,7 +782,7 @@ function Tokens( {
 					</TokenGroup>
 				) ) }
 				{ removed.length > 0 && (
-					<div className="pigment-change-popover">
+					<ChangeDetails>
 						<strong>{ __( 'Removed tokens', 'pigment' ) }</strong>
 						{ removed.map( ( entry ) => (
 							<div
@@ -809,7 +810,7 @@ function Tokens( {
 								</Button>
 							</div>
 						) ) }
-					</div>
+					</ChangeDetails>
 				) }
 				{ item && (
 					<TokenEditor
