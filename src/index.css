@@ -12,72 +12,12 @@
 	min-width: 740px;
 }
 
-.pigment-header {
-	min-height: 65px;
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 10px;
-	padding: 12px 16px;
-	border-bottom: 1px solid var(--pigment-border);
-}
-
-.pigment-brand {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin-right: 8px;
-}
-
-.pigment-brand strong {
-	font-size: var(--pigment-text-title);
-	letter-spacing: -0.5px;
-	display: block;
-}
-
-.pigment-brand small {
-	display: block;
-	color: var(--pigment-muted);
-	margin-top: 3px;
-}
-
-.pigment-mark {
-	width: 34px;
-	height: 34px;
-	background: #21252d;
-	color: var(--pigment-surface);
-	border-radius: 9px;
-	display: grid;
-	place-items: center;
-	font-size: var(--pigment-text-title);
-	font-weight: var(--pigment-weight-medium);
-}
-
-.pigment-header .components-base-control,
 .pigment-canvas-toolbar .components-base-control {
 	margin: 0;
 }
 
-.pigment-header .components-base-control__field,
 .pigment-canvas-toolbar .components-base-control__field {
 	margin-bottom: 0;
-}
-
-.pigment-header-actions {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	margin-left: auto;
-	flex-wrap: wrap;
-}
-
-.pigment-draft-label {
-	font-size: var(--pigment-text-small);
-	color: var(--pigment-warning);
-	background: var(--pigment-warning-surface);
-	border-radius: var(--pigment-radius);
-	padding: 5px 8px;
-	white-space: nowrap;
 }
 
 .pigment-layout {
@@ -327,12 +267,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	display: flex;
 	flex-direction: column;
 	border-radius: 0;
-}
-
-.pigment-header {
-	min-height: 54px;
-	padding: 7px 12px;
-	flex-shrink: 0;
 }
 
 .pigment-layout {
@@ -638,12 +572,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 
 .pigment-active-toolbar .components-button {
 	min-height: var(--pigment-control-compact);
-}
-
-/* Compact neutral status; use warning only for pending edits. */
-.pigment-draft-label:not(.is-dirty) {
-	color: var(--pigment-muted);
-	background: var(--pigment-subtle);
 }
 
 .pigment-inspector-heading h2 {

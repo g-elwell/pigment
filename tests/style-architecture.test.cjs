@@ -83,3 +83,15 @@ test( 'migrated value and box field styles stay in their modules', () => {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
 	}
 } );
+
+test( 'migrated lifecycle styles stay in their modules', () => {
+	const migrated = /\.pigment-(?:header(?:-actions|-back|-more|-publish|-menu)?|brand|mark|draft-label|draft-menu(?:-toggle|-content|-actions)?|design-(?:header|breadcrumb|switcher(?:-toggle)?|theme|separator|name|choice(?:-name)?|state|chevron|menu(?:-heading)?|rename|list(?:-heading)?|new)|site-action|menu-section|publication-(?:transition|actions)|review-(?:label|count|trigger)|sidebar-toggles)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+} );

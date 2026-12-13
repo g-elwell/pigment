@@ -47,6 +47,9 @@ body:has(#pigment-root) {
 	--pigment-weight-medium: 500;
 	--pigment-weight-semibold: 600;
 	--pigment-weight-brand: 700;
+	--pigment-leading-brand: 1.1;
+	--pigment-tracking-brand: -0.045em;
+	--pigment-radius-pill: 999px;
 	--pigment-leading-tight: 1.25;
 	--pigment-leading-normal: 1.5;
 	--pigment-leading-control: 1.35;

@@ -211,7 +211,12 @@
         "src/ui/change-list.jsx",
         "src/change-review.js",
         "src/index.js",
-        "src/ui/index.jsx"
+        "src/ui/index.jsx",
+        "src/ui/design-header/index.jsx",
+        "src/ui/design-header/switcher.jsx",
+        "src/ui/design-header/overflow.jsx",
+        "src/ui/design-status.jsx",
+        "src/ui/publication-dialog.jsx"
       ],
       "tests": [
         "tests/php-smoke.php",
