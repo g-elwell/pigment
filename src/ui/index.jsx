@@ -443,9 +443,13 @@ export function PublicationDialog( {
 	busy = false,
 	error = '',
 } ) {
-	const changes = typeof live.document === 'string' && design.savedDocument
-		? documentChanges( JSON.parse( live.document ), design.savedDocument )
-		: null;
+	const changes =
+		typeof live.document === 'string' && design.savedDocument
+			? documentChanges(
+					JSON.parse( live.document ),
+					design.savedDocument
+				)
+			: null;
 	return (
 		<Modal
 			title={ __( 'Publish design?', 'pigment' ) }
@@ -479,7 +483,12 @@ export function PublicationDialog( {
 							afterLabel={ __( 'Draft', 'pigment' ) }
 						/>
 					) : (
-						<p>{ __( 'No style differences. The selected design will become live.', 'pigment' ) }</p>
+						<p>
+							{ __(
+								'No style differences. The selected design will become live.',
+								'pigment'
+							) }
+						</p>
 					) }
 				</>
 			) }

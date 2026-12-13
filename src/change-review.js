@@ -19,11 +19,20 @@ export function changeLocation( path ) {
 		return { section: 'design', target: [], field: [ 'name' ] };
 	}
 	if ( root === 'settings' && parts[ 0 ] === 'custom' ) {
-		return { section: 'tokens', target: [ 'Custom variables' ], field: parts.slice( 1 ) };
+		return {
+			section: 'tokens',
+			target: [ 'Custom variables' ],
+			field: parts.slice( 1 ),
+		};
 	}
-	const tokenGroup = root === 'settings' && tokenGroups[ parts.slice( 0, 2 ).join( '/' ) ];
+	const tokenGroup =
+		root === 'settings' && tokenGroups[ parts.slice( 0, 2 ).join( '/' ) ];
 	if ( tokenGroup ) {
-		return { section: 'tokens', target: [ tokenGroup ], field: parts.slice( 2 ).filter( ( part ) => part !== 'custom' ) };
+		return {
+			section: 'tokens',
+			target: [ tokenGroup ],
+			field: parts.slice( 2 ).filter( ( part ) => part !== 'custom' ),
+		};
 	}
 	if ( ! [ 'styles', 'settings' ].includes( root ) ) {
 		return { section: 'other', target: [], field: path };
@@ -32,7 +41,10 @@ export function changeLocation( path ) {
 	let index = 0;
 	while ( index < parts.length ) {
 		const part = parts[ index ];
-		if ( [ 'blocks', 'elements', 'variations' ].includes( part ) && parts[ index + 1 ] ) {
+		if (
+			[ 'blocks', 'elements', 'variations' ].includes( part ) &&
+			parts[ index + 1 ]
+		) {
 			target.push( part, parts[ index + 1 ] );
 			index += 2;
 		} else if ( part.startsWith( ':' ) || part.startsWith( '@' ) ) {
@@ -61,8 +73,16 @@ export function groupDesignChanges( changes ) {
 		}
 		groups.get( key ).changes.push( { change, location } );
 	}
-	const order = [ 'design', 'tokens', 'global', 'elements', 'blocks', 'other' ];
+	const order = [
+		'design',
+		'tokens',
+		'global',
+		'elements',
+		'blocks',
+		'other',
+	];
 	return [ ...groups.values() ].sort(
-		( first, second ) => order.indexOf( first.section ) - order.indexOf( second.section )
+		( first, second ) =>
+			order.indexOf( first.section ) - order.indexOf( second.section )
 	);
 }
