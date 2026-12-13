@@ -778,6 +778,14 @@ test( '[NAV-002] isolate follows catalogue selection without changing saved fram
 	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
 	const stage = page.locator( '.pigment-stage' );
 	await expect( stage.locator( '.pigment-specimen' ) ).toHaveCount( 3 );
+	const layout = stage.locator( '.pigment-isolate' );
+	await expect( layout ).toHaveCSS( 'display', 'grid' );
+	await expect( layout ).toHaveCSS( 'gap', '24px' );
+	await expect( layout ).toHaveCSS( 'padding-bottom', '96px' );
+	const specimen = layout.locator( '.pigment-specimen' ).first();
+	await expect( specimen ).toHaveCSS( 'border-radius', '6px' );
+	await expect( specimen ).toHaveCSS( 'border-top-width', '1px' );
+	await expect( layout.getByRole( 'heading' ).first() ).toHaveCSS( 'font-size', '14px' );
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'Elements', exact: true } ).click();
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'link', exact: true } ).click();
 	await expect( stage.getByRole( 'heading', { name: 'Link' } ) ).toBeVisible();
