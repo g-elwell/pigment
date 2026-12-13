@@ -124,8 +124,18 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
 		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
 		const isolate = admin.locator( '.pigment-isolate' );
-		await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
-		await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
+		const defaultGroup = isolate.locator( '.pigment-specimen-section' ).first();
+		await expect( defaultGroup.getByRole( 'heading', { name: /^Button/ } ) ).toBeVisible();
+		const outlineGroup = isolate.locator( '.pigment-specimen-section' ).filter( { has: isolate.getByRole( 'heading', { name: /^outline$/i } ) } );
+		await expect( outlineGroup ).toBeVisible();
+		for ( const group of [ defaultGroup, outlineGroup ] ) {
+			const state = ( name ) => group.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name, exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+			await expect( state( 'Default' ) ).toBeVisible();
+			await expect( state( 'hover' ) ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+			await expect( state( 'focus' ) ).toHaveAttribute( 'data-pigment-preview-state', /focus/ );
+		}
+		const outlineButton = outlineGroup.locator( '.pigment-specimen' ).first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		await expect( outlineButton.locator( '..' ) ).toHaveClass( /is-style-outline/ );
 		const specimens = isolate.locator( '.pigment-specimen' );
 		await expect( specimens.first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toBeVisible();
 		for ( const specimen of await specimens.all() ) {

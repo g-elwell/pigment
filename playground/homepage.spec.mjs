@@ -160,12 +160,12 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( isolate.getByRole( 'button', { name: 'hover', exact: true } ) ).toBeVisible();
 	// Native theme declarations, not test-only styles, must create a visible
 	// difference between default and hover in the element and inherited block.
-	const stateButton = ( state ) => isolate.locator( '.pigment-specimen' ).filter( {
+	const stateButton = ( state, group = isolate.locator( '.pigment-specimen-section' ).first() ) => group.locator( '.pigment-specimen' ).filter( {
 		has: admin.getByRole( 'button', { name: state, exact: true } ),
 	} ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 	const style = ( locator ) => locator.evaluate( ( node ) => {
 		const css = node.ownerDocument.defaultView.getComputedStyle( node );
-		return [ css.backgroundColor, css.color, css.opacity, css.outlineColor, css.outlineStyle, css.outlineWidth, css.textDecorationLine ];
+		return [ css.backgroundColor, css.backgroundImage, css.color, css.opacity, css.borderTopColor, css.borderTopWidth, css.borderTopStyle, css.outlineColor, css.outlineStyle, css.outlineWidth, css.outlineOffset, css.textDecorationLine, css.boxShadow, css.fontFamily, css.fontSize, css.fontWeight ];
 	} );
 	const assertHover = async () => {
 		const normal = stateButton( 'Default' );
@@ -180,10 +180,17 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await page.screenshot( { path: testInfo.outputPath( 'isolate-button.png' ) } );
 	await catalogue.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
 	await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
-	await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
+	const outline = isolate.locator( '.pigment-specimen-section' ).filter( { has: isolate.getByRole( 'heading', { name: /^outline$/i } ) } );
+	await expect( outline ).toBeVisible();
 	await assertHover();
+	const outlineDefault = stateButton( 'Default', outline );
+	const outlineHover = stateButton( 'hover', outline );
+	await expect( outlineDefault.locator( '..' ) ).toHaveClass( /is-style-outline/ );
+	await expect( outlineHover ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+	await expect( outlineDefault ).not.toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+	await expect.poll( () => style( outlineDefault ) ).not.toEqual( await style( stateButton( 'Default' ) ) );
 	// Explicitly pin a specimen using the existing Add frame flow.
-	const hoverSpecimen = isolate.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
+	const hoverSpecimen = isolate.locator( '.pigment-specimen-section' ).first().locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();
 	const frameDialog = admin.getByRole( 'dialog', { name: 'Add frame' } );
 	await frameDialog.getByRole( 'textbox', { name: 'Name' } ).fill( 'Button hover' );
