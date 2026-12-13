@@ -41,11 +41,13 @@ test( 'frame independent style targets preserve native scope and state', async (
 	assert.equal( inspectorContext( { type: 'style-target', target: [ 'blocks', 'core/button' ] }, 'settings' ).mode, 'settings' );
 } );
 
-test( 'responsive Global Styles targets retain native viewport keys without admitting arbitrary at-rules', async () => {
-	const { normalizeSelection } = await modulePromise;
+test( '[STYLES-003] responsive Global Styles targets retain native viewport keys without admitting arbitrary at-rules', async () => {
+	const { normalizeSelection, baseStyleTarget, viewportScope } = await modulePromise;
 	for ( const viewport of [ '@mobile', '@tablet' ] ) {
 		const selection = { type: 'style-target', target: [ 'blocks', 'core/group', viewport, 'elements', 'link', ':hover' ] };
 		assert.deepEqual( normalizeSelection( selection ), selection );
+		assert.equal( viewportScope( selection.target ), viewport );
+		assert.deepEqual( baseStyleTarget( selection.target ), [ 'blocks', 'core/group', 'elements', 'link' ] );
 	}
 	for ( const state of [ '@desktop', '@import', '@media' ] ) {
 		assert.deepEqual( normalizeSelection( { type: 'style-target', target: [ 'blocks', 'core/group', state ] } ), { type: 'canvas' } );

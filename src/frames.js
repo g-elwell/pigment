@@ -19,6 +19,23 @@ const number = ( value, fallback, min, max ) =>
 		? Math.round( Math.min( max, Math.max( min, Number( value ) ) ) )
 		: fallback;
 
+// Choose a specimen width, not a CSS evaluator. The native stylesheet and
+// browser viewport still determine which declarations apply.
+export function responsivePreviewWidth( query, preferred ) {
+	const limits = Array.from(
+		query.matchAll( /([0-9.]+)(px|em|rem)\b/g ),
+		( match ) => Number( match[ 1 ] ) * ( match[ 2 ] === 'px' ? 1 : 16 )
+	);
+	const maximum = Math.floor( limits.at( -1 ) ?? 1920 );
+	const minimum = limits.length === 2 ? Math.floor( limits[ 0 ] ) + 1 : 240;
+	return number(
+		Math.min( maximum, Math.max( minimum, preferred ) ),
+		preferred,
+		240,
+		1920
+	);
+}
+
 export const previewStates = [
 	'',
 	':hover',

@@ -3,6 +3,7 @@ import { Button, SearchControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ChromeIcon, LayerRow } from './ui';
 import { readPath } from './document';
+import { baseStyleTarget } from './selection';
 import { styleTargetCatalogue, targetContains } from './style-targets';
 
 export default function StyleTargetNavigation( {
@@ -18,7 +19,7 @@ export default function StyleTargetNavigation( {
 	const [ overrides, setOverrides ] = useState( false );
 	const query = search.trim().toLowerCase();
 	const catalogue = styleTargetCatalogue( blocks, schema, base, document );
-	const selected = selection.type === 'style-target' ? selection.target : [];
+	const selected = selection.type === 'style-target' ? baseStyleTarget( selection.target ) : [];
 	const toggle = ( key ) =>
 		setExpanded( ( current ) => ( {
 			...current,
@@ -42,10 +43,7 @@ export default function StyleTargetNavigation( {
 		const key = item.target.join( '/' );
 		const open = !! expanded[ key ] || !! query || overrides;
 		const active = targetContains( item.target, selected );
-		const exact =
-			active &&
-			selected.filter( ( part ) => ! part.startsWith( ':' ) ).length ===
-				item.target.length;
+		const exact = active && selected.length === item.target.length;
 		return (
 			<LayerRow
 				key={ key }

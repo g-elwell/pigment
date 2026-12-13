@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test( 'WordPress 7.2 resolves responsive Global Styles at custom viewport boundaries', async ( { page } ) => {
+test( '[STYLES-003] WordPress 7.2 resolves responsive Global Styles at custom viewport boundaries', async ( { page } ) => {
 	const ref = process.env.PLAYGROUND_BUILD_REF;
 	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
 	let bundle;

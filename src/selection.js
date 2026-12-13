@@ -44,6 +44,16 @@ export function normalizeSelection( selection ) {
 export function selectionKey( selection ) {
 	return JSON.stringify( normalizeSelection( selection ) );
 }
+export function baseStyleTarget( target ) {
+	return target.filter(
+		( part ) => ! part.startsWith( ':' ) && ! part.startsWith( '@' )
+	);
+}
+
+export function viewportScope( target ) {
+	return target.find( ( part ) => [ '@mobile', '@tablet' ].includes( part ) ) || '';
+}
+
 export function validStyleTarget( target ) {
 	return (
 		Array.isArray( target ) &&
