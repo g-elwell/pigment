@@ -589,7 +589,7 @@ export function DesignOverview( { base, document, schema, onSelect } ) {
 		<>
 			<InspectorHeading title={ __( 'Design overview', 'pigment' ) } />
 			<div className="pigment-overview">
-				{ groups.map( ( [ key, label ] ) => {
+				{ groups.map( ( [ key, groupLabel ] ) => {
 					const { path, key: field } = PRESET_FIELDS[ key ];
 					const rows = designTokenRows(
 						base,
@@ -608,7 +608,7 @@ export function DesignOverview( { base, document, schema, onSelect } ) {
 									onSelect( { type: 'tokens' }, path )
 								}
 							>
-								{ label }
+								{ groupLabel }
 								<ChromeIcon name="chevronRight" />
 							</Button>
 							<div className="pigment-overview-samples">
