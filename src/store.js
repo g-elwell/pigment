@@ -28,7 +28,12 @@ const actions = {
 	setName: ( name ) => ( { type: 'NAME', name } ),
 	edit: ( path, value ) => ( { type: 'EDIT', path, value } ),
 	replaceDocument: ( document ) => ( { type: 'REPLACE', document } ),
-	restore: ( path, tokenSlug, kind ) => ( { type: 'RESTORE', path, tokenSlug, kind } ),
+	restore: ( path, tokenSlug, kind ) => ( {
+		type: 'RESTORE',
+		path,
+		tokenSlug,
+		kind,
+	} ),
 	discardChanges: () => ( { type: 'DISCARD_CHANGES' } ),
 	undo: () => ( { type: 'UNDO' } ),
 	redo: () => ( { type: 'REDO' } ),
@@ -229,7 +234,10 @@ export const store = createReduxStore( 'pigment/design', {
 					return state;
 				}
 				const next = change( state, state.editor.savedDocument );
-				return { ...next, editor: { ...next.editor, name: state.editor.savedName } };
+				return {
+					...next,
+					editor: { ...next.editor, name: state.editor.savedName },
+				};
 			}
 			case 'RESTORE': {
 				if ( state.busy ) {
@@ -244,8 +252,20 @@ export const store = createReduxStore( 'pigment/design', {
 						},
 					};
 				}
-				if ( action.tokenSlug !== undefined || action.kind === 'reordered' ) {
-					return change( state, restoreTokenChange( state.editor.document, state.editor.savedDocument, action.path, action.tokenSlug, action.kind ) );
+				if (
+					action.tokenSlug !== undefined ||
+					action.kind === 'reordered'
+				) {
+					return change(
+						state,
+						restoreTokenChange(
+							state.editor.document,
+							state.editor.savedDocument,
+							action.path,
+							action.tokenSlug,
+							action.kind
+						)
+					);
 				}
 				return change(
 					state,

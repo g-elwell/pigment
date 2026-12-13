@@ -2929,8 +2929,23 @@ export function ChangeReview( {
 			{ changes.length ? (
 				<ul className="pigment-change-list">
 					{ changes.map( ( change ) => (
-						<li key={ JSON.stringify( [ change.path, change.tokenSlug, change.kind ] ) }>
-							<strong>{ changeLabel( change.path ) }{ change.tokenSlug !== undefined && ' / ' + ( change.after?.name || change.before?.name || change.tokenSlug ) }{ change.kind === 'reordered' && ' / ' + __( 'Order', 'pigment' ) }</strong>
+						<li
+							key={ JSON.stringify( [
+								change.path,
+								change.tokenSlug,
+								change.kind,
+							] ) }
+						>
+							<strong>
+								{ changeLabel( change.path ) }
+								{ change.tokenSlug !== undefined &&
+									' / ' +
+										( change.after?.name ||
+											change.before?.name ||
+											change.tokenSlug ) }
+								{ change.kind === 'reordered' &&
+									' / ' + __( 'Order', 'pigment' ) }
+							</strong>
 							<ChangeValues
 								before={ change.before }
 								after={ change.after }
@@ -2938,7 +2953,13 @@ export function ChangeReview( {
 							<Button
 								variant="tertiary"
 								disabled={ busy || ! onRestore }
-								onClick={ () => onRestore( change.path, change.tokenSlug, change.kind ) }
+								onClick={ () =>
+									onRestore(
+										change.path,
+										change.tokenSlug,
+										change.kind
+									)
+								}
 							>
 								{ __( 'Restore saved value', 'pigment' ) }
 							</Button>
@@ -2950,13 +2971,42 @@ export function ChangeReview( {
 			) }
 			{ confirmDiscard && changes.length > 0 && (
 				<div className="pigment-change-popover">
-					<p>{ __( 'Discard all unsaved changes? The last saved design will be restored.', 'pigment' ) }</p>
-					<Button variant="secondary" onClick={ () => setConfirmDiscard( false ) }>{ __( 'Keep changes', 'pigment' ) }</Button>
-					<Button variant="secondary" isDestructive disabled={ busy } onClick={ () => { onDiscard(); setConfirmDiscard( false ); } }>{ __( 'Discard changes', 'pigment' ) }</Button>
+					<p>
+						{ __(
+							'Discard all unsaved changes? The last saved design will be restored.',
+							'pigment'
+						) }
+					</p>
+					<Button
+						variant="secondary"
+						onClick={ () => setConfirmDiscard( false ) }
+					>
+						{ __( 'Keep changes', 'pigment' ) }
+					</Button>
+					<Button
+						variant="secondary"
+						isDestructive
+						disabled={ busy }
+						onClick={ () => {
+							onDiscard();
+							setConfirmDiscard( false );
+						} }
+					>
+						{ __( 'Discard changes', 'pigment' ) }
+					</Button>
 				</div>
 			) }
 			<div className="pigment-change-actions">
-				{ onDiscard && !! changes.length && ! confirmDiscard && <Button variant="tertiary" isDestructive disabled={ busy } onClick={ () => setConfirmDiscard( true ) }>{ __( 'Discard all', 'pigment' ) }</Button> }
+				{ onDiscard && !! changes.length && ! confirmDiscard && (
+					<Button
+						variant="tertiary"
+						isDestructive
+						disabled={ busy }
+						onClick={ () => setConfirmDiscard( true ) }
+					>
+						{ __( 'Discard all', 'pigment' ) }
+					</Button>
+				) }
 				<Button variant="secondary" onClick={ onClose }>
 					{ __( 'Done', 'pigment' ) }
 				</Button>

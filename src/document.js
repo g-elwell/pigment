@@ -377,9 +377,9 @@ export function applyLocalStyleChanges( document, changes ) {
 /**
  * Compare the declared user layer, never the resolved appearance. Arrays and
  * shape changes remain atomic so restoration cannot manufacture inheritance.
- * @param {*} before Saved declaration.
- * @param {*} after Current declaration.
- * @param {Array} path Native document path.
+ * @param {*}     before Saved declaration.
+ * @param {*}     after  Current declaration.
+ * @param {Array} path   Native document path.
  */
 export function documentChanges( before, after, path = [] ) {
 	if ( before === after || stableJSON( before ) === stableJSON( after ) ) {
@@ -457,7 +457,6 @@ export function restoreDocumentPath( document, savedDocument, path ) {
 	return editDocument( document, target, readPath( savedDocument, target ) );
 }
 
-
 function changeKind( before, after ) {
 	if ( before === undefined ) {
 		return 'added';
@@ -466,10 +465,17 @@ function changeKind( before, after ) {
 }
 
 const presetPaths = new Set( [
-	'color/palette', 'color/gradients', 'color/duotone',
-	'typography/fontSizes', 'typography/fontFamilies', 'typography/textShadowPresets',
-	'spacing/spacingSizes', 'shadow/presets', 'border/radiusSizes',
-	'dimensions/dimensionSizes', 'dimensions/aspectRatios',
+	'color/palette',
+	'color/gradients',
+	'color/duotone',
+	'typography/fontSizes',
+	'typography/fontFamilies',
+	'typography/textShadowPresets',
+	'spacing/spacingSizes',
+	'shadow/presets',
+	'border/radiusSizes',
+	'dimensions/dimensionSizes',
+	'dimensions/aspectRatios',
 ] );
 
 function isPresetPath( path ) {
@@ -484,39 +490,76 @@ function isPresetPath( path ) {
 }
 
 function validPresetList( list ) {
-	return list === undefined || (
-		Array.isArray( list ) &&
-		list.every( ( item ) => isObject( item ) && typeof item.slug === 'string' ) &&
-		new Set( list.map( ( item ) => item.slug ) ).size === list.length
+	return (
+		list === undefined ||
+		( Array.isArray( list ) &&
+			list.every(
+				( item ) => isObject( item ) && typeof item.slug === 'string'
+			) &&
+			new Set( list.map( ( item ) => item.slug ) ).size === list.length )
 	);
 }
 
 function presetListChanges( before, after, path ) {
-	if ( ! isPresetPath( path ) || ! validPresetList( before ) || ! validPresetList( after ) || !( ( before || [] ).length + ( after || [] ).length ) ) {
+	if (
+		! isPresetPath( path ) ||
+		! validPresetList( before ) ||
+		! validPresetList( after ) ||
+		! ( ( before || [] ).length + ( after || [] ).length )
+	) {
 		return null;
 	}
-	const saved = new Map( ( before || [] ).map( ( item ) => [ item.slug, item ] ) );
-	const current = new Map( ( after || [] ).map( ( item ) => [ item.slug, item ] ) );
+	const saved = new Map(
+		( before || [] ).map( ( item ) => [ item.slug, item ] )
+	);
+	const current = new Map(
+		( after || [] ).map( ( item ) => [ item.slug, item ] )
+	);
 	const changes = [];
 	for ( const slug of new Set( [ ...saved.keys(), ...current.keys() ] ) ) {
 		const previous = saved.get( slug );
 		const next = current.get( slug );
 		if ( stableJSON( previous ) !== stableJSON( next ) ) {
-			changes.push( { path, tokenSlug: slug, before: previous, after: next, kind: changeKind( previous, next ) } );
+			changes.push( {
+				path,
+				tokenSlug: slug,
+				before: previous,
+				after: next,
+				kind: changeKind( previous, next ),
+			} );
 		}
 	}
-	const oldOrder = [ ...saved.keys() ].filter( ( slug ) => current.has( slug ) );
-	const newOrder = [ ...current.keys() ].filter( ( slug ) => saved.has( slug ) );
+	const oldOrder = [ ...saved.keys() ].filter( ( slug ) =>
+		current.has( slug )
+	);
+	const newOrder = [ ...current.keys() ].filter( ( slug ) =>
+		saved.has( slug )
+	);
 	if ( stableJSON( oldOrder ) !== stableJSON( newOrder ) ) {
-		changes.push( { path, before: oldOrder, after: newOrder, kind: 'reordered' } );
+		changes.push( {
+			path,
+			before: oldOrder,
+			after: newOrder,
+			kind: 'reordered',
+		} );
 	}
 	return changes;
 }
 
-export function restoreTokenChange( document, savedDocument, path, slug, kind ) {
+export function restoreTokenChange(
+	document,
+	savedDocument,
+	path,
+	slug,
+	kind
+) {
 	const saved = readPath( savedDocument, path );
 	const current = readPath( document, path );
-	if ( ! validPresetList( saved ) || ! validPresetList( current ) || ! isPresetPath( path ) ) {
+	if (
+		! validPresetList( saved ) ||
+		! validPresetList( current ) ||
+		! isPresetPath( path )
+	) {
 		return document;
 	}
 	const previous = saved || [];
@@ -524,9 +567,13 @@ export function restoreTokenChange( document, savedDocument, path, slug, kind ) 
 	let next;
 	if ( kind === 'reordered' ) {
 		const bySlug = new Map( list.map( ( item ) => [ item.slug, item ] ) );
-		const ordered = previous.filter( ( item ) => bySlug.has( item.slug ) ).map( ( item ) => bySlug.get( item.slug ) );
+		const ordered = previous
+			.filter( ( item ) => bySlug.has( item.slug ) )
+			.map( ( item ) => bySlug.get( item.slug ) );
 		const savedSlugs = new Set( ordered.map( ( item ) => item.slug ) );
-		next = list.map( ( item ) => savedSlugs.has( item.slug ) ? ordered.shift() : item );
+		next = list.map( ( item ) =>
+			savedSlugs.has( item.slug ) ? ordered.shift() : item
+		);
 	} else {
 		const item = previous.find( ( entry ) => entry.slug === slug );
 		const index = list.findIndex( ( entry ) => entry.slug === slug );
@@ -534,8 +581,16 @@ export function restoreTokenChange( document, savedDocument, path, slug, kind ) 
 		if ( item ) {
 			let insertAt = index;
 			if ( insertAt < 0 ) {
-				const following = previous.slice( previous.indexOf( item ) + 1 ).find( ( entry ) => next.some( ( other ) => other.slug === entry.slug ) );
-				insertAt = following ? next.findIndex( ( entry ) => entry.slug === following.slug ) : next.length;
+				const following = previous
+					.slice( previous.indexOf( item ) + 1 )
+					.find( ( entry ) =>
+						next.some( ( other ) => other.slug === entry.slug )
+					);
+				insertAt = following
+					? next.findIndex(
+							( entry ) => entry.slug === following.slug
+						)
+					: next.length;
 			}
 			next.splice( insertAt, 0, item );
 		}
