@@ -87,6 +87,7 @@ body:has(#pigment-root) {
 	--pigment-control-large: 40px;
 	--pigment-touch-height: 44px;
 	--pigment-header-height: 52px;
+	--pigment-frame-header-height: 38px;
 	--pigment-section-space: 16px;
 	--pigment-row-space: var(--pigment-space-1);
 	--pigment-workspace-inset: 0px;
