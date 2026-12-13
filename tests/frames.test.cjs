@@ -122,3 +122,12 @@ test( '[CANVAS-004] pinned state survives serialisation and duplicates without m
  assert.deepEqual( previewStateForTarget( [ 'elements', 'textInput', ':focus' ] ), { state: ':focus', target: [ 'elements', 'textInput' ] } );
  assert.deepEqual( makeFrame( 'invalid', { previewState: { state: ':hover', target: [ 'elements', 'a,body' ] } } ).previewState, { state: '', target: [] } );
 } );
+
+test( '[CANVAS-006] responsive specimens choose a viewport within native query bounds', async () => {
+ const { responsivePreviewWidth } = await modulePromise;
+ assert.equal( responsivePreviewWidth( '@media (width <= 320px)', 390 ), 320 );
+ assert.equal( responsivePreviewWidth( '@media (600px < width <= 700px)', 768 ), 700 );
+ assert.equal( responsivePreviewWidth( '@media (900px < width <= 1100px)', 768 ), 901 );
+ assert.equal( responsivePreviewWidth( '@media (30em < width <= 48em)', 768 ), 768 );
+ assert.equal( responsivePreviewWidth( '@media (width <= 480px)', 390 ), 390 );
+} );

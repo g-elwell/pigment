@@ -44,6 +44,19 @@ export function normalizeSelection( selection ) {
 export function selectionKey( selection ) {
 	return JSON.stringify( normalizeSelection( selection ) );
 }
+export function baseStyleTarget( target ) {
+	return target.filter(
+		( part ) => ! part.startsWith( ':' ) && ! part.startsWith( '@' )
+	);
+}
+
+export function viewportScope( target ) {
+	return (
+		target.find( ( part ) => [ '@mobile', '@tablet' ].includes( part ) ) ||
+		''
+	);
+}
+
 export function validStyleTarget( target ) {
 	return (
 		Array.isArray( target ) &&
@@ -52,7 +65,8 @@ export function validStyleTarget( target ) {
 		target.every(
 			( part ) =>
 				typeof part === 'string' &&
-				/^[a-zA-Z0-9_:/-]+$/.test( part ) &&
+				( /^[a-zA-Z0-9_:/-]+$/.test( part ) ||
+					[ '@mobile', '@tablet' ].includes( part ) ) &&
 				! [ '__proto__', 'constructor', 'prototype' ].includes( part )
 		)
 	);

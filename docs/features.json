@@ -105,11 +105,16 @@
         "src/document.js",
         "src/store.js",
         "src/style-targets.js",
-        "inc/class-rest-design-controller.php"
+        "inc/class-rest-design-controller.php",
+        "src/index.js",
+        "src/selection.js",
+        "inc/designs.php"
       ],
       "tests": [
         "tests/document.test.cjs",
-        "tests/ui-foundations.test.cjs"
+        "tests/ui-foundations.test.cjs",
+        "tests/selection.test.cjs",
+        "playground/responsive.spec.mjs"
       ],
       "abilities": [
         "pigment/get-styles",
@@ -127,6 +132,11 @@
           "id": "STYLES-002",
           "description": "Server-side style writes reject stale revisions and require an explicit saved draft.",
           "evidence": "gap"
+        },
+        {
+          "id": "STYLES-003",
+          "description": "Responsive scope selection preserves native style targets and native styles resolve and reset at configured viewport boundaries without changing published styles.",
+          "evidence": "linked"
         }
       ]
     },
@@ -227,6 +237,11 @@
         {
           "id": "CANVAS-005",
           "description": "A missing canvas exposes curated native starter frames; existing saved or intentionally empty canvases retain their arrangement.",
+          "evidence": "linked"
+        },
+        {
+          "id": "CANVAS-006",
+          "description": "Isolated responsive specimens use a representative viewport width based on native query bounds without resizing saved frames.",
           "evidence": "linked"
         }
       ]

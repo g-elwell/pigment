@@ -2,7 +2,7 @@
 
 Generated from [the feature map](features.json) and tagged test declarations. Edit the source, not this file.
 
-16 of 24 contracts have direct automated evidence; 8 have explicitly recorded gaps.
+18 of 26 contracts have direct automated evidence; 8 have explicitly recorded gaps.
 
 Linked means a test declaration exists, not that CI passed or that runtime coverage is exhaustive. Unit tests, PHP smoke tests, Storybook fixtures and native WordPress integration provide different levels of evidence.
 
@@ -45,6 +45,13 @@ Changing or resetting an override preserves unrelated and unknown properties.
 Server-side style writes reject stale revisions and require an explicit saved draft.
 
 **Gap:** no directly linked automated test.
+
+### STYLES-003
+
+Responsive scope selection preserves native style targets and native styles resolve and reset at configured viewport boundaries without changing published styles.
+
+- [tests/selection.test.cjs](../tests/selection.test.cjs) — responsive Global Styles targets retain native viewport keys without admitting arbitrary at-rules (unit or PHP smoke)
+- [playground/responsive.spec.mjs](../playground/responsive.spec.mjs) — WordPress 7.2 resolves responsive Global Styles at custom viewport boundaries (WordPress integration)
 
 ## Style isolation
 
@@ -117,6 +124,12 @@ A missing canvas exposes curated native starter frames; existing saved or intent
 - [tests/frames.test.cjs](../tests/frames.test.cjs) — a missing canvas includes responsive pages, paired guides and focused starter specimens (unit or PHP smoke)
 - [tests/frames.test.cjs](../tests/frames.test.cjs) — previously saved and empty canvases are not replaced by starter frames (unit or PHP smoke)
 - [tests/php-smoke.php](../tests/php-smoke.php) — Server default matches browser responsive viewports, guides and starter specimens (unit or PHP smoke)
+
+### CANVAS-006
+
+Isolated responsive specimens use a representative viewport width based on native query bounds without resizing saved frames.
+
+- [tests/frames.test.cjs](../tests/frames.test.cjs) — responsive specimens choose a viewport within native query bounds (unit or PHP smoke)
 
 ## Native content and compositions
 

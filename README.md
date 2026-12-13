@@ -19,7 +19,7 @@
 [![Licence](https://img.shields.io/github/license/g-elwell/pigment)](LICENSE.txt)
 <!-- BEGIN GENERATED METADATA -->
 ![Version](https://img.shields.io/badge/version-0.2.0-blue)
-![WordPress requirement](https://img.shields.io/badge/WordPress-7.1%2B-blue)
+![WordPress requirement](https://img.shields.io/badge/WordPress-7.2%2B-blue)
 ![PHP requirement](https://img.shields.io/badge/PHP-8.0%2B-blue)
 <!-- END GENERATED METADATA -->
 

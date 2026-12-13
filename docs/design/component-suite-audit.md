@@ -1,6 +1,6 @@
 # WordPress component-suite audit
 
-Reviewed the full public export list of @wordpress/components on Gutenberg wp/6.9 (the installed package tag), relevant block-editor controls and the current Handbook. Production requires WP 7.1, so build-time and runtime exports must both be checked; do not import private APIs or add an independent editor runtime.
+Reviewed the full public export list of @wordpress/components on Gutenberg wp/6.9 (the installed package tag), relevant block-editor controls and the current Handbook. Production requires WP 7.2, so build-time and runtime exports must both be checked; do not import private APIs or add an independent editor runtime.
 
 | Family | Components reviewed | Decision |
 |---|---|---|

@@ -37,10 +37,16 @@ import {
 	previewStateForTarget,
 	normalizePreviewState,
 	previewStates,
+	responsivePreviewWidth,
 } from './frames';
 import { stableJSON } from './document';
 import { fitViewport } from './canvas-view';
-import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
+import {
+	sameBlockPath,
+	isPathAncestor,
+	uniqueBlockPath,
+	viewportScope,
+} from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 import Isolate from './isolate';
 import { connectPreviewState } from './preview-state';
@@ -1230,6 +1236,15 @@ export default function Canvas( {
 	const focus = ! isolate && canvas.mode === 'focus';
 	const transientState = previewStateForTarget( styleTarget );
 	const selectors = bootstrap.schema?.previewSelectors;
+	const scope = viewportScope( styleTarget || [] );
+	const viewportQuery = ( resolved?.viewportMediaQueries ??
+		bootstrap.schema?.viewportMediaQueries )?.[ scope ];
+	const isolateWidth = viewportQuery
+		? responsivePreviewWidth(
+				viewportQuery,
+				scope === '@mobile' ? 390 : 768
+			)
+		: Math.max( 240, Math.min( 560, stageWidth - 64 ) );
 	const scale = focus
 		? Math.min(
 				1,
@@ -1459,6 +1474,11 @@ export default function Canvas( {
 																canvas.active
 															),
 															name: item.label,
+															...( viewportQuery
+																? {
+																		width: isolateWidth,
+																	}
+																: {} ),
 															previewState:
 																item.previewState,
 															source: 'composition',
@@ -1474,10 +1494,7 @@ export default function Canvas( {
 									<IsolatedBlockPreview
 										item={ item }
 										selectors={ selectors }
-										width={ Math.max(
-											240,
-											Math.min( 560, stageWidth - 64 )
-										) }
+										width={ isolateWidth }
 									/>
 								) }
 							/>
