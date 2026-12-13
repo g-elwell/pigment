@@ -45,11 +45,13 @@ export function MobileSheetControls( {
 			]
 		);
 	return (
-		<div className={
+		<div
+			className={
 				styles.controls +
 				' pigment-mobile-sheet-controls' +
 				( inHeading ? ' ' + styles.inHeading : '' )
-			}>
+			}
+		>
 			<Button
 				className={ styles.grabber + ' pigment-sheet-grabber' }
 				label={ __( 'Resize panel', 'pigment' ) }
