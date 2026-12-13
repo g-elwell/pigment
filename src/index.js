@@ -347,10 +347,7 @@ function ContextInspector( {
 				title={ titles[ selection.type ] }
 				description={
 					[ 'block', 'style-target' ].includes( selection.type )
-						? __(
-								'Site-wide styles',
-								'pigment'
-							)
+						? __( 'Site-wide styles', 'pigment' )
 						: undefined
 				}
 			/>

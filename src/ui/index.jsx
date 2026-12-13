@@ -1080,7 +1080,7 @@ export function WorkspaceLayout( {
 				onHeight: setHeight,
 				onDrag: setDragHeight,
 				onClose: close,
-		  }
+			}
 		: null;
 	return (
 		<div
@@ -1330,12 +1330,7 @@ export const tokenGroupLabel = ( group ) =>
 		blocks: __( 'Block defaults', 'pigment' ),
 	} )[ group ];
 
-export function TokenGroup( {
-	group,
-	children,
-	reveal = false,
-	title,
-} ) {
+export function TokenGroup( { group, children, reveal = false, title } ) {
 	const [ expanded, setExpanded ] = useState( ! defaultTokenGroup( group ) );
 	const open = reveal || expanded;
 	return (

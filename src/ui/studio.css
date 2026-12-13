@@ -1540,6 +1540,7 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 }
 
 @media (min-width: 901px) {
+
 	.pigment-inspector-heading > .pigment-mobile-sheet-controls {
 		display: contents;
 	}

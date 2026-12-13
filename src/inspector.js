@@ -829,23 +829,31 @@ function Tokens( {
 							</Notice>
 						) }
 						<details>
-							<summary>{ __( 'Source layers', 'pigment' ) }</summary>
+							<summary>
+								{ __( 'Source layers', 'pigment' ) }
+							</summary>
 							<div className="pigment-token-layers">
-								{ [ ...row.layers ].reverse().map( ( layer ) => (
-									<div key={ layer.origin }>
-										<span>
-											{ originLabel( layer.origin ) }
-											{ layer.origin === row.origin
-												? ' · ' + __( 'Current', 'pigment' )
-												: '' }
-										</span>
-										<code>
-											{ displayToken(
-												layer.item[ type.field ]
-											) }
-										</code>
-									</div>
-								) ) }
+								{ [ ...row.layers ]
+									.reverse()
+									.map( ( layer ) => (
+										<div key={ layer.origin }>
+											<span>
+												{ originLabel( layer.origin ) }
+												{ layer.origin === row.origin
+													? ' · ' +
+														__(
+															'Current',
+															'pigment'
+														)
+													: '' }
+											</span>
+											<code>
+												{ displayToken(
+													layer.item[ type.field ]
+												) }
+											</code>
+										</div>
+									) ) }
 							</div>
 						</details>
 						{ tokenChange( item.slug ) && onRestore && (
@@ -924,17 +932,23 @@ function Tokens( {
 					) }
 					<Button
 						variant="primary"
-						disabled={ ! newName.trim() || ! ( slug ?? generatedSlug ) }
+						disabled={
+							! newName.trim() || ! ( slug ?? generatedSlug )
+						}
 						onClick={ () => {
 							const nextSlug = slug ?? generatedSlug;
 							try {
 								if (
 									allRows.some(
-										( entry ) => entry.item.slug === nextSlug
+										( entry ) =>
+											entry.item.slug === nextSlug
 									)
 								) {
 									throw new Error(
-										__( 'This slug already exists.', 'pigment' )
+										__(
+											'This slug already exists.',
+											'pigment'
+										)
 									);
 								}
 								save(
@@ -981,7 +995,7 @@ export default function Inspector( {
 		mode === 'tokens'
 			? tokenTypes.some( ( type ) =>
 					hasChangesAtPath( changes, [ 'settings', ...type.path ] )
-			  ) || hasChangesAtPath( changes, [ 'settings', 'custom' ] )
+				) || hasChangesAtPath( changes, [ 'settings', 'custom' ] )
 			: hasChangesAtPath( changes, [ mode, ...target ] );
 	const changesOnly = hasRelevantChanges && filterChanges;
 	useEffect( () => {
