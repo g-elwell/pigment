@@ -214,6 +214,7 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( add ).toBeVisible();
 	await expect( add ).toHaveText( '' );
 	await expect( add.locator( 'svg' ) ).toBeVisible();
+	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	const marker = nav.getByRole( 'img', { name: 'Active preview' } );
 	await expect( marker ).toHaveCount( 0 );
 	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
@@ -252,7 +253,12 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
-	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const tabs = page.locator( '.pigment-mobile-tabs' );
+	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 3 );
+	await expect( tabs.getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
+	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
+	await tabs.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( page.locator( '.pigment-left' ).getByRole( 'region', { name: 'Frames' } ).getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeVisible();
 	const row = page.getByRole( 'button', { name: 'Global', exact: true } );
 	await expect( row ).toBeVisible();
 	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );

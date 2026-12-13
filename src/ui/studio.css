@@ -1693,10 +1693,6 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 		overscroll-behavior: contain;
 	}
 
-	.pigment-app:has(.pigment-mobile-tabs[data-has-add="true"]) .pigment-floating-tools > .is-primary {
-		display: none;
-	}
-
 	.pigment-layout .pigment-floating-tools {
 		bottom: 8px;
 		gap: var(--pigment-space-1);

@@ -863,7 +863,7 @@ export function SidebarToggles( {
 	);
 }
 
-export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
+export function MobileTabs( { active, onChange } ) {
 	const items = [
 		[ 'layers', __( 'Layers', 'pigment' ), 'layers' ],
 		[ 'canvas', __( 'Canvas', 'pigment' ), 'frame' ],
@@ -872,7 +872,6 @@ export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 	return (
 		<div
 			className="pigment-mobile-tabs"
-			data-has-add={ !! onAdd }
 			role="group"
 			aria-label={ __( 'Workspace tools', 'pigment' ) }
 		>
@@ -890,12 +889,6 @@ export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 					{ label }
 				</Button>
 			) ) }
-			{ onAdd && (
-				<Button disabled={ ! canAdd } onClick={ onAdd }>
-					<ChromeIcon name="plus" />
-					{ __( 'Add frame', 'pigment' ) }
-				</Button>
-			) }
 		</div>
 	);
 }
@@ -1083,7 +1076,6 @@ export function FrameHeader( { frame, onConfigure, ...events } ) {
 }
 
 export function CanvasToolbar( {
-	canAdd,
 	focus,
 	isolate = false,
 	canIsolate = false,
@@ -1092,16 +1084,12 @@ export function CanvasToolbar( {
 	onCycleFrame,
 	zoom,
 	hasSelection,
-	onAdd,
 	onModeChange,
 	onZoomChange,
 	onFit,
 } ) {
 	return (
 		<div className="pigment-floating-tools">
-			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>
-				<ChromeIcon name="plus" /> { __( 'Add frame', 'pigment' ) }
-			</Button>
 			<div className="pigment-segment">
 				<Button
 					aria-pressed={ focus }
