@@ -66,6 +66,7 @@
         "inc/class-rest-design-controller.php",
         "src/isolate.js",
         "src/ui/index.jsx",
+        "src/ui/field-definitions.js",
         "inc/designs.php"
       ],
       "tests": [
@@ -93,6 +94,8 @@
         "src/selection.js",
         "inc/designs.php",
         "src/ui/change-list.jsx",
+        "src/ui/change-review.jsx",
+        "src/ui/change-indicator.jsx",
         "src/change-review.js"
       ],
       "tests": [

@@ -1,0 +1,66 @@
+import {
+	ArrowLeft,
+	ArrowLeftRight,
+	Check,
+	Component,
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	Ellipsis,
+	ExternalLink,
+	Frame,
+	Globe,
+	Grid2X2,
+	Group,
+	Image,
+	Minus,
+	PanelLeft,
+	PanelRight,
+	Plus,
+	RotateCcw,
+	Settings,
+	SlidersHorizontal,
+	Square,
+	Type,
+	X,
+} from 'lucide-react';
+
+const chromeIcons = {
+	tokens: Component,
+	global: Globe,
+	palette: Grid2X2,
+	styles: SlidersHorizontal,
+	settings: Settings,
+	layers: PanelLeft,
+	inspector: PanelRight,
+	plus: Plus,
+	minus: Minus,
+	back: ArrowLeft,
+	swap: ArrowLeftRight,
+	external: ExternalLink,
+	check: Check,
+	chevronDown: ChevronDown,
+	chevronLeft: ChevronLeft,
+	chevronRight: ChevronRight,
+	frame: Frame,
+	block: Square,
+	text: Type,
+	image: Image,
+	group: Group,
+	reset: RotateCcw,
+	more: Ellipsis,
+	close: X,
+};
+
+export function ChromeIcon( { name } ) {
+	const Glyph = chromeIcons[ name ] || Square;
+	return (
+		<Glyph
+			aria-hidden="true"
+			focusable="false"
+			className="pigment-chrome-icon"
+			size={ 16 }
+			strokeWidth={ 1.8 }
+		/>
+	);
+}

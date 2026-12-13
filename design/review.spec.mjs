@@ -183,7 +183,7 @@ test( 'mobile Tokens shortcut shares the inspector and restores its previous tar
 } );
 
 
-test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
+test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const left = page.locator( '.pigment-left' );
@@ -437,7 +437,7 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await expect( inspector.locator( '.pigment-property-source.is-unset' ).first() ).toBeVisible();
 } );
 
-test( 'Pigment button colours remain legible at rest, hover and keyboard focus', async ( { page } ) => {
+test( 'Pigment button colours remain legible at rest, hover and keyboard focus', { tag: '@merge' }, async ( { page } ) => {
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--controls&viewMode=story' );
 	const button = ( name ) => page.getByRole( 'button', { name, exact: true } );
 	const assertColours = async ( locator, foreground, background ) => {
@@ -888,8 +888,14 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	await field.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
 	await expect( field.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
+	const indicator = field.locator( '.pigment-change-indicator' );
+	await expect( indicator ).toHaveAttribute( 'aria-label', 'Unsaved changes' );
+	await expect( indicator ).toHaveCSS( 'background-color', 'rgb(167, 104, 19)' );
+	await expect( indicator ).toHaveCSS( 'width', '7px' );
 	await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'display', 'flex' );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'gap', '8px' );
 	await expect( dialog.getByText( '18px', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();

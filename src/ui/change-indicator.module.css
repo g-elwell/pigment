@@ -1,0 +1,9 @@
+.indicator {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	flex: 0 0 7px;
+	border-radius: 50%;
+	background: var(--pigment-unsaved-ink);
+	margin-inline-start: var(--pigment-change-indicator-offset, var(--pigment-space-1));
+}
