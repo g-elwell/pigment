@@ -46,7 +46,9 @@ export function CanvasToolbar( {
 			</div>
 			{ focus && frameCount > 0 && (
 				<div
-					className={ styles.segment + ' ' + styles.zoom + ' pigment-segment pigment-zoom' }
+					className={
+						styles.segment + ' ' + styles.zoom + ' pigment-segment pigment-zoom'
+					}
 					role="group"
 					aria-label={ __( 'Frame navigation', 'pigment' ) }
 				>
@@ -75,7 +77,9 @@ export function CanvasToolbar( {
 				</div>
 			) }
 			{ ! focus && ! isolate && (
-				<div className={ styles.segment + ' ' + styles.zoom + ' pigment-segment pigment-zoom' }>
+				<div
+					className={ styles.segment + ' ' + styles.zoom + ' pigment-segment pigment-zoom' }
+				>
 					<Button
 						label={ __( 'Zoom out', 'pigment' ) }
 						disabled={ zoom <= MIN_CANVAS_ZOOM }
