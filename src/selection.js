@@ -51,7 +51,10 @@ export function baseStyleTarget( target ) {
 }
 
 export function viewportScope( target ) {
-	return target.find( ( part ) => [ '@mobile', '@tablet' ].includes( part ) ) || '';
+	return (
+		target.find( ( part ) => [ '@mobile', '@tablet' ].includes( part ) ) ||
+		''
+	);
 }
 
 export function validStyleTarget( target ) {

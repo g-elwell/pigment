@@ -19,7 +19,10 @@ export default function StyleTargetNavigation( {
 	const [ overrides, setOverrides ] = useState( false );
 	const query = search.trim().toLowerCase();
 	const catalogue = styleTargetCatalogue( blocks, schema, base, document );
-	const selected = selection.type === 'style-target' ? baseStyleTarget( selection.target ) : [];
+	const selected =
+		selection.type === 'style-target'
+			? baseStyleTarget( selection.target )
+			: [];
 	const toggle = ( key ) =>
 		setExpanded( ( current ) => ( {
 			...current,
