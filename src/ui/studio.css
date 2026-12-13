@@ -342,141 +342,6 @@
 	}
 }
 
-.pigment-colour-trigger.components-button {
-	display: flex;
-	width: 100%;
-	height: auto;
-	min-height: var(--pigment-control-height);
-	gap: var(--pigment-space-2);
-	padding: var(--pigment-space-2);
-	text-align: left;
-}
-
-.pigment-colour-swatch {
-	display: block;
-	position: relative;
-	flex: 0 0 28px;
-	width: 28px;
-	height: 28px;
-	border: 1px solid var(--pigment-control-border);
-	border-radius: var(--pigment-radius);
-	overflow: hidden;
-	background-color: var(--pigment-surface);
-	background-image: conic-gradient(var(--pigment-border) 25%, transparent 0 50%, var(--pigment-border) 0 75%, transparent 0);
-	background-size: 10px 10px;
-}
-
-.pigment-colour-swatch > span {
-	position: absolute;
-	inset: 0;
-}
-
-.pigment-colour-option-label {
-	display: grid;
-	flex: 1;
-	min-width: 0;
-	gap: var(--pigment-space-half);
-	line-height: 1.3;
-}
-
-.pigment-colour-option-label strong,
-.pigment-colour-option-label small {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.pigment-colour-option-label small {
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-}
-
-.pigment-colour-popover .components-popover__content {
-	border-radius: var(--pigment-panel-radius);
-	box-shadow: var(--pigment-shadow);
-}
-
-.pigment-colour-popover .pigment-colour-chooser {
-	width: min(280px, 86vw);
-	box-sizing: border-box;
-	padding: var(--pigment-space-3);
-}
-
-.pigment-colour-chooser {
-	display: grid;
-	gap: var(--pigment-space-2);
-	font: var(--pigment-text) / 1.4 var(--pigment-font);
-	color: var(--pigment-ink);
-}
-
-.pigment-colour-modes {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--pigment-space-half);
-	background: var(--pigment-subtle);
-	border-radius: var(--pigment-radius);
-	padding: var(--pigment-space-half);
-}
-
-.pigment-colour-modes .components-button {
-	justify-content: center;
-	min-height: var(--pigment-control-height);
-}
-
-.pigment-colour-options {
-	display: grid;
-	gap: var(--pigment-space-half);
-	max-height: min(280px, 40dvh);
-	overflow-y: auto;
-	padding: var(--pigment-space-half);
-}
-
-.pigment-colour-option.components-button {
-	height: auto;
-	min-height: var(--pigment-control-height);
-	padding: var(--pigment-space-1) var(--pigment-space-2);
-	gap: var(--pigment-space-2);
-	text-align: left;
-}
-
-.pigment-colour-custom {
-	display: grid;
-	gap: var(--pigment-space-2);
-	min-width: 0;
-}
-
-.pigment-colour-custom > .components-button {
-	justify-content: center;
-}
-
-.pigment-colour-inline {
-	border: 0;
-	padding: 0;
-	margin: 0 0 var(--pigment-space-3);
-	min-width: 0;
-}
-
-.pigment-colour-inline legend {
-	font-weight: var(--pigment-weight-medium);
-	font-size: var(--pigment-text);
-	margin-bottom: var(--pigment-space-2);
-}
-
-.pigment-colour-modal {
-	width: min(420px, 95vw);
-	max-height: 90dvh;
-}
-
-@media (max-width: 900px) {
-
-	.pigment-colour-trigger.components-button,
-	.pigment-colour-option.components-button,
-	.pigment-colour-modes .components-button,
-	.pigment-colour-custom > .components-button {
-		min-height: var(--pigment-touch-height);
-	}
-}
-
 .pigment-value-field,
 .pigment-value-custom,
 .pigment-box-field {
@@ -618,14 +483,6 @@
 
 .pigment-property-search {
 	padding: var(--pigment-space-3);
-}
-
-.pigment-colour-swatch .component-color-indicator {
-	width: 100%;
-	height: 100%;
-	margin: 0;
-	border: 0;
-	border-radius: 0;
 }
 
 .pigment-value-custom .pigment-value-input {
@@ -1102,25 +959,6 @@
 .pigment-isolate-empty {
 	padding: var(--pigment-space-4);
 	color: var(--pigment-muted);
-}
-
-/* Native disclosure keeps inherited preset catalogues out of the main flow. */
-.pigment-token-group {
-	margin-block: var(--pigment-space-2);
-	min-width: 0;
-}
-
-.pigment-token-group > summary {
-	cursor: pointer;
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-	font-weight: var(--pigment-weight-medium);
-	padding: var(--pigment-space-2) 0;
-}
-
-.pigment-token-group > summary:focus-visible {
-	outline: 2px solid var(--pigment-accent);
-	outline-offset: 2px;
 }
 
 /* The design overview uses the same native token specimens as the inspector. */
