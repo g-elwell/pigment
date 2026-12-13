@@ -15,6 +15,7 @@ import {
 	targetName,
 } from './style-targets';
 import { previewStateForTarget } from './frames';
+import styles from './isolate.module.css';
 
 const headingLevels = [ 1, 2, 3, 4, 5, 6 ];
 
@@ -192,16 +193,18 @@ export function SpecimenLayout( {
 		);
 	}
 	return (
-		<div className="pigment-isolate">
+		<div className={ styles.layout + ' pigment-isolate' }>
 			{ groups.map( ( group ) => {
 				const grid = (
-					<div className="pigment-specimen-grid">
+					<div className={ styles.grid }>
 						{ group.items.map( ( item, index ) => (
 							<article
 								key={ item.label + index }
-								className="pigment-specimen"
+								className={
+									styles.specimen + ' pigment-specimen'
+								}
 							>
-								<div className="pigment-specimen-heading">
+								<div className={ styles.heading }>
 									{ item.target ? (
 										<Button
 											aria-pressed={
@@ -244,7 +247,9 @@ export function SpecimenLayout( {
 						key={ group.title + ( group.origin || '' ) }
 						className="pigment-specimen-section"
 					>
-						<h2>{ group.title }</h2>
+						<h2 className={ styles.sectionTitle }>
+							{ group.title }
+						</h2>
 						{ group.origin ? (
 							<TokenGroup
 								group={ group.origin }
