@@ -1919,3 +1919,28 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 		display: none;
 	}
 }
+
+.pigment-design-list-heading {
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+}
+
+.pigment-review-count {
+	display: none;
+}
+
+@media (max-width: 600px) {
+
+	.pigment-review-label {
+		display: none;
+	}
+
+	.pigment-review-count {
+		display: inline;
+	}
+
+	.pigment-change-actions {
+		flex-wrap: wrap;
+	}
+}

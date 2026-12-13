@@ -56,7 +56,7 @@
     {
       "id": "design.tokens",
       "name": "Design tokens",
-      "description": "Edit native colour and gradient palettes, typography, spacing and shadow presets while retaining preset identity.",
+      "description": "Inspect available theme tokens in a visual overview and edit native colour and gradient palettes, typography, spacing and shadow presets while retaining preset identity.",
       "status": "preview",
       "source": [
         "src/tokens.css",
@@ -177,23 +177,27 @@
     {
       "id": "design.lifecycle",
       "name": "Draft and live designs",
-      "description": "Save independent native Global Styles drafts, switch designs, and explicitly publish with revision checks.",
+      "description": "Save edits to published styles safely as independent native Global Styles drafts, switch designs, and explicitly publish with revision checks.",
       "status": "preview",
       "source": [
         "inc/designs.php",
         "inc/class-rest-design-controller.php",
         "src/store.js",
-        "src/document.js"
+        "src/document.js",
+        "src/index.js",
+        "src/ui/index.jsx"
       ],
       "tests": [
         "tests/php-smoke.php",
-        "playground/homepage.spec.mjs"
+        "playground/homepage.spec.mjs",
+        "tests/document.test.cjs",
+        "design/review.spec.mjs"
       ],
       "abilities": [
         "pigment/list-style-drafts",
         "pigment/create-style-draft"
       ],
-      "contract": "Draft saves do not write live styles. Publication requires both revisions and an explicit privileged action.",
+      "contract": "Ordinary UI saves never write live styles. Direct live publication checks the live revision; draft promotion checks both revisions and requires an explicit privileged action.",
       "summary": "Create draft designs and publish explicitly."
     },
     {

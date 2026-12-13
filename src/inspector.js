@@ -604,7 +604,9 @@ export function DesignOverview( { base, document, schema, onSelect } ) {
 						<section key={ key }>
 							<Button
 								className="pigment-overview-link"
-								onClick={ () => onSelect( { type: 'tokens' } ) }
+								onClick={ () =>
+									onSelect( { type: 'tokens' }, path )
+								}
 							>
 								{ label }
 								<ChromeIcon name="chevronRight" />

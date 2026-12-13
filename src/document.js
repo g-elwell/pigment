@@ -117,7 +117,7 @@ export function fromRecord( record, name ) {
 
 // Save progress is deliberately independent of publication.
 export function designSaveRequest( editor, draftName, publishLive = false ) {
-	const fork = editor.status === 'live' && ! publishLive;
+	const fork = editor.status === 'live' && publishLive !== true;
 	return {
 		id: fork ? 0 : editor.id,
 		status: fork ? 'draft' : editor.status,

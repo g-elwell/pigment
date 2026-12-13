@@ -138,5 +138,12 @@ export const UnsavedChanges = { render: function Render() {
 
 export const DesignOverviewPanel = { render: function Render() {
 	const [ selection, setSelection ] = useState( { type: 'canvas' } );
-	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector">{ selection.type === 'canvas' ? <DesignOverview base={ base } document={ initial } onSelect={ setSelection } /> : <TokenInspector mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } /> }</div></div>;
+	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector">{ selection.type === 'canvas' ? <DesignOverview base={ base } document={ initial } onSelect={ ( next ) => setSelection( next ) } /> : <TokenInspector mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } /> }</div></div>;
+} };
+
+export const PublishedEdits = { render: function Render() {
+	const [ review, setReview ] = useState( false );
+	const live = { id: 1, name: 'Custom Styles', status: 'live' };
+	const changes = [ { path: [ 'styles', 'typography', 'fontSize' ], before: '16px', after: '20px', kind: 'modified' } ];
+	return <div className="pigment-app pigment-story-layout"><DesignHeader themeName="Twenty Twenty-Five" design={ live } live={ live } dirty changeCount={ changes.length } onReview={ () => setReview( true ) } onPublish={ () => setReview( true ) } />{ review && <ChangeReview changes={ changes } live onClose={ () => setReview( false ) } /> }</div>;
 } };

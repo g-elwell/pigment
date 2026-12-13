@@ -14,7 +14,7 @@ import {
 	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
-import { useId, useRef, useState } from '@wordpress/element';
+import { Fragment, useId, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	ArrowLeft,
@@ -157,6 +157,11 @@ export function DesignHeader( {
 	const previewLabel = isLive
 		? __( 'View site', 'pigment' )
 		: __( 'Preview site', 'pigment' );
+	const reviewLabel = sprintf(
+		/* translators: %d: number of unsaved changes. */
+		__( 'Unsaved changes (%d)', 'pigment' ),
+		changeCount
+	);
 	return (
 		<header className="pigment-header pigment-design-header">
 			<Button
@@ -199,7 +204,12 @@ export function DesignHeader( {
 								<TextControl
 									label={ __( 'Design name', 'pigment' ) }
 									hideLabelFromVision
-									value={ design.name }
+									value={
+										designDisplayName( design ) === design.name
+											? design.name
+											: ''
+									}
+									placeholder={ designDisplayName( design ) }
 									disabled={ busy }
 									onChange={ onRename }
 								/>
@@ -207,45 +217,54 @@ export function DesignHeader( {
 							<div className="pigment-design-list">
 								{ [ live, ...drafts ]
 									.filter( Boolean )
-									.map( ( record ) => (
-										<Button
-											key={ record.id }
-											className="pigment-design-choice"
-											aria-label={
-												designDisplayName( record ) +
-												' ' +
-												( record.status === 'live'
-													? __( 'Live', 'pigment' )
-													: __( 'Draft', 'pigment' ) )
-											}
-											aria-pressed={
-												design.id === record.id
-											}
-											disabled={ busy }
-											onClick={ () => {
-												onSwitch( String( record.id ) );
-												onClose();
-											} }
-										>
-											<span className="pigment-design-choice-name">
-												{ designDisplayName( record ) }
-											</span>
-											<span
-												className={
-													'pigment-design-state' +
-													( record.status === 'live'
-														? ' is-live'
-														: '' )
-												}
-											>
-												{ record.status === 'live'
-													? __( 'Live', 'pigment' )
-													: __( 'Draft', 'pigment' ) }
-											</span>
-											{ design.id === record.id && (
-												<ChromeIcon name="check" />
+									.map( ( record, index ) => (
+										<Fragment key={ record.id }>
+											{ ( index === 0 ||
+												( index === 1 && live ) ) && (
+												<div className="pigment-design-list-heading">
+													{ record.status === 'live'
+														? __( 'Published', 'pigment' )
+														: __( 'Drafts', 'pigment' ) }
+												</div>
 											) }
-										</Button>
+											<Button
+												className="pigment-design-choice"
+												aria-label={
+													designDisplayName( record ) +
+													' ' +
+													( record.status === 'live'
+														? __( 'Live', 'pigment' )
+														: __( 'Draft', 'pigment' ) )
+												}
+												aria-pressed={
+													design.id === record.id
+												}
+												disabled={ busy }
+												onClick={ () => {
+													onSwitch( String( record.id ) );
+													onClose();
+												} }
+											>
+												<span className="pigment-design-choice-name">
+													{ designDisplayName( record ) }
+												</span>
+												<span
+													className={
+														'pigment-design-state' +
+														( record.status === 'live'
+															? ' is-live'
+															: '' )
+													}
+												>
+													{ record.status === 'live'
+														? __( 'Live', 'pigment' )
+														: __( 'Draft', 'pigment' ) }
+												</span>
+												{ design.id === record.id && (
+													<ChromeIcon name="check" />
+												) }
+											</Button>
+										</Fragment>
 									) ) }
 							</div>
 							<div className="pigment-draft-menu-actions pigment-design-new">
@@ -279,15 +298,15 @@ export function DesignHeader( {
 				{ dirty && onReview && (
 					<Button
 						className="pigment-review-trigger"
+						aria-label={ reviewLabel }
 						onClick={ onReview }
 						disabled={ busy }
 					>
 						<ChangeIndicator />
-						{ sprintf(
-							/* translators: %d: number of unsaved changes. */
-							__( 'Unsaved changes (%d)', 'pigment' ),
-							changeCount
-						) }
+						<span className="pigment-review-label">{ reviewLabel }</span>
+						<span className="pigment-review-count" aria-hidden="true">
+							{ changeCount }
+						</span>
 					</Button>
 				) }
 				<Button
@@ -300,7 +319,11 @@ export function DesignHeader( {
 					<ChromeIcon name="external" />
 				</Button>
 				<Button
-					variant={ isLive && dirty ? 'secondary' : 'primary' }
+					variant={
+						isLive || ( design.id && ! dirty )
+							? 'secondary'
+							: 'primary'
+					}
 					disabled={
 						busy ||
 						! design.name.trim() ||
@@ -368,21 +391,22 @@ export function DesignHeader( {
 												'pigment'
 											) }
 										</Button>
-										<Button
-											isDestructive
-											disabled={
-												isLive ||
-												busy ||
-												! design.id ||
-												! onDelete
-											}
-											onClick={ () => {
-												onDelete();
-												onClose();
-											} }
-										>
-											{ __( 'Delete design', 'pigment' ) }
-										</Button>
+										{ ! isLive && (
+											<Button
+												isDestructive
+												disabled={
+													busy ||
+													! design.id ||
+													! onDelete
+												}
+												onClick={ () => {
+													onDelete();
+													onClose();
+												} }
+											>
+												{ __( 'Delete design', 'pigment' ) }
+											</Button>
+										) }
 									</>
 								) }
 							</div>
@@ -2942,6 +2966,7 @@ export function ChangeReview( {
 	changes,
 	live = false,
 	busy = false,
+	error = '',
 	onRestore,
 	onDiscard,
 	onSave,
@@ -2958,6 +2983,7 @@ export function ChangeReview( {
 			{ live && (
 				<p>{ __( 'Publishing updates the live website.', 'pigment' ) }</p>
 			) }
+			{ error && <p role="alert">{ error }</p> }
 			{ changes.length ? (
 				<ul className="pigment-change-list">
 					{ changes.map( ( change ) => (

@@ -210,6 +210,12 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await admin.evaluate( () => {
 		window.wp.data.dispatch( 'pigment/design' ).edit( [ 'styles', 'color', 'text' ], '#246135' );
 	} );
+	await admin.getByRole( 'button', { name: 'More actions' } ).click();
+	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
+	await expect( admin.getByRole( 'button', { name: 'Publish changes', exact: true } ) ).toBeEnabled();
+	await admin.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	expect( await read() ).toEqual( initial );
 	await admin.getByRole( 'button', { name: 'Save as draft', exact: true } ).click();
 	await expect( admin.locator( '.pigment-design-breadcrumb' ) ).toContainText( 'Draft' );
 	expect( await read() ).toEqual( initial );

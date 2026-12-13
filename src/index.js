@@ -303,7 +303,15 @@ function ContextInspector( {
 				base={ bootstrap.base }
 				document={ editor.document }
 				schema={ bootstrap.schema }
-				onSelect={ chooseSelection }
+				onSelect={ ( next, path ) => {
+					if ( path ) {
+						setPanelExpansion( ( current ) => ( {
+							...current,
+							[ 'tokens:' + path.join( '/' ) ]: true,
+						} ) );
+					}
+					chooseSelection( next );
+				} }
 			/>
 		);
 	}
@@ -1002,6 +1010,7 @@ function App() {
 					changes={ changes }
 					live={ editor.status === 'live' }
 					busy={ data.busy }
+					error={ data.error }
 					onRestore={ actions.restore }
 					onDiscard={ actions.discardChanges }
 					onClose={ () => setReview( false ) }
@@ -1010,11 +1019,15 @@ function App() {
 							setReview( false );
 						}
 					} }
-					onPublish={ async () => {
-						if ( await onSave( true ) ) {
-							setReview( false );
-						}
-					} }
+					onPublish={
+						editor.name.trim()
+							? async () => {
+									if ( await onSave( true ) ) {
+										setReview( false );
+									}
+							  }
+							: undefined
+					}
 				/>
 			) }
 			{ code && (

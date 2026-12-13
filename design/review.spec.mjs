@@ -844,3 +844,15 @@ test( 'design overview opens the existing token inspector', { tag: '@merge' }, a
 	await page.getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await expect( page.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
 } );
+
+
+test( 'published edits distinguish draft saving from publication review', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1100, height: 600 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--published-edits&viewMode=story' );
+	await expect( page.locator( '.pigment-design-switcher-toggle' ) ).toHaveText( 'Published styles' );
+	await expect( page.getByRole( 'button', { name: 'Save as draft', exact: true } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Publish…', exact: true } ).click();
+	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
+	await page.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
+} );
