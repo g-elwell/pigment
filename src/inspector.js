@@ -742,7 +742,9 @@ function Tokens( {
 											setSelected( entry.item.slug );
 										}
 									} }
-									aria-pressed={ selected === entry.item.slug }
+									aria-pressed={
+										selected === entry.item.slug
+									}
 								>
 									<TokenPreview
 										type={ type }
@@ -759,14 +761,19 @@ function Tokens( {
 											entry.item[ type.field ]
 										) }
 									>
-										{ displayToken( entry.item[ type.field ] ) }
+										{ displayToken(
+											entry.item[ type.field ]
+										) }
 									</small>
 									<small className="pigment-token-origin">
 										{ entry.origin === 'custom' &&
 											entry.group !== 'custom' &&
 											__( 'Override', 'pigment' ) }
 										{ ! entry.available &&
-											__( 'Disabled by design', 'pigment' ) }
+											__(
+												'Disabled by design',
+												'pigment'
+											) }
 									</small>
 								</Button>
 							) ) }
@@ -779,7 +786,9 @@ function Tokens( {
 						{ removed.map( ( entry ) => (
 							<div
 								key={ entry.tokenSlug }
-								data-pigment-change-path={ JSON.stringify( path ) }
+								data-pigment-change-path={ JSON.stringify(
+									path
+								) }
 								data-pigment-token-slug={ entry.tokenSlug }
 							>
 								<span>
@@ -823,7 +832,10 @@ function Tokens( {
 								<code>{ item.slug }</code>
 								<Button
 									className="pigment-token-close"
-									label={ __( 'Close token editor', 'pigment' ) }
+									label={ __(
+										'Close token editor',
+										'pigment'
+									) }
 									onClick={ close }
 								>
 									×
@@ -867,10 +879,14 @@ function Tokens( {
 									value={ item.color }
 									allowTokens={ false }
 									inline
-									onChange={ ( color ) => change( { color } ) }
+									onChange={ ( color ) =>
+										change( { color } )
+									}
 								/>
 							) }
-							{ ! [ 'color', 'colors' ].includes( type.field ) && (
+							{ ! [ 'color', 'colors' ].includes(
+								type.field
+							) && (
 								<ValueField
 									label={ __( 'Value', 'pigment' ) }
 									value={ item[ type.field ] }
@@ -885,7 +901,8 @@ function Tokens( {
 												fontFamily: 'font-family',
 												shadow: 'box-shadow',
 												size:
-													type.path[ 0 ] === 'typography'
+													type.path[ 0 ] ===
+													'typography'
 														? 'font-size'
 														: 'padding',
 											}[ type.field ],
@@ -915,8 +932,11 @@ function Tokens( {
 										.map( ( layer ) => (
 											<div key={ layer.origin }>
 												<span>
-													{ originLabel( layer.origin ) }
-													{ layer.origin === row.origin
+													{ originLabel(
+														layer.origin
+													) }
+													{ layer.origin ===
+													row.origin
 														? ' · ' +
 															__(
 																'Current',
