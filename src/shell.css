@@ -26,28 +26,6 @@
 	display: none;
 }
 
-.pigment-sidebar-tabs {
-	display: flex;
-	align-items: stretch;
-	border-bottom: 1px solid var(--pigment-border);
-	padding: 0 var(--pigment-space-2);
-	gap: 3px;
-}
-
-.pigment-sidebar-tabs .components-button {
-	font-size: var(--pigment-text);
-	padding: var(--pigment-space-2);
-	min-height: var(--pigment-control-large);
-	height: auto;
-	border-radius: 0;
-}
-
-.pigment-sidebar-tabs .is-active {
-	box-shadow: inset 0 -2px var(--pigment-accent);
-	font-weight: var(--pigment-weight-medium);
-	color: var(--pigment-accent-ink);
-}
-
 .pigment-layer-node.components-button {
 	width: 100%;
 	justify-content: flex-start;
