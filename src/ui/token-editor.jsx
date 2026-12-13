@@ -41,7 +41,9 @@ export function TokenTitle( { children } ) {
 }
 
 export function TokenClose( props ) {
-	return <Button { ...props } className={ styles.close + ' pigment-token-close' } />;
+	return (
+		<Button { ...props } className={ styles.close + ' pigment-token-close' } />
+	);
 }
 
 export function TokenLayers( { children } ) {
