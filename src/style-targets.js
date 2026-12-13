@@ -95,14 +95,22 @@ export function interactionTarget( target, state ) {
 /**
  * Keep the implicit native default separate from explicit style classes.
  * Use the same discovery catalogue as navigation, including theme declarations.
+ * @param block
+ * @param blocks
+ * @param schema
+ * @param base
+ * @param document
  */
 export function blockStyleGroups( block, blocks, schema, base, document ) {
 	const registered = blocks.find( ( item ) => item.name === block );
 	const root = [ 'blocks', block ];
 	const defaultStyle = registered?.styles?.find( ( item ) => item.isDefault );
-	const variants = styleTargetCatalogue( blocks, schema, base, document )
-		.blocks.find( ( item ) => item.target[ 1 ] === block )
-		?.children.filter( ( item ) => item.target[ 2 ] === 'variations' ) || [];
+	const variants =
+		styleTargetCatalogue( blocks, schema, base, document )
+			.blocks.find( ( item ) => item.target[ 1 ] === block )
+			?.children.filter(
+				( item ) => item.target[ 2 ] === 'variations'
+			) || [];
 	const name = registered?.title || block;
 	const label = ( slug ) =>
 		registered?.styles?.find( ( item ) => item.name === slug )?.label ||
@@ -119,9 +127,9 @@ export function blockStyleGroups( block, blocks, schema, base, document ) {
 									/* translators: %s: style name. */
 									__( '%s (default)', 'pigment' ),
 									label( defaultStyle.name )
-							  )
+								)
 							: __( 'Default', 'pigment' )
-				  )
+					)
 				: name,
 			target: root,
 		},

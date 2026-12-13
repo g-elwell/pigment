@@ -37,7 +37,10 @@ export function specimenBlocks( target ) {
 							className: [
 								...( item.attributes.className || '' )
 									.split( /\s+/ )
-									.filter( ( name ) => ! name.startsWith( 'is-style-' ) ),
+									.filter(
+										( name ) =>
+											! name.startsWith( 'is-style-' )
+									),
 								'is-style-' + variation,
 							]
 								.filter( Boolean )
@@ -156,7 +159,7 @@ export function specimenGroups(
 							__( 'Global styles', 'pigment' ),
 						target: path,
 					},
-			  ];
+				];
 	const groups = scopes.map( ( scope ) => ( {
 		title: scope.title,
 		items: [ '', ...states ].map( ( state ) => ( {
