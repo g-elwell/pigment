@@ -1,14 +1,21 @@
 import { defineConfig } from '@playwright/test';
 
+const acceptance = [ 'homepage.spec.mjs', 'responsive.spec.mjs', '**/acceptance/**/*.spec.mjs' ];
+const media = process.env.PLAYGROUND_README_MEDIA === '1';
+const recording = JSON.parse( process.env.PLAYGROUND_ACCEPTANCE_RECORD || '{"all":false,"files":[]}' );
+const recorded = recording.all ? acceptance : recording.files.map( ( path ) => '**/' + path.replace( /^playground\//, '' ) );
+const projects = ! media && recorded.length ? [
+	{ name: 'recorded-acceptance', testMatch: recorded, use: { video: 'on' } },
+	...( recording.all ? [] : [ { name: 'acceptance', testMatch: acceptance, testIgnore: recorded } ] ),
+] : undefined;
+
 export default defineConfig( {
 	testDir: '.',
 	testMatch: [
-		'homepage.spec.mjs',
-		'responsive.spec.mjs',
-		...( process.env.PLAYGROUND_README_MEDIA === '1'
-			? [ 'readme-demo.spec.mjs', 'theme-gallery.spec.mjs' ]
-			: [] ),
+		...acceptance,
+		...( media ? [ 'readme-demo.spec.mjs', 'theme-gallery.spec.mjs' ] : [] ),
 	],
+	...( projects ? { projects } : {} ),
 	timeout: 240000,
 	expect: { timeout: 30000 },
 	workers: 1,

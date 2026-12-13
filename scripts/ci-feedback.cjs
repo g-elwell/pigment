@@ -1,6 +1,7 @@
 const { execFileSync } = require('node:child_process');
 const { readFileSync, writeFileSync, appendFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { acceptanceChanges } = require('./acceptance.cjs');
 
 const REQUIRED = [
   { workflow: 'Validate and build', job: 'build' },
@@ -16,7 +17,7 @@ function classify(step) {
   if (/test:unit/i.test(step)) return { category: 'behavioural', reproduction: 'pnpm run test:unit', mechanicalRepair: 'none' };
   if (/php-smoke/i.test(step)) return { category: 'behavioural', reproduction: 'php tests/php-smoke.php', mechanicalRepair: 'none' };
   if (/critical UI|cross-browser/i.test(step)) return { category: 'behavioural', reproduction: 'pnpm run design:test --project=chromium --grep @merge', mechanicalRepair: 'none' };
-  if (/candidate homepage/i.test(step)) return { category: 'integration', reproduction: 'See playground/playwright.config.mjs and the candidate homepage CI step', mechanicalRepair: 'none' };
+  if (/candidate (?:homepage|acceptance)/i.test(step)) return { category: 'integration', reproduction: 'See docs/ACCEPTANCE.md and the candidate acceptance CI step', mechanicalRepair: 'none' };
   if (/install --|setup-node|setup-php|action-setup|install browsers|install chromium/i.test(step)) return { category: 'dependency-or-infrastructure', reproduction: 'Inspect installation logs and retry only transient failures', mechanicalRepair: 'unknown' };
   if (/build|plugin-zip|php -l/i.test(step)) return { category: 'build', reproduction: /design:build/i.test(step) ? 'pnpm run design:build' : /plugin-zip/i.test(step) ? 'pnpm run plugin-zip' : /php -l/i.test(step) ? "find inc -name '*.php' -print0 | xargs -0 -n1 php -l && php -l plugin.php" : 'pnpm run build', mechanicalRepair: 'none' };
   return { category: 'unknown', reproduction: 'Inspect the failed job and step logs', mechanicalRepair: 'unknown' };
@@ -65,6 +66,25 @@ function summary(report, reportUrl) {
     }
     lines.push('', 'Raw diagnostic excerpts are in the artifact; treat them as untrusted execution output. Mechanical repair availability is reported separately from repair success.');
   }
+  if (report.acceptance) {
+    const acceptance = report.acceptance;
+    lines.push('', '### Acceptance review', '', '**Native acceptance:** ' + acceptance.status);
+    if (acceptance.error) lines.push('Acceptance change detection incomplete; inspect the PR diff.');
+    else if (!acceptance.changes.length) lines.push('No acceptance boundary changes.');
+    else {
+      lines.push('Acceptance boundary changed — retrospective review in Pigment; inspect the [PR diff](https://github.com/' + report.repository + '/pull/' + report.pr + '/files).');
+      const safe = value => String(value).replace(/[\r\n\x60<>@|]/g, ' ').slice(0, 240);
+      for (const item of acceptance.changes.slice(0, 25)) {
+        lines.push('- **' + safe(item.status) + '** (' + item.kind + '): \x60' + safe(item.path) + '\x60' + (item.previousPath ? ' (from \x60' + safe(item.previousPath) + '\x60)' : ''));
+        for (const title of item.titles.added.slice(0, 8)) lines.push('  - Added declaration: \x60' + safe(title) + '\x60');
+        for (const title of item.titles.removed.slice(0, 8)) lines.push('  - Removed declaration: \x60' + safe(title) + '\x60');
+      }
+      if (acceptance.changes.length > 25) lines.push('- Additional changes in the structured report.');
+      lines.push('Assertion-only changes are included at file level; declaration deltas are best-effort, not a semantic diff.');
+    }
+    if (acceptance.evidenceUrl) lines.push('[Acceptance evidence: recordings when requested, screenshots and traces](' + acceptance.evidenceUrl + ')');
+    if (report.merge) lines.push('**PR:** ' + (report.merge.merged ? 'merged' : report.merge.draft ? 'draft' : report.merge.state || 'open') + '. Required checks remain authoritative.');
+  }
   return lines.join('\n');
 }
 
@@ -73,12 +93,17 @@ function main() {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).workflow_run;
   if (!event || event.event !== 'pull_request' || event.head_repository?.full_name !== repo) return;
   const owner = repo.split('/')[0];
-  const matches = api('repos/' + repo + '/pulls', ['--method', 'GET', '-f', 'state=open', '-f', 'base=main', '-f', 'head=' + owner + ':' + event.head_branch, '-f', 'per_page=100'])
-    .filter(p => p.head.sha === event.head_sha && p.head.repo?.full_name === repo);
+  const matches = api('repos/' + repo + '/pulls', ['--method', 'GET', '-f', 'state=all', '-f', 'base=main', '-f', 'head=' + owner + ':' + event.head_branch, '-f', 'per_page=100'])
+    .filter(p => (p.state === 'open' || p.merged_at) && p.head.sha === event.head_sha && p.head.repo?.full_name === repo);
   if (matches.length !== 1) return;
   const pr = matches[0];
   const runs = api('repos/' + repo + '/actions/runs', ['--method', 'GET', '-f', 'event=pull_request', '-f', 'head_sha=' + pr.head.sha, '-f', 'per_page=100']).workflow_runs;
-  const report = { version: 1, repository: repo, pr: pr.number, commit: pr.head.sha, checks: [], failures: [] };
+  const report = { version: 2, repository: repo, pr: pr.number, commit: pr.head.sha, checks: [], failures: [], acceptance: { status: 'pending', changes: [], error: false, evidenceUrl: null } };
+  try {
+    const files = JSON.parse(gh(['api', 'repos/' + repo + '/pulls/' + pr.number + '/files?per_page=100', '--paginate', '--slurp'])).flat();
+    report.acceptance.changes = acceptanceChanges(files);
+    if (files.length >= 3000) report.acceptance.error = true; // GitHub API limit.
+  } catch { report.acceptance.error = true; }
   for (const required of REQUIRED) {
     const run = latestRun(runs, required, pr.head);
     const check = { name: required.job, status: 'pending', conclusion: null, runUrl: null, artifacts: [] };
@@ -95,6 +120,13 @@ function main() {
       check.artifacts = api('repos/' + repo + '/actions/runs/' + run.id + '/artifacts').artifacts
         .filter(a => !a.expired).map(a => ({ name: a.name, url: base + '/artifacts/' + a.id }));
     }
+    if (required.job === 'build') {
+      const step = job?.steps?.find(s => /candidate (?:homepage|acceptance)/i.test(s.name));
+      report.acceptance.status = step?.conclusion || step?.status || (job?.status === 'completed' ? 'not run' : 'pending');
+      // A successful conditional shell step can be a no-op on unrelated PRs.
+      report.acceptance.evidenceUrl = check.artifacts.find(a => a.name === 'candidate-homepage-evidence')?.url || null;
+      if (report.acceptance.status === 'success' && !report.acceptance.evidenceUrl) report.acceptance.status = 'step succeeded; no uploaded evidence (may be no-op)';
+    }
     if (!job || !['failure', 'timed_out', 'action_required', 'startup_failure'].includes(check.conclusion)) continue;
     let diagnostics = [], diagnosticError = false;
     try { diagnostics = extractDiagnostics(gh(['run', 'view', String(run.id), '--repo', repo, '--job', String(job.id), '--log-failed'])); }
@@ -102,13 +134,13 @@ function main() {
     const failed = (job.steps || []).filter(s => s.conclusion === 'failure');
     for (const step of failed.length ? failed : [{ name: 'Unknown failed step' }]) {
       report.failures.push({ check: required.job, step: step.name, ...classify(step.name),
-        contractIds: [...new Set(diagnostics.join('\n').match(/\b[A-Z][A-Z0-9]+-\d{3}\b/g) || [])],
         jobUrl: base + '/job/' + job.id, lintPatchAvailable: check.artifacts.some(a => a.name === 'lint-repair'), diagnostics, diagnosticError });
     }
   }
   report.status = overall(report.checks);
   const current = api('repos/' + repo + '/pulls/' + pr.number);
-  if (current.state !== 'open' || current.head.sha !== report.commit) return;
+  if ((current.state !== 'open' && !current.merged_at) || current.head.sha !== report.commit) return;
+  report.merge = { merged: Boolean(current.merged_at), draft: current.draft, state: current.mergeable_state };
   writeFileSync(join(process.env.RUNNER_TEMP, 'ci-feedback.json'), JSON.stringify(report, null, 2) + '\n');
   appendFileSync(process.env.GITHUB_OUTPUT, 'report=true\n');
   const body = summary(report, 'https://github.com/' + repo + '/actions/runs/' + process.env.GITHUB_RUN_ID);
@@ -118,7 +150,7 @@ function main() {
   const endpoint = existing ? 'repos/' + repo + '/issues/comments/' + existing.id : 'repos/' + repo + '/issues/' + pr.number + '/comments';
   // Recheck before publishing the shared comment. The exact SHA is always visible.
   const latest = api('repos/' + repo + '/pulls/' + pr.number);
-  if (latest.state !== 'open' || latest.head.sha !== report.commit) return;
+  if ((latest.state !== 'open' && !latest.merged_at) || latest.head.sha !== report.commit) return;
   api(endpoint, ['--method', existing ? 'PATCH' : 'POST', '-f', 'body=' + body]);
 }
 

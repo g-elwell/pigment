@@ -83,20 +83,19 @@ jobs:
           path: '*.zip'
           if-no-files-found: error
 
-      - name: Verify candidate homepage in Playground
+      - name: Verify candidate acceptance in Playground
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          # Media-only scenario changes do not need candidate runtime validation.
-          changed=$(git diff --no-renames --name-only HEAD^1 HEAD | grep -Ev '^playground/(readme-demo|theme-gallery)\.spec\.mjs$' || true)
-          if ! grep -Eq '^(inc/(canvas|preview|designs|abilities|class-rest-design-controller)\.php$|src/(frames|canvas|canvas-store|store|index|isolate|block-previews|preview-state|style-targets|document|inspector)\.js$|src/ui/|playground/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
-            echo 'No homepage preview inputs changed.'
+          if [[ "$(node scripts/acceptance.cjs needed)" != true ]]; then
+            echo 'No native acceptance inputs changed.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           python3 playground/build-bundle.py pigment.zip "$RUNNER_TEMP/playground.zip"
           pnpm exec playwright install --with-deps chromium
-          # Required PR validation is acceptance-only, even when media scenarios change.
-          PLAYGROUND_README_MEDIA='' PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" pnpm exec playwright test --config playground/playwright.config.mjs
+          # Run each journey once. Only changed acceptance files (or shared
+          # verification inputs) enable video. Never run public media scenarios.
+          PLAYGROUND_README_MEDIA='' PLAYGROUND_ACCEPTANCE_RECORD="$(node scripts/acceptance.cjs record)" PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" pnpm run test:acceptance
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
