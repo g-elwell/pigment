@@ -470,14 +470,7 @@
 	}
 }
 
-.pigment-native-box,
 .pigment-value-field .components-font-size-picker {
-	min-width: 0;
-}
-
-.pigment-native-box .components-border-radius-control {
-	padding: 0;
-	border: 0;
 	min-width: 0;
 }
 
