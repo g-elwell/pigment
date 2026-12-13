@@ -1,6 +1,5 @@
 import {
 	Button,
-	Icon,
 	Dropdown,
 	ColorPicker,
 	Modal,
@@ -19,7 +18,6 @@ import {
 	Fragment,
 	useContext,
 	useEffect,
-	useId,
 	useRef,
 	useState,
 } from '@wordpress/element';
@@ -42,6 +40,8 @@ export { PRESET_FIELDS, fieldDefinition } from './field-definitions';
 export { ChromeIcon } from './chrome-icon';
 export { ChangeIndicator } from './change-indicator';
 export { ChangeReview } from './change-review';
+export { NavigationRow, DesignSystemNavigation, NavigationGroup, NavigationList, FrameSection } from './navigation';
+export { LayerRow } from './layer-row';
 export { SearchSelect } from './native';
 
 export function Brand( { themeName } ) {
@@ -566,213 +566,6 @@ export function DraftStatus( { dirty, saved } ) {
 		<span className={ 'pigment-draft-label' + statusClass }>
 			{ dirty ? __( 'Unsaved draft', 'pigment' ) : savedLabel }
 		</span>
-	);
-}
-
-export function NavigationRow( { active, onClick, children } ) {
-	return (
-		<Button
-			className={ 'pigment-nav-item' + ( active ? ' is-active' : '' ) }
-			aria-pressed={ !! active }
-			onClick={ onClick }
-		>
-			{ children }
-		</Button>
-	);
-}
-
-export function DesignSystemNavigation( {
-	selection,
-	onSelect,
-	changes = [],
-} ) {
-	const items = [
-		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
-		[ 'global-styles', __( 'Global', 'pigment' ), 'global' ],
-	];
-	return (
-		<nav
-			className="pigment-design-system"
-			aria-label={ __( 'Design system', 'pigment' ) }
-		>
-			<div className="pigment-nav-group-label">
-				{ __( 'Foundations', 'pigment' ) }
-			</div>
-			{ items.map( ( [ type, label, icon ] ) => (
-				<NavigationRow
-					key={ type }
-					active={
-						selection.type === type ||
-						( type === 'global-styles' &&
-							selection.type === 'global-settings' )
-					}
-					onClick={ () =>
-						onSelect( {
-							type:
-								type === 'global-styles' &&
-								selection.type === 'global-settings'
-									? selection.type
-									: type,
-						} )
-					}
-				>
-					<ChromeIcon name={ icon } />
-					{ label }
-					{ changes.some( ( change ) => {
-						const [ root, group, name ] = change.path;
-						const token =
-							root === 'settings' &&
-							( group === 'custom' ||
-								Object.values( PRESET_FIELDS ).some(
-									( field ) =>
-										field.path[ 0 ] === group &&
-										field.path[ 1 ] === name
-								) );
-						return type === 'tokens'
-							? token
-							: [ 'styles', 'settings' ].includes( root ) &&
-									! [ 'blocks', 'elements' ].includes(
-										group
-									) &&
-									! token;
-					} ) && <ChangeIndicator /> }
-				</NavigationRow>
-			) ) }
-		</nav>
-	);
-}
-
-/* A disclosure list, not an ARIA tree: selection and expansion are separate
- * native buttons. Each disclosure controls its own nested list. */
-export function LayerRow( {
-	active,
-	expanded,
-	onToggle,
-	onSelect,
-	name,
-	icon = 'block',
-	nativeIcon,
-	kind = 'block',
-	containsSelection = false,
-	modified = false,
-	children,
-} ) {
-	const id = useId();
-	const listId = id + '-layers';
-	const descriptionId = id + '-selection';
-	const isFrame = kind === 'frame';
-	let disclosureLabel;
-	if ( isFrame && expanded ) {
-		disclosureLabel = sprintf(
-			/* translators: %s: frame name. */
-			__( 'Collapse frame: %s', 'pigment' ),
-			name
-		);
-	} else if ( isFrame ) {
-		disclosureLabel = sprintf(
-			/* translators: %s: frame name. */
-			__( 'Expand frame: %s', 'pigment' ),
-			name
-		);
-	} else if ( expanded ) {
-		disclosureLabel = sprintf(
-			/* translators: %s: block name. */
-			__( 'Collapse block: %s', 'pigment' ),
-			name
-		);
-	} else {
-		disclosureLabel = sprintf(
-			/* translators: %s: block name. */
-			__( 'Expand block: %s', 'pigment' ),
-			name
-		);
-	}
-	return (
-		<li className={ isFrame ? 'pigment-frame-layer' : undefined }>
-			<div
-				className={
-					'pigment-layer-row' +
-					( active ? ' is-active' : '' ) +
-					( containsSelection ? ' contains-selection' : '' )
-				}
-			>
-				{ onToggle ? (
-					<Button
-						className="pigment-layer-toggle"
-						label={ disclosureLabel }
-						aria-expanded={ !! expanded }
-						aria-controls={ listId }
-						onClick={ onToggle }
-					>
-						<ChromeIcon
-							name={ expanded ? 'chevronDown' : 'chevronRight' }
-						/>
-					</Button>
-				) : (
-					<span className="pigment-layer-indent" aria-hidden="true" />
-				) }
-				<Button
-					className="pigment-layer-name"
-					aria-pressed={ !! active }
-					aria-describedby={
-						containsSelection ? descriptionId : undefined
-					}
-					onClick={ onSelect }
-					title={ name }
-				>
-					{ nativeIcon ? (
-						<span
-							className="pigment-native-block-icon"
-							aria-hidden="true"
-						>
-							<Icon icon={ nativeIcon } size={ 16 } />
-						</span>
-					) : (
-						<ChromeIcon name={ icon } />
-					) }
-					<span className="pigment-layer-label">{ name }</span>
-					{ modified && <ChangeIndicator /> }
-				</Button>
-				{ containsSelection && (
-					<span id={ descriptionId } hidden>
-						{ __( 'Contains the selected element', 'pigment' ) }
-					</span>
-				) }
-			</div>
-			{ onToggle && (
-				<ul
-					id={ listId }
-					className="pigment-layer-tree"
-					hidden={ ! expanded }
-				>
-					{ expanded && children }
-				</ul>
-			) }
-		</li>
-	);
-}
-
-export function FrameSection( { canAdd, onAdd, children } ) {
-	return (
-		<section
-			className="pigment-frame-navigator"
-			aria-label={ __( 'Frames', 'pigment' ) }
-		>
-			<div className="pigment-section-row">
-				<h2 className="pigment-navigation-heading">
-					{ __( 'Frames', 'pigment' ) }
-				</h2>
-				<Button
-					className="pigment-add-frame"
-					label={ __( 'Add frame', 'pigment' ) }
-					disabled={ ! canAdd }
-					onClick={ onAdd }
-				>
-					<ChromeIcon name="plus" />
-				</Button>
-			</div>
-			{ children }
-		</section>
 	);
 }
 
