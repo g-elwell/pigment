@@ -723,6 +723,12 @@ test( '[NAV-001] block style catalogue renders registered icon descriptors and s
 	await layers.getByRole( 'button', { name: 'Expand block: Button', exact: true } ).click();
 	await layers.getByRole( 'button', { name: 'outline', exact: true } ).click();
 	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline' );
+	const isolate = page.locator( '.pigment-isolate' );
+	await expect( isolate.getByRole( 'heading', { name: 'Button — Fill (default)' } ) ).toBeVisible();
+	const outline = isolate.locator( '.pigment-specimen-section' ).filter( { has: page.getByRole( 'heading', { name: 'Outline', exact: true } ) } );
+	await expect( outline.locator( '.pigment-specimen' ) ).toHaveCount( 3 );
+	await outline.getByRole( 'button', { name: 'hover', exact: true } ).click();
+	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline / :hover' );
 	expect( errors ).toEqual( [] );
 } );
 
@@ -796,9 +802,20 @@ test( '[NAV-004] native CSS state simulation preserves cascade and unrelated tar
 	await page.evaluate( () => window.clearSimulation() );
 	await expect.poll( () => background( primary ) ).toBe( original );
 	await expect( primary ).not.toHaveAttribute( 'data-pigment-preview-state' );
+	await page.keyboard.press( 'Tab' );
+	await primary.focus();
+	await expect( primary ).toBeFocused();
+	expect( await primary.evaluate( ( node ) => node.matches( ':focus-visible' ) ) ).toBe( true );
+	const focusStyle = ( node ) => node.evaluate( ( el ) => {
+		const css = getComputedStyle( el );
+		return [ css.outlineColor, css.outlineStyle, css.outlineWidth, css.outlineOffset, css.backgroundColor, css.color ];
+	} );
+	const nativeFocus = await focusStyle( primary );
+	await primary.evaluate( ( node ) => node.blur() );
 	await page.evaluate( () => {
 		window.clearSimulation = window.simulateDocument( document, { state: ':focus-visible', target: [ 'blocks', 'core/button' ] } );
 	} );
+	await expect.poll( () => focusStyle( primary ) ).toEqual( nativeFocus );
 	await expect( primary ).toHaveCSS( 'outline-style', 'solid' );
 	await expect( page.locator( '.wp-block-button' ) ).toHaveCSS( 'border-top-color', 'rgb(0, 0, 255)' );
 	await page.evaluate( () => window.clearSimulation() );

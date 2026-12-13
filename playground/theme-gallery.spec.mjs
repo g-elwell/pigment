@@ -16,6 +16,61 @@ const views = [
 	[ 'style-guide', 'Native style guide' ],
 ];
 
+// Chrome DevTools uses this same native pseudo-class mechanism in its Styles
+// inspector. Locate the exact specimen in the appropriate browser target,
+// including same-process nested documents, and restore the forced state.
+async function withNativeHover( page, locator, compare ) {
+	const marker = 'data-pigment-test-hover-reference';
+	const handle = await locator.elementHandle();
+	let frame = await handle.ownerFrame();
+	let session;
+	let hovered = [];
+	try {
+		await locator.evaluate( ( node, attribute ) => node.setAttribute( attribute, '' ), marker );
+		// A same-process iframe shares its parent's CDP target.
+		while ( frame && frame !== page.mainFrame() ) {
+			try {
+				session = await page.context().newCDPSession( frame );
+				break;
+			} catch {
+				frame = frame.parentFrame();
+			}
+		}
+		session ||= await page.context().newCDPSession( page );
+		await session.send( 'DOM.enable' );
+		await session.send( 'CSS.enable' );
+		const { root } = await session.send( 'DOM.getDocument', { depth: -1, pierce: true } );
+		const find = ( node, ancestors = [] ) => {
+			const chain = node.nodeType === 9 ? [] : node.nodeType === 1 ? [ ...ancestors, node.nodeId ] : ancestors;
+			if ( node.attributes?.some( ( name, index ) => index % 2 === 0 && name === marker ) ) {
+				return chain;
+			}
+			for ( const child of [ ...( node.children || [] ), ...( node.contentDocument ? [ node.contentDocument ] : [] ) ] ) {
+				const found = find( child, chain );
+				if ( found ) {
+					return found;
+				}
+			}
+		};
+		hovered = find( root ) || [];
+		expect( hovered.length, 'Native CSS reference specimen must be present in the browser target' ).toBeGreaterThan( 0 );
+		// Real :hover also applies to the element's ancestors.
+		for ( const nodeId of hovered ) {
+			await session.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [ 'hover' ] } );
+		}
+		await compare();
+	} finally {
+		if ( session ) {
+			for ( const nodeId of hovered ) {
+				await session.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] } ).catch( () => {} );
+			}
+			await session.detach();
+		}
+		await locator.evaluate( ( node, attribute ) => node.removeAttribute( attribute ), marker );
+		await handle.dispose();
+	}
+}
+
 test( 'Capture the native theme comparison gallery', async ( { page }, testInfo ) => {
 	test.skip( ! process.env.PLAYGROUND_README_MEDIA, 'Theme gallery is opt-in with README media.' );
 	test.setTimeout( 600000 );
@@ -124,8 +179,37 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
 		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
 		const isolate = admin.locator( '.pigment-isolate' );
-		await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
-		await expect( isolate.getByRole( 'heading', { name: 'Style variations' } ) ).toBeVisible();
+		const defaultGroup = isolate.locator( '.pigment-specimen-section' ).first();
+		await expect( defaultGroup.getByRole( 'heading', { name: /^Button/ } ) ).toBeVisible();
+		const outlineGroup = isolate.locator( '.pigment-specimen-section' ).filter( { has: admin.getByRole( 'heading', { name: /^outline$/i } ) } );
+		await expect( outlineGroup ).toBeVisible();
+		for ( const group of [ defaultGroup, outlineGroup ] ) {
+			const state = ( name ) => group.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name, exact: true } ) } ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+			await expect( state( 'Default' ) ).toBeVisible();
+			await expect( state( 'hover' ) ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
+			await expect( state( 'focus' ) ).toHaveAttribute( 'data-pigment-preview-state', /focus/ );
+			const normal = state( 'Default' );
+			const computed = ( locator ) => locator.evaluate( ( node ) => {
+				const css = node.ownerDocument.defaultView.getComputedStyle( node );
+				return [ css.backgroundColor, css.backgroundImage, css.color, css.opacity, css.borderTopColor, css.borderTopStyle, css.borderTopWidth, css.boxShadow, css.outlineOffset, css.fontFamily, css.fontSize, css.fontWeight ];
+			} );
+			// Ask Chromium's own CSS engine to force the native pseudo-state.
+			// BlockPreview is intentionally inert and should remain so; pointer
+			// hit testing is not the behaviour under test.
+			await page.mouse.move( 0, 0 );
+			const before = await computed( normal );
+			await withNativeHover( page, normal, async () => {
+				if ( slug === 'metis' ) {
+					// Mētis authors distinct hover styles for both variants.
+					await expect.poll( () => computed( normal ) ).not.toEqual( before );
+				}
+				await expect.poll( async () => {
+					return JSON.stringify( await computed( normal ) ) === JSON.stringify( await computed( state( 'hover' ) ) );
+				} ).toBe( true );
+			} );
+		}
+		const outlineButton = outlineGroup.locator( '.pigment-specimen' ).first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		await expect( outlineButton.locator( '..' ) ).toHaveClass( /is-style-outline/ );
 		const specimens = isolate.locator( '.pigment-specimen' );
 		await expect( specimens.first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toBeVisible();
 		for ( const specimen of await specimens.all() ) {

@@ -134,6 +134,17 @@ export function getBlockPreview( blockName ) {
 		return getHeadingPreview();
 	}
 
+	// The registered Button example can carry explicit colour and style
+	// attributes. A neutral, linked specimen exposes the native cascade.
+	if ( blockName === 'core/button' ) {
+		return [
+			createBlock( blockName, {
+				text: __( 'Button', 'pigment' ),
+				url: '#',
+			} ),
+		];
+	}
+
 	const { getBlockType } = select( blocksStore );
 	const block = getBlockType( blockName );
 

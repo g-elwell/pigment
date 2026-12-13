@@ -9,7 +9,11 @@ import {
 } from './block-previews';
 import { designTokenRows, groupTokens } from './document';
 import { TokenGroup } from './ui';
-import { interactionTarget, targetName } from './style-targets';
+import {
+	blockStyleGroups,
+	interactionTarget,
+	targetName,
+} from './style-targets';
 import { previewStateForTarget } from './frames';
 
 const headingLevels = [ 1, 2, 3, 4, 5, 6 ];
@@ -31,7 +35,12 @@ export function specimenBlocks( target ) {
 						{
 							...item.attributes,
 							className: [
-								item.attributes.className,
+								...( item.attributes.className || '' )
+									.split( /\s+/ )
+									.filter(
+										( name ) =>
+											! name.startsWith( 'is-style-' )
+									),
 								'is-style-' + variation,
 							]
 								.filter( Boolean )
@@ -140,35 +149,28 @@ export function specimenGroups(
 	const states = element
 		? schema?.elementStates?.[ element ] || []
 		: schema?.blockStates?.[ block ] || [];
-	const groups = [
-		{
-			title:
-				targetName( path, blocks ) || __( 'Global styles', 'pigment' ),
-			items: [ '', ...states ].map( ( state ) => ( {
-				label: state ? state.slice( 1 ) : __( 'Default', 'pigment' ),
-				state,
-				target: path.length ? interactionTarget( path, state ) : null,
-				blocks: specimenBlocks( path ),
-			} ) ),
-		},
-	];
-	if ( block && ! element ) {
-		const registered =
-			blocks.find( ( item ) => item.name === block )?.styles || [];
-		if ( registered.length ) {
-			groups.push( {
-				title: __( 'Style variations', 'pigment' ),
-				items: registered.map( ( item ) => {
-					const next = [ 'blocks', block, 'variations', item.name ];
-					return {
-						label: item.label || item.name,
-						target: next,
-						blocks: specimenBlocks( next ),
-					};
-				} ),
-			} );
-		}
-	}
+	const scopes =
+		block && ! element
+			? blockStyleGroups( block, blocks, schema, base, document )
+			: [
+					{
+						title:
+							targetName( path, blocks ) ||
+							__( 'Global styles', 'pigment' ),
+						target: path,
+					},
+				];
+	const groups = scopes.map( ( scope ) => ( {
+		title: scope.title,
+		items: [ '', ...states ].map( ( state ) => ( {
+			label: state ? state.slice( 1 ) : __( 'Default', 'pigment' ),
+			state,
+			target: scope.target.length
+				? interactionTarget( scope.target, state )
+				: null,
+			blocks: specimenBlocks( scope.target ),
+		} ) ),
+	} ) );
 	return groups;
 }
 

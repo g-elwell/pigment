@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import { readPath } from './document';
 
 export function targetName( target, blocks = [] ) {
@@ -89,4 +90,54 @@ export function targetContains( parent, child = [] ) {
 export function interactionTarget( target, state ) {
 	const base = target.filter( ( part ) => ! part.startsWith( ':' ) );
 	return state ? [ ...base, state ] : base;
+}
+
+/**
+ * Keep the implicit native default separate from explicit style classes.
+ * Use the same discovery catalogue as navigation, including theme declarations.
+ * @param {string} block    Registered block name.
+ * @param {Array}  blocks   Registered block descriptors.
+ * @param {Object} schema   Native style schema.
+ * @param {Object} base     Inherited theme configuration.
+ * @param {Object} document Editable user configuration.
+ */
+export function blockStyleGroups( block, blocks, schema, base, document ) {
+	const registered = blocks.find( ( item ) => item.name === block );
+	const root = [ 'blocks', block ];
+	const defaultStyle = registered?.styles?.find( ( item ) => item.isDefault );
+	const variants =
+		styleTargetCatalogue( blocks, schema, base, document )
+			.blocks.find( ( item ) => item.target[ 1 ] === block )
+			?.children.filter(
+				( item ) => item.target[ 2 ] === 'variations'
+			) || [];
+	const name = registered?.title || block;
+	const label = ( slug ) =>
+		registered?.styles?.find( ( item ) => item.name === slug )?.label ||
+		slug;
+	return [
+		{
+			title: variants.length
+				? sprintf(
+						/* translators: 1: block name, 2: default style name. */
+						__( '%1$s — %2$s', 'pigment' ),
+						name,
+						defaultStyle
+							? sprintf(
+									/* translators: %s: style name. */
+									__( '%s (default)', 'pigment' ),
+									label( defaultStyle.name )
+								)
+							: __( 'Default', 'pigment' )
+					)
+				: name,
+			target: root,
+		},
+		...variants
+			.filter( ( item ) => item.name !== defaultStyle?.name )
+			.map( ( item ) => ( {
+				title: label( item.name ),
+				target: item.target,
+			} ) ),
+	];
 }
