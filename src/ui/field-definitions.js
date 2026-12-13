@@ -264,4 +264,5 @@ export function fieldDefinition( mode, group, name ) {
 }
 
 // Literal length grammar shared by the native spacing and border adapters.
-export const simpleLength = /^(?:-?\d*\.?\d+(?:px|em|rem|%|vw|vh|ch|vmin|vmax)|0)$/;
+export const simpleLength =
+	/^(?:-?\d*\.?\d+(?:px|em|rem|%|vw|vh|ch|vmin|vmax)|0)$/;

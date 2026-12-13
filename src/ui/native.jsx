@@ -161,7 +161,9 @@ export function NativeBoxField( {
 		value: unit,
 	} ) );
 	return (
-		<div className={ styles.box + ' pigment-native-box pigment-value-field' }>
+		<div
+			className={ styles.box + ' pigment-native-box pigment-value-field' }
+		>
 			{ inherited.length > 0 && (
 				<Button
 					variant="tertiary"
