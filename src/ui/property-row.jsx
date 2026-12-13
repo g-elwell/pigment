@@ -44,7 +44,8 @@ export function PropertyRow( {
 							renderToggle={ ( { isOpen, onToggle } ) => (
 								<Button
 									className={
-										styles.changeDetail + ' pigment-change-detail'
+										styles.changeDetail +
+										' pigment-change-detail'
 									}
 									aria-expanded={ isOpen }
 									onClick={ onToggle }
@@ -88,7 +89,9 @@ export function PropertyRow( {
 							styles.source +
 							' pigment-property-source is-' +
 							source +
-							( source === 'override' ? ' ' + styles.override : '' )
+							( source === 'override'
+								? ' ' + styles.override
+								: '' )
 						}
 					>
 						{ sourceLabel }

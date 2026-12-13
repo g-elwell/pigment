@@ -15,7 +15,9 @@ export function InspectorTabs( { mode, onChange, changed } ) {
 					aria-pressed={ mode === value }
 					className={
 						styles.tab +
-						( mode === value ? ' ' + styles.active + ' is-active' : '' )
+						( mode === value
+							? ' ' + styles.active + ' is-active'
+							: '' )
 					}
 					onClick={ () => onChange( value ) }
 				>
