@@ -373,3 +373,60 @@ export function applyLocalStyleChanges( document, changes ) {
 	}
 	return parseDocument( json, document.version );
 }
+
+/**
+ * Compare the declared user layer, never the resolved appearance. Arrays and
+ * shape changes remain atomic so restoration cannot manufacture inheritance.
+ */
+export function documentChanges( before, after, path = [] ) {
+	if ( before === after || stableJSON( before ) === stableJSON( after ) ) {
+		return [];
+	}
+	if (
+		( isObject( before ) || before === undefined ) &&
+		( isObject( after ) || after === undefined ) &&
+		Object.keys( before || {} ).length + Object.keys( after || {} ).length
+	) {
+		return [ ...new Set( [
+			...Object.keys( before || {} ),
+			...Object.keys( after || {} ),
+		] ) ].sort().flatMap( ( key ) =>
+			documentChanges( before?.[ key ], after?.[ key ], [ ...path, key ] )
+		);
+	}
+	return [ { path, before, after, kind: before === undefined ? 'added' : after === undefined ? 'removed' : 'modified' } ];
+}
+
+export function pathsOverlap( first, second ) {
+	const length = Math.min( first.length, second.length );
+	return first.slice( 0, length ).every( ( key, index ) => key === second[ index ] );
+}
+
+export function hasChangesAtPath( changes, path ) {
+	return changes.some( ( change ) => pathsOverlap( change.path, path ) );
+}
+
+// Immutable documents retain their identity across selection and preview updates.
+const changeCache = new WeakMap();
+export function designChanges( editor ) {
+	if ( ! editor ) {
+		return [];
+	}
+	if ( ! changeCache.has( editor ) ) {
+		const changes = documentChanges( editor.savedDocument, editor.document );
+		if ( editor.name !== editor.savedName ) {
+			changes.unshift( { path: [ 'name' ], before: editor.savedName, after: editor.name, kind: 'modified' } );
+		}
+		changeCache.set( editor, changes );
+	}
+	return changeCache.get( editor );
+}
+
+export function restoreDocumentPath( document, savedDocument, path ) {
+	// Restore a shape change at its actual boundary, never write into a scalar.
+	const ancestor = documentChanges( savedDocument, document ).find(
+		( change ) => change.path.length < path.length && pathsOverlap( change.path, path )
+	);
+	const target = ancestor?.path || path;
+	return editDocument( document, target, readPath( savedDocument, target ) );
+}

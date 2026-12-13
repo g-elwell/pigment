@@ -16,7 +16,7 @@ import domReady from '@wordpress/dom-ready';
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { registerEditorAbilities } from './editor-abilities';
-import { dirty, parseDocument, stableJSON } from './document';
+import { dirty, parseDocument, stableJSON, designChanges, hasChangesAtPath } from './document';
 import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
@@ -36,6 +36,7 @@ import {
 import StyleTargetNavigation from './style-target-navigation';
 import {
 	DesignHeader,
+	ChangeReview,
 	PublicationDialog,
 	DesignSystemNavigation,
 	InspectorHeading,
@@ -287,6 +288,7 @@ function ContextInspector( {
 } ) {
 	const [ blockTab, setBlockTab ] = useState( 'styles' );
 	const context = inspectorContext( selection, blockTab );
+	const changes = designChanges( editor );
 	const mode = context.mode;
 	const target = mode === 'styles' ? styleTarget : context.target;
 	if ( mode === 'canvas' ) {
@@ -348,6 +350,7 @@ function ContextInspector( {
 			{ context.tabs.length > 0 && (
 				<InspectorTabs
 					mode={ mode }
+					changed={ ( tab ) => hasChangesAtPath( changes, [ tab, ...context.target ] ) }
 					onChange={ ( next ) => {
 						if ( next === mode ) {
 							return;
@@ -418,6 +421,9 @@ function ContextInspector( {
 					base={ bootstrap.base }
 					effective={ resolved?.config || bootstrap.base }
 					onChange={ actions.edit }
+					savedDocument={ editor.savedDocument }
+					onRestore={ actions.restore }
+					changes={ changes }
 					schema={ bootstrap.schema }
 					panelExpansion={ panelExpansion }
 					setPanelExpansion={ setPanelExpansion }
@@ -615,10 +621,12 @@ function App() {
 	};
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
+	const [ review, setReview ] = useState( false );
 	const [ confirm, setConfirm ] = useState( '' );
 	const [ draftConfirmation, setDraftConfirmation ] = useState( null );
 	const [ message, setMessage ] = useState( '' );
 	const isDirty = dirty( data.editor );
+	const changes = designChanges( data.editor );
 	const canvasPending = useSelect(
 		( selectData ) => selectData( canvasStore ).hasPending(),
 		[]
@@ -748,6 +756,8 @@ function App() {
 				live={ bootstrap.live }
 				drafts={ data.designs }
 				dirty={ isDirty }
+				changeCount={ changes.length }
+				onReview={ () => setReview( true ) }
 				busy={ data.busy }
 				backUrl={ window.pigmentAdminUrl || 'themes.php' }
 				sidebars={
@@ -777,7 +787,7 @@ function App() {
 					actions.setError( '' );
 					setConfirm( 'publish' );
 				} }
-				onSave={ onSave }
+				onSave={ editor.status === 'live' && isDirty ? () => setReview( true ) : onSave }
 				onPreview={
 					editor.status === 'live' || bootstrap.sitePreviewAvailable
 						? () => {
@@ -851,10 +861,12 @@ function App() {
 				left={
 					<>
 						<DesignSystemNavigation
+							changes={ changes }
 							selection={ selection }
 							onSelect={ chooseSelection }
 						/>
 						<StyleTargetNavigation
+							changes={ changes }
 							blocks={ blocks }
 							schema={ bootstrap.schema }
 							base={ bootstrap.base }
@@ -971,6 +983,19 @@ function App() {
 				}
 			/>
 			<Popover.Slot />
+			{ review && (
+				<ChangeReview
+					changes={ changes }
+					live={ editor.status === 'live' }
+					busy={ data.busy }
+					onRestore={ actions.restore }
+					onClose={ () => setReview( false ) }
+					onSave={ async () => {
+						setReview( false );
+						await onSave();
+					} }
+				/>
+			) }
 			{ code && (
 				<JSONModal
 					document={ editor.document }

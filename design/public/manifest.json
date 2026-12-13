@@ -526,5 +526,13 @@
     "category": "Workspace",
     "width": 900,
     "height": 650
+  },
+  {
+    "id": "patterns-workspace--unsaved-changes",
+    "title": "Unsaved changes",
+    "width": 380,
+    "height": 850,
+    "category": "Workspace",
+    "reference": true
   }
 ]

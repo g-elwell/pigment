@@ -50,7 +50,7 @@ import {
 	NativeDuotoneField,
 } from './native';
 import { MIN_CANVAS_ZOOM } from '../frames';
-import { groupTokens, defaultTokenGroup } from '../document';
+import { groupTokens, defaultTokenGroup, hasChangesAtPath } from '../document';
 export { SearchSelect } from './native';
 
 const chromeIcons = {
@@ -118,6 +118,8 @@ export function DesignHeader( {
 	live,
 	drafts = [],
 	dirty = false,
+	changeCount = 0,
+	onReview,
 	busy = false,
 	backUrl,
 	sidebars,
@@ -259,6 +261,12 @@ export function DesignHeader( {
 				</span>
 			</div>
 			<div className="pigment-header-actions">
+				{ dirty && onReview && (
+					<Button className="pigment-review-trigger" onClick={ onReview } disabled={ busy }>
+						<ChangeIndicator />
+						{ sprintf( __( 'Unsaved changes (%d)', 'pigment' ), changeCount ) }
+					</Button>
+				) }
 				<Button
 					className="pigment-site-action"
 					disabled={ ! onPreview || busy || dirty || ! design.id }
@@ -499,7 +507,7 @@ export function NavigationRow( { active, onClick, children } ) {
 	);
 }
 
-export function DesignSystemNavigation( { selection, onSelect } ) {
+export function DesignSystemNavigation( { selection, onSelect, changes = [] } ) {
 	const items = [
 		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
 		[ 'global-styles', __( 'Global', 'pigment' ), 'global' ],
@@ -529,6 +537,11 @@ export function DesignSystemNavigation( { selection, onSelect } ) {
 				>
 					<ChromeIcon name={ icon } />
 					{ label }
+					{ changes.some( ( change ) => {
+						const [ root, group, name ] = change.path;
+						const token = root === 'settings' && ( group === 'custom' || Object.values( PRESET_FIELDS ).some( ( field ) => field.path[ 0 ] === group && field.path[ 1 ] === name ) );
+						return type === 'tokens' ? token : [ 'styles', 'settings' ].includes( root ) && ! [ 'blocks', 'elements' ].includes( group ) && ! token;
+					} ) && <ChangeIndicator /> }
 				</NavigationRow>
 			) ) }
 		</nav>
@@ -547,6 +560,7 @@ export function LayerRow( {
 	nativeIcon,
 	kind = 'block',
 	containsSelection = false,
+	modified = false,
 	children,
 } ) {
 	const id = useId();
@@ -623,6 +637,7 @@ export function LayerRow( {
 						<ChromeIcon name={ icon } />
 					) }
 					<span className="pigment-layer-label">{ name }</span>
+					{ modified && <ChangeIndicator /> }
 				</Button>
 				{ containsSelection && (
 					<span id={ descriptionId } hidden>
@@ -672,6 +687,10 @@ export function PropertyRow( {
 	name,
 	source,
 	onReset,
+	modified = false,
+	savedValue,
+	currentValue,
+	onRestore,
 	wide = false,
 	children,
 } ) {
@@ -689,6 +708,19 @@ export function PropertyRow( {
 			<div className="pigment-field-heading">
 				<div className="pigment-property-label">
 					<strong>{ name }</strong>
+					{ modified && (
+						<Dropdown
+							renderToggle={ ( { isOpen, onToggle } ) => (
+								<Button className="pigment-change-detail" aria-expanded={ isOpen } onClick={ onToggle } label={ sprintf( __( 'Inspect unsaved change: %s', 'pigment' ), name ) }><ChangeIndicator /></Button>
+							) }
+							renderContent={ ( { onClose } ) => (
+								<div className="pigment-change-popover">
+									<ChangeValues before={ savedValue } after={ currentValue } />
+									<Button variant="secondary" onClick={ () => { onRestore?.(); onClose(); } } disabled={ ! onRestore }>{ __( 'Restore saved value', 'pigment' ) }</Button>
+								</div>
+							) }
+						/>
+					) }
 					<span className={ 'pigment-property-source is-' + source }>
 						{ sourceLabel }
 					</span>
@@ -698,6 +730,7 @@ export function PropertyRow( {
 						className="pigment-property-reset"
 						variant="tertiary"
 						label={ __( 'Reset', 'pigment' ) + ': ' + name }
+						title={ __( 'Reset to inherited value', 'pigment' ) }
 						onClick={ onReset }
 					>
 						<ChromeIcon name="reset" />
@@ -709,7 +742,7 @@ export function PropertyRow( {
 	);
 }
 
-export function InspectorTabs( { mode, onChange } ) {
+export function InspectorTabs( { mode, onChange, changed } ) {
 	return (
 		<div className="pigment-sidebar-tabs">
 			{ [
@@ -723,6 +756,7 @@ export function InspectorTabs( { mode, onChange } ) {
 					onClick={ () => onChange( value ) }
 				>
 					{ label }
+					{ changed?.( value ) && <ChangeIndicator /> }
 				</Button>
 			) ) }
 		</div>
@@ -2775,5 +2809,54 @@ export function StructuredSettingsField( {
 				</>
 			) }
 		</div>
+	);
+}
+
+export function ChangeIndicator() {
+	return <span className="pigment-change-indicator" role="img" aria-label={ __( 'Unsaved changes', 'pigment' ) } />;
+}
+
+function changeValue( value ) {
+	if ( value === undefined ) {
+		return __( 'No override', 'pigment' );
+	}
+	return typeof value === 'string' ? value : JSON.stringify( value );
+}
+
+function ChangeValues( { before, after } ) {
+	return (
+		<dl className="pigment-change-values">
+			<dt>{ __( 'Last saved', 'pigment' ) }</dt>
+			<dd>{ changeValue( before ) }</dd>
+			<dt>{ __( 'Current', 'pigment' ) }</dt>
+			<dd>{ changeValue( after ) }</dd>
+		</dl>
+	);
+}
+
+function changeLabel( path ) {
+	return path.map( ( part ) => part.replace( /^core\//, '' ).replace( /([a-z])([A-Z])/g, '$1 $2' ).replace( /^./, ( letter ) => letter.toUpperCase() ) ).join( ' / ' );
+}
+
+export function ChangeReview( { changes, live = false, busy = false, onRestore, onSave, onClose } ) {
+	return (
+		<Modal title={ __( 'Unsaved changes', 'pigment' ) } onRequestClose={ onClose } className="pigment-change-review">
+			<p>{ live ? __( 'Saving will update the live website.', 'pigment' ) : __( 'Changes since your last save.', 'pigment' ) }</p>
+			{ changes.length ? (
+				<ul className="pigment-change-list">
+					{ changes.map( ( change ) => (
+						<li key={ JSON.stringify( change.path ) }>
+							<strong>{ changeLabel( change.path ) }</strong>
+							<ChangeValues before={ change.before } after={ change.after } />
+							<Button variant="tertiary" disabled={ busy || ! onRestore } onClick={ () => onRestore( change.path ) }>{ __( 'Restore saved value', 'pigment' ) }</Button>
+						</li>
+					) ) }
+				</ul>
+			) : <p>{ __( 'No unsaved changes.', 'pigment' ) }</p> }
+			<div className="pigment-change-actions">
+				<Button variant="secondary" onClick={ onClose }>{ __( 'Close', 'pigment' ) }</Button>
+				<Button variant="primary" disabled={ busy || ! changes.length || ! onSave } onClick={ onSave }>{ live ? __( 'Save live styles', 'pigment' ) : __( 'Save draft', 'pigment' ) }</Button>
+			</div>
+		</Modal>
 	);
 }

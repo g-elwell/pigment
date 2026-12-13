@@ -1,6 +1,6 @@
 import apiFetch from '@wordpress/api-fetch';
 import { createReduxStore, register } from '@wordpress/data';
-import { editDocument, fromRecord, stableJSON } from './document';
+import { editDocument, fromRecord, stableJSON, designChanges, restoreDocumentPath } from './document';
 
 const initial = {
 	bootstrap: null,
@@ -21,6 +21,7 @@ const actions = {
 	setName: ( name ) => ( { type: 'NAME', name } ),
 	edit: ( path, value ) => ( { type: 'EDIT', path, value } ),
 	replaceDocument: ( document ) => ( { type: 'REPLACE', document } ),
+	restore: ( path ) => ( { type: 'RESTORE', path } ),
 	undo: () => ( { type: 'UNDO' } ),
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
@@ -215,6 +216,15 @@ export const store = createReduxStore( 'pigment/design', {
 						action.value
 					)
 				);
+			case 'RESTORE': {
+				if ( state.busy ) {
+					return state;
+				}
+				if ( action.path[ 0 ] === 'name' ) {
+					return { ...state, editor: { ...state.editor, name: state.editor.savedName } };
+				}
+				return change( state, restoreDocumentPath( state.editor.document, state.editor.savedDocument, action.path ) );
+			}
 			case 'REPLACE':
 				return change( state, action.document );
 			case 'UNDO': {
@@ -289,6 +299,7 @@ export const store = createReduxStore( 'pigment/design', {
 		getBootstrap: ( state ) => state.bootstrap,
 		getDesigns: ( state ) => state.designs,
 		getEditor: ( state ) => state.editor,
+		getChanges: ( state ) => designChanges( state.editor ),
 		getError: ( state ) => state.error,
 		isBusy: ( state ) => state.busy,
 		getResolved: ( state ) => state.resolved,

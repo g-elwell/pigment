@@ -15,6 +15,7 @@ import './tokens.css';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
+	ChangeIndicator,
 	ChromeIcon,
 	ColourField,
 	ValueField,
@@ -36,6 +37,7 @@ import {
 	designTokenRows,
 	groupTokens,
 	writeTokenList,
+	hasChangesAtPath,
 } from './document';
 
 const styleGroups = {
@@ -193,6 +195,9 @@ function Field( {
 	onChange,
 	presets,
 	schemaType,
+	savedDocument,
+	onRestore,
+	changes = [],
 } ) {
 	const own = readPath( document, path );
 	const inherited = readPath( base, path );
@@ -413,6 +418,10 @@ function Field( {
 		<PropertyRow
 			name={ nameLabel }
 			source={ source }
+			modified={ hasChangesAtPath( changes, path ) }
+			savedValue={ readPath( savedDocument || {}, path ) }
+			currentValue={ own }
+			onRestore={ onRestore ? () => onRestore( path ) : undefined }
 			onReset={
 				own === undefined ? undefined : () => setValue( undefined )
 			}
@@ -865,11 +874,15 @@ export default function Inspector( {
 	schema,
 	panelExpansion,
 	setPanelExpansion,
+	savedDocument,
+	onRestore,
+	changes = [],
 } ) {
 	const [ localExpansion, setLocalExpansion ] = useState( {} );
 	const expanded = panelExpansion ?? localExpansion;
 	const setExpanded = setPanelExpansion ?? setLocalExpansion;
 	const [ search, setSearch ] = useState( '' );
+	const [ changesOnly, setChangesOnly ] = useState( false );
 	const query = search.trim().toLowerCase();
 	const panel = ( name, reveal = false ) => {
 		const key = mode + ':' + name;
@@ -886,10 +899,10 @@ export default function Inspector( {
 		};
 	};
 	const matches = ( group, name ) =>
-		! query ||
-		( label( group ) + ' ' + label( name ) )
-			.toLowerCase()
-			.includes( query );
+		( ! query || ( label( group ) + ' ' + label( name ) ).toLowerCase().includes( query ) ) &&
+		( ! changesOnly || hasChangesAtPath( changes, [ mode, ...target, ...( group ? [ group ] : [] ), name ] ) );
+	const panelTitle = ( title, path ) => hasChangesAtPath( changes, path ) ? <>{ title } <ChangeIndicator /></> : title;
+	const changeProps = { savedDocument, onRestore, changes };
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			return [
@@ -932,7 +945,7 @@ export default function Inspector( {
 						<Tokens
 							key={ type.name }
 							type={ type }
-							panel={ panel( type.path.join( '/' ) ) }
+							panel={ { ...panel( type.path.join( '/' ) ), title: panelTitle( type.name, [ 'settings', ...type.path ] ) } }
 							document={ document }
 							base={ base }
 							presetFlags={ schema?.presetFlags }
@@ -941,10 +954,11 @@ export default function Inspector( {
 						/>
 					) ) }
 				<PanelBody
-					title={ __( 'Custom variables', 'pigment' ) }
+					title={ panelTitle( __( 'Custom variables', 'pigment' ), [ 'settings', 'custom' ] ) }
 					{ ...panel( 'custom' ) }
 				>
 					<Field
+						{ ...changeProps }
 						name="custom"
 						path={ [ 'settings', 'custom' ] }
 						document={ document }
@@ -995,17 +1009,18 @@ export default function Inspector( {
 					onChange={ setSearch }
 					__nextHasNoMarginBottom
 				/>
+				<ToggleControl label={ __( 'Show changes only', 'pigment' ) } checked={ changesOnly } onChange={ setChangesOnly } />
 			</div>
-			{ query && ! groups.length && ! leaves.length && (
+			{ ( query || changesOnly ) && ! groups.length && ! leaves.length && (
 				<p className="pigment-muted pigment-property-search">
 					{ __( 'No matching properties.', 'pigment' ) }
 				</p>
 			) }
 			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody
-					title={ label( group ) }
+					title={ panelTitle( label( group ), [ ...prefix, group ] ) }
 					key={ group }
-					{ ...panel( group, !! query ) }
+					{ ...panel( group, !! query || changesOnly ) }
 				>
 					{ Object.entries( fields )
 						.filter(
@@ -1015,6 +1030,7 @@ export default function Inspector( {
 						)
 						.map( ( [ name, marker ] ) => (
 							<Field
+								{ ...changeProps }
 								key={ name }
 								name={ name }
 								path={ [ ...prefix, group, name ] }
@@ -1031,7 +1047,7 @@ export default function Inspector( {
 			{ leaves.length > 0 && (
 				<PanelBody
 					title={ __( 'Additional properties', 'pigment' ) }
-					{ ...panel( 'additional', !! query ) }
+					{ ...panel( 'additional', !! query || changesOnly ) }
 				>
 					{ leaves
 						.filter(
@@ -1045,6 +1061,7 @@ export default function Inspector( {
 						)
 						.map( ( [ name, marker ] ) => (
 							<Field
+								{ ...changeProps }
 								key={ name }
 								name={ name }
 								path={ [ ...prefix, name ] }
