@@ -1,0 +1,22 @@
+.transition {
+	border-block: 1px solid var(--pigment-border);
+	margin: var(--pigment-space-3) 0;
+}
+
+.transition > div {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--pigment-space-3);
+	padding: var(--pigment-space-3) 0;
+}
+
+.transition > div + div {
+	border-top: 1px solid var(--pigment-border);
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--pigment-space-2);
+}
