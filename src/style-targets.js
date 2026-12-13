@@ -95,11 +95,11 @@ export function interactionTarget( target, state ) {
 /**
  * Keep the implicit native default separate from explicit style classes.
  * Use the same discovery catalogue as navigation, including theme declarations.
- * @param block
- * @param blocks
- * @param schema
- * @param base
- * @param document
+ * @param {string} block    Registered block name.
+ * @param {Array}  blocks   Registered block descriptors.
+ * @param {Object} schema   Native style schema.
+ * @param {Object} base     Inherited theme configuration.
+ * @param {Object} document Editable user configuration.
  */
 export function blockStyleGroups( block, blocks, schema, base, document ) {
 	const registered = blocks.find( ( item ) => item.name === block );

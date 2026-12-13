@@ -133,6 +133,39 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 			await expect( state( 'Default' ) ).toBeVisible();
 			await expect( state( 'hover' ) ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
 			await expect( state( 'focus' ) ).toHaveAttribute( 'data-pigment-preview-state', /focus/ );
+			const normal = state( 'Default' );
+			const computed = ( locator ) => locator.evaluate( ( node ) => {
+				const css = node.ownerDocument.defaultView.getComputedStyle( node );
+				return [ css.backgroundColor, css.backgroundImage, css.color, css.opacity, css.borderTopColor, css.borderTopStyle, css.borderTopWidth, css.boxShadow, css.outlineOffset, css.fontFamily, css.fontSize, css.fontWeight ];
+			} );
+			// BlockPreview is deliberately non-interactive. Temporarily remove only
+			// its interaction guard for this native browser reference, not its CSS.
+			const normalFrame = group.locator( '.pigment-specimen' ).first().locator( 'iframe' );
+			await normalFrame.evaluate( ( frame ) => {
+				for ( let node = frame; node; node = node.parentElement ) {
+					if ( node.hasAttribute( 'inert' ) ) {
+						node.setAttribute( 'data-test-inert', '' );
+						node.removeAttribute( 'inert' );
+					}
+				}
+				frame.style.setProperty( 'pointer-events', 'auto', 'important' );
+			} );
+			try {
+				await normal.hover( { force: true } );
+				await expect.poll( () => normal.evaluate( ( node ) => node.matches( ':hover' ) ) ).toBe( true );
+				await expect.poll( () => computed( normal ) ).toEqual( await computed( state( 'hover' ) ) );
+			} finally {
+				await page.mouse.move( 0, 0 );
+				await normalFrame.evaluate( ( frame ) => {
+					frame.style.removeProperty( 'pointer-events' );
+					for ( let node = frame; node; node = node.parentElement ) {
+						if ( node.hasAttribute( 'data-test-inert' ) ) {
+							node.setAttribute( 'inert', '' );
+							node.removeAttribute( 'data-test-inert' );
+						}
+					}
+				} );
+			}
 		}
 		const outlineButton = outlineGroup.locator( '.pigment-specimen' ).first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 		await expect( outlineButton.locator( '..' ) ).toHaveClass( /is-style-outline/ );
