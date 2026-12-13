@@ -5,7 +5,12 @@ import { ChangeIndicator } from './change-indicator';
 import { PRESET_FIELDS } from './field-definitions';
 import styles from './navigation.module.css';
 
-export function NavigationGroup( { label, heading, className = '', children } ) {
+export function NavigationGroup( {
+	label,
+	heading,
+	className = '',
+	children,
+} ) {
 	return (
 		<nav
 			className={ styles.group + ' pigment-design-system ' + className }
@@ -120,7 +125,9 @@ export function FrameSection( { canAdd, onAdd, children } ) {
 			aria-label={ __( 'Frames', 'pigment' ) }
 		>
 			<div className={ styles.sectionRow + ' pigment-section-row' }>
-				<h2 className={ styles.heading + ' pigment-navigation-heading' }>
+				<h2
+					className={ styles.heading + ' pigment-navigation-heading' }
+				>
 					{ __( 'Frames', 'pigment' ) }
 				</h2>
 				<Button

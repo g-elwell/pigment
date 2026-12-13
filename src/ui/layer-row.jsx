@@ -58,7 +58,8 @@ export function LayerRow( {
 		>
 			<div
 				className={
-					styles.row + ' pigment-layer-row' +
+					styles.row +
+					' pigment-layer-row' +
 					( active || containsSelection
 						? ' ' + styles.selected
 						: '' ) +
