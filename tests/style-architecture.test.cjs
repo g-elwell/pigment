@@ -47,3 +47,15 @@ test( 'component modules and their colocated owners have bounded size', () => {
 		assert.ok( lineCount( path ) <= 300, path + ' exceeds 300 lines' );
 	}
 } );
+
+test( 'migrated inspector styles do not return to legacy stylesheets', () => {
+	const migrated = /\.pigment-(?:field(?:-heading)?|property-(?:label|source|reset|control|complex)|change-(?:detail|popover|values|list)|sidebar-tabs)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+} );
