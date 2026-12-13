@@ -137,7 +137,8 @@ function ScopeOptions( {
 	const mediaQueries = schema?.viewportMediaQueries || {};
 	const breakpoints = Object.keys( mediaQueries );
 	const breakpoint =
-		target.find( ( item ) => [ '@mobile', '@tablet' ].includes( item ) ) || '';
+		target.find( ( item ) => [ '@mobile', '@tablet' ].includes( item ) ) ||
+		'';
 	const [ customVariation, setCustomVariation ] = useState( '' );
 	const selectTarget = ( b, e, s, v, bp = '' ) => {
 		setTarget( [
@@ -256,15 +257,24 @@ function ScopeOptions( {
 								value={ breakpoint }
 								options={ [
 									{
-										label: __( 'Base (all viewports)', 'pigment' ),
+										label: __(
+											'Base (all viewports)',
+											'pigment'
+										),
 										value: '',
 									},
 									...breakpoints.map( ( item ) => ( {
 										label: `${ item } — ${ mediaQueries[ item ].replace( /^@media\s+/, '' ) }`,
 										value: item,
 									} ) ),
-									...( breakpoint && ! breakpoints.includes( breakpoint )
-										? [ { label: `${ breakpoint } — ${ __( 'Not active', 'pigment' ) }`, value: breakpoint } ]
+									...( breakpoint &&
+									! breakpoints.includes( breakpoint )
+										? [
+												{
+													label: `${ breakpoint } — ${ __( 'Not active', 'pigment' ) }`,
+													value: breakpoint,
+												},
+											]
 										: [] ),
 								] }
 								onChange={ ( next ) =>
@@ -430,7 +440,8 @@ function ContextInspector( {
 							schema={ {
 								...bootstrap.schema,
 								viewportMediaQueries:
-									resolved?.viewportMediaQueries ?? bootstrap.schema.viewportMediaQueries,
+									resolved?.viewportMediaQueries ??
+									bootstrap.schema.viewportMediaQueries,
 							} }
 						/>
 						{ previewStateForTarget( target ).state &&
