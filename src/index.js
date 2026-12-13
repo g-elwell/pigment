@@ -49,6 +49,7 @@ import {
 	InspectorTabs,
 	SidebarToggles,
 	MobileTabs,
+	useMobileWorkspaceTabs,
 	WorkspaceLayout,
 } from './ui';
 import '@fontsource-variable/inter';
@@ -582,6 +583,13 @@ function App() {
 		}
 	}, [ selection, currentCanvas, draftId, selectItem ] );
 	const [ mobilePanel, setMobilePanel ] = useState( 'canvas' );
+	const mobileTabs = useMobileWorkspaceTabs( {
+		panel: mobilePanel,
+		setPanel: setMobilePanel,
+		selection,
+		onSelect: ( item ) => selectItem( draftId, item ),
+		designId: draftId,
+	} );
 	const [ frameRequest, setFrameRequest ] = useState( null );
 	const [ leftCollapsed, setLeftCollapsed ] = useState( false );
 	const [ rightCollapsed, setRightCollapsed ] = useState( false );
@@ -856,7 +864,7 @@ function App() {
 					{ message }
 				</Notice>
 			) }
-			<MobileTabs active={ mobilePanel } onChange={ setMobilePanel } />
+			<MobileTabs { ...mobileTabs } />
 			<WorkspaceLayout
 				leftCollapsed={ leftCollapsed }
 				rightCollapsed={ rightCollapsed }

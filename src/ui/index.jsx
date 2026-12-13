@@ -14,7 +14,7 @@ import {
 	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
-import { useId, useRef, useState } from '@wordpress/element';
+import { useEffect, useId, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	ArrowLeft,
@@ -863,10 +863,48 @@ export function SidebarToggles( {
 	);
 }
 
+// Tokens and Inspect share the existing inspector sheet and selection.
+export function useMobileWorkspaceTabs( {
+	panel,
+	setPanel,
+	selection,
+	onSelect,
+	designId,
+} ) {
+	const previous = useRef( null );
+	useEffect( () => {
+		if ( selection.type !== 'tokens' ) {
+			previous.current = { designId, selection };
+		}
+	}, [ designId, selection ] );
+	const active =
+		panel === 'inspector' && selection.type === 'tokens' ? 'tokens' : panel;
+	const onChange = ( next ) => {
+		if ( next === 'tokens' ) {
+			if ( selection.type !== 'tokens' ) {
+				previous.current = { designId, selection };
+				onSelect( { type: 'tokens' } );
+			}
+			setPanel( 'inspector' );
+			return;
+		}
+		if ( next === 'inspector' && selection.type === 'tokens' ) {
+			onSelect(
+				previous.current?.designId === designId
+					? previous.current.selection
+					: { type: 'global-styles' }
+			);
+		}
+		setPanel( next );
+	};
+	return { active, onChange };
+}
+
 export function MobileTabs( { active, onChange } ) {
 	const items = [
 		[ 'layers', __( 'Layers', 'pigment' ), 'layers' ],
 		[ 'canvas', __( 'Canvas', 'pigment' ), 'frame' ],
+		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
 		[ 'inspector', __( 'Inspect', 'pigment' ), 'styles' ],
 	];
 	return (

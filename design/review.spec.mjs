@@ -140,6 +140,41 @@ test( 'mobile layer selection leaves the Layers panel open', { tag: '@merge' }, 
 } );
 
 
+test( 'mobile Tokens shortcut shares the inspector and restores its previous target', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	const tabs = page.locator( '.pigment-mobile-tabs' );
+	const tokens = tabs.getByRole( 'button', { name: 'Tokens', exact: true } );
+	const inspect = tabs.getByRole( 'button', { name: 'Inspect', exact: true } );
+	const inspector = page.locator( '.pigment-inspector' );
+	await tabs.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const layers = page.locator( '.pigment-left' );
+	await layers.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
+	await layers.getByRole( 'button', { name: 'Hero', exact: true } ).click();
+	await inspect.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
+	await tokens.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await expect( tokens ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( inspect ).toHaveAttribute( 'aria-pressed', 'false' );
+	await expect( layers ).toBeHidden();
+	await expect( page.locator( '.pigment-canvas' ) ).toBeVisible();
+	await tokens.click();
+	await expect( inspector ).toBeHidden();
+	await tokens.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await inspect.click();
+	await expect( inspector.getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
+	await expect( inspect ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( tokens ).toHaveAttribute( 'aria-pressed', 'false' );
+	for ( const button of await tabs.getByRole( 'button' ).all() ) {
+		const bounds = await button.boundingBox();
+		expect( bounds.width ).toBeGreaterThanOrEqual( 44 );
+		expect( bounds.height ).toBeGreaterThanOrEqual( 44 );
+	}
+} );
+
+
 test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
@@ -254,7 +289,7 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
 	const tabs = page.locator( '.pigment-mobile-tabs' );
-	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 3 );
+	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 4 );
 	await expect( tabs.getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	await tabs.getByRole( 'button', { name: 'Layers', exact: true } ).click();
