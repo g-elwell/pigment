@@ -12,6 +12,10 @@ The authoritative interface tokens are in `src/ui/foundations.css`. These are **
 
 Use compact 32px desktop navigation/control targets where appropriate, 44px minimum for touch controls, readable labels, visible focus, explicit pressed/selected states and meaningful accessible names. Avoid colour as the sole status signal. Use the token scale for repeated spacing and radius. Keep canvas dimensions independent of zoom.
 
+## Styling architecture
+
+Follow the [component styling contract](docs/design/styling-architecture.md) for CSS Modules, ownership, token usage and lint limits. Migrate legacy styles incrementally without changing approved visuals or native preview content.
+
 ## Pigment contract
 
 - Use a single desktop application header. Sidebar visibility toggles are in the header overflow View group, not beside the logo or in a separate menu bar. Preserve adjustable sidebar widths, collapse/reopen behaviour and keyboard access. Keep Add frame beside the Frames heading. At 900px and below hide desktop toggles and keep the canvas mounted beneath one non-modal Layers or Inspector sheet. The bottom workspace toolbar contains Layers, Canvas, Tokens and Inspect. Tokens opens the existing inspector sheet with the token selection; Inspect restores the previous non-token selection for the current design (Global if none exists). Both share the existing sheet and selection store; the floating canvas toolbar contains viewing controls, not frame creation. Add frame beside the Frames heading uses the existing frame dialog. Retain contextual creation in the empty canvas and Isolate specimens. Sheets have accessible close and resize controls, three snap heights, and reduced-motion support. Selecting on the canvas does not open the Inspector automatically.

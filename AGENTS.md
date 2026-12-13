@@ -29,6 +29,8 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 ## Interface design and review
 
+- Follow [component styling architecture](docs/design/styling-architecture.md). New component styles use colocated CSS Modules; migrate legacy styles instead of adding corrective overrides to shared sheets. Keep native integration styles scoped and use semantic application tokens. Required unit and CSS lint checks enforce the new-module boundary.
+
 - Read [DESIGN.md](DESIGN.md) and [design review tooling](docs/design/README.md) before interface work. Reuse production components in src/ui and native WordPress primitives before adding new ones. Extend the library only for real application patterns. Application tokens must never depend on the edited theme.
 - Significant UI changes require a real component story or updated composition, Playwright interaction and deliberate screenshot review at relevant viewports (run the full design workflow manually when needed before merge). Routine PRs do not require a full screenshot catalogue. Use synthetic data in public stories. Do not treat fixture screenshots as live WordPress validation. Only update approved visual baselines deliberately after review.
 - Keep WordPress Scripts as the sole production bundler. Storybook is development-only and deploys as a static review site. No parallel production component implementation or design-system package release.
