@@ -32,7 +32,7 @@ import {
 } from './native';
 import { MIN_CANVAS_ZOOM } from '../frames';
 import { groupTokens, defaultTokenGroup, documentChanges } from '../document';
-import { ChangeList, ChangeValues } from './change-list';
+import { ChangeList } from './change-list';
 import { PRESET_FIELDS, choices, dimension } from './field-definitions';
 import { ChromeIcon } from './chrome-icon';
 import { ChangeIndicator } from './change-indicator';
@@ -48,6 +48,9 @@ export {
 	FrameSection,
 } from './navigation';
 export { LayerRow } from './layer-row';
+export { PropertyRow, PropertyDetails } from './property-row';
+export { InspectorTabs } from './inspector-tabs';
+export { ChangeDetails } from './change-list';
 export { SearchSelect } from './native';
 
 export function Brand( { themeName } ) {
@@ -572,120 +575,6 @@ export function DraftStatus( { dirty, saved } ) {
 		<span className={ 'pigment-draft-label' + statusClass }>
 			{ dirty ? __( 'Unsaved draft', 'pigment' ) : savedLabel }
 		</span>
-	);
-}
-
-/* Source and reset affordance are consistent for every inspector property. */
-export function PropertyRow( {
-	name,
-	source,
-	onReset,
-	modified = false,
-	savedValue,
-	currentValue,
-	onRestore,
-	path,
-	wide = false,
-	children,
-} ) {
-	const sourceLabel = {
-		inherited: __( 'Inherited', 'pigment' ),
-		unset: __( 'Not set', 'pigment' ),
-		override: __( 'Override', 'pigment' ),
-	}[ source ];
-	return (
-		<div
-			className={
-				'pigment-field ' + ( wide ? 'is-complex' : 'is-compact' )
-			}
-			data-pigment-change-path={
-				path ? JSON.stringify( path ) : undefined
-			}
-		>
-			<div className="pigment-field-heading">
-				<div className="pigment-property-label">
-					<strong>{ name }</strong>
-					{ modified && (
-						<Dropdown
-							renderToggle={ ( { isOpen, onToggle } ) => (
-								<Button
-									className="pigment-change-detail"
-									aria-expanded={ isOpen }
-									onClick={ onToggle }
-									label={ sprintf(
-										/* translators: %s: property name. */
-										__(
-											'Inspect unsaved change: %s',
-											'pigment'
-										),
-										name
-									) }
-								>
-									<ChangeIndicator />
-								</Button>
-							) }
-							renderContent={ ( { onClose } ) => (
-								<div className="pigment-change-popover">
-									<ChangeValues
-										before={ savedValue }
-										after={ currentValue }
-									/>
-									<Button
-										variant="secondary"
-										onClick={ () => {
-											onRestore?.();
-											onClose();
-										} }
-										disabled={ ! onRestore }
-									>
-										{ __(
-											'Restore saved value',
-											'pigment'
-										) }
-									</Button>
-								</div>
-							) }
-						/>
-					) }
-					<span className={ 'pigment-property-source is-' + source }>
-						{ sourceLabel }
-					</span>
-				</div>
-				{ onReset && (
-					<Button
-						className="pigment-property-reset"
-						variant="tertiary"
-						label={ __( 'Reset', 'pigment' ) + ': ' + name }
-						title={ __( 'Reset to inherited value', 'pigment' ) }
-						onClick={ onReset }
-					>
-						<ChromeIcon name="reset" />
-					</Button>
-				) }
-			</div>
-			<div className="pigment-property-control">{ children }</div>
-		</div>
-	);
-}
-
-export function InspectorTabs( { mode, onChange, changed } ) {
-	return (
-		<div className="pigment-sidebar-tabs">
-			{ [
-				[ 'styles', __( 'Styles', 'pigment' ) ],
-				[ 'settings', __( 'Settings', 'pigment' ) ],
-			].map( ( [ value, label ] ) => (
-				<Button
-					key={ value }
-					aria-pressed={ mode === value }
-					className={ mode === value ? 'is-active' : '' }
-					onClick={ () => onChange( value ) }
-				>
-					{ label }
-					{ changed?.( value ) && <ChangeIndicator /> }
-				</Button>
-			) ) }
-		</div>
 	);
 }
 

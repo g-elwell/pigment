@@ -68,6 +68,7 @@
         "src/ui/index.jsx",
         "src/ui/field-definitions.js",
         "src/ui/navigation.jsx",
+        "src/ui/property-row.jsx",
         "inc/designs.php"
       ],
       "tests": [
@@ -97,6 +98,8 @@
         "src/ui/change-list.jsx",
         "src/ui/change-review.jsx",
         "src/ui/change-indicator.jsx",
+        "src/ui/property-row.jsx",
+        "src/ui/inspector-tabs.jsx",
         "src/change-review.js"
       ],
       "tests": [

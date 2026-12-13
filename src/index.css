@@ -155,27 +155,6 @@
 	min-width: 0;
 }
 
-.pigment-field {
-	padding: 10px 0;
-	border-bottom: 1px solid var(--pigment-soft-border);
-}
-
-.pigment-field-heading {
-	display: flex;
-	align-items: center;
-	gap: 5px;
-	margin-bottom: 6px;
-	flex-wrap: wrap;
-}
-
-.pigment-field-heading strong {
-	font-size: var(--pigment-text);
-}
-
-.pigment-field-heading .components-button {
-	margin-left: auto;
-}
-
 .pigment-inherited,
 .pigment-override {
 	font-size: var(--pigment-text-caption);
@@ -184,10 +163,6 @@
 
 .pigment-override {
 	color: var(--pigment-accent);
-}
-
-.pigment-field .components-base-control {
-	margin-bottom: 6px;
 }
 
 .pigment-color-tools {
@@ -401,37 +376,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 
 .pigment-inspector-heading {
 	padding: 12px 16px;
-}
-
-.pigment-field {
-	padding: 6px 0;
-}
-
-.pigment-field.is-compact {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	align-items: center;
-	gap: 8px;
-}
-
-.pigment-field.is-compact .pigment-field-heading {
-	margin: 0;
-	display: block;
-}
-
-.pigment-field.is-compact .pigment-field-heading strong,
-.pigment-field.is-compact .pigment-field-heading span {
-	display: block;
-}
-
-.pigment-field.is-compact .pigment-field-heading button {
-	padding: 0;
-	min-height: 20px;
-}
-
-.pigment-field .components-base-control,
-.pigment-field .components-base-control__field {
-	margin-bottom: 0;
 }
 
 .pigment-palette-grid {

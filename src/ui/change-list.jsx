@@ -3,6 +3,14 @@ import { __ } from '@wordpress/i18n';
 import { groupDesignChanges, reviewDestination } from '../change-review';
 import styles from './change-list.module.css';
 
+export function ChangeDetails( { children } ) {
+	return (
+		<div className={ styles.details + ' pigment-change-popover' }>
+			{ children }
+		</div>
+	);
+}
+
 function humanise( part ) {
 	return part
 		.replace( /^core\//, '' )

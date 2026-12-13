@@ -1,7 +1,7 @@
 import { Button, Modal } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { ChangeList } from './change-list';
+import { ChangeDetails, ChangeList } from './change-list';
 import styles from './change-review.module.css';
 
 export function ChangeReview( {
@@ -40,7 +40,7 @@ export function ChangeReview( {
 				<p>{ __( 'No unsaved changes.', 'pigment' ) }</p>
 			) }
 			{ confirmDiscard && changes.length > 0 && (
-				<div className="pigment-change-popover">
+				<ChangeDetails>
 					<p>
 						{ __(
 							'Discard all unsaved changes? The last saved design will be restored.',
@@ -64,7 +64,7 @@ export function ChangeReview( {
 					>
 						{ __( 'Discard changes', 'pigment' ) }
 					</Button>
-				</div>
+				</ChangeDetails>
 			) }
 			<div className={ styles.actions + ' pigment-change-actions' }>
 				{ onDiscard && !! changes.length && ! confirmDiscard && (

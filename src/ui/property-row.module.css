@@ -1,0 +1,123 @@
+.row {
+	padding: var(--pigment-space-2) 0;
+	border-bottom: 1px solid var(--pigment-soft-border);
+}
+
+.compact {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: var(--pigment-space-2);
+}
+
+.row .heading {
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-1);
+	margin: 0;
+	min-width: 0;
+	flex-wrap: wrap;
+}
+
+.complex .heading {
+	margin-bottom: var(--pigment-space-2);
+}
+
+.label {
+	display: grid;
+	gap: var(--pigment-space-half);
+	min-width: 0;
+	flex: 1;
+	line-height: var(--pigment-leading-control);
+	overflow-wrap: anywhere;
+}
+
+.label strong {
+	color: var(--pigment-ink);
+	font-size: var(--pigment-text);
+	font-weight: var(--pigment-weight-medium);
+}
+
+.compact .heading strong,
+.compact .heading span {
+	display: block;
+}
+
+.source {
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
+}
+
+.source.override {
+	color: var(--pigment-accent-ink);
+	font-weight: var(--pigment-weight-medium);
+}
+
+.heading :global(.components-button) {
+	margin-left: auto;
+}
+
+.changeDetail:global(.components-button) {
+	--pigment-change-indicator-offset: 0;
+
+	min-width: var(--pigment-control-icon);
+	height: var(--pigment-control-icon);
+	padding: var(--pigment-space-1);
+	justify-content: center;
+}
+
+.compact .heading button {
+	padding: 0;
+	min-height: var(--pigment-control-inline);
+}
+
+.row .reset:global(.components-button) {
+	flex: 0 0 var(--pigment-control-icon);
+	width: var(--pigment-control-icon);
+	min-height: var(--pigment-control-icon);
+	height: var(--pigment-control-icon);
+	justify-content: center;
+	padding: 0;
+	color: var(--pigment-muted);
+}
+
+.control,
+.control :global(.components-base-control) {
+	min-width: 0;
+	margin: 0;
+}
+
+.control :global(.components-base-control__field) {
+	margin: 0;
+}
+
+.control :global(.components-toggle-control) {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.details summary {
+	cursor: pointer;
+	color: var(--pigment-muted);
+	padding: var(--pigment-space-2);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
+}
+
+.details[open] summary {
+	margin-bottom: var(--pigment-space-2);
+}
+
+@media (max-width: 900px) {
+
+	.row .reset:global(.components-button) {
+		flex-basis: var(--pigment-touch-height);
+		width: var(--pigment-touch-height);
+		height: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
+	}
+
+	.compact {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+	}
+}
