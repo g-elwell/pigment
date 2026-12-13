@@ -332,16 +332,6 @@
 	.pigment-frame-bar {
 		height: var(--pigment-touch-height);
 	}
-
-
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
-		transition: none;
-	}
 }
 
 .pigment-chrome-icon {
