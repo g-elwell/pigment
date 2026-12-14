@@ -10,6 +10,7 @@ const themes = [
 	[ 'ollie', 'Ollie' ],
 	[ 'metis', 'Mētis' ],
 	[ 'prequel', 'Prequel' ],
+	[ 'abra', 'Abra' ],
 ];
 const views = [
 	[ 'canvas', 'Responsive canvas' ],
@@ -146,7 +147,12 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		await admin.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 		await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
 		await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
-		await expect( inspector.locator( '.pigment-palette-tile' ).first() ).toBeVisible();
+		if ( slug === 'abra' ) {
+			await expect( inspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'true' );
+			await expect( inspector.locator( '[data-token-group="theme"]' ) ).toHaveCount( 0 );
+		} else {
+			await expect( inspector.locator( '.pigment-palette-tile' ).first() ).toBeVisible();
+		}
 		await capture( 'tokens' );
 
 		const catalogue = admin.locator( '.pigment-style-targets' );
@@ -203,7 +209,7 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		await expect( guide.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
 		await capture( 'style-guide' );
 
-		markdown.push( '## ' + label + ( [ 'metis', 'prequel' ].includes( slug ) ? ' (development preview)' : '' ), '' );
+		markdown.push( '## ' + label + ( [ 'metis', 'prequel', 'abra' ].includes( slug ) ? ' (development preview)' : '' ), '' );
 		for ( const [ name, title ] of views ) {
 			markdown.push( '### ' + title, '', '![' + label + ' — ' + title + '](themes/' + slug + '/' + name + '.png)', '' );
 		}
