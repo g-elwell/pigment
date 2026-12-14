@@ -113,9 +113,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 						value={ query }
 						onChange={ setQuery }
 					/>
-					<div
-						className={ styles.groups + ' pigment-colour-groups' }
-					>
+					<div className={ styles.groups + ' pigment-colour-groups' }>
 						{ groupTokens(
 							matches,
 							( token ) => token.pigmentGroup
@@ -235,7 +233,9 @@ export function ColourField( {
 				disabled={ disabled }
 			>
 				<legend
-					className={ hideLabelFromVision ? styles.hiddenLegend : undefined }
+					className={
+						hideLabelFromVision ? styles.hiddenLegend : undefined
+					}
 				>
 					{ label }
 				</legend>
