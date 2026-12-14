@@ -1075,6 +1075,49 @@ test( '[NAV-004] native CSS state simulation preserves cascade and unrelated tar
 	await expect( primary ).not.toHaveAttribute( 'data-pigment-preview-state' );
 } );
 
+test( 'mobile unsaved property actions retain accessible touch targets and restoration', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 720 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Typography', exact: true } ).click();
+	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
+	const detail = field.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
+	const reset = field.getByRole( 'button', { name: 'Reset: Font Size' } );
+	for ( const action of [ detail, reset ] ) {
+		await expect( action ).toBeVisible();
+		expect( ( await action.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
+		expect( ( await action.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	}
+	await detail.click();
+	const restore = page.getByRole( 'button', { name: 'Restore saved value', exact: true } );
+	await expect( restore ).toBeVisible();
+	await expect( restore ).toHaveCSS( 'min-height', '44px' );
+	await restore.click();
+	await expect( detail ).toHaveCount( 0 );
+	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+	await expect( page.getByRole( 'button', { name: 'Review changes (0)' } ) ).toBeVisible();
+} );
+
+test( 'capture expanded inspector on narrow mobile screens', async ( { page }, info ) => {
+	for ( const width of [ 320, 390 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+		await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
+		const inspector = page.locator( '.pigment-inspector' );
+		await expect( inspector.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+		const resize = inspector.getByRole( 'button', { name: 'Resize panel' } );
+		const initial = await inspector.boundingBox();
+		await resize.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );
+		await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
+		await page.evaluate( () => document.fonts.ready );
+		await page.screenshot( { path: info.outputPath( width + '-mobile-inspector.png' ), animations: 'disabled' } );
+		await inspector.getByRole( 'button', { name: 'Close panel', exact: true } ).click();
+		await expect( inspector ).toBeHidden();
+		await expect( page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
+	}
+} );
+
 test( 'reset remains an unsaved change and saved value can be restored', { tag: '@merge' }, async ( { page } ) => {
 	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
 	await page.getByRole( 'button', { name: 'Typography' } ).click();
