@@ -93,6 +93,7 @@ Tokens and Global sit above Frames without a visible design-system heading; reta
 
 ## Visual refinement contract
 
+- Use right-aligned, wrapping dialog actions with consistent spacing and 44px mobile targets. Preserve explicit cancellation and publication confirmation. Keep review section headings at the semantic heading size.
 - Consume the semantic typography, spacing, control size, radius and icon tokens in application chrome. Use 4/8/12/16/24/32px spacing and 2px only for small optical adjustments. Compact controls are 28px, standard controls 32px, disclosure rows 36px, dialog inputs 40px and touch controls at least 44px. Preserve native compound-control geometry when compacting would clip its contents.
 - Keep native WordPress controls, ARIA semantics, keyboard interactions and the existing editor adapter boundaries. Selected renderer segments use a quiet surface and subtle elevation, separate from the visible keyboard focus ring.
 - Inspect existing interface stories and screenshots before and after changes. No new visual baseline is approved implicitly. No theme preset, native document or canvas wallpaper change is part of this refinement.

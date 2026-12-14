@@ -2,6 +2,7 @@ import { Button, Modal } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ChangeDetails, ChangeList } from './change-list';
+import { DialogActions } from './dialog-actions';
 import styles from './change-review.module.css';
 
 export function ChangeReview( {
@@ -66,7 +67,7 @@ export function ChangeReview( {
 					</Button>
 				</ChangeDetails>
 			) }
-			<div className={ styles.actions + ' pigment-change-actions' }>
+			<DialogActions className="pigment-change-actions">
 				{ onDiscard && !! changes.length && ! confirmDiscard && (
 					<Button
 						variant="tertiary"
@@ -98,7 +99,7 @@ export function ChangeReview( {
 						{ __( 'Publish changes', 'pigment' ) }
 					</Button>
 				) }
-			</div>
+			</DialogActions>
 		</Modal>
 	);
 }

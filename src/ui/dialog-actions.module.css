@@ -1,0 +1,23 @@
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: var(--pigment-space-2);
+	margin-top: var(--pigment-space-4);
+}
+
+.actions > :global(.components-button) {
+	min-height: var(--pigment-control-height);
+	height: auto;
+	justify-content: center;
+	white-space: normal;
+	text-align: center;
+}
+
+@media (max-width: 900px) {
+
+	.actions > :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
