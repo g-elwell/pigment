@@ -127,7 +127,7 @@ jobs:
           # The gallery is generated alongside the captures and is published
           # atomically with the existing README media, never on routine merges.
           test -s "$gallery/README.md"
-          for theme in twentytwentyfive ipsum suede ollie metis; do
+          for theme in twentytwentyfive ipsum suede ollie metis prequel; do
             for view in canvas tokens buttons style-guide; do
               test -s "$gallery/themes/$theme/$view.png"
             done
@@ -146,11 +146,11 @@ jobs:
           fi
           # Verify the published branch, not just the local capture directory.
           git fetch origin playground-build
-          for theme in twentytwentyfive ipsum suede ollie metis; do
+          for theme in twentytwentyfive ipsum suede ollie metis prequel; do
             for view in canvas tokens buttons style-guide; do
               git cat-file -e "FETCH_HEAD:readme/themes/$theme/$view.png"
             done
           done
           git cat-file -e FETCH_HEAD:readme/README.md
-          echo 'Published and verified all 20 theme gallery screenshots and the gallery index.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Published and verified all 24 theme gallery screenshots and the gallery index.' >> "$GITHUB_STEP_SUMMARY"
           echo '[View the theme gallery](https://github.com/g-elwell/pigment/blob/main/docs/THEME-GALLERY.md)' >> "$GITHUB_STEP_SUMMARY"
