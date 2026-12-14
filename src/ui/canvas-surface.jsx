@@ -1,6 +1,11 @@
 import styles from './canvas-surface.module.css';
 
-export function CanvasSurface( { as: Surface = 'div', loading, children, ...props } ) {
+export function CanvasSurface( {
+	as: Surface = 'div',
+	loading,
+	children,
+	...props
+} ) {
 	return (
 		<Surface
 			{ ...props }
