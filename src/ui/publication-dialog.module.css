@@ -1,3 +1,7 @@
+.dialog {
+	width: min(540px, 95vw);
+}
+
 .transition {
 	border-block: 1px solid var(--pigment-border);
 	margin: var(--pigment-space-3) 0;
@@ -15,8 +19,25 @@
 	border-top: 1px solid var(--pigment-border);
 }
 
-.actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: var(--pigment-space-2);
+.transition strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-weight: var(--pigment-weight-medium);
+}
+
+.transition span {
+	flex-shrink: 0;
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
+}
+
+.transition :global(.pigment-design-state) {
+	color: var(--pigment-accent-ink);
+}
+
+.heading {
+	font-size: var(--pigment-text-heading);
+	font-weight: var(--pigment-weight-semibold);
+	line-height: var(--pigment-leading-tight);
+	margin: var(--pigment-space-4) 0 var(--pigment-space-2);
 }
