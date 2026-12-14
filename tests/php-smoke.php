@@ -54,6 +54,16 @@ check( count( $GLOBALS['registered_pigment_abilities'] ) === 9, 'All native serv
 foreach ( $GLOBALS['registered_pigment_abilities'] as $name => $args ) {
 	check( $args['required_capabilities'] === array( 'edit_theme_options' ) && $args['permission_callback'] === 'wp_is_block_theme' && $args['meta']['show_in_rest'], 'Native capability and block-theme policy: ' . $name );
 }
+$post = (object) array( 'post_content' => '{"version":3,"settings":{"color":{"palette":[]}},"styles":{"color":[],"typography":{"fontSize":"16px"},"unknown":[]}}' );
+$record = Pigment\native_design_record( $post, 'draft' );
+$restored = json_decode( $record['document'] );
+check( is_object( $restored->styles->color ), 'Empty native colour group remains editable after reset' );
+check( $restored->settings->color->palette === array() && $restored->styles->unknown === array() && $restored->styles->typography->fontSize === '16px', 'Native read preserves preset lists, unknown fields and sibling overrides' );
+$reapplied = Pigment\apply_style_changes( $restored, array(
+	array( 'operation' => 'set', 'path' => array( 'styles', 'color', 'text' ), 'valueJson' => '"#123456"' ),
+) );
+check( $reapplied->styles->color->text === '#123456', 'Can set the same colour again after reset' );
+
 $document = Pigment\parse_document( '{"version":3,"settings":{"custom":{"unrelated":true}},"styles":{"typography":{"fontSize":"16px"},"color":{"text":"#000"}}}' );
 $changed = Pigment\apply_style_changes( $document, array(
 	array( 'operation' => 'set', 'path' => array( 'styles', 'typography', 'fontSize' ), 'valueJson' => '"18px"' ),
