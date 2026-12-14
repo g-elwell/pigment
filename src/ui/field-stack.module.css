@@ -21,3 +21,14 @@
 .custom small {
 	color: var(--pigment-muted);
 }
+
+.form {
+	gap: var(--pigment-space-4);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.form :global(.components-base-control__field),
+.form :global(.components-base-control) {
+	margin-bottom: 0;
+	min-width: 0;
+}

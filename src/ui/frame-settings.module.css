@@ -8,7 +8,7 @@
 
 	/* Preserve the existing 6px spacing during migration. */
 	gap: calc(var(--pigment-space-1) + var(--pigment-space-half));
-	margin-bottom: var(--pigment-space-3);
+
 }
 
 @media (max-width: 900px) {
@@ -22,7 +22,7 @@
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	margin-bottom: var(--pigment-space-4);
+
 	align-items: stretch;
 	isolation: isolate;
 	padding: var(--pigment-space-half);
@@ -53,4 +53,15 @@
 	.rendererIndicator {
 		transition: none;
 	}
+}
+
+.advanced > summary {
+	cursor: pointer;
+	font-weight: var(--pigment-weight-medium);
+	padding-block: var(--pigment-space-3);
+}
+
+.viewportPresets .viewportPreset {
+	flex: 1;
+	justify-content: center;
 }

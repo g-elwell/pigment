@@ -1,4 +1,5 @@
 import { FrameInspectorSection, PanelMessage } from './ui/panel-content';
+import { DialogActions } from './ui/dialog-actions';
 import { EditorDialog } from './ui/editor-dialog';
 import {
 	CanvasSurface,
@@ -250,12 +251,17 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 					</BlockTools>
 				</BlockEditorProvider>
 			</SlotFillProvider>
-			<Button
-				variant="primary"
-				onClick={ () => onApply( serialize( blocks ) ) }
-			>
-				{ __( 'Save composition', 'pigment' ) }
-			</Button>
+			<DialogActions sticky>
+				<Button variant="secondary" onClick={ onClose }>
+					{ __( 'Cancel', 'pigment' ) }
+				</Button>
+				<Button
+					variant="primary"
+					onClick={ () => onApply( serialize( blocks ) ) }
+				>
+					{ __( 'Save composition', 'pigment' ) }
+				</Button>
+			</DialogActions>
 		</EditorDialog>
 	);
 }
@@ -1177,9 +1183,9 @@ export default function Canvas( {
 		if ( request.type === 'add' && canvas.frames.length < MAX_FRAMES ) {
 			setConfiguring( {
 				add: true,
+				generateName: ! request.patch?.name,
 				frame: makeFrame( createFrameId(), {
 					...nextPosition( canvas.frames, canvas.active ),
-					name: 'New frame',
 					width: 1200,
 					...request.patch,
 				} ),
@@ -1274,9 +1280,9 @@ export default function Canvas( {
 	const newFrame = () =>
 		setConfiguring( {
 			add: true,
+			generateName: true,
 			frame: makeFrame( createFrameId(), {
 				...nextPosition( canvas.frames, canvas.active ),
-				name: 'New frame',
 				width: 1200,
 			} ),
 		} );
@@ -1656,6 +1662,7 @@ export default function Canvas( {
 			{ configuring && (
 				<FrameSettings
 					adding={ configuring.add }
+					generateName={ !! configuring.generateName }
 					frame={ configuring.frame }
 					data={ data }
 					blockTypes={ blockTypes }

@@ -1,4 +1,7 @@
 .trigger:global(.components-button) {
+	border: 1px solid var(--pigment-control-border);
+	border-radius: var(--pigment-radius);
+	color: inherit;
 	display: flex;
 	width: 100%;
 	height: auto;
@@ -160,4 +163,9 @@
 	margin: 0;
 	border: 0;
 	border-radius: 0;
+}
+
+
+.trigger[aria-expanded="true"] {
+	border-color: var(--pigment-accent);
 }

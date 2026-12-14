@@ -22,6 +22,7 @@ export function CustomValue( {
 	hideLabelFromVision = false,
 } ) {
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
+	const [ editingGradient, setEditingGradient ] = useState( false );
 	const [ simpleShadow, setSimpleShadow ] = useState( false );
 	const match = /^(-?\d*\.?\d+)([a-z%]*)$/i.exec( draft );
 	const isDimension = [ 'dimension', 'radius', 'box' ].includes(
@@ -47,6 +48,20 @@ export function CustomValue( {
 		isDimension &&
 		! advanced &&
 		( ! draft || ( match && match[ 2 ] === 'px' ) );
+	if (
+		definition.css === 'background-image' &&
+		! value &&
+		! editingGradient
+	) {
+		return (
+			<Button
+				variant="tertiary"
+				onClick={ () => setEditingGradient( true ) }
+			>
+				{ __( 'Add gradient', 'pigment' ) }
+			</Button>
+		);
+	}
 	return (
 		<FieldStack variant="custom">
 			<ValueSample definition={ definition } value={ draft } />
@@ -136,6 +151,17 @@ export function CustomValue( {
 			>
 				{ __( 'Apply value', 'pigment' ) }
 			</Button>
+			{ editingGradient && (
+				<Button
+					variant="tertiary"
+					onClick={ () => {
+						setDraft( '' );
+						setEditingGradient( false );
+					} }
+				>
+					{ __( 'Cancel gradient', 'pigment' ) }
+				</Button>
+			) }
 			{ !! draft && ! valid && (
 				<small>{ __( 'Enter a valid CSS value.', 'pigment' ) }</small>
 			) }
