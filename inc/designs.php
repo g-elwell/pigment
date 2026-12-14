@@ -185,8 +185,24 @@ function resolve_design( $document ): array {
 	$base = resolve_user_layer( $document );
 	return array(
 		'config'               => $base->get_raw_data(),
-		'css'                  => $base->get_stylesheet(),
+		'css'                  => preview_stylesheet( $base ),
 		'viewportMediaQueries' => wp_get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ),
+	);
+}
+
+/**
+ * Include variation rules normally emitted when WordPress renders each block.
+ * Client-side BlockPreview does not run those front-end render hooks.
+ * Keep the internal theme JSON option isolated here.
+ *
+ * @param WP_Theme_JSON $theme Resolved candidate theme.
+ * @return string Preview CSS.
+ */
+function preview_stylesheet( WP_Theme_JSON $theme ): string {
+	return $theme->get_stylesheet(
+		array( 'variables', 'styles', 'presets' ),
+		null,
+		array( 'include_block_style_variations' => true )
 	);
 }
 

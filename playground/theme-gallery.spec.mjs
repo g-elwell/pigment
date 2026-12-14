@@ -138,6 +138,11 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		}
 		await expect( cardNamed( 'Style guide – Front end' ).frameLocator( 'iframe' ).locator( 'h1' ) ).toHaveText( 'Heading 1' );
 		await expect( cardNamed( 'Style guide – Editor' ).frameLocator( 'iframe' ).locator( 'h1' ) ).toHaveText( 'Heading 1' );
+		const variationStyle = ( locator ) => locator.evaluate( ( node ) => {
+			const css = node.ownerDocument.defaultView.getComputedStyle( node );
+			return [ css.backgroundColor, css.backgroundImage, css.borderTopStyle, css.borderTopWidth ];
+		} );
+		const nativeOutline = await variationStyle( cardNamed( 'Style guide – Front end' ).frameLocator( 'iframe' ).locator( '.is-style-outline .wp-block-button__link' ) );
 		const frames = admin.getByRole( 'region', { name: 'Frames', exact: true } );
 		await frames.getByRole( 'button', { name: 'Homepage – Desktop', exact: true } ).click();
 		await expect( inspector ).toContainText( 'Preview only' );
@@ -195,6 +200,7 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		}
 		const outlineButton = outlineGroup.locator( '.pigment-specimen' ).first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 		await expect( outlineButton.locator( '..' ) ).toHaveClass( /is-style-outline/ );
+		await expect.poll( () => variationStyle( outlineButton ) ).toEqual( nativeOutline );
 		const specimens = isolate.locator( '.pigment-specimen' );
 		await expect( specimens.first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toBeVisible();
 		for ( const specimen of await specimens.all() ) {

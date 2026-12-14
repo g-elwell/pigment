@@ -74,6 +74,20 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( guide.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
 	await expect( guide.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
 
+	// Use native front-end rendering as the reference, including variation CSS
+	// that WordPress emits only when it renders a matching block.
+	const buttonAppearance = ( locator ) => locator.evaluate( ( node ) => {
+		const css = node.ownerDocument.defaultView.getComputedStyle( node );
+		return {
+			background: css.backgroundColor, image: css.backgroundImage, color: css.color,
+			border: css.borderTop, radius: css.borderTopLeftRadius,
+			font: css.fontFamily, weight: css.fontWeight,
+		};
+	} );
+	const nativeOutline = await buttonAppearance( guide.locator( '.is-style-outline .wp-block-button__link' ) );
+	const nativeFill = await buttonAppearance( guide.locator( '.wp-block-button__link' ).first() );
+	expect( nativeOutline ).not.toEqual( nativeFill );
+
 	const editorGuide = cardNamed( /^Style guide – Editor$/ );
 	await editorGuide.scrollIntoViewIfNeeded();
 	const preview = editorGuide.locator( '.pigment-measured-preview' );
@@ -86,6 +100,8 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( editor.getByText( 'an example link', { exact: true } ) ).toBeVisible();
 	await expect( editor.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
 	await expect( editor.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
+	await expect.poll( () => buttonAppearance( editor.locator( '.is-style-outline .wp-block-button__link' ) ) ).toEqual( nativeOutline );
+	await expect.poll( () => buttonAppearance( editor.locator( '.wp-block-button__link' ).first() ) ).toEqual( nativeFill );
 	await page.screenshot( { path: testInfo.outputPath( 'style-guide.png' ) } );
 
 	// Starter frames use native block examples, not a second rendering path.
@@ -155,6 +171,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( outlineHover ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
 	await expect( outlineDefault ).not.toHaveAttribute( 'data-pigment-preview-state', /hover/ );
 	await expect.poll( () => style( outlineDefault ) ).not.toEqual( await style( stateButton( 'Default' ) ) );
+	await expect.poll( () => buttonAppearance( outlineDefault ) ).toEqual( nativeOutline );
 	// Explicitly pin a specimen using the existing Add frame flow.
 	const hoverSpecimen = isolate.locator( '.pigment-specimen-section' ).first().locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();
