@@ -21,7 +21,8 @@ function classify(step) {
   if (/docs:check|generate-docs/i.test(step)) return { category: 'documentation', reproduction: 'pnpm run docs:check', mechanicalRepair: 'unknown' };
   if (/test:unit/i.test(step)) return { category: 'behavioural', reproduction: 'pnpm run test:unit', mechanicalRepair: 'none' };
   if (/php-smoke/i.test(step)) return { category: 'behavioural', reproduction: 'php tests/php-smoke.php', mechanicalRepair: 'none' };
-  if (/critical UI|cross-browser/i.test(step)) return { category: 'behavioural', reproduction: 'pnpm run design:test --project=chromium --grep @merge', mechanicalRepair: 'none' };
+  if (/cross-browser/i.test(step)) return { category: 'behavioural', reproduction: 'pnpm run design:test', mechanicalRepair: 'none' };
+  if (/critical UI/i.test(step)) return { category: 'behavioural', reproduction: 'pnpm run design:test --project=chromium --grep @merge', mechanicalRepair: 'none' };
   if (step === 'Determine candidate acceptance scope') return { category: 'integration', reproduction: 'node scripts/acceptance.cjs needed', mechanicalRepair: 'none' };
   if (/candidate (?:homepage|acceptance)/i.test(step)) return { category: 'integration', reproduction: 'See docs/ACCEPTANCE.md and the candidate acceptance CI step', mechanicalRepair: 'none' };
   if (/install --|setup-node|setup-php|action-setup|install browsers|install chromium/i.test(step)) return { category: 'dependency-or-infrastructure', reproduction: 'Inspect installation logs and retry only transient failures', mechanicalRepair: 'unknown' };
