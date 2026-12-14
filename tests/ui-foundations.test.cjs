@@ -6,9 +6,10 @@ const { join } = require( 'node:path' );
 const read = ( path ) => readFileSync( join( __dirname, '..', path ), 'utf8' );
 
 test( 'chrome font weights consume semantic tokens', () => {
-	for ( const path of [ 'src/ui/wordpress.css' ] ) {
-		assert.doesNotMatch( read( path ), /font-weight:\s*\d+\s*;/, path );
-	}
+	assert.doesNotMatch(
+		read( 'src/ui/wordpress.css' ),
+		/font-weight:\s*\d+\s*;/
+	);
 } );
 
 test( 'Pigment type and icon dependencies are pinned and locally imported', () => {
