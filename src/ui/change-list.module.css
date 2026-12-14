@@ -70,5 +70,14 @@
 
 .details {
 	padding: var(--pigment-space-3);
-	max-width: 280px;
+	max-width: min(280px, calc(100vw - 2 * var(--pigment-space-4)));
+	box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+
+	.details > :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+		white-space: normal;
+	}
 }
