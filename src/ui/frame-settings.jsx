@@ -8,6 +8,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { SearchSelect } from './native';
+import { DialogActions } from './dialog-actions';
 import styles from './frame-settings.module.css';
 
 export const title = ( item ) =>
@@ -249,17 +250,22 @@ export function FrameSettings( {
 					'pigment'
 				) }
 			</PanelMessage>
-			<Button
-				variant="primary"
-				disabled={
-					! draft.name.trim() || ( !! records && ! draft.record )
-				}
-				onClick={ () => onApply( draft ) }
-			>
-				{ adding
-					? __( 'Add frame', 'pigment' )
-					: __( 'Save changes', 'pigment' ) }
-			</Button>
+			<DialogActions>
+				<Button variant="secondary" onClick={ onClose }>
+					{ __( 'Cancel', 'pigment' ) }
+				</Button>
+				<Button
+					variant="primary"
+					disabled={
+						! draft.name.trim() || ( !! records && ! draft.record )
+					}
+					onClick={ () => onApply( draft ) }
+				>
+					{ adding
+						? __( 'Add frame', 'pigment' )
+						: __( 'Save changes', 'pigment' ) }
+				</Button>
+			</DialogActions>
 		</Modal>
 	);
 }
