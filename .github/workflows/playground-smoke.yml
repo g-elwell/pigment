@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 25
     outputs:
       media: ${{ steps.bundle.outputs.media }}
+      gallery_spec: ${{ steps.bundle.outputs.gallery_spec }}
       bundle_ref: ${{ steps.bundle.outputs.ref }}
     steps:
       - name: Require main for media publication
@@ -51,9 +52,15 @@ jobs:
           [[ "$ref" =~ ^[a-f0-9]{40}$ ]]
           echo "PLAYGROUND_BUILD_REF=$ref" >> "$GITHUB_ENV"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          spec=$(git rev-parse HEAD:playground/theme-gallery.spec.mjs)
+          echo "gallery_spec=$spec" >> "$GITHUB_OUTPUT"
           media="${{ inputs.regenerate_readme && '1' || '' }}"
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
             git fetch --depth=1 origin "$ref"
+            # Recapture when gallery assertions or scenes have changed.
+            if [[ "$(git show "$ref:readme/themes/gallery-spec" 2>/dev/null || true)" != "$spec" ]]; then
+              media=gallery
+            fi
             for theme in twentytwentyfive ipsum suede ollie metis prequel abra; do
               for view in canvas tokens buttons style-guide; do
                 if ! git cat-file -e "$ref:readme/themes/$theme/$view.png"; then
@@ -111,6 +118,7 @@ jobs:
       - name: Publish verified browser media
         env:
           MEDIA: ${{ needs.homepage.outputs.media }}
+          GALLERY_SPEC: ${{ needs.homepage.outputs.gallery_spec }}
           TESTED_REF: ${{ needs.homepage.outputs.bundle_ref }}
         shell: bash
         run: |
@@ -150,6 +158,7 @@ jobs:
           done
           rm -rf readme/themes
           cp -R "$gallery/themes" readme/themes
+          echo "$GALLERY_SPEC" > readme/themes/gallery-spec
           cp "$gallery/README.md" readme/README.md
           provenance=readme/themes/BUILD.txt
           if [[ "$MEDIA" == 1 ]]; then
