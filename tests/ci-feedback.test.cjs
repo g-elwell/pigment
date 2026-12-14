@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { acceptanceStatus, classify, extractDiagnostics, latestRun, overall, summary } = require('../scripts/ci-feedback.cjs');
+const { acceptanceStatus, classify, extractDiagnostics, latestRun, overall, summary, notifyFailure } = require('../scripts/ci-feedback.cjs');
 
 test('feedback distinguishes lint, behavioural, dependency, build and unknown failures', () => {
   for (const [name, category] of [
@@ -37,6 +37,42 @@ test('diagnostics are bounded, strip terminal colours and stay out of the PR com
   assert.match(body, /pigment-ci-feedback:v1/);
   assert.doesNotMatch(body, /@someone/);
   assert.match(body, /pnpm test/);
+});
+
+test('one failure event per head links to the shared summary even across reruns', () => {
+  const report = { repository: 'owner/repo', pr: 7, commit: 'abcdef1234', status: 'failed', merge: { merged: false } };
+  const feedback = { html_url: 'https://github.com/owner/repo/pull/7#issuecomment-42' };
+  const comments = [];
+  const request = (path, args) => {
+    if (path === 'repos/owner/repo/pulls/7') return { state: 'open', head: { sha: report.commit } };
+    assert.equal(path, 'repos/owner/repo/issues/7/comments');
+    assert.deepEqual(args.slice(0, 3), ['--method', 'POST', '-f']);
+    comments.push({ user: { login: 'github-actions[bot]' }, body: args[3].slice('body='.length) });
+  };
+  notifyFailure(report, comments, feedback, request);
+  assert.equal(comments[0].body.split('\n')[1], 'CI failed at `abcdef1`. [View CI feedback](' + feedback.html_url + ')');
+  notifyFailure(report, comments, feedback, request);
+  assert.equal(comments.length, 1);
+  report.commit = 'abcdef1999';
+  notifyFailure(report, comments, feedback, request);
+  assert.equal(comments.length, 2);
+  comments[1].user.login = 'someone-else';
+  notifyFailure(report, comments, feedback, request);
+  assert.equal(comments.length, 3);
+});
+
+test('no failure event for healthy, pending, incomplete, merged, closed or superseded heads', () => {
+  const report = { commit: 'abc', status: 'failed', merge: { merged: false } };
+  for (const status of ['passed', 'pending', 'incomplete']) {
+    notifyFailure({ ...report, status }, [], {}, assert.fail);
+  }
+  notifyFailure({ ...report, merge: { merged: true } }, [], {}, assert.fail);
+  for (const pr of [{ state: 'closed', head: { sha: 'abc' } }, { state: 'open', head: { sha: 'new' } }]) {
+    notifyFailure(report, [], {}, (path, args) => {
+      assert.equal(args, undefined);
+      return pr;
+    });
+  }
 });
 
 test('acceptance reports verification independently of successful scope detection', () => {
