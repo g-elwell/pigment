@@ -8,14 +8,6 @@
 	min-width: 0;
 }
 
-/* Native unit selectors cap their width at 48px, clipping "Unitless". */
-.unitless:global(.components-unit-control) {
-
-	:global(.components-unit-control__select) {
-		min-width: calc(2 * var(--pigment-control-height));
-	}
-}
-
 .apply:global(.components-button) {
 	justify-content: center;
 }

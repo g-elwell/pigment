@@ -71,7 +71,7 @@ export function NativeNumber( {
 		<UnitControl
 			className={
 				units.includes( '' ) && /^-?\d*\.?\d+$/.test( value )
-					? styles.unitless
+					? 'pigment-unitless'
 					: undefined
 			}
 			label={ label }
