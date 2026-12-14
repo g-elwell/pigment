@@ -26,11 +26,19 @@ export {
 /* All experimental WordPress imports are contained in this adapter.
  * Keep application state, token identity and the Apply boundary here. */
 
-export function NativeNumber( { label, value, units, onChange, dimension } ) {
+export function NativeNumber( {
+	label,
+	value,
+	units,
+	onChange,
+	dimension,
+	hideLabelFromVision = false,
+} ) {
 	if ( ! dimension && typeof NumberControl === 'undefined' ) {
 		return (
 			<TextControl
 				label={ label }
+				hideLabelFromVision={ hideLabelFromVision }
 				type="number"
 				value={ value }
 				onChange={ onChange }
@@ -41,6 +49,7 @@ export function NativeNumber( { label, value, units, onChange, dimension } ) {
 		return (
 			<TextControl
 				label={ label }
+				hideLabelFromVision={ hideLabelFromVision }
 				value={ value }
 				onChange={ onChange }
 			/>
@@ -50,6 +59,7 @@ export function NativeNumber( { label, value, units, onChange, dimension } ) {
 		return (
 			<NumberControl
 				label={ label }
+				hideLabelFromVision={ hideLabelFromVision }
 				value={ value }
 				step={ 1 }
 				onChange={ ( next ) => onChange( String( next ?? '' ) ) }
@@ -59,7 +69,13 @@ export function NativeNumber( { label, value, units, onChange, dimension } ) {
 	}
 	return (
 		<UnitControl
+			className={
+				units.includes( '' ) && /^-?\d*\.?\d+$/.test( value )
+					? styles.unitless
+					: undefined
+			}
 			label={ label }
+			hideLabelFromVision={ hideLabelFromVision }
 			value={ value }
 			units={ units.map( ( unit ) => ( {
 				value: unit,
@@ -195,6 +211,7 @@ export function NativeBoxField( {
 				/>
 			) }
 			<Button
+				className={ styles.apply }
 				variant="primary"
 				disabled={ ! changed }
 				onClick={ () =>
