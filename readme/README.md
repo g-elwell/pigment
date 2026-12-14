@@ -94,3 +94,39 @@ The same workspace rendered by different native WordPress block themes, using th
 
 ![Mētis — Native style guide](themes/metis/style-guide.png)
 
+## Prequel (development preview)
+
+### Responsive canvas
+
+![Prequel — Responsive canvas](themes/prequel/canvas.png)
+
+### Design tokens
+
+![Prequel — Design tokens](themes/prequel/tokens.png)
+
+### Button states and variations
+
+![Prequel — Button states and variations](themes/prequel/buttons.png)
+
+### Native style guide
+
+![Prequel — Native style guide](themes/prequel/style-guide.png)
+
+## Abra (development preview)
+
+### Responsive canvas
+
+![Abra — Responsive canvas](themes/abra/canvas.png)
+
+### Design tokens
+
+![Abra — Design tokens](themes/abra/tokens.png)
+
+### Button states and variations
+
+![Abra — Button states and variations](themes/abra/buttons.png)
+
+### Native style guide
+
+![Abra — Native style guide](themes/abra/style-guide.png)
+
