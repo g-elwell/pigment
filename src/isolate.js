@@ -16,6 +16,7 @@ import {
 } from './style-targets';
 import { previewStateForTarget } from './frames';
 import styles from './isolate.module.css';
+import { IsolateEmpty } from './ui/canvas-surface';
 
 const headingLevels = [ 1, 2, 3, 4, 5, 6 ];
 
@@ -184,12 +185,12 @@ export function SpecimenLayout( {
 } ) {
 	if ( ! groups.length ) {
 		return (
-			<p className="pigment-isolate-empty">
+			<IsolateEmpty>
 				{ __(
 					'Select Tokens, Global, an element or a block to isolate its styles.',
 					'pigment'
 				) }
-			</p>
+			</IsolateEmpty>
 		);
 	}
 	return (
