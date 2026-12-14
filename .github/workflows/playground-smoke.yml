@@ -57,7 +57,7 @@ jobs:
             for theme in twentytwentyfive ipsum suede ollie metis prequel abra; do
               for view in canvas tokens buttons style-guide; do
                 if ! git cat-file -e "$ref:readme/themes/$theme/$view.png"; then
-                  media=1
+                  media=gallery
                 fi
               done
             done
@@ -67,7 +67,7 @@ jobs:
         env:
           PLAYGROUND_README_MEDIA: ${{ steps.bundle.outputs.media }}
       - name: Report smoke-only result
-        if: success() && steps.bundle.outputs.media != '1'
+        if: success() && steps.bundle.outputs.media == ''
         run: echo 'Playground smoke passed. Media capture and publication were not requested.' >> "$GITHUB_STEP_SUMMARY"
       - name: Install media encoder
         if: steps.bundle.outputs.media == '1'
@@ -93,7 +93,7 @@ jobs:
 
   publish-readme:
     needs: homepage
-    if: needs.homepage.outputs.media == '1' && github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
+    if: needs.homepage.outputs.media != '' && github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -110,6 +110,7 @@ jobs:
           path: evidence
       - name: Publish verified browser media
         env:
+          MEDIA: ${{ needs.homepage.outputs.media }}
           TESTED_REF: ${{ needs.homepage.outputs.bundle_ref }}
         shell: bash
         run: |
@@ -127,18 +128,20 @@ jobs:
           [[ "${#galleries[@]}" -eq 1 ]]
           gallery="${galleries[0]}"
           mkdir -p readme
-          for name in design-tokens canvas block-styles publication-confirmation; do
-            mapfile -t matches < <(find evidence -path "$gallery" -prune -o -type f -name "$name.png" -print)
-            [[ "${#matches[@]}" -eq 1 ]]
-            cp "${matches[0]}" "readme/$name.png"
-          done
-          for name in walkthrough.mp4 walkthrough.gif; do
-            mapfile -t matches < <(find evidence -type f -name "$name")
-            [[ "${#matches[@]}" -eq 1 ]]
-            cp "${matches[0]}" "readme/$name"
-          done
+          if [[ "$MEDIA" == 1 ]]; then
+            for name in design-tokens canvas block-styles publication-confirmation; do
+              mapfile -t matches < <(find evidence -path "$gallery" -prune -o -type f -name "$name.png" -print)
+              [[ "${#matches[@]}" -eq 1 ]]
+              cp "${matches[0]}" "readme/$name.png"
+            done
+            for name in walkthrough.mp4 walkthrough.gif; do
+              mapfile -t matches < <(find evidence -type f -name "$name")
+              [[ "${#matches[@]}" -eq 1 ]]
+              cp "${matches[0]}" "readme/$name"
+            done
+          fi
           # The gallery is generated alongside the captures and is published
-          # atomically with the existing README media, including repairs for missing screenshots.
+          # atomically. Gallery repairs preserve the existing walkthrough and its provenance.
           test -s "$gallery/README.md"
           for theme in twentytwentyfive ipsum suede ollie metis prequel abra; do
             for view in canvas tokens buttons style-guide; do
@@ -148,7 +151,11 @@ jobs:
           rm -rf readme/themes
           cp -R "$gallery/themes" readme/themes
           cp "$gallery/README.md" readme/README.md
-          printf 'Media captured by successful Playground smoke. Bundle commit: %s\nWorkflow run: %s/%s/actions/runs/%s\n' "$TESTED_REF" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > readme/BUILD.txt
+          provenance=readme/themes/BUILD.txt
+          if [[ "$MEDIA" == 1 ]]; then
+            provenance=readme/BUILD.txt
+          fi
+          printf 'Media captured by successful Playground smoke. Bundle commit: %s\nWorkflow run: %s/%s/actions/runs/%s\n' "$TESTED_REF" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$provenance"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add readme/
