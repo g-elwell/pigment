@@ -1,23 +1,36 @@
 import { ComboboxControl, FontSizePicker } from '@wordpress/components';
 import { useState } from '@wordpress/element';
+import styles from './native-presets.module.css';
 
 /* Slug mode is available in the pinned 6.9 package. The callback also
  * supplies the selected item; never infer a slug by matching a size. */
-export function FontPresetField( { slug, tokens, onChange } ) {
+export function FontPresetField( {
+	slug,
+	tokens,
+	onChange,
+	hidePresetLabel = false,
+} ) {
 	return (
-		<FontSizePicker
-			fontSizes={ tokens }
-			value={ slug }
-			valueMode="slug"
-			disableCustomFontSizes
-			withReset={ false }
-			__next40pxDefaultSize
-			onChange={ ( next, item ) => {
-				if ( item?.slug ) {
-					onChange( 'var:preset|font-size|' + item.slug );
-				}
-			} }
-		/>
+		<div
+			className={
+				styles.fontPicker +
+				( hidePresetLabel ? ' ' + styles.labelHidden : '' )
+			}
+		>
+			<FontSizePicker
+				fontSizes={ tokens }
+				value={ slug }
+				valueMode="slug"
+				disableCustomFontSizes
+				withReset={ false }
+				__next40pxDefaultSize
+				onChange={ ( next, item ) => {
+					if ( item?.slug ) {
+						onChange( 'var:preset|font-size|' + item.slug );
+					}
+				} }
+			/>
+		</div>
 	);
 }
 

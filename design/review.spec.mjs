@@ -620,6 +620,24 @@ test( 'shared fields select native presets and edit corners and dimensions delib
 	await expect( page.getByTestId( 'size-value' ) ).toHaveText( 'var:preset|font-size|heading' );
 } );
 
+test( 'native font presets use the inspector palette and one visible label', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 900 } );
+	await page.goto( '/iframe.html?id=property-fields-typography--font-size&viewMode=story' );
+	const group = page.getByRole( 'radiogroup', { name: 'Font size' } );
+	const body = group.getByRole( 'radio', { name: 'Body', exact: true } );
+	const large = group.getByRole( 'radio', { name: 'Large', exact: true } );
+	await expect( group ).toBeVisible();
+	await expect( page.locator( '.components-font-size-picker__header' ) ).toHaveCSS( 'clip-path', 'inset(50%)' );
+	await expect( body ).toHaveAttribute( 'aria-checked', 'true' );
+	await expect( body ).toHaveCSS( 'color', 'rgb(37, 37, 189)' );
+	await expect.poll( () => group.evaluate( ( node ) => getComputedStyle( node, '::before' ).backgroundColor ) ).toBe( 'rgb(232, 232, 255)' );
+	await large.click();
+	await expect( large ).toHaveAttribute( 'aria-checked', 'true' );
+	await expect( page.getByTestId( 'catalogue-value' ) ).toHaveText( '"var:preset|font-size|large"' );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect( large ).toHaveCSS( 'min-height', '44px' );
+} );
+
 test( 'preset controls appear only when actual tokens exist', async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
