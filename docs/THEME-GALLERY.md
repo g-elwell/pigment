@@ -2,13 +2,13 @@
 
 [Back to Pigment](../README.md) · [Try the WordPress Playground demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)
 
-Compare Pigment across six native WordPress block themes. Each set uses the same workspace and representative content where the theme supports it, so you can see how native design tokens, styles, variations and responsive templates affect the result. Pigment's interface remains consistent while the previews use the active theme.
+Compare Pigment across seven native WordPress block themes. Each set uses the same workspace and representative content where the theme supports it, so you can see how native design tokens, styles, variations and responsive templates affect the result. Pigment's interface remains consistent while the previews use the active theme.
 
 To explore a theme yourself, open the demo and switch themes through **Appearance → Themes**. The screenshots are captured from a disposable WordPress installation, not Storybook mock-ups. The gallery images appear after a successful opt-in media publication.
 
 ## Themes
 
-[Twenty Twenty-Five](#twenty-twenty-five) · [Ipsum](#ipsum) · [Suede](#suede) · [Ollie](#ollie) · [Mētis](#mētis-development-preview) · [Prequel](#prequel-development-preview)
+[Twenty Twenty-Five](#twenty-twenty-five) · [Ipsum](#ipsum) · [Suede](#suede) · [Ollie](#ollie) · [Mētis](#mētis-development-preview) · [Prequel](#prequel-development-preview) · [Abra](#abra-development-preview)
 
 ## Twenty Twenty-Five
 
@@ -178,3 +178,30 @@ Inspect the theme's heading hierarchy, body text, links, buttons and other conte
 
 ![Prequel (development preview) — Native style guide](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/themes/prequel/style-guide.png)
 
+## Abra (development preview)
+
+Adam Trabold’s [Abra](https://github.com/adamtrabold/abra) is a minimal block theme with an intentionally empty colour palette.
+
+### Responsive canvas
+
+Compare the desktop, tablet and mobile homepage with the native template and theme styling.
+
+![Abra (development preview) — Responsive canvas](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/themes/abra/canvas.png)
+
+### Design tokens
+
+See how the Colours panel looks without theme presets.
+
+![Abra (development preview) — Design tokens](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/themes/abra/tokens.png)
+
+### Button states and variations
+
+Compare the button specimens, registered variations and supported interaction states. Some states may look identical when the theme does not style them differently.
+
+![Abra (development preview) — Button states and variations](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/themes/abra/buttons.png)
+
+### Native style guide
+
+Inspect the theme's heading hierarchy, body text, links, buttons and other content elements rendered on the frontend.
+
+![Abra (development preview) — Native style guide](https://raw.githubusercontent.com/g-elwell/pigment/playground-build/readme/themes/abra/style-guide.png)

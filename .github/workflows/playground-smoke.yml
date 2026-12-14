@@ -21,8 +21,9 @@ jobs:
   homepage:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && 25 || 12 }}
+    timeout-minutes: 25
     outputs:
+      media: ${{ steps.bundle.outputs.media }}
       bundle_ref: ${{ steps.bundle.outputs.ref }}
     steps:
       - name: Require main for media publication
@@ -50,17 +51,29 @@ jobs:
           [[ "$ref" =~ ^[a-f0-9]{40}$ ]]
           echo "PLAYGROUND_BUILD_REF=$ref" >> "$GITHUB_ENV"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          media="${{ inputs.regenerate_readme && '1' || '' }}"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            git fetch --depth=1 origin "$ref"
+            for theme in twentytwentyfive ipsum suede ollie metis prequel abra; do
+              for view in canvas tokens buttons style-guide; do
+                if ! git cat-file -e "$ref:readme/themes/$theme/$view.png"; then
+                  media=1
+                fi
+              done
+            done
+          fi
+          echo "media=$media" >> "$GITHUB_OUTPUT"
       - run: pnpm exec playwright test --config playground/playwright.config.mjs
         env:
-          PLAYGROUND_README_MEDIA: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && '1' || '' }}
+          PLAYGROUND_README_MEDIA: ${{ steps.bundle.outputs.media }}
       - name: Report smoke-only result
-        if: success() && (github.event_name != 'workflow_dispatch' || !inputs.regenerate_readme)
+        if: success() && steps.bundle.outputs.media != '1'
         run: echo 'Playground smoke passed. Media capture and publication were not requested.' >> "$GITHUB_STEP_SUMMARY"
       - name: Install media encoder
-        if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme
+        if: steps.bundle.outputs.media == '1'
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Encode product walkthrough
-        if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme
+        if: steps.bundle.outputs.media == '1'
         shell: bash
         run: |
           set -euo pipefail
@@ -80,7 +93,7 @@ jobs:
 
   publish-readme:
     needs: homepage
-    if: github.event_name == 'workflow_dispatch' && inputs.regenerate_readme && github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
+    if: needs.homepage.outputs.media == '1' && github.ref == 'refs/heads/main' && needs.homepage.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -125,9 +138,9 @@ jobs:
             cp "${matches[0]}" "readme/$name"
           done
           # The gallery is generated alongside the captures and is published
-          # atomically with the existing README media, never on routine merges.
+          # atomically with the existing README media, including repairs for missing screenshots.
           test -s "$gallery/README.md"
-          for theme in twentytwentyfive ipsum suede ollie metis prequel; do
+          for theme in twentytwentyfive ipsum suede ollie metis prequel abra; do
             for view in canvas tokens buttons style-guide; do
               test -s "$gallery/themes/$theme/$view.png"
             done
@@ -146,11 +159,11 @@ jobs:
           fi
           # Verify the published branch, not just the local capture directory.
           git fetch origin playground-build
-          for theme in twentytwentyfive ipsum suede ollie metis prequel; do
+          for theme in twentytwentyfive ipsum suede ollie metis prequel abra; do
             for view in canvas tokens buttons style-guide; do
               git cat-file -e "FETCH_HEAD:readme/themes/$theme/$view.png"
             done
           done
           git cat-file -e FETCH_HEAD:readme/README.md
-          echo 'Published and verified all 24 theme gallery screenshots and the gallery index.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Published and verified all 28 theme gallery screenshots and the gallery index.' >> "$GITHUB_STEP_SUMMARY"
           echo '[View the theme gallery](https://github.com/g-elwell/pigment/blob/main/docs/THEME-GALLERY.md)' >> "$GITHUB_STEP_SUMMARY"

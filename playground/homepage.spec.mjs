@@ -332,7 +332,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	// alternative opens a fresh native design without leaking another theme's drafts.
 	const pigmentURL = admin.url();
 	const themesURL = new URL( 'themes.php', pigmentURL ).href;
-	for ( const slug of [ 'ipsum', 'suede', 'ollie', 'metis', 'prequel', 'twentytwentyfive' ] ) {
+	for ( const slug of [ 'ipsum', 'suede', 'ollie', 'metis', 'prequel', 'abra', 'twentytwentyfive' ] ) {
 		await admin.goto( themesURL, { waitUntil: 'domcontentloaded' } );
 		const theme = admin.locator( '.theme[data-slug="' + slug + '"]' );
 		await expect( theme ).toHaveCount( 1 );
@@ -365,6 +365,11 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 		const tokenInspector = admin.locator( '.pigment-inspector' );
 		await tokenInspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
 		const themeGroup = tokenInspector.locator( '[data-token-group="theme"]' );
+		if ( slug === 'abra' ) {
+			await expect( tokenInspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'true' );
+			await expect( themeGroup ).toHaveCount( 0 );
+			continue;
+		}
 		await expect( themeGroup ).toHaveAttribute( 'open', '' );
 		await expect( themeGroup.locator( '.pigment-palette-tile' ).first() ).toBeVisible();
 		const coreGroup = tokenInspector.locator( '[data-token-group="default"]' );
