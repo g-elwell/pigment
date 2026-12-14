@@ -1,0 +1,146 @@
+.layout {
+	position: relative;
+	display: grid;
+	flex: 1;
+	min-height: 0;
+	height: auto;
+}
+
+.panel {
+	overflow: auto;
+	background: var(--pigment-surface);
+	min-width: 0;
+}
+
+.left {
+	color: var(--pigment-ink);
+}
+
+.right > :global(.pigment-inspector-heading) {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--pigment-surface);
+}
+
+@media (min-width: 901px) {
+
+	.layout {
+		--left-width: min(var(--left-preferred, 240px), 25vw);
+		--right-width: min(var(--right-preferred, 320px), 31vw);
+		grid-template-columns: var(--left-width) minmax(0, 1fr) var(--right-width);
+		background: var(--pigment-canvas);
+		padding: var(--pigment-workspace-inset);
+		gap: 0;
+	}
+
+	.leftCollapsed {
+		--left-width: 0px;
+	}
+
+	.rightCollapsed {
+		--right-width: 0px;
+	}
+
+	.left {
+		margin-right: var(--pigment-workspace-inset);
+		border-inline-end: 1px solid var(--pigment-border);
+	}
+
+	.right {
+		margin-left: var(--pigment-workspace-inset);
+		border-inline-start: 1px solid var(--pigment-border);
+	}
+
+	.leftCollapsed > .left,
+	.rightCollapsed > .right {
+		visibility: hidden;
+		margin: 0;
+	}
+
+	.layout > :global(.pigment-canvas) {
+		border-radius: 0;
+	}
+
+	.layout > :global(.pigment-panel-resizer) {
+		position: absolute;
+		top: var(--pigment-workspace-inset);
+		bottom: var(--pigment-workspace-inset);
+		width: var(--pigment-space-2);
+		z-index: 5;
+		cursor: col-resize;
+		touch-action: none;
+		border-radius: var(--pigment-radius);
+	}
+
+	.layout > :global(.pigment-panel-resizer.is-left) {
+		left: calc(var(--left-width) + var(--pigment-workspace-inset) / 2 - var(--pigment-space-1));
+	}
+
+	.layout > :global(.pigment-panel-resizer.is-right) {
+		right: calc(var(--right-width) + var(--pigment-workspace-inset) / 2 - var(--pigment-space-1));
+	}
+
+	.layout > :global(.pigment-panel-resizer):is(:hover, :focus-visible, :active) {
+		background: var(--pigment-accent);
+		outline: none;
+	}
+}
+
+@media (max-width: 900px) {
+
+	.layout {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+		padding: 0;
+		gap: 0;
+		isolation: isolate;
+	}
+
+	.layout > :global(.pigment-canvas) {
+		grid-area: 1 / 1;
+		visibility: visible;
+		pointer-events: auto;
+	}
+
+	.panel {
+		position: absolute;
+		inset: auto 0 0;
+		grid-area: 1 / 1;
+		z-index: 4;
+		height: var(--pigment-sheet-height, 55%);
+		max-height: 95%;
+		box-sizing: border-box;
+		border: 1px solid var(--pigment-border);
+		border-bottom: 0;
+		border-radius: var(--pigment-sheet-radius) var(--pigment-sheet-radius) 0 0;
+		box-shadow: var(--pigment-shadow-sheet);
+		overscroll-behavior: contain;
+		transition: height 160ms ease-out;
+	}
+
+	.layout:not([data-panel="layers"]) > .left,
+	.layout:not([data-panel="inspector"]) > .right {
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	.layout[data-sheet-dragging="true"] > .panel {
+		transition: none;
+	}
+
+	.right > :global(.pigment-inspector-heading.has-sheet-controls) {
+		z-index: 5;
+	}
+
+	.layout > :global(.pigment-panel-resizer) {
+		display: none;
+	}
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+
+	.panel {
+		transition: none;
+	}
+}

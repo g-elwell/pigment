@@ -6,7 +6,7 @@
 
 [**Launch the WordPress Playground demo**](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)
 
-The WordPress 7.2 demo includes Twenty Twenty-Five (initially active), Ipsum, Suede, Ollie and a pinned development version of Mētis. Use Pigment's back arrow to open **Appearance → Themes**, activate another installed block theme, then reopen **Appearance → Pigment**. Designs and personal canvases are scoped to the active theme. You can also install your own block theme through WordPress.
+The WordPress 7.2 demo includes Twenty Twenty-Five (initially active), Ipsum, Suede, Ollie and pinned development versions of Mētis and Brian Gardner’s Prequel. Use Pigment's back arrow to open **Appearance → Themes**, activate another installed block theme, then reopen **Appearance → Pigment**. Designs and personal canvases are scoped to the active theme. You can also install your own block theme through WordPress.
 
 The demo opens Pigment in a disposable WordPress site with Twenty Twenty-Five and sample content. Nothing touches your own website.
 

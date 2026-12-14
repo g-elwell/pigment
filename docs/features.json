@@ -59,14 +59,24 @@
       "description": "Inspect available theme tokens in a visual overview and edit native colour and gradient palettes, typography, spacing and shadow presets while retaining preset identity.",
       "status": "preview",
       "source": [
-        "src/tokens.css",
         "src/inspector.js",
         "src/document.js",
         "src/store.js",
         "inc/class-rest-design-controller.php",
         "src/isolate.js",
         "src/ui/index.jsx",
-        "inc/designs.php"
+        "src/ui/field-definitions.js",
+        "src/ui/navigation.jsx",
+        "src/ui/property-row.jsx",
+        "src/ui/colour-field.jsx",
+        "src/ui/token-group.jsx",
+        "src/ui/value-field.jsx",
+        "src/ui/box-field.jsx",
+        "inc/designs.php",
+        "src/ui/token-preview.jsx",
+        "src/ui/token-grid.jsx",
+        "src/ui/token-editor.jsx",
+        "src/ui/design-overview.jsx"
       ],
       "tests": [
         "tests/document.test.cjs",
@@ -93,7 +103,22 @@
         "src/selection.js",
         "inc/designs.php",
         "src/ui/change-list.jsx",
-        "src/change-review.js"
+        "src/ui/change-review.jsx",
+        "src/ui/change-indicator.jsx",
+        "src/ui/property-row.jsx",
+        "src/ui/inspector-tabs.jsx",
+        "src/ui/colour-field.jsx",
+        "src/ui/value-field.jsx",
+        "src/ui/custom-value.jsx",
+        "src/ui/shadow-layers.jsx",
+        "src/ui/box-field.jsx",
+        "src/ui/field-stack.jsx",
+        "src/change-review.js",
+        "src/ui/structured-settings-field.jsx",
+        "src/ui/image-value-field.jsx",
+        "src/ui/duotone-field.jsx",
+        "src/ui/panel-content.jsx",
+        "src/ui/editor-dialog.jsx"
       ],
       "tests": [
         "tests/document.test.cjs",
@@ -118,8 +143,11 @@
         "src/isolate.js",
         "src/style-targets.js",
         "src/style-target-navigation.js",
+        "src/ui/layer-row.jsx",
+        "src/ui/navigation.jsx",
         "src/selection-store.js",
-        "src/preview-state.js"
+        "src/preview-state.js",
+        "src/ui/canvas-surface.jsx"
       ],
       "tests": [
         "tests/selection.test.cjs",
@@ -138,11 +166,22 @@
       "source": [
         "src/canvas.js",
         "src/canvas-view.js",
+        "src/ui/layer-row.jsx",
+        "src/ui/navigation.jsx",
         "src/frames.js",
         "src/canvas-store.js",
         "inc/canvas.php",
         "src/preview-state.js",
-        "inc/initial-canvas.json"
+        "inc/initial-canvas.json",
+        "src/ui/workspace-layout.jsx",
+        "src/ui/mobile-sheet.jsx",
+        "src/ui/mobile-tabs.jsx",
+        "src/ui/frame-header.jsx",
+        "src/ui/canvas-toolbar.jsx",
+        "src/ui/canvas-surface.jsx",
+        "src/ui/preview-surface.jsx",
+        "src/ui/editor-dialog.jsx",
+        "src/ui/panel-content.jsx"
       ],
       "tests": [
         "tests/frames.test.cjs",
@@ -190,7 +229,14 @@
         "src/ui/change-list.jsx",
         "src/change-review.js",
         "src/index.js",
-        "src/ui/index.jsx"
+        "src/ui/index.jsx",
+        "src/ui/design-header/index.jsx",
+        "src/ui/design-header/switcher.jsx",
+        "src/ui/design-header/overflow.jsx",
+        "src/ui/design-status.jsx",
+        "src/ui/publication-dialog.jsx",
+        "src/ui/app-shell.jsx",
+        "src/ui/editor-dialog.jsx"
       ],
       "tests": [
         "tests/php-smoke.php",

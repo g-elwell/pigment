@@ -1,0 +1,55 @@
+.toolbar {
+	position: absolute;
+	z-index: 3;
+	bottom: var(--pigment-space-2);
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pigment-space-1);
+	padding: var(--pigment-space-1);
+	border: 1px solid var(--pigment-control-border);
+	border-radius: var(--pigment-toolbar-radius);
+	background: var(--pigment-surface);
+	box-shadow: var(--pigment-shadow);
+	max-width: calc(100% - var(--pigment-space-4));
+	width: max-content;
+}
+
+.segment {
+	display: flex;
+	align-items: center;
+	background: var(--pigment-subtle);
+	padding: var(--pigment-space-half);
+	border-radius: var(--pigment-radius);
+	gap: var(--pigment-space-half);
+}
+
+.segment :global(.components-button) {
+	height: auto;
+	min-height: var(--pigment-control-height);
+	padding: calc(var(--pigment-space-half) * 1.5) calc(var(--pigment-space-2) + var(--pigment-space-half) / 2);
+	font-size: var(--pigment-text);
+}
+
+.segment .active {
+	background: var(--pigment-surface);
+	box-shadow: var(--pigment-shadow-control);
+	border-radius: calc(var(--pigment-space-half) * 1.5);
+}
+
+.zoom span {
+	font-size: var(--pigment-text-small);
+	min-width: var(--pigment-control-height);
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+
+	.segment :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}

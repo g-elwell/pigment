@@ -66,3 +66,8 @@
 	flex-wrap: wrap;
 	gap: var(--pigment-space-2);
 }
+
+.details {
+	padding: var(--pigment-space-3);
+	max-width: 280px;
+}

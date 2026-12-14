@@ -9,6 +9,7 @@ const themes = [
 	[ 'suede', 'Suede' ],
 	[ 'ollie', 'Ollie' ],
 	[ 'metis', 'Mētis' ],
+	[ 'prequel', 'Prequel' ],
 ];
 const views = [
 	[ 'canvas', 'Responsive canvas' ],
@@ -202,7 +203,7 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		await expect( guide.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
 		await capture( 'style-guide' );
 
-		markdown.push( '## ' + label + ( slug === 'metis' ? ' (development preview)' : '' ), '' );
+		markdown.push( '## ' + label + ( [ 'metis', 'prequel' ].includes( slug ) ? ' (development preview)' : '' ), '' );
 		for ( const [ name, title ] of views ) {
 			markdown.push( '### ' + title, '', '![' + label + ' — ' + title + '](themes/' + slug + '/' + name + '.png)', '' );
 		}

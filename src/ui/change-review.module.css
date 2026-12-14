@@ -1,0 +1,17 @@
+.dialog {
+	width: min(540px, 95vw);
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--pigment-space-2);
+	margin-top: var(--pigment-space-4);
+}
+
+@media (max-width: 600px) {
+
+	.actions {
+		flex-wrap: wrap;
+	}
+}

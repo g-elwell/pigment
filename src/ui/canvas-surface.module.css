@@ -1,0 +1,73 @@
+.surface {
+	position: relative;
+	background: var(--pigment-canvas);
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.loading {
+	padding: calc(2 * var(--pigment-space-5));
+}
+
+.stage {
+	overflow: auto;
+	flex: 1;
+	display: block;
+	min-height: 0;
+	position: relative;
+	padding-bottom: calc(2 * var(--pigment-space-6) + var(--pigment-space-3));
+	background-color: var(--pigment-canvas);
+	background-image: url(./canvas-pattern.svg);
+	background-repeat: repeat;
+	background-size: 240px 192px;
+}
+
+.stage[data-mode="canvas"] {
+	cursor: grab;
+}
+
+.stage[data-mode="canvas"]:active {
+	cursor: grabbing;
+}
+
+.stage:focus-visible {
+	outline: 2px solid var(--pigment-accent);
+	outline-offset: -2px;
+}
+
+.board {
+	position: relative;
+	box-sizing: border-box;
+	min-height: 100%;
+}
+
+.board[data-focus="true"] {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: var(--pigment-space-4);
+}
+
+.empty {
+	text-align: center;
+	padding-block: calc(var(--pigment-space-6) + var(--pigment-space-2));
+	padding-inline: var(--pigment-space-4);
+}
+
+.isolateEmpty {
+	padding: var(--pigment-space-4);
+	color: var(--pigment-muted);
+}
+
+@media (max-width: 900px) {
+
+	.stage {
+		overscroll-behavior: contain;
+	}
+
+	.stage[data-mode="canvas"] {
+		touch-action: pan-x pan-y;
+	}
+}

@@ -93,6 +93,14 @@ function native_design_record( $post, string $status ): array {
 		$document->settings = (object) ( $migrated['settings'] ?? array() );
 		$document->styles   = (object) ( $migrated['styles'] ?? array() );
 	}
+	// Core's REST round trip can encode empty style objects as lists.
+	// Restore only known object groups, leaving presets and unknown keys intact.
+	foreach ( array( 'background', 'blocks', 'border', 'color', 'dimensions', 'elements', 'filter', 'outline', 'spacing', 'typography' ) as $group ) {
+		if ( array() === ( $document->styles->{$group} ?? null ) ) {
+			$document->styles->{$group} = new \stdClass();
+		}
+	}
+
 	$id       = (int) ( $post->ID ?? 0 );
 	$revision = hash( 'sha256', encode_document( array( get_stylesheet(), $id, $status, $post->post_title ?? '', $post->post_content ?? '' ) ) );
 	return array(

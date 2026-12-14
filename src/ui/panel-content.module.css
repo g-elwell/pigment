@@ -1,0 +1,46 @@
+.scope,
+.frame {
+	padding: var(--pigment-section-space);
+	border-bottom: 1px solid var(--pigment-border);
+}
+
+.scope summary {
+	cursor: pointer;
+	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text);
+}
+
+.scope[open] summary {
+	margin-bottom: var(--pigment-space-3);
+}
+
+.frame {
+	display: grid;
+	gap: var(--pigment-space-2);
+}
+
+.frame :global(.components-button) {
+	justify-content: center;
+}
+
+.propertySearch {
+	padding: var(--pigment-space-3);
+}
+
+.targetSearch {
+	padding: var(--pigment-space-2);
+}
+
+.muted,
+.layerMessage {
+	font-size: var(--pigment-text);
+	color: var(--pigment-muted);
+}
+
+.muted {
+	line-height: var(--pigment-leading-muted);
+}
+
+.layerMessage {
+	padding: 0 var(--pigment-space-3);
+}

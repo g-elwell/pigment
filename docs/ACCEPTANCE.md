@@ -15,12 +15,14 @@ existing assertion; new journeys live under `playground/acceptance/`.
 The homepage journey covers native rendering, interaction states, private
 canvas persistence, safe saving of edited published styles as a draft, draft creation, stale publication, promotion, restoration,
 cancellation and theme isolation. The responsive journey verifies native
-viewport resolution and reset without changing live styles. These are not
-exhaustive, and fixture tests are not equivalent to real WordPress evidence.
+viewport resolution and reset without changing live styles. The native
+server ability journey exercises discovery, draft creation, targeted updates,
+stale and live-target rejection, unauthenticated denial and reset through the
+core REST interface. These are not exhaustive, and fixture tests are not equivalent to real WordPress evidence.
 
 Known remaining priorities: full-site preview session/cache isolation,
-private composition/source integrity, real ability registration and
-permission/stale-write rejection. Keep these visible until verified in
+private composition/source integrity, authenticated low-privilege denial and
+native client ability registration/execution. Keep these visible until verified in
 a suitable runtime; do not claim coverage from test titles or videos.
 
 Use human-readable test names and meaningful steps. No separate behaviour

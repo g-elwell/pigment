@@ -9,6 +9,11 @@ const REQUIRED = [
 ];
 const MARKER = '<!-- pigment-ci-feedback:v1 -->';
 
+function acceptanceStatus(job) {
+  const step = job?.steps?.find(s => /^Verify candidate (?:homepage|acceptance) in Playground$/.test(s.name));
+  return step?.conclusion || step?.status || (job?.status === 'completed' ? 'not run' : 'pending');
+}
+
 function classify(step) {
   if (/lint:js/i.test(step)) return { category: 'lint', reproduction: 'pnpm run lint:js', mechanicalRepair: 'possible' };
   if (/lint:css/i.test(step)) return { category: 'lint', reproduction: 'pnpm run lint:css', mechanicalRepair: 'possible' };
@@ -134,8 +139,7 @@ function main() {
         .filter(a => !a.expired).map(a => ({ name: a.name, url: base + '/artifacts/' + a.id }));
     }
     if (required.job === 'build') {
-      const step = job?.steps?.find(s => /candidate (?:homepage|acceptance)/i.test(s.name));
-      report.acceptance.status = step?.conclusion || step?.status || (job?.status === 'completed' ? 'not run' : 'pending');
+      report.acceptance.status = acceptanceStatus(job);
       // Older candidate homepage steps could succeed without running tests.
       report.acceptance.evidenceUrl = check.artifacts.find(a => a.name === 'candidate-homepage-evidence')?.url || null;
       if (report.acceptance.status === 'success' && !report.acceptance.evidenceUrl) report.acceptance.status = 'step succeeded; no uploaded evidence';
@@ -168,5 +172,5 @@ function main() {
   notifyFailure(report, comments, feedback);
 }
 
-module.exports = { classify, extractDiagnostics, latestRun, overall, summary, notifyFailure };
+module.exports = { acceptanceStatus, classify, extractDiagnostics, latestRun, overall, summary, notifyFailure };
 if (require.main === module) main();

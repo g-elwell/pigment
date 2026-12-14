@@ -1,0 +1,40 @@
+.tabs {
+	display: none;
+}
+
+@media (max-width: 900px) {
+
+	.tabs {
+		display: flex;
+		flex: none;
+		justify-content: stretch;
+		order: 1;
+		gap: var(--pigment-space-1);
+		padding: var(--pigment-space-1) var(--pigment-space-2) max(var(--pigment-space-1), env(safe-area-inset-bottom));
+		background: var(--pigment-surface);
+		border-top: 1px solid var(--pigment-border);
+	}
+
+	.tabs .tab:global(.components-button) {
+		flex: 1;
+		justify-content: center;
+		flex-direction: column;
+		gap: var(--pigment-space-1);
+		font-size: var(--pigment-text-caption);
+		min-height: var(--pigment-header-height);
+		height: auto;
+		min-width: 0;
+		padding: var(--pigment-space-1);
+	}
+
+	.tab :global(.pigment-chrome-icon) {
+		width: var(--pigment-icon-large);
+		height: var(--pigment-icon-large);
+	}
+
+	.tab.active {
+		background: var(--pigment-selected);
+		color: var(--pigment-accent-ink);
+		box-shadow: none;
+	}
+}
