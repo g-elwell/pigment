@@ -1,7 +1,7 @@
 /* Native control integration: preserve the application chrome and portal
  * scope. Local component layout lives in CSS Modules; never style previews. */
 
-:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
 
 	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 		font-family: var(--pigment-font);
@@ -68,7 +68,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 @media (max-width: 900px) {
 
-	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
 		min-height: var(--pigment-touch-height);
 		font-size: var(--pigment-text-title);
 	}
@@ -76,14 +76,14 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 @media (prefers-reduced-motion: reduce) {
 
-	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
 		transition: none;
 	}
 }
 
 /* Button state contract: a foreground and background always change together.
    Scope to app chrome and its portals, never the preview's theme. */
-:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
 
 	.components-button {
 		--wp-components-color-accent: var(--pigment-accent);
@@ -276,5 +276,90 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 
 	body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button {
 		min-height: var(--pigment-touch-height);
+	}
+}
+
+/* WordPress admin host and native portal integration. */
+#pigment-root {
+	color: var(--pigment-ink);
+	margin: var(--pigment-space-4) var(--pigment-control-inline) var(--pigment-control-inline) 0;
+}
+
+body.pigment-fullscreen #adminmenumain,
+body.pigment-fullscreen #wpadminbar,
+body.pigment-fullscreen #wpfooter {
+	display: none;
+}
+
+html:has(body.pigment-fullscreen) {
+	margin-top: 0 !important;
+}
+
+body.pigment-fullscreen #wpcontent,
+body.pigment-fullscreen #wpbody-content {
+	margin: 0;
+	padding: 0;
+}
+
+body.pigment-fullscreen #pigment-root {
+	position: fixed;
+	inset: 0;
+	margin: 0;
+	z-index: 1;
+}
+
+body.pigment-fullscreen .components-modal__screen-overlay {
+	z-index: 100000;
+}
+
+/* Native PanelBody and fieldset spacing within the inspector. */
+.pigment-inspector fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.pigment-inspector .components-panel__body {
+	padding: var(--pigment-section-space);
+	border-color: var(--pigment-border);
+}
+
+.pigment-inspector .components-panel__body-title {
+	margin: calc(-1 * var(--pigment-section-space));
+}
+
+.pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
+	margin-bottom: var(--pigment-space-2);
+}
+
+.pigment-inspector .components-panel__body-toggle {
+	min-height: var(--pigment-section-height);
+	padding: var(--pigment-space-2) var(--pigment-section-space);
+	font-size: var(--pigment-text);
+	font-weight: var(--pigment-weight-medium);
+}
+
+#pigment-root .pigment-left .pigment-add-frame.components-button {
+	padding: 0;
+}
+
+@media (max-width: 900px) {
+
+	:is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile) {
+		min-height: var(--pigment-touch-height);
+	}
+
+	.pigment-inspector .components-panel__body {
+		padding: var(--pigment-space-3);
+	}
+
+	.pigment-inspector .components-panel__body-title {
+		margin: calc(-1 * var(--pigment-space-3));
+	}
+
+	.pigment-inspector .components-panel__body-toggle {
+		min-height: var(--pigment-touch-height);
+		padding: var(--pigment-space-2) var(--pigment-space-3);
 	}
 }
