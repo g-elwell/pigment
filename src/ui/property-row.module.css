@@ -110,6 +110,13 @@
 
 @media (max-width: 900px) {
 
+	.row .changeDetail:global(.components-button) {
+		min-width: var(--pigment-touch-height);
+		width: var(--pigment-touch-height);
+		height: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
+	}
+
 	.row .reset:global(.components-button) {
 		flex-basis: var(--pigment-touch-height);
 		width: var(--pigment-touch-height);
