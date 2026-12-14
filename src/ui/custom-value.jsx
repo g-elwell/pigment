@@ -19,6 +19,7 @@ export function CustomValue( {
 	onChange,
 	units,
 	allowTokens,
+	hideLabelFromVision = false,
 } ) {
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
 	const [ simpleShadow, setSimpleShadow ] = useState( false );
@@ -96,6 +97,7 @@ export function CustomValue( {
 					{ useNumeric ? (
 						<NativeNumber
 							label={ label }
+							hideLabelFromVision={ hideLabelFromVision }
 							value={ draft }
 							units={ allowedUnits }
 							dimension={ isDimension }
@@ -104,6 +106,7 @@ export function CustomValue( {
 					) : (
 						<TextControl
 							label={ label }
+							hideLabelFromVision={ hideLabelFromVision }
 							value={ draft }
 							onChange={ setDraft }
 						/>

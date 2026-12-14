@@ -638,6 +638,28 @@ test( 'native font presets use the inspector palette and one visible label', { t
 	await expect( large ).toHaveCSS( 'min-height', '44px' );
 } );
 
+test( 'numeric property controls keep accessible names and unclipped units', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 900 } );
+	await page.goto( '/iframe.html?id=property-fields-typography--line-height&viewMode=story' );
+	const field = page.locator( '.pigment-field' );
+	const number = field.getByRole( 'spinbutton', { name: 'Line height', exact: true } );
+	const units = field.getByRole( 'combobox', { name: 'Select unit' } );
+	await expect( number ).toHaveValue( '1.5' );
+	await expect( units ).toHaveValue( '' );
+	await expect( units ).toHaveCSS( 'min-width', '64px' );
+	const label = field.locator( 'label' ).filter( { hasText: /^Line height$/ } );
+	expect( ( await label.boundingBox() ).width ).toBeLessThanOrEqual( 1 );
+	await number.fill( '1.8' );
+	await expect( page.getByTestId( 'catalogue-value' ) ).toHaveText( '"1.5"' );
+	await field.getByRole( 'button', { name: 'Apply value' } ).click();
+	await expect( page.getByTestId( 'catalogue-value' ) ).toHaveText( '"1.8"' );
+
+	await page.goto( '/iframe.html?id=property-fields-spacing--linked&viewMode=story' );
+	const apply = page.getByRole( 'button', { name: 'Apply value', exact: true } );
+	await expect( apply ).toBeDisabled();
+	await expect( apply ).toHaveCSS( 'justify-content', 'center' );
+} );
+
 test( 'preset controls appear only when actual tokens exist', async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );

@@ -17,6 +17,11 @@
 		min-height: var(--pigment-control-height);
 	}
 
+	/* WordPress injects a three-class width rule after the component styles. */
+	.pigment-unitless .components-unit-control__select {
+		min-width: calc(2 * var(--pigment-control-height));
+	}
+
 	.components-input-control__backdrop {
 		border-color: var(--pigment-control-edge);
 		border-radius: var(--pigment-radius);
