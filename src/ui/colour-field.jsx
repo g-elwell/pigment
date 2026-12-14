@@ -1,12 +1,11 @@
+import { CustomColour } from './custom-colour';
 import { PanelMessage } from './panel-content';
 import {
 	Button,
-	ColorPicker,
 	ColorIndicator,
 	Modal,
 	Popover,
 	SearchControl,
-	TextControl,
 } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -31,40 +30,6 @@ function ColourSwatch( { colour } ) {
 	);
 }
 
-function CustomColour( { initialValue, onApply, allowExpressions } ) {
-	const [ draft, setDraft ] = useState( initialValue || '' );
-	const value = draft.trim();
-	const valid =
-		isLiteralColour( value ) ||
-		( allowExpressions &&
-			! colourReference( value ) &&
-			window.CSS.supports( 'color', value ) );
-	const hex = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(
-		value
-	)
-		? value
-		: '#000000';
-	return (
-		<div className={ styles.custom + ' pigment-colour-custom' }>
-			<div className={ styles.picker + ' pigment-colour-picker' }>
-				<ColorPicker color={ hex } onChange={ setDraft } enableAlpha />
-			</div>
-			<TextControl
-				label={ __( 'CSS colour', 'pigment' ) }
-				value={ draft }
-				onChange={ setDraft }
-			/>
-			<Button
-				variant="primary"
-				disabled={ ! valid }
-				onClick={ () => onApply( value ) }
-			>
-				{ __( 'Apply colour', 'pigment' ) }
-			</Button>
-		</div>
-	);
-}
-
 function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	const slug = colourReference( value );
 	const selected = tokens.find( ( token ) => token.slug === slug );
@@ -72,6 +37,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	const [ mode, setMode ] = useState(
 		hasTokens && ( slug || ! value ) ? 'tokens' : 'custom'
 	);
+	const [ draft, setDraft ] = useState( null );
 	const [ query, setQuery ] = useState( '' );
 	const choose = ( next ) => {
 		onChange( next );
@@ -107,6 +73,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 			{ hasTokens && mode === 'tokens' && (
 				<>
 					<SearchControl
+						__nextHasNoMarginBottom
 						label={ __( 'Search colour tokens', 'pigment' ) }
 						hideLabelFromVision
 						placeholder={ __( 'Search tokens…', 'pigment' ) }
@@ -184,8 +151,9 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 			) }
 			{ ( ! hasTokens || mode === 'custom' ) && (
 				<CustomColour
-					key={ value }
-					initialValue={ slug ? selected?.color : value }
+					value={ draft ?? ( slug ? selected?.color : value ) ?? '' }
+					setDraft={ setDraft }
+					linked={ Boolean( slug ) }
 					onApply={ choose }
 					allowExpressions={ allowTokens }
 				/>
@@ -222,6 +190,7 @@ export function ColourField( {
 	const close = () => setAnchor( null );
 	const chooser = (
 		<ColourChooser
+			key={ value }
 			value={ value }
 			tokens={ tokens }
 			onChange={ onChange }
@@ -251,8 +220,8 @@ export function ColourField( {
 		<div className="pigment-colour-field">
 			<Button
 				className={ styles.trigger + ' pigment-colour-trigger' }
-
 				aria-label={ label }
+				aria-description={ display + ', ' + description }
 				aria-expanded={ !! anchor }
 				aria-haspopup="dialog"
 				disabled={ disabled }

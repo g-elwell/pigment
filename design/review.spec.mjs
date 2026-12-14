@@ -586,7 +586,7 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( trigger ).toContainText( 'Moss alternative' );
 	await trigger.click();
 	await chooser.getByRole( 'button', { name: 'Custom', exact: true } ).click();
-	await expect( chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
+	await expect( chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveCount( 0 );
 	const picker = chooser.locator( '.pigment-colour-picker' );
 	await expect( picker ).toHaveCSS( 'justify-content', 'center' );
 	await expect.poll( () => picker.evaluate( ( node ) => {
@@ -594,6 +594,8 @@ test( 'colour field preserves references and separates custom edits from token d
 		const inner = node.firstElementChild.getBoundingClientRect();
 		return Math.abs( ( inner.left + inner.right - outer.left - outer.right ) / 2 );
 	} ) ).toBeLessThanOrEqual( 1 );
+	await chooser.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
+	await expect( chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
 	await chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( '#aabbcc80' );
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
 	await chooser.getByRole( 'button', { name: 'Apply colour' } ).click();
@@ -603,6 +605,7 @@ test( 'colour field preserves references and separates custom edits from token d
 	const literal = page.locator( '.pigment-colour-inline' );
 	await expect( literal.locator( 'legend' ) ).toHaveCSS( 'clip-path', 'none' );
 	await expect( literal.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
+	await literal.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
 	await literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( 'var(--wp--preset--color--ink)' );
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
 } );
@@ -628,6 +631,7 @@ test( 'inline colour definitions keep their accessible name without repeating th
 	const literal = page.getByRole( 'group', { name: 'Token value', exact: true } );
 	await expect( literal ).toBeVisible();
 	await expect( literal.locator( 'legend' ) ).toHaveCSS( 'clip-path', 'inset(50%)' );
+	await literal.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
 	await expect( literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toHaveCSS( 'justify-content', 'center' );
 } );
@@ -744,6 +748,7 @@ test( 'preset controls appear only when actual tokens exist', async ( { page } )
 	await page.getByRole( 'button', { name: 'Plain colour', exact: true } ).click();
 	const colour = page.getByRole( 'dialog', { name: 'Plain colour' } );
 	await expect( colour.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
+	await colour.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
 	await expect( colour.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toBeVisible();
 	await page.keyboard.press( 'Escape' );
 	await expect( page.getByRole( 'combobox', { name: 'Alignment', exact: true } ) ).toBeVisible();
@@ -1241,4 +1246,34 @@ test( 'frame names follow presets until edited and actions stay visible', { tag:
 	await expect( dialog.getByRole( 'group', { name: 'Preview renderer' } ) ).toBeHidden();
 	await dialog.getByText( 'Advanced', { exact: true } ).click();
 	await expect( dialog.getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeInViewport( { ratio: 1 } );
+} );
+
+test( 'custom CSS survives token browsing and only commits on apply', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
+	const trigger = page.getByRole( 'button', { name: 'Text colour', exact: true } );
+	await trigger.click();
+	const dialog = page.getByRole( 'dialog', { name: 'Text colour' } );
+	const press = ( name ) => dialog.getByRole( 'button', { name, exact: true } ).click();
+	await press( 'Custom' );
+	await expect( dialog.getByText( /unlinks/ ) ).toBeVisible();
+	await press( 'Enter CSS colour' );
+	const input = dialog.getByRole( 'textbox', { name: 'CSS colour', exact: true } );
+	await input.fill( 'invalid' );
+	await expect( dialog.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
+	await expect( dialog.getByRole( 'status' ) ).toContainText( 'valid CSS' );
+	const colour = 'rgb(50 100 150 / 50%)';
+	await input.fill( colour );
+	await press( 'Tokens' );
+	await press( 'Custom' );
+	await expect( input ).toHaveValue( colour );
+	await expect( dialog.locator( '.pigment-colour-picker' ) ).toHaveCount( 0 );
+	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|ink' );
+	await press( 'Apply colour' );
+	await expect( page.getByTestId( 'text-value' ) ).toHaveText( colour );
+	await trigger.click();
+	await expect( input ).toHaveValue( colour );
+	await input.fill( 'red' );
+	await page.keyboard.press( 'Escape' );
+	await expect( page.getByTestId( 'text-value' ) ).toHaveText( colour );
 } );
