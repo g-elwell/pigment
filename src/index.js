@@ -1,3 +1,6 @@
+import { AppShell, AppLoading } from './ui/app-shell';
+import { InspectorScope } from './ui/panel-content';
+import { EditorDialog } from './ui/editor-dialog';
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import {
 	Button,
@@ -56,9 +59,6 @@ import {
 } from './ui';
 import '@fontsource-variable/inter';
 import './ui/foundations.css';
-import './index.css';
-import './shell.css';
-import './ui/studio.css';
 import './ui/wordpress.css';
 
 function download( text, filename ) {
@@ -75,10 +75,9 @@ function JSONModal( { document, version, onApply, onClose } ) {
 	const [ text, setText ] = useState( JSON.stringify( document, null, 2 ) );
 	const [ error, setError ] = useState( '' );
 	return (
-		<Modal
+		<EditorDialog
 			title={ __( 'Design document', 'pigment' ) }
 			onRequestClose={ onClose }
-			className="pigment-code-modal"
 		>
 			<p>
 				{ __(
@@ -110,7 +109,7 @@ function JSONModal( { document, version, onApply, onClose } ) {
 			>
 				{ __( 'Apply document', 'pigment' ) }
 			</Button>
-		</Modal>
+		</EditorDialog>
 	);
 }
 function ScopeOptions( {
@@ -432,8 +431,7 @@ function ContextInspector( {
 			) }
 			<fieldset ref={ inspectorRef } disabled={ busy }>
 				{ mode === 'styles' && (
-					<details
-						className="pigment-inspector-scope"
+					<InspectorScope
 						open={ !! panelExpansion[ 'styles:scope' ] }
 						onToggle={ ( event ) => {
 							const opened = event.currentTarget.open;
@@ -474,7 +472,7 @@ function ContextInspector( {
 									) }
 								</Button>
 							) }
-					</details>
+					</InspectorScope>
 				) }
 				<Inspector
 					key={ mode + ':' + target.join( '/' ) }
@@ -750,7 +748,7 @@ function App() {
 	}, [ isDirty, canvasPending ] );
 	if ( ! data.bootstrap || ! data.editor ) {
 		return (
-			<div className="pigment-loading">
+			<AppLoading>
 				{ data.error ? (
 					<>
 						<Notice status="error" isDismissible={ false }>
@@ -772,7 +770,7 @@ function App() {
 				) : (
 					<Spinner />
 				) }
-			</div>
+			</AppLoading>
 		);
 	}
 	const { editor, bootstrap } = data;
@@ -861,7 +859,7 @@ function App() {
 		return result;
 	};
 	return (
-		<div className="pigment-app" aria-busy={ data.busy }>
+		<AppShell aria-busy={ data.busy }>
 			<DesignHeader
 				themeName={ bootstrap.themeName }
 				design={ editor }
@@ -1208,7 +1206,7 @@ function App() {
 					</Button>
 				</Modal>
 			) }
-		</div>
+		</AppShell>
 	);
 }
 

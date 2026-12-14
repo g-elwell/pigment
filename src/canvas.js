@@ -1,3 +1,5 @@
+import { FrameInspectorSection, PanelMessage } from './ui/panel-content';
+import { EditorDialog } from './ui/editor-dialog';
 import {
 	CanvasSurface,
 	CanvasStage,
@@ -222,10 +224,10 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 		[ settings ]
 	);
 	return (
-		<Modal
+		<EditorDialog
+			composition
 			title={ __( 'Edit preview composition', 'pigment' ) }
 			onRequestClose={ onClose }
-			className="pigment-composition-dialog"
 		>
 			<p>
 				{ __(
@@ -254,7 +256,7 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 			>
 				{ __( 'Save composition', 'pigment' ) }
 			</Button>
-		</Modal>
+		</EditorDialog>
 	);
 }
 function Frontend( { request, document, onStatus, reload } ) {
@@ -877,11 +879,11 @@ export function FrameNavigator( {
 				</NavigationList>
 			) }
 			{ ! canvas?.frames.length && (
-				<p className="pigment-layer-empty">
+				<PanelMessage variant="layer">
 					{ canvas
 						? __( 'Add a preview frame to begin.', 'pigment' )
 						: __( 'Loading frames…', 'pigment' ) }
-				</p>
+				</PanelMessage>
 			) }
 		</FrameSection>
 	);
@@ -903,9 +905,9 @@ export function FrameInspector( {
 	const frame = canvas?.frames.find( ( item ) => item.id === selectedId );
 	if ( ! frame ) {
 		return (
-			<p className="pigment-layer-empty">
+			<PanelMessage variant="layer">
 				{ __( 'Select or add a frame.', 'pigment' ) }
-			</p>
+			</PanelMessage>
 		);
 	}
 	const target = frame.previewState?.target || [];
@@ -925,9 +927,9 @@ export function FrameInspector( {
 			state === frame.previewState?.state
 	);
 	return (
-		<div className="pigment-frame-inspector">
+		<FrameInspectorSection>
 			<strong>{ frame.name }</strong>
-			<p className="pigment-muted">
+			<PanelMessage>
 				{
 					sourceOptions.find(
 						( item ) => item.value === frame.source
@@ -937,12 +939,12 @@ export function FrameInspector( {
 				{ frame.renderer === 'editor' && frame.heightMode !== 'fixed'
 					? __( 'Fit content', 'pigment' )
 					: frame.height + ' px' }
-			</p>
+			</PanelMessage>
 			{ frame.previewState?.target.length > 0 && (
 				<>
-					<p className="pigment-muted">
+					<PanelMessage>
 						{ targetName( frame.previewState.target, blockTypes ) }
-					</p>
+					</PanelMessage>
 					<SelectControl
 						label={ __( 'Preview state', 'pigment' ) }
 						value={ frame.previewState.state }
@@ -1033,13 +1035,13 @@ export function FrameInspector( {
 			>
 				{ __( 'Remove frame', 'pigment' ) }
 			</Button>
-			<p className="pigment-muted">
+			<PanelMessage>
 				{ __(
 					'Frame changes affect the preview only, not the published website.',
 					'pigment'
 				) }
-			</p>
-		</div>
+			</PanelMessage>
+		</FrameInspectorSection>
 	);
 }
 function IsolatedBlockPreview( { item, selectors, width } ) {

@@ -5,7 +5,7 @@ Preserve the approved Pigment design and native WordPress controls. This contrac
 ## Ownership
 
 - Foundations own semantic palette, type, space, radius and size tokens and contextual aliases.
-- Use `src/ui/wordpress.css` for shared native controls and portal treatments; never target native theme content. Group repeated chrome scope selectors using native CSS nesting, preserving specificity and state order. Existing global styles are transitional.
+- Use `src/ui/wordpress.css` for shared native controls and portal treatments; never target native theme content. Group repeated chrome scope selectors using native CSS nesting, preserving specificity and state order. This includes WordPress admin host layout, native inspector PanelBody spacing and shared native touch target treatment.
 - New component styles use a colocated CSS Module. Prefer a component directory with index.jsx and styles.module.css; a same-named sibling module is also valid for an existing component.
 - Parents own placement of children, not their internal appearance. Expose a variant or shared primitive when required. Do not import another component's module, depend on generated names, or append corrective overrides to unrelated global styles.
 - Prefer native WordPress props and explicit local classes. A locally scoped native class override is acceptable only when necessary. Document exceptions and keep portals correctly scoped.
@@ -18,8 +18,8 @@ The existing required build runs WordPress Scripts Stylelint and the Node unit s
 
 Unit tests enforce a 250-line CSS Module limit and 300-line colocated component limit, including new components under src/ui/components. Existing oversized files are migration debt, not templates for new work. Do not split a cohesive component into arbitrary fragments or relax the rules merely to pass CI. Use a narrowly documented exception only when technically justified.
 
-## Migration
+## Global stylesheet boundary
 
-The first pass establishes the module pattern and enforcement without changing intended appearance. Migrate one component family at a time; remove replaced rules from index.css, shell.css and studio.css (tokens.css has been retired). Keep existing component exports and shared production/Storybook imports. Do not add new global files beyond the foundations and scoped integration boundary. When a family is migrated, tighten its ownership and remove legacy exceptions. The current checks do not yet impose file ceilings on existing global sheets; their removal is the consolidation goal.
+The legacy index.css, shell.css, tokens.css and studio.css files are retired. The only permitted production global stylesheets are foundations.css and wordpress.css. Keep shared production/Storybook imports and component exports. New application styling belongs to the component owner; do not recreate a shared catch-all stylesheet. The global allowlist and module limits are enforced in the required build.
 
 Review existing stories, add comparison states where missing, and validate rendered desktop and mobile results in Chromium and WebKit. Run native WordPress acceptance checks separately. Do not approve visual baselines as a side effect of migration. Keep visual refinements separate from the consolidation so regressions can be distinguished from intentional changes.

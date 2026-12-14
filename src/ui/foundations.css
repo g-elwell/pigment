@@ -54,6 +54,7 @@ body:has(#pigment-root) {
 	--pigment-radius-pill: 999px;
 	--pigment-leading-tight: 1.25;
 	--pigment-leading-normal: 1.5;
+	--pigment-leading-muted: 1.55;
 	--pigment-leading-control: 1.35;
 	--pigment-leading-label: 1.3;
 	--pigment-leading-picker: 1.4;

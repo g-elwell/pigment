@@ -116,7 +116,9 @@
         "src/change-review.js",
         "src/ui/structured-settings-field.jsx",
         "src/ui/image-value-field.jsx",
-        "src/ui/duotone-field.jsx"
+        "src/ui/duotone-field.jsx",
+        "src/ui/panel-content.jsx",
+        "src/ui/editor-dialog.jsx"
       ],
       "tests": [
         "tests/document.test.cjs",
@@ -177,7 +179,9 @@
         "src/ui/frame-header.jsx",
         "src/ui/canvas-toolbar.jsx",
         "src/ui/canvas-surface.jsx",
-        "src/ui/preview-surface.jsx"
+        "src/ui/preview-surface.jsx",
+        "src/ui/editor-dialog.jsx",
+        "src/ui/panel-content.jsx"
       ],
       "tests": [
         "tests/frames.test.cjs",
@@ -230,7 +234,9 @@
         "src/ui/design-header/switcher.jsx",
         "src/ui/design-header/overflow.jsx",
         "src/ui/design-status.jsx",
-        "src/ui/publication-dialog.jsx"
+        "src/ui/publication-dialog.jsx",
+        "src/ui/app-shell.jsx",
+        "src/ui/editor-dialog.jsx"
       ],
       "tests": [
         "tests/php-smoke.php",

@@ -1,0 +1,7 @@
+.icon {
+	width: var(--pigment-icon-size);
+	height: var(--pigment-icon-size);
+	stroke-width: var(--pigment-icon-stroke);
+	flex: 0 0 auto;
+	vertical-align: middle;
+}

@@ -200,6 +200,12 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 	const right = page.locator( '.pigment-inspector' );
 	await expect( left ).toBeVisible();
 	await expect( right ).toBeVisible();
+	const app = page.locator( '.pigment-app' );
+	await expect( app ).toHaveCSS( 'display', 'flex' );
+	await expect( app ).toHaveCSS( 'flex-direction', 'column' );
+	await expect( app ).toHaveCSS( 'min-width', '0px' );
+	await expect( app ).toHaveCSS( 'font-size', '13px' );
+	await expect( right.locator( '.pigment-property-search' ).first() ).toHaveCSS( 'padding-top', '12px' );
 	await expect( page.locator( '.pigment-brand strong' ) ).toHaveText( 'Pigment' );
 	await expect( page.locator( 'svg.pigment-mark' ) ).toBeVisible();
 	const measures = await page.locator( '.pigment-layout' ).evaluate( ( el ) => {

@@ -1,3 +1,5 @@
+import { PanelSearch, PanelMessage } from './ui/panel-content';
+import { CodeField } from './ui/editor-dialog';
 import {
 	Button,
 	TextControl,
@@ -170,7 +172,7 @@ function JSONField( { title, value, onChange } ) {
 	);
 	const [ error, setError ] = useState( '' );
 	return (
-		<div className="pigment-json-field">
+		<CodeField>
 			<TextareaControl
 				label={ title }
 				value={ text }
@@ -195,7 +197,7 @@ function JSONField( { title, value, onChange } ) {
 			>
 				{ __( 'Apply JSON', 'pigment' ) }
 			</Button>
-		</div>
+		</CodeField>
 	);
 }
 
@@ -1046,7 +1048,7 @@ export default function Inspector( {
 		return (
 			<>
 				{ hasRelevantChanges && (
-					<div className="pigment-property-search">
+					<PanelSearch>
 						<Button
 							variant="tertiary"
 							aria-pressed={ changesOnly }
@@ -1054,7 +1056,7 @@ export default function Inspector( {
 						>
 							{ __( 'Show changes only', 'pigment' ) }
 						</Button>
-					</div>
+					</PanelSearch>
 				) }
 				{ tokenTypes
 					.filter(
@@ -1157,7 +1159,7 @@ export default function Inspector( {
 	);
 	return (
 		<>
-			<div className="pigment-property-search">
+			<PanelSearch>
 				<SearchControl
 					label={ __( 'Search properties', 'pigment' ) }
 					value={ search }
@@ -1173,13 +1175,13 @@ export default function Inspector( {
 						{ __( 'Show changes only', 'pigment' ) }
 					</Button>
 				) }
-			</div>
+			</PanelSearch>
 			{ ( query || changesOnly ) &&
 				! groups.length &&
 				! leaves.length && (
-					<p className="pigment-muted pigment-property-search">
+					<PanelMessage variant="search">
 						{ __( 'No matching properties.', 'pigment' ) }
-					</p>
+					</PanelMessage>
 				) }
 			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody

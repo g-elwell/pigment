@@ -1,3 +1,4 @@
+import { PanelMessage } from './panel-content';
 import { useState } from '@wordpress/element';
 import {
 	Button,
@@ -236,18 +237,18 @@ export function FrameSettings( {
 					onChange={ ( height ) => update( { height } ) }
 				/>
 			) }
-			<p className="pigment-muted">
+			<PanelMessage>
 				{ __(
 					'Editor previews can fit their rendered content. Front-end previews use a fixed viewport height to preserve browser layout.',
 					'pigment'
 				) }
-			</p>
-			<p className="pigment-muted">
+			</PanelMessage>
+			<PanelMessage>
 				{ __(
 					'Frame content and viewport are independent of the live site. URL previews are front-end only.',
 					'pigment'
 				) }
-			</p>
+			</PanelMessage>
 			<Button
 				variant="primary"
 				disabled={

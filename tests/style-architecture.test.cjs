@@ -14,10 +14,7 @@ function filesIn( directory ) {
 
 const sources = filesIn( 'src' );
 const globalStyles = new Set( [
-	'src/index.css',
-	'src/shell.css',
 	'src/ui/foundations.css',
-	'src/ui/studio.css',
 	'src/ui/wordpress.css',
 ] );
 
@@ -47,95 +44,20 @@ test( 'component modules and their colocated owners have bounded size', () => {
 	}
 } );
 
-test( 'migrated inspector styles do not return to legacy stylesheets', () => {
-	const migrated = /\.pigment-(?:field(?:-heading)?|property-(?:label|source|reset|control|complex)|change-(?:detail|popover|values|list)|sidebar-tabs)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
-} );
-
-test( 'migrated colour and token group styles stay in their modules', () => {
-	const migrated = /\.pigment-(?:colour-(?:trigger|swatch|option-label|popover|chooser|modes|options|option|custom|inline|modal)|token-group)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
-} );
-
-test( 'migrated value and box field styles stay in their modules', () => {
-	const migrated = /\.pigment-(?:value-(?:field|custom|sample|input)|visual-choices|alignment-mark|shadow-layers?|shadow-layer-actions|box-(?:field|modes|grid)|unit-options)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
-} );
-
-test( 'migrated lifecycle styles stay in their modules', () => {
-	const migrated = /\.pigment-(?:header(?:-actions|-back|-more|-publish|-menu)?|brand|mark|draft-label|draft-menu(?:-toggle|-content|-actions)?|design-(?:header|breadcrumb|switcher(?:-toggle)?|theme|separator|name|choice(?:-name)?|state|chevron|menu(?:-heading)?|rename|list(?:-heading)?|new)|site-action|menu-section|publication-(?:transition|actions)|review-(?:label|count|trigger)|sidebar-toggles)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
-} );
-
-test( 'migrated workspace styles stay in their modules', () => {
-	const migrated = /\.pigment-(?:mobile-tabs|mobile-sheet-controls|sheet-(?:grabber|label|close)|inspector-heading|panel-resizer)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
-} );
-
-test( 'canvas chrome styles stay in their modules and the UI barrel stays declarative', () => {
-	const migrated = /\.pigment-(?:frame-bar|frame-name|frame-size|floating-tools|segment|zoom)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
+test( 'the shared UI barrel stays declarative', () => {
 	assert.doesNotMatch(
 		readFileSync( join( root, 'src/ui/index.jsx' ), 'utf8' ),
 		/^(?:import |(?:export )?function |(?:export )?const )/m
 	);
 } );
 
-test( 'token presentation stays in its modules', () => {
-	const migrated = /\.pigment-(?:palette-grid|token(?:-title|-grid|-preview|-origin|-detail|-layers|-close|-popover|-sheet)?|spacing-sample|shadow-sample|duotone-sample|overview(?:-link|-samples)?)(?![\w-])/;
-	for ( const file of [
+test( 'retired global stylesheets cannot return', () => {
+	for ( const path of [
 		'src/index.css',
 		'src/shell.css',
+		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+		assert.ok( ! existsSync( join( root, path ) ), path );
 	}
-} );
-
-test( 'preview presentation stays in its shared component modules', () => {
-	const migrated = /\.pigment-(?:canvas|stage|board|preview-card|frame-viewport|frame-render|frame-placeholder|measured-preview|frame-updating|empty-canvas|preview-error|isolate-empty)(?![\w-])/;
-	for ( const file of [
-		'src/index.css',
-		'src/shell.css',
-		'src/ui/studio.css',
-	] ) {
-		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
-	}
-	assert.ok( ! existsSync( join( root, 'src/tokens.css' ) ) );
 } );

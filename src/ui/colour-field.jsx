@@ -1,3 +1,4 @@
+import { PanelMessage } from './panel-content';
 import {
 	Button,
 	ColorPicker,
@@ -170,12 +171,12 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 							</TokenGroup>
 						) ) }
 						{ ! matches.length && (
-							<p className="pigment-muted">
+							<PanelMessage>
 								{ __(
 									'No matching colour tokens.',
 									'pigment'
 								) }
-							</p>
+							</PanelMessage>
 						) }
 					</div>
 				</>
