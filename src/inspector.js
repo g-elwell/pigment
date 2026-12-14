@@ -383,6 +383,7 @@ function Field( {
 	) {
 		control = (
 			<ValueField
+				hidePresetLabel
 				label={ nameLabel }
 				value={ value }
 				definition={ definition }
