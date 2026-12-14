@@ -4,6 +4,7 @@ import { documentChanges } from '../document';
 import { ChangeList } from './change-list';
 import { designDisplayName } from './design-name';
 import { DesignState } from './design-status';
+import { DialogActions } from './dialog-actions';
 import styles from './publication-dialog.module.css';
 
 export function PublicationDialog( {
@@ -25,6 +26,7 @@ export function PublicationDialog( {
 		<Modal
 			title={ __( 'Publish design?', 'pigment' ) }
 			onRequestClose={ onClose }
+			className={ styles.dialog + ' pigment-publication-dialog' }
 		>
 			<p>
 				{ __(
@@ -50,7 +52,9 @@ export function PublicationDialog( {
 			</div>
 			{ changes && (
 				<>
-					<h2>{ __( 'Changes to published styles', 'pigment' ) }</h2>
+					<h2 className={ styles.heading }>
+						{ __( 'Changes to published styles', 'pigment' ) }
+					</h2>
 					{ changes.length ? (
 						<ChangeList
 							changes={ changes }
@@ -68,7 +72,7 @@ export function PublicationDialog( {
 				</>
 			) }
 			{ error && <p role="alert">{ error }</p> }
-			<div className={ styles.actions + ' pigment-publication-actions' }>
+			<DialogActions className="pigment-publication-actions">
 				<Button
 					variant="secondary"
 					onClick={ onClose }
@@ -83,7 +87,7 @@ export function PublicationDialog( {
 				>
 					{ __( 'Publish design', 'pigment' ) }
 				</Button>
-			</div>
+			</DialogActions>
 		</Modal>
 	);
 }
