@@ -1,7 +1,12 @@
+/* Neutralise WordPress admin list spacing without removing list semantics. */
+.item {
+	margin: 0;
+	padding-block: calc(var(--pigment-space-half) / 2);
+}
+
 .row {
 	display: flex;
 	align-items: center;
-	margin: calc(var(--pigment-space-half) / 2) 0;
 	gap: 0;
 	border-radius: var(--pigment-radius);
 }
@@ -23,6 +28,7 @@
 	flex: 0 0 var(--pigment-space-5);
 	width: var(--pigment-space-5);
 	min-width: var(--pigment-space-5);
+	height: auto;
 	min-height: var(--pigment-control-height);
 	justify-content: center;
 	padding: 0;
@@ -40,6 +46,7 @@
 	gap: var(--pigment-space-2);
 	padding: var(--pigment-space-1);
 	min-width: 0;
+	height: auto;
 	min-height: var(--pigment-control-height);
 	border-radius: var(--pigment-radius);
 	font-size: var(--pigment-text);
@@ -82,18 +89,9 @@
 	font-size: var(--pigment-hidden-marker-size);
 }
 
-.tree .row {
-	margin: 0;
-}
-
 .tree .name:global(.components-button) {
 	white-space: normal;
-	height: auto;
 	text-align: left;
-}
-
-.frame {
-	padding-bottom: var(--pigment-space-1);
 }
 
 .nativeIcon {
