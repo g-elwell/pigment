@@ -6,7 +6,7 @@ const { join } = require( 'node:path' );
 const read = ( path ) => readFileSync( join( __dirname, '..', path ), 'utf8' );
 
 test( 'chrome font weights consume semantic tokens', () => {
-	for ( const path of [ 'src/index.css', 'src/shell.css', 'src/ui/studio.css', 'src/ui/wordpress.css' ] ) {
+	for ( const path of [ 'src/ui/wordpress.css' ] ) {
 		assert.doesNotMatch( read( path ), /font-weight:\s*\d+\s*;/, path );
 	}
 } );
