@@ -87,6 +87,10 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( renderer ).toHaveCSS( 'display', 'grid' );
+	const actions = dialog.locator( '.pigment-dialog-actions' );
+	await expect( actions ).toHaveCSS( 'justify-content', 'flex-end' );
+	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '44px' );
+	await expect( actions.getByRole( 'button', { name: 'Add frame' } ) ).toHaveCSS( 'min-height', '44px' );
 	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
 	await expect( editor ).toHaveCSS( 'min-height', '28px' );
 	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
@@ -1064,6 +1068,7 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	const dialog = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
 	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'display', 'flex' );
 	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'gap', '8px' );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'flex-wrap', 'wrap' );
 	await expect( dialog.getByText( '18px', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
@@ -1075,6 +1080,11 @@ test( 'publication review groups native changes without offering restoration', {
 	await page.setViewportSize( { width: 393, height: 850 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--publication-changes&viewMode=story' );
 	const dialog = page.getByRole( 'dialog', { name: 'Publish design?' } );
+	await expect( dialog.getByRole( 'heading', { name: 'Changes to published styles' } ) ).toHaveCSS( 'font-size', '14px' );
+	const actions = dialog.locator( '.pigment-publication-actions' );
+	await expect( actions ).toHaveCSS( 'justify-content', 'flex-end' );
+	await expect( actions ).toHaveCSS( 'flex-wrap', 'wrap' );
+	await expect( actions.getByRole( 'button', { name: 'Publish design' } ) ).toHaveCSS( 'min-height', '44px' );
 	await expect( dialog.getByRole( 'heading', { name: 'Tokens / Colours' } ) ).toBeVisible();
 	await expect( dialog.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 	await expect( dialog.getByRole( 'heading', { name: 'Blocks / Button' } ) ).toBeVisible();
@@ -1093,6 +1103,20 @@ test( 'design overview opens the existing token inspector', { tag: '@merge' }, a
 	await expect( page.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
 } );
 
+
+test( 'capture publication and unsaved changes dialogs at desktop and mobile widths', async ( { page }, info ) => {
+	for ( const [ name, width, height ] of [ [ 'desktop', 1100, 900 ], [ 'mobile', 390, 844 ] ] ) {
+		await page.setViewportSize( { width, height } );
+		await page.goto( '/iframe.html?id=patterns-workspace--publication-changes&viewMode=story' );
+		await expect( page.getByRole( 'dialog', { name: 'Publish design?' } ) ).toBeVisible();
+		await page.evaluate( () => document.fonts.ready );
+		await page.screenshot( { path: info.outputPath( name + '-publication.png' ), animations: 'disabled' } );
+		await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
+		await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
+		await expect( page.getByRole( 'dialog', { name: 'Unsaved changes' } ) ).toBeVisible();
+		await page.screenshot( { path: info.outputPath( name + '-unsaved-changes.png' ), animations: 'disabled' } );
+	}
+} );
 
 test( 'published edits distinguish draft saving from publication review', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1100, height: 600 } );
