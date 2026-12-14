@@ -34,19 +34,14 @@ export function PanelSearch( { navigation = false, children } ) {
 }
 
 export function PanelMessage( { variant = 'muted', children } ) {
-	return (
-		<p
-			className={
-				variant === 'layer'
-					? styles.layerMessage + ' pigment-layer-empty'
-					: styles.muted +
-					  ' pigment-muted' +
-					  ( variant === 'search'
-							? ' ' + styles.propertySearch + ' pigment-property-search'
-							: '' )
-			}
-		>
-			{ children }
-		</p>
-	);
+	const classes = {
+		muted: styles.muted + ' pigment-muted',
+		layer: styles.layerMessage + ' pigment-layer-empty',
+		search:
+			styles.muted +
+			' pigment-muted ' +
+			styles.propertySearch +
+			' pigment-property-search',
+	};
+	return <p className={ classes[ variant ] }>{ children }</p>;
 }
