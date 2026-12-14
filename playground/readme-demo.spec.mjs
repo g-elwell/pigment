@@ -125,7 +125,7 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await hover.click();
 		await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
 		// Open a real style panel so the screenshot also demonstrates editing.
-		const color = inspector.getByRole( 'button', { name: 'Color', exact: true } );
+		const color = inspector.getByRole( 'button', { name: 'Colour', exact: true } );
 		if ( await color.count() && await color.getAttribute( 'aria-expanded' ) === 'false' ) {
 			await color.click();
 		}

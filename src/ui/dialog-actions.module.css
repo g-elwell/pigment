@@ -21,3 +21,12 @@
 		min-height: var(--pigment-touch-height);
 	}
 }
+
+.sticky {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	background: var(--pigment-surface);
+	border-top: 1px solid var(--pigment-border);
+	padding-block: var(--pigment-space-3);
+}

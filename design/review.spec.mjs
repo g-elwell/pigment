@@ -99,6 +99,7 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expect( page.getByRole( 'group', { name: 'Preview renderer' } ) ).toHaveCount( 0 );
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Edit frame' } );
+	await dialog.getByText( 'Advanced', { exact: true } ).click();
 	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
 	const editor = renderer.getByRole( 'button', { name: 'Editor', exact: true } );
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
@@ -116,11 +117,13 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'false' );
 	await page.keyboard.press( 'Escape' );
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
+	await dialog.getByText( 'Advanced', { exact: true } ).click();
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
 	await frontend.focus();
 	await page.keyboard.press( 'Enter' );
 	await dialog.getByRole( 'button', { name: 'Save changes' } ).click();
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
+	await dialog.getByText( 'Advanced', { exact: true } ).click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
 	await page.keyboard.press( 'Escape' );
 	await page.getByRole( 'button', { name: 'Next frame' } ).click();
@@ -648,7 +651,12 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.pigment-inspector' );
-	await inspector.getByRole( 'button', { name: 'Color', exact: true } ).click();
+	await expect( inspector.locator( '.components-panel__body-toggle' ).first() ).toHaveText( 'Colour' );
+	await inspector.getByRole( 'button', { name: 'Colour', exact: true } ).click();
+	const addGradient = inspector.getByRole( 'button', { name: 'Add gradient' } );
+	await addGradient.click();
+	await inspector.getByRole( 'button', { name: 'Cancel gradient' } ).click();
+	await expect( addGradient ).toBeVisible();
 	const field = inspector.locator( '.pigment-field' ).filter( { has: page.getByRole( 'button', { name: 'Text', exact: true } ) } );
 	await field.getByRole( 'button', { name: 'Text', exact: true } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Text' } );
@@ -860,13 +868,15 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await expectEndAlignedActions( actions );
 	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '44px' );
 	await expect( actions.getByRole( 'button', { name: 'Add frame' } ) ).toHaveCSS( 'min-height', '44px' );
+	await dialog.getByText( 'Advanced', { exact: true } ).click();
 	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
 	await expect( renderer ).toHaveCSS( 'display', 'grid' );
 	await expect( renderer.getByRole( 'button', { name: 'Front end', exact: true } ) ).toHaveCSS( 'min-height', '44px' );
-	await dialog.getByRole( 'combobox', { name: 'Content' } ).fill( 'Field notes' );
+	await dialog.getByRole( 'combobox', { name: 'Post or page' } ).fill( 'Field notes' );
 	await dialog.getByRole( 'option', { name: 'Field notes' } ).click();
 	await dialog.getByRole( 'button', { name: 'Front end', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: 'Mobile', exact: true } ).click();
+	await expect( dialog.getByRole( 'textbox', { name: 'Name', exact: true } ) ).toHaveValue( 'Field notes – Mobile' );
 	await dialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
 	await expect( dialog ).toBeHidden();
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"record": "post:2"' );
@@ -1216,4 +1226,19 @@ test( 'mobile token inspector has one contextual heading and progressive creatio
 	await page.getByRole( 'button', { name: 'Close token editor' } ).click();
 	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toBeVisible();
 	await expect( inspector.getByRole( 'button', { name: /Brand accent/ } ) ).toBeVisible();
+} );
+
+test( 'frame names follow presets until edited and actions stay visible', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 640 } );
+	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
+	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
+	await dialog.getByLabel( 'Source', { exact: true } ).selectOption( 'style-book' );
+	const name = dialog.getByRole( 'textbox', { name: 'Name', exact: true } );
+	await expect( name ).toHaveValue( 'Style book – Desktop' );
+	await name.fill( 'Editorial' );
+	await dialog.getByRole( 'button', { name: 'Tablet' } ).click();
+	await expect( name ).toHaveValue( 'Editorial' );
+	await expect( dialog.getByRole( 'group', { name: 'Preview renderer' } ) ).toBeHidden();
+	await dialog.getByText( 'Advanced', { exact: true } ).click();
+	await expect( dialog.getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeInViewport( { ratio: 1 } );
 } );

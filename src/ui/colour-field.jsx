@@ -163,6 +163,9 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 												</strong>
 												<small>{ token.color }</small>
 											</span>
+											{ slug === token.slug && (
+												<ChromeIcon name="check" />
+											) }
 										</Button>
 									) ) }
 								</div>
@@ -248,7 +251,7 @@ export function ColourField( {
 		<div className="pigment-colour-field">
 			<Button
 				className={ styles.trigger + ' pigment-colour-trigger' }
-				variant="secondary"
+
 				aria-label={ label }
 				aria-expanded={ !! anchor }
 				aria-haspopup="dialog"

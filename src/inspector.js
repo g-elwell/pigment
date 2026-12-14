@@ -55,6 +55,29 @@ import {
 
 export { DesignOverview } from './ui/design-overview';
 
+const sectionOrder = [
+	'color',
+	'typography',
+	'spacing',
+	'dimensions',
+	'layout',
+	'border',
+	'shadow',
+	'filter',
+	'outline',
+	'background',
+	'position',
+];
+const rank = ( key ) =>
+	sectionOrder.includes( key )
+		? sectionOrder.indexOf( key )
+		: sectionOrder.length;
+function sectionLabel( key ) {
+	if ( key === 'background' ) {
+		return __( 'Background image', 'pigment' );
+	}
+	return key === 'color' ? __( 'Colour', 'pigment' ) : label( key );
+}
 const styleGroups = {
 	color: [ 'text', 'background', 'gradient' ],
 	typography: [
@@ -1007,7 +1030,13 @@ export default function Inspector( {
 	};
 	const matches = ( group, name ) =>
 		( ! query ||
-			( label( group ) + ' ' + label( name ) )
+			(
+				sectionLabel( group ) +
+				' ' +
+				label( group ) +
+				' ' +
+				label( name )
+			)
 				.toLowerCase()
 				.includes( query ) ) &&
 		( ! changesOnly ||
@@ -1142,16 +1171,18 @@ export default function Inspector( {
 		),
 	};
 	requestedPanel = reviewPanel( reviewRequest, definitions );
-	const groups = Object.entries( definitions ).filter(
-		( [ group, fields ] ) =>
-			isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
-			Object.entries( fields ).some(
-				( [ name, marker ] ) =>
-					( ! target.length || marker !== 'top' ) &&
-					matches( group, name )
-			)
-	);
+	const groups = Object.entries( definitions )
+		.sort( ( [ a ], [ b ] ) => rank( a ) - rank( b ) )
+		.filter(
+			( [ group, fields ] ) =>
+				isObject( fields ) &&
+				! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
+				Object.entries( fields ).some(
+					( [ name, marker ] ) =>
+						( ! target.length || marker !== 'top' ) &&
+						matches( group, name )
+				)
+		);
 	const leaves = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			! isObject( fields ) &&
@@ -1186,7 +1217,10 @@ export default function Inspector( {
 				) }
 			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody
-					title={ panelTitle( label( group ), [ ...prefix, group ] ) }
+					title={ panelTitle( sectionLabel( group ), [
+						...prefix,
+						group,
+					] ) }
 					key={ group }
 					{ ...panel( group, !! query || changesOnly ) }
 				>
