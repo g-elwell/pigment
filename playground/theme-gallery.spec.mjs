@@ -198,6 +198,18 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 				} ).toBe( true );
 			} );
 		}
+		const firstCard = defaultGroup.locator( '.pigment-specimen' ).first();
+		const label = firstCard.getByRole( 'button', { name: 'Default', exact: true } );
+		await page.mouse.move( 0, 0 );
+		await expect( label ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+		const layout = await firstCard.evaluate( ( card ) => {
+			const header = card.firstElementChild.getBoundingClientRect();
+			const preview = card.querySelector( 'iframe' ).getBoundingClientRect();
+			return { height: header.height, left: preview.left - header.left, top: preview.top - header.bottom };
+		} );
+		expect( layout.height ).toBeLessThanOrEqual( 36 );
+		expect( layout.left ).toBeGreaterThanOrEqual( 12 );
+		expect( layout.top ).toBeGreaterThanOrEqual( 12 );
 		const outlineButton = outlineGroup.locator( '.pigment-specimen' ).first().frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 		await expect( outlineButton.locator( '..' ) ).toHaveClass( /is-style-outline/ );
 		await expect.poll( () => variationStyle( outlineButton ) ).toEqual( nativeOutline );

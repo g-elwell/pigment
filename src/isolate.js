@@ -208,6 +208,7 @@ export function SpecimenLayout( {
 								<div className={ styles.heading }>
 									{ item.target ? (
 										<Button
+											className={ styles.action }
 											aria-pressed={
 												item.target.join( '/' ) ===
 												target.join( '/' )
@@ -223,6 +224,7 @@ export function SpecimenLayout( {
 									) }
 									{ onAdd && item.blocks?.length > 0 && (
 										<Button
+											className={ styles.action }
 											variant="tertiary"
 											onClick={ () =>
 												onAdd( {
@@ -238,7 +240,9 @@ export function SpecimenLayout( {
 										</Button>
 									) }
 								</div>
-								{ renderPreview( item ) }
+								<div className={ styles.preview }>
+									{ renderPreview( item ) }
+								</div>
 							</article>
 						) ) }
 					</div>

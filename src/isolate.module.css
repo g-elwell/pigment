@@ -32,6 +32,28 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--pigment-space-2);
-	padding: var(--pigment-space-2);
+	padding: 0 var(--pigment-space-2);
 	border-bottom: 1px solid var(--pigment-border);
+}
+
+.heading .action {
+	height: var(--pigment-control-height);
+	padding-inline: var(--pigment-space-1);
+}
+
+.heading .action[aria-pressed="true"] {
+	background: transparent;
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-semibold);
+}
+
+.preview {
+	padding: var(--pigment-space-3);
+}
+
+@media (pointer: coarse) {
+
+	.heading .action {
+		min-height: var(--pigment-touch-height);
+	}
 }
