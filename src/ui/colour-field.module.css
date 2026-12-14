@@ -79,12 +79,15 @@
 	min-height: var(--pigment-control-height);
 }
 
+.groups {
+	max-height: min(280px, 40dvh);
+	overflow-y: auto;
+	padding: var(--pigment-space-1);
+}
+
 .options {
 	display: grid;
 	gap: var(--pigment-space-half);
-	max-height: min(280px, 40dvh);
-	overflow-y: auto;
-	padding: var(--pigment-space-half);
 }
 
 .option:global(.components-button) {
@@ -98,6 +101,12 @@
 .custom {
 	display: grid;
 	gap: var(--pigment-space-2);
+	min-width: 0;
+}
+
+.picker {
+	display: flex;
+	justify-content: center;
 	min-width: 0;
 }
 
@@ -116,6 +125,18 @@
 	font-weight: var(--pigment-weight-medium);
 	font-size: var(--pigment-text);
 	margin-bottom: var(--pigment-space-2);
+}
+
+/* Preserve the fieldset's accessible legend when the property labels it. */
+.inline .hiddenLegend {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .modal {
