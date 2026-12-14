@@ -332,7 +332,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	// alternative opens a fresh native design without leaking another theme's drafts.
 	const pigmentURL = admin.url();
 	const themesURL = new URL( 'themes.php', pigmentURL ).href;
-	for ( const slug of [ 'ipsum', 'suede', 'ollie', 'metis', 'twentytwentyfive' ] ) {
+	for ( const slug of [ 'ipsum', 'suede', 'ollie', 'metis', 'prequel', 'twentytwentyfive' ] ) {
 		await admin.goto( themesURL, { waitUntil: 'domcontentloaded' } );
 		const theme = admin.locator( '.theme[data-slug="' + slug + '"]' );
 		await expect( theme ).toHaveCount( 1 );
