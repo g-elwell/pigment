@@ -9,4 +9,4 @@ export const NoPresets = { args: { label: 'Colour', value: '#44644a', tokens: []
 export const MissingToken = { args: { label: 'Colour', value: 'var:preset|color|missing', tokens: palette } };
 export const Unset = { args: { label: 'Colour', value: undefined, source: 'unset', tokens: palette } };
 export const Disabled = { args: { label: 'Colour', value: '#44644a', disabled: true, tokens: palette } };
-export const Definition = { args: { label: 'Token value', value: '#44644a', allowTokens: false, inline: true } };
+export const Definition = { args: { label: 'Token value', value: '#44644a', allowTokens: false, inline: true, hideLabelFromVision: true } };

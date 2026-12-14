@@ -553,12 +553,23 @@ test( 'colour field preserves references and separates custom edits from token d
 	const chooser = page.getByRole( 'dialog', { name: 'Text colour' } );
 	await chooser.getByRole( 'searchbox', { name: 'Search colour tokens' } ).fill( 'moss' );
 	await expect( chooser.locator( '.pigment-colour-option' ) ).toHaveCount( 2 );
+	await expect( chooser.locator( '.pigment-colour-groups' ) ).toHaveCSS( 'overflow-y', 'auto' );
+	for ( const options of await chooser.locator( '.pigment-colour-options' ).all() ) {
+		await expect( options ).toHaveCSS( 'overflow-y', 'visible' );
+	}
 	await chooser.getByRole( 'button', { name: /Moss alternative/ } ).click();
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
 	await expect( trigger ).toContainText( 'Moss alternative' );
 	await trigger.click();
 	await chooser.getByRole( 'button', { name: 'Custom', exact: true } ).click();
 	await expect( chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
+	const picker = chooser.locator( '.pigment-colour-picker' );
+	await expect( picker ).toHaveCSS( 'justify-content', 'center' );
+	await expect.poll( () => picker.evaluate( ( node ) => {
+		const outer = node.getBoundingClientRect();
+		const inner = node.firstElementChild.getBoundingClientRect();
+		return Math.abs( ( inner.left + inner.right - outer.left - outer.right ) / 2 );
+	} ) ).toBeLessThanOrEqual( 1 );
 	await chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( '#aabbcc80' );
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
 	await chooser.getByRole( 'button', { name: 'Apply colour' } ).click();
@@ -566,6 +577,7 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( trigger ).toContainText( 'Custom colour' );
 	await expect( page.getByRole( 'button', { name: 'Missing colour' } ) ).toContainText( 'Missing token' );
 	const literal = page.locator( '.pigment-colour-inline' );
+	await expect( literal.locator( 'legend' ) ).toHaveCSS( 'clip-path', 'none' );
 	await expect( literal.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
 	await literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( 'var(--wp--preset--color--ink)' );
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
@@ -584,6 +596,31 @@ test( 'mobile colour field uses a dialog and selects a token', { tag: '@merge' }
 	await dialog.getByRole( 'button', { name: /Paper/ } ).click();
 	await expect( page.getByTestId( 'border-value' ) ).toHaveText( 'var:preset|color|paper' );
 	await expect( dialog ).toBeHidden();
+} );
+
+test( 'inline colour definitions keep their accessible name without repeating the property label', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 900 } );
+	await page.goto( '/iframe.html?id=property-fields-colour--definition&viewMode=story' );
+	const literal = page.getByRole( 'group', { name: 'Token value', exact: true } );
+	await expect( literal ).toBeVisible();
+	await expect( literal.locator( 'legend' ) ).toHaveCSS( 'clip-path', 'inset(50%)' );
+	await expect( literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
+	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toHaveCSS( 'justify-content', 'center' );
+} );
+
+test( 'capture opened desktop and mobile colour overlays for visual review', async ( { page }, info ) => {
+	for ( const [ name, width, height ] of [ [ 'desktop', 1100, 1100 ], [ 'mobile', 390, 844 ] ] ) {
+		await page.setViewportSize( { width, height } );
+		await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
+		await page.getByRole( 'button', { name: 'Text colour', exact: true } ).click();
+		const dialog = page.getByRole( 'dialog', { name: 'Text colour' } );
+		await expect( dialog.getByRole( 'searchbox', { name: 'Search colour tokens' } ) ).toBeVisible();
+		await page.evaluate( () => document.fonts.ready );
+		await page.screenshot( { path: info.outputPath( name + '-colour-tokens.png' ), animations: 'disabled' } );
+		await dialog.getByRole( 'button', { name: 'Custom', exact: true } ).click();
+		await expect( dialog.getByRole( 'button', { name: 'Apply colour' } ) ).toBeVisible();
+		await page.screenshot( { path: info.outputPath( name + '-colour-custom.png' ), animations: 'disabled' } );
+	}
 } );
 
 test( 'global styles inspector uses the shared colour picker and native reset', async ( { page } ) => {
