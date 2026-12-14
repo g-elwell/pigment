@@ -84,3 +84,9 @@ test('acceptance reports verification independently of successful scope detectio
   assert.equal(acceptanceStatus({ steps: [{ ...verify, conclusion: 'skipped' }] }), 'skipped');
   assert.equal(acceptanceStatus({ steps: [{ name: 'Verify candidate homepage in Playground', conclusion: 'success' }] }), 'success');
 });
+
+test('scope detection failures point to the scope command, not the Playground verification', () => {
+  const scope = classify('Determine candidate acceptance scope');
+  assert.match(scope.reproduction, /node scripts\/acceptance\.cjs needed/);
+  assert.equal(classify('Verify candidate acceptance in Playground').category, 'integration');
+});
