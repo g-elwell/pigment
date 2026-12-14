@@ -53,7 +53,7 @@ export function LayerRow( {
 	return (
 		<li
 			className={
-				isFrame ? styles.frame + ' pigment-frame-layer' : undefined
+				styles.item + ( isFrame ? ' pigment-frame-layer' : '' )
 			}
 		>
 			<div

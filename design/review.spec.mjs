@@ -388,6 +388,38 @@ test( 'shared layer disclosure preserves selection and nested block opens inspec
 	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
 } );
+test( 'layer row density is consistent with navigation and resists admin list margins', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	// Storybook does not load WordPress admin's global li margin.
+	await page.addStyleTag( { content: 'li { margin-bottom: 6px; }' } );
+	const nav = page.locator( '.pigment-left' );
+	const frames = nav.locator( '.pigment-frame-layer' );
+	const first = frames.first();
+	const second = frames.last();
+	const rows = frames.locator( '.pigment-layer-row' );
+	const global = nav.getByRole( 'button', { name: 'Global', exact: true } );
+	await expect( first ).toHaveCSS( 'margin-bottom', '0px' );
+	await expect( rows.first() ).toHaveCSS( 'height', '32px' );
+	await expect( rows.last() ).toHaveCSS( 'height', '32px' );
+	await expect( global ).toHaveCSS( 'height', '32px' );
+	const a = await rows.first().boundingBox();
+	const b = await rows.last().boundingBox();
+	expect( b.y - a.y - a.height ).toBeCloseTo( 2, 0 );
+	await first.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
+	await expect( first.locator( '.pigment-layer-tree > li' ).first() ).toHaveCSS( 'margin-bottom', '0px' );
+	await expect( first.getByRole( 'button', { name: 'Hero', exact: true } ) ).toHaveCSS( 'height', '32px' );
+	await expect( second.getByRole( 'button', { name: 'Home · mobile', exact: true } ) ).toHaveCSS( 'height', '32px' );
+
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const mobileFrame = page.locator( '.pigment-frame-layer' ).first();
+	await expect( mobileFrame.locator( '.pigment-layer-name' ).first() ).toHaveCSS( 'min-height', '44px' );
+	await expect( mobileFrame.locator( '.pigment-layer-toggle' ).first() ).toHaveCSS( 'min-width', '44px' );
+	expect( ( await mobileFrame.locator( '.pigment-layer-row' ).first().boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+} );
+
 test( 'frame selection and disclosure are independent and accessible', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
