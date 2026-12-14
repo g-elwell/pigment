@@ -1,0 +1,30 @@
+.fontPicker {
+	min-width: 0;
+	position: relative;
+}
+
+/* Rebind only the native preset segment's palette, not the field or theme. */
+.fontPicker :global([role="radiogroup"]) {
+	--wp-components-color-foreground: var(--pigment-selected);
+	--wp-components-color-foreground-inverted: var(--pigment-accent-ink);
+	--wp-components-color-background: var(--pigment-surface);
+	--wp-components-color-gray-600: var(--pigment-control-edge);
+	--wp-components-color-gray-700: var(--pigment-muted);
+}
+
+/* Keep the native label available to assistive technology. */
+.labelHidden :global(.components-font-size-picker__header) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+
+	.fontPicker :global([role="radio"]) {
+		min-height: var(--pigment-touch-height);
+	}
+}
