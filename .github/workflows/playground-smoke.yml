@@ -67,7 +67,7 @@ jobs:
         env:
           PLAYGROUND_README_MEDIA: ${{ steps.bundle.outputs.media }}
       - name: Report smoke-only result
-        if: success() && steps.bundle.outputs.media != '1'
+        if: success() && steps.bundle.outputs.media == ''
         run: echo 'Playground smoke passed. Media capture and publication were not requested.' >> "$GITHUB_STEP_SUMMARY"
       - name: Install media encoder
         if: steps.bundle.outputs.media == '1'
