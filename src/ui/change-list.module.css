@@ -24,6 +24,7 @@
 }
 
 .entry {
+	margin: 0;
 	padding: var(--pigment-space-3);
 	border-bottom: 1px solid var(--pigment-soft-border);
 	overflow-wrap: anywhere;
