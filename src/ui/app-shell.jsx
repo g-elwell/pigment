@@ -2,7 +2,10 @@ import styles from './app-shell.module.css';
 
 export function AppShell( { children, className = '', ...props } ) {
 	return (
-		<div { ...props } className={ styles.app + ' pigment-app ' + className }>
+		<div
+			{ ...props }
+			className={ styles.app + ' pigment-app ' + className }
+		>
 			{ children }
 		</div>
 	);
