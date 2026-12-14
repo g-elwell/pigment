@@ -72,6 +72,23 @@ test( 'every indexed story is covered by the review manifest', { tag: '@merge' }
 	expect( manifest.map( ( item ) => item.id ).sort() ).toEqual( Object.values( entries ).filter( ( entry ) => entry.type === 'story' ).map( ( entry ) => entry.id ).sort() );
 } );
 
+async function expectEndAlignedActions( actions ) {
+	await expect( actions ).toHaveCSS( 'display', 'flex' );
+	// Chromium can serialise flex-end as flow-end. Compare in the same engine.
+	const end = await actions.evaluate( () => {
+		const reference = document.createElement( 'div' );
+		reference.style.cssText = 'position:fixed;display:flex;justify-content:flex-end';
+		document.body.append( reference );
+		const value = getComputedStyle( reference ).justifyContent;
+		reference.remove();
+		return value;
+	} );
+	await expect( actions ).toHaveCSS( 'justify-content', end );
+	await expect.poll( () => actions.evaluate( ( row ) =>
+		Math.abs( row.getBoundingClientRect().right - row.lastElementChild.getBoundingClientRect().right )
+	) ).toBeLessThan( 1 );
+}
+
 test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
@@ -88,9 +105,9 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( renderer ).toHaveCSS( 'display', 'grid' );
 	const actions = dialog.locator( '.pigment-dialog-actions' );
-	await expect( actions ).toHaveCSS( 'justify-content', 'flex-end' );
-	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '44px' );
-	await expect( actions.getByRole( 'button', { name: 'Add frame' } ) ).toHaveCSS( 'min-height', '44px' );
+	await expectEndAlignedActions( actions );
+	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '32px' );
+	await expect( actions.getByRole( 'button', { name: 'Save changes' } ) ).toHaveCSS( 'min-height', '32px' );
 	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
 	await expect( editor ).toHaveCSS( 'min-height', '28px' );
 	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
@@ -839,6 +856,10 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
 	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
 	await expect( dialog ).toBeVisible();
+	const actions = dialog.locator( '.pigment-dialog-actions' );
+	await expectEndAlignedActions( actions );
+	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '44px' );
+	await expect( actions.getByRole( 'button', { name: 'Add frame' } ) ).toHaveCSS( 'min-height', '44px' );
 	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
 	await expect( renderer ).toHaveCSS( 'display', 'grid' );
 	await expect( renderer.getByRole( 'button', { name: 'Front end', exact: true } ) ).toHaveCSS( 'min-height', '44px' );
@@ -1082,7 +1103,7 @@ test( 'publication review groups native changes without offering restoration', {
 	const dialog = page.getByRole( 'dialog', { name: 'Publish design?' } );
 	await expect( dialog.getByRole( 'heading', { name: 'Changes to published styles' } ) ).toHaveCSS( 'font-size', '14px' );
 	const actions = dialog.locator( '.pigment-publication-actions' );
-	await expect( actions ).toHaveCSS( 'justify-content', 'flex-end' );
+	await expectEndAlignedActions( actions );
 	await expect( actions ).toHaveCSS( 'flex-wrap', 'wrap' );
 	await expect( actions.getByRole( 'button', { name: 'Publish design' } ) ).toHaveCSS( 'min-height', '44px' );
 	await expect( dialog.getByRole( 'heading', { name: 'Tokens / Colours' } ) ).toBeVisible();
