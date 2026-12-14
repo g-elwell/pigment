@@ -1078,7 +1078,7 @@ test( '[NAV-004] native CSS state simulation preserves cascade and unrelated tar
 test( 'mobile unsaved property actions retain accessible touch targets and restoration', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 320, height: 720 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
-	await page.getByRole( 'button', { name: 'Typography', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Typography Unsaved changes', exact: true } ).click();
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	const detail = field.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
 	const reset = field.getByRole( 'button', { name: 'Reset: Font Size' } );
