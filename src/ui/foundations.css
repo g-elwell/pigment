@@ -16,6 +16,7 @@ body:has(#pigment-root) {
 	--pigment-signal: #d4f94b;
 	--pigment-ink: #101014;
 	--pigment-muted: #5b5f6b;
+	--pigment-preview-status-ink: #444;
 	--pigment-border: #d8dbe3;
 	--pigment-accent: #3030e8;
 	--pigment-accent-ink: #2525bd;

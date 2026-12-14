@@ -16,7 +16,6 @@ const sources = filesIn( 'src' );
 const globalStyles = new Set( [
 	'src/index.css',
 	'src/shell.css',
-	'src/tokens.css',
 	'src/ui/foundations.css',
 	'src/ui/studio.css',
 	'src/ui/wordpress.css',
@@ -53,7 +52,6 @@ test( 'migrated inspector styles do not return to legacy stylesheets', () => {
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
@@ -65,7 +63,6 @@ test( 'migrated colour and token group styles stay in their modules', () => {
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
@@ -77,7 +74,6 @@ test( 'migrated value and box field styles stay in their modules', () => {
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
@@ -89,7 +85,6 @@ test( 'migrated lifecycle styles stay in their modules', () => {
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
@@ -101,7 +96,6 @@ test( 'migrated workspace styles stay in their modules', () => {
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
@@ -113,7 +107,6 @@ test( 'canvas chrome styles stay in their modules and the UI barrel stays declar
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
@@ -129,9 +122,20 @@ test( 'token presentation stays in its modules', () => {
 	for ( const file of [
 		'src/index.css',
 		'src/shell.css',
-		'src/tokens.css',
 		'src/ui/studio.css',
 	] ) {
 		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
 	}
+} );
+
+test( 'preview presentation stays in its shared component modules', () => {
+	const migrated = /\.pigment-(?:canvas|stage|board|preview-card|frame-viewport|frame-render|frame-placeholder|measured-preview|frame-updating|empty-canvas|preview-error|isolate-empty)(?![\w-])/;
+	for ( const file of [
+		'src/index.css',
+		'src/shell.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.doesNotMatch( readFileSync( join( root, file ), 'utf8' ), migrated, file );
+	}
+	assert.ok( ! existsSync( join( root, 'src/tokens.css' ) ) );
 } );

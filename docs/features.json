@@ -144,7 +144,8 @@
         "src/ui/layer-row.jsx",
         "src/ui/navigation.jsx",
         "src/selection-store.js",
-        "src/preview-state.js"
+        "src/preview-state.js",
+        "src/ui/canvas-surface.jsx"
       ],
       "tests": [
         "tests/selection.test.cjs",
@@ -174,7 +175,9 @@
         "src/ui/mobile-sheet.jsx",
         "src/ui/mobile-tabs.jsx",
         "src/ui/frame-header.jsx",
-        "src/ui/canvas-toolbar.jsx"
+        "src/ui/canvas-toolbar.jsx",
+        "src/ui/canvas-surface.jsx",
+        "src/ui/preview-surface.jsx"
       ],
       "tests": [
         "tests/frames.test.cjs",

@@ -51,16 +51,6 @@
 	justify-content: center;
 }
 
-.pigment-canvas {
-	position: relative;
-}
-
-.pigment-stage {
-	flex: 1;
-	min-height: 0;
-	padding-bottom: 76px;
-}
-
 @media (max-width: 900px) {
 
 	.pigment-layer-node.components-button,
@@ -68,15 +58,6 @@
 		min-height: var(--pigment-touch-height);
 	}
 
-	.pigment-stage.is-canvas {
-		touch-action: none;
-	}
-
-}
-
-.pigment-stage:focus-visible {
-	outline: 2px solid var(--pigment-accent);
-	outline-offset: -2px;
 }
 
 /* One navigation hierarchy; inspector controls are scoped to its selection. */
@@ -95,17 +76,4 @@
 
 .pigment-inspector-scope[open] summary {
 	margin-bottom: var(--pigment-space-3);
-}
-
-/* Design system precedes the preview hierarchy. Frame controls live on the
- * canvas.
- */
-
-.pigment-measured-preview {
-	display: flow-root;
-	width: 100%;
-}
-
-.pigment-preview-card {
-	container-type: inline-size;
 }

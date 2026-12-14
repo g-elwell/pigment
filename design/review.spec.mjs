@@ -123,7 +123,11 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		const stage = page.locator( '.pigment-stage' );
 		const navigation = page.getByRole( 'group', { name: 'Frame navigation' } );
 		await expect( stage ).toHaveClass( /is-focus/ );
+		await expect( stage ).toHaveCSS( 'padding-bottom', '76px' );
+		await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
+		await expect( stage.locator( '.pigment-board' ) ).toHaveCSS( 'justify-content', 'center' );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
+		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
 		await expect( navigation ).toContainText( '1 / 2' );
 		await expect.poll( async () => stage.evaluate( ( node ) => node.querySelector( '.pigment-preview-card' ).getBoundingClientRect().width <= node.clientWidth ) ).toBe( true );
 		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();

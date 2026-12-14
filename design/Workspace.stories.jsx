@@ -1,3 +1,5 @@
+import { CanvasSurface, CanvasStage, CanvasBoard, IsolateEmpty } from '../src/ui/canvas-surface';
+import { PreviewCard, FrameViewport } from '../src/ui/preview-surface';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import Inspector, { DesignOverview } from '../src/inspector';
 import StyleTargetNavigation from '../src/style-target-navigation';
@@ -64,24 +66,24 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 	const frameIndex = frames.indexOf( selected );
 	const scale = mode === 'focus' ? Math.min( 1, Math.max( 0.1, ( stageWidth - 32 ) / selected.width ) ) : zoom / 100;
 	return (
-		<div className="pigment-canvas">
-			<div ref={ stage } className={ 'pigment-stage is-' + mode }>
-				<div className="pigment-board">
+		<CanvasSurface>
+			<CanvasStage stageRef={ stage } mode={ mode }>
+				<CanvasBoard focus={ mode === 'focus' }>
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
-						<article key={ frame.name } className={ 'pigment-preview-card' + ( ( selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) ) ? ' is-selected' : '' ) } style={ { ...( mode === 'focus' ? {} : { top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
+						<PreviewCard key={ frame.name } selected={ selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) } style={ { ...( mode === 'focus' ? {} : { top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
 							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } />
-							<div className="pigment-frame-viewport" style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
+							<FrameViewport style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
 								<div className="pigment-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
 									<span>Field notes / Issue 01</span><h2 onClick={ ( event ) => { if ( frame.name === fixtureFrames[ 0 ].name ) { event.stopPropagation(); onSelect( { type: frame.name + '/Hero/Heading' } ); } } }>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />
 								</div>
-							</div>
-						</article>
+							</FrameViewport>
+						</PreviewCard>
 					) ) }
-				</div>
-			</div>
+				</CanvasBoard>
+			</CanvasStage>
 			<CanvasToolbar focus={ mode === 'focus' } frameIndex={ frameIndex } frameCount={ frames.length } onCycleFrame={ ( direction ) => { onSelect( { type: frames[ ( frameIndex + direction + frames.length ) % frames.length ].name } ); stage.current.scrollTo( 0, 0 ); } } zoom={ zoom } hasSelection={ !! frames.find( ( frame ) => frame.name === selection.type ) } onModeChange={ setMode } onZoomChange={ setZoom } onFit={ ( onlySelection ) => { setMode( 'canvas' ); setZoom( fitViewport( onlySelection ? [ selected ] : frames, stage.current ) ); } } />
 			{ editing && <FrameSettings frame={ frames.find( ( frame ) => frame.name === editing ) } data={ { posts: [], templates: [], parts: [], patterns: [] } } blockTypes={ [] } home="https://example.test/" onClose={ () => setEditing( null ) } onApply={ ( next ) => { setFrames( ( current ) => current.map( ( frame ) => frame.name === editing ? next : frame ) ); setEditing( null ); } } /> }
-		</div>
+		</CanvasSurface>
 	);
 }
 
@@ -125,7 +127,7 @@ export const IsolateTools = { render: function Render() {
 	const fixtureBlocks = [ { name: 'core/button', title: 'Button', styles: [ { name: 'fill', label: 'Fill', isDefault: true }, { name: 'outline', label: 'Outline' } ] } ];
 	const scopes = target[ 0 ] === 'blocks' ? blockStyleGroups( target[ 1 ], fixtureBlocks, {}, base, initial ) : [ { title: element === 'link' ? 'Link' : 'Button', target: target.filter( ( part ) => ! part.startsWith( ':' ) ) } ];
 	const groups = scopes.map( ( scope ) => ( { title: scope.title, items: [ '', ':hover', ':focus' ].map( ( state ) => ( { label: state ? state.slice( 1 ) : 'Default', target: [ ...scope.target, ...( state ? [ state ] : [] ) ], state, blocks: [ {} ] } ) ) } ) );
-	return <div className="pigment-app pigment-story-layout"><WorkspaceLayout left={ <StyleTargetNavigation blocks={ [ { name: 'core/button', title: 'Button', icon: { src: <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="2" /></svg> }, styles: [ { name: 'outline' } ] }, { name: 'core/paragraph', title: 'Paragraph' } ] } schema={ { elements: [ 'button', 'link', 'heading', 'h2' ] } } base={ base } document={ initial } selection={ selection } onSelect={ setSelection } /> } canvas={ <div className="pigment-canvas"><div className={ 'pigment-stage is-' + mode }>{ mode === 'isolate' ? <SpecimenLayout groups={ groups } target={ target } onSelect={ ( next ) => setSelection( { type: 'style-target', target: next } ) } renderPreview={ ( item ) => <div style={ { padding: 24, background: '#faf8f1', color: '#20252c' } }><span style={ { display: 'inline-block', padding: 8, border: item.state === ':focus' ? '3px solid #44644a' : '1px solid #20252c', background: item.state === ':hover' ? '#44644a' : '#faf8f1', color: item.state === ':hover' ? '#fff' : '#20252c' } }>Sample { element || 'block' }</span></div> } onAdd={ () => setAdded( ( count ) => count + 1 ) } /> : <p className="pigment-isolate-empty">Saved frames: { 2 + added }</p> }</div><CanvasToolbar focus={ mode === 'focus' } isolate={ mode === 'isolate' } canIsolate zoom={ 80 } onModeChange={ setMode } onZoomChange={ () => {} } onFit={ () => setMode( 'canvas' ) } /></div> } inspector={ <InspectorHeading title={ target.join( ' / ' ) } description="Style target fixture" /> } /></div>;
+	return <div className="pigment-app pigment-story-layout"><WorkspaceLayout left={ <StyleTargetNavigation blocks={ [ { name: 'core/button', title: 'Button', icon: { src: <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="2" /></svg> }, styles: [ { name: 'outline' } ] }, { name: 'core/paragraph', title: 'Paragraph' } ] } schema={ { elements: [ 'button', 'link', 'heading', 'h2' ] } } base={ base } document={ initial } selection={ selection } onSelect={ setSelection } /> } canvas={ <CanvasSurface><CanvasStage mode={ mode }>{ mode === 'isolate' ? <SpecimenLayout groups={ groups } target={ target } onSelect={ ( next ) => setSelection( { type: 'style-target', target: next } ) } renderPreview={ ( item ) => <div style={ { padding: 24, background: '#faf8f1', color: '#20252c' } }><span style={ { display: 'inline-block', padding: 8, border: item.state === ':focus' ? '3px solid #44644a' : '1px solid #20252c', background: item.state === ':hover' ? '#44644a' : '#faf8f1', color: item.state === ':hover' ? '#fff' : '#20252c' } }>Sample { element || 'block' }</span></div> } onAdd={ () => setAdded( ( count ) => count + 1 ) } /> : <IsolateEmpty>Saved frames: { 2 + added }</IsolateEmpty> }</CanvasStage><CanvasToolbar focus={ mode === 'focus' } isolate={ mode === 'isolate' } canIsolate zoom={ 80 } onModeChange={ setMode } onZoomChange={ () => {} } onFit={ () => setMode( 'canvas' ) } /></CanvasSurface> } inspector={ <InspectorHeading title={ target.join( ' / ' ) } description="Style target fixture" /> } /></div>;
 } };
 
 export const UnsavedChanges = { render: function Render() {
