@@ -51,7 +51,8 @@
 	right: calc(var(--pigment-space-1) + var(--pigment-space-half));
 	background: var(--pigment-surface);
 	color: var(--pigment-preview-status-ink);
-	padding: calc(var(--pigment-space-half) * 1.5) calc(var(--pigment-space-1) + var(--pigment-space-half) / 2);
+	padding-block: calc(var(--pigment-space-half) * 1.5);
+	padding-inline: calc(var(--pigment-space-1) + var(--pigment-space-half) / 2);
 	font-size: var(--pigment-text-caption);
 }
 
