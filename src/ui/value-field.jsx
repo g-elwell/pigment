@@ -104,7 +104,7 @@ export function ValueField( {
 	units = [ 'px', 'rem', 'em', '%', 'vh', 'vw' ],
 	onChange,
 	allowTokens = true,
-	hidePresetLabel = false,
+	hideLabelFromVision = false,
 } ) {
 	const metadata = PRESET_FIELDS[ definition.preset ];
 	const slug = referencedSlug( value, definition.preset );
@@ -192,7 +192,7 @@ export function ValueField( {
 				<FontPresetField
 					slug={ slug }
 					tokens={ visibleTokens }
-					hidePresetLabel={ hidePresetLabel }
+					hidePresetLabel={ hideLabelFromVision }
 					onChange={ ( next ) => {
 						onChange( next );
 						setCustom( false );
@@ -267,6 +267,7 @@ export function ValueField( {
 						<CustomValue
 							key={ selected }
 							label={ label }
+							hideLabelFromVision={ hideLabelFromVision }
 							value={ literalValue( value, definition, tokens ) }
 							definition={ definition }
 							units={ units }
