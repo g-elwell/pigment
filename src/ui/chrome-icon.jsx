@@ -24,6 +24,7 @@ import {
 	Type,
 	X,
 } from 'lucide-react';
+import styles from './chrome-icon.module.css';
 
 const chromeIcons = {
 	tokens: Component,
@@ -58,7 +59,7 @@ export function ChromeIcon( { name } ) {
 		<Glyph
 			aria-hidden="true"
 			focusable="false"
-			className="pigment-chrome-icon"
+			className={ styles.icon + ' pigment-chrome-icon' }
 			size={ 16 }
 			strokeWidth={ 1.8 }
 		/>
