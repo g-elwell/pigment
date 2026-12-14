@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { classify, extractDiagnostics, latestRun, overall, summary } = require('../scripts/ci-feedback.cjs');
+const { acceptanceStatus, classify, extractDiagnostics, latestRun, overall, summary } = require('../scripts/ci-feedback.cjs');
 
 test('feedback distinguishes lint, behavioural, dependency, build and unknown failures', () => {
   for (const [name, category] of [
@@ -37,4 +37,14 @@ test('diagnostics are bounded, strip terminal colours and stay out of the PR com
   assert.match(body, /pigment-ci-feedback:v1/);
   assert.doesNotMatch(body, /@someone/);
   assert.match(body, /pnpm test/);
+});
+
+test('acceptance reports verification independently of successful scope detection', () => {
+  const scope = { name: 'Determine candidate acceptance scope', conclusion: 'success' };
+  const verify = { name: 'Verify candidate acceptance in Playground', conclusion: 'failure' };
+  assert.equal(acceptanceStatus({ steps: [scope, verify] }), 'failure');
+  assert.equal(acceptanceStatus({ steps: [scope] }), 'pending');
+  assert.equal(acceptanceStatus({ status: 'completed', steps: [scope] }), 'not run');
+  assert.equal(acceptanceStatus({ steps: [{ ...verify, conclusion: 'skipped' }] }), 'skipped');
+  assert.equal(acceptanceStatus({ steps: [{ name: 'Verify candidate homepage in Playground', conclusion: 'success' }] }), 'success');
 });
