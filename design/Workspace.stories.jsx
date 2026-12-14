@@ -66,12 +66,16 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 	const selected = frames.find( ( frame ) => frame.name === selection.type || selection.type.startsWith( frame.name + '/' ) ) || frames[ 0 ];
 	const frameIndex = frames.indexOf( selected );
 	const scale = mode === 'focus' ? Math.min( 1, Math.max( 0.1, ( stageWidth - 32 ) / selected.width ) ) : zoom / 100;
+	const bounds = {
+		width: Math.max( stageWidth, ...frames.map( ( frame ) => ( frame.x + frame.width + 100 ) * scale ) ),
+		height: Math.max( 600, ...frames.map( ( frame ) => ( frame.y + frame.height + 160 ) * scale ) ),
+	};
 	return (
 		<CanvasSurface>
 			<CanvasStage stageRef={ stage } mode={ mode }>
-				<CanvasBoard focus={ mode === 'focus' }>
+				<CanvasBoard focus={ mode === 'focus' } style={ mode === 'focus' ? {} : bounds }>
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
-						<PreviewCard key={ frame.name } selected={ selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) } style={ { ...( mode === 'focus' ? {} : { top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
+						<PreviewCard key={ frame.name } selected={ selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) } style={ { ...( mode === 'focus' ? {} : { position: 'absolute', top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
 							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } />
 							<FrameViewport style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
 								<div className="pigment-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
