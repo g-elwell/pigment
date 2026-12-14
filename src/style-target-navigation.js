@@ -1,3 +1,4 @@
+import { PanelSearch } from './ui/panel-content';
 import { useState } from '@wordpress/element';
 import { SearchControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
@@ -123,7 +124,7 @@ export default function StyleTargetNavigation( {
 				query ||
 				overrides ||
 				changesOnly ) && (
-				<div className="pigment-target-search">
+				<PanelSearch navigation>
 					<SearchControl
 						label={ __( 'Search style targets', 'pigment' ) }
 						value={ search }
@@ -149,7 +150,7 @@ export default function StyleTargetNavigation( {
 							}
 						} }
 					/>
-				</div>
+				</PanelSearch>
 			) }
 		</NavigationGroup>
 	);
