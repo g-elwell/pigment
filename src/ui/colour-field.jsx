@@ -46,15 +46,13 @@ function CustomColour( { initialValue, onApply, allowExpressions } ) {
 		: '#000000';
 	return (
 		<div className={ styles.custom + ' pigment-colour-custom' }>
-			<ColorPicker color={ hex } onChange={ setDraft } enableAlpha />
+			<div className={ styles.picker + ' pigment-colour-picker' }>
+				<ColorPicker color={ hex } onChange={ setDraft } enableAlpha />
+			</div>
 			<TextControl
 				label={ __( 'CSS colour', 'pigment' ) }
 				value={ draft }
 				onChange={ setDraft }
-				help={ __(
-					'Enter a colour or use the picker above.',
-					'pigment'
-				) }
 			/>
 			<Button
 				variant="primary"
@@ -115,7 +113,9 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 						value={ query }
 						onChange={ setQuery }
 					/>
-					<div className="pigment-colour-groups">
+					<div
+						className={ styles.groups + ' pigment-colour-groups' }
+					>
 						{ groupTokens(
 							matches,
 							( token ) => token.pigmentGroup
@@ -202,6 +202,7 @@ export function ColourField( {
 	onChange,
 	allowTokens = true,
 	inline = false,
+	hideLabelFromVision = false,
 	disabled = false,
 } ) {
 	const [ anchor, setAnchor ] = useState( null );
@@ -233,7 +234,11 @@ export function ColourField( {
 				className={ styles.inline + ' pigment-colour-inline' }
 				disabled={ disabled }
 			>
-				<legend>{ label }</legend>
+				<legend
+					className={ hideLabelFromVision ? styles.hiddenLegend : undefined }
+				>
+					{ label }
+				</legend>
 				{ chooser }
 			</fieldset>
 		);
