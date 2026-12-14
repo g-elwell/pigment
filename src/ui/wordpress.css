@@ -282,7 +282,10 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 /* WordPress admin host and native portal integration. */
 #pigment-root {
 	color: var(--pigment-ink);
-	margin: var(--pigment-space-4) var(--pigment-control-inline) var(--pigment-control-inline) 0;
+	margin-top: var(--pigment-space-4);
+	margin-right: var(--pigment-control-inline);
+	margin-bottom: var(--pigment-control-inline);
+	margin-left: 0;
 }
 
 body.pigment-fullscreen #adminmenumain,
