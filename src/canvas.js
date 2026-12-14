@@ -1366,7 +1366,8 @@ export default function Canvas( {
 		}
 	};
 	return (
-		<CanvasSurface as="section"
+		<CanvasSurface
+			as="section"
 			aria-label={ __( 'Design canvas', 'pigment' ) }
 		>
 			{ error && (

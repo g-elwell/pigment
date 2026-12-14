@@ -19,7 +19,10 @@ export function PreviewCard( { selected, cardRef, children, ...props } ) {
 
 export function FrameViewport( { children, ...props } ) {
 	return (
-		<div { ...props } className={ styles.viewport + ' pigment-frame-viewport' }>
+		<div
+			{ ...props }
+			className={ styles.viewport + ' pigment-frame-viewport' }
+		>
 			{ children }
 		</div>
 	);
