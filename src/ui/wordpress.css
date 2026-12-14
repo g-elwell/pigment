@@ -316,27 +316,27 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 }
 
 /* Native PanelBody and fieldset spacing within the inspector. */
-.pigment-inspector fieldset {
+:where(#pigment-root) .pigment-inspector fieldset {
 	border: 0;
 	margin: 0;
 	padding: 0;
 	min-width: 0;
 }
 
-.pigment-inspector .components-panel__body {
+:where(#pigment-root) .pigment-inspector .components-panel__body {
 	padding: var(--pigment-section-space);
 	border-color: var(--pigment-border);
 }
 
-.pigment-inspector .components-panel__body-title {
+:where(#pigment-root) .pigment-inspector .components-panel__body-title {
 	margin: calc(-1 * var(--pigment-section-space));
 }
 
-.pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
+:where(#pigment-root) .pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
 	margin-bottom: var(--pigment-space-2);
 }
 
-.pigment-inspector .components-panel__body-toggle {
+:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
 	min-height: var(--pigment-section-height);
 	padding: var(--pigment-space-2) var(--pigment-section-space);
 	font-size: var(--pigment-text);
@@ -349,19 +349,19 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 
 @media (max-width: 900px) {
 
-	:is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile) {
+	:where(#pigment-root) :is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile) {
 		min-height: var(--pigment-touch-height);
 	}
 
-	.pigment-inspector .components-panel__body {
+	:where(#pigment-root) .pigment-inspector .components-panel__body {
 		padding: var(--pigment-space-3);
 	}
 
-	.pigment-inspector .components-panel__body-title {
+	:where(#pigment-root) .pigment-inspector .components-panel__body-title {
 		margin: calc(-1 * var(--pigment-space-3));
 	}
 
-	.pigment-inspector .components-panel__body-toggle {
+	:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
 		min-height: var(--pigment-touch-height);
 		padding: var(--pigment-space-2) var(--pigment-space-3);
 	}
