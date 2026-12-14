@@ -116,6 +116,21 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 } );
 
 
+async function expectCentredFocusFrame( stage ) {
+	await expect.poll( async () => stage.evaluate( ( node ) => {
+		const card = node.querySelector( '.pigment-preview-card' );
+		if ( ! card ) {
+			return false;
+		}
+		const { left } = node.getBoundingClientRect();
+		const right = left + node.clientWidth;
+		const bounds = card.getBoundingClientRect();
+		return bounds.width > 0 && bounds.left >= left - 1 &&
+			bounds.right <= right + 1 &&
+			Math.abs( ( bounds.left + bounds.right - left - right ) / 2 ) <= 2;
+	} ) ).toBe( true );
+}
+
 test( 'focus is initial on desktop and mobile and frames cycle in both directions', { tag: '@merge' }, async ( { page } ) => {
 	for ( const [ width, height ] of [ [ 390, 844 ], [ 1000, 844 ], [ 852, 393 ] ] ) {
 		await page.setViewportSize( { width, height } );
@@ -129,15 +144,18 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
 		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
 		await expect( navigation ).toContainText( '1 / 2' );
-		await expect.poll( async () => stage.evaluate( ( node ) => node.querySelector( '.pigment-preview-card' ).getBoundingClientRect().width <= node.clientWidth ) ).toBe( true );
+		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
 		await expect( navigation ).toContainText( '2 / 2' );
 		await expect( stage.locator( '.pigment-frame-name' ) ).toHaveText( 'Home · mobile' );
+		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Next frame' } ).click();
 		await expect( navigation ).toContainText( '1 / 2' );
 		await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
 		await expect( navigation ).toHaveCount( 0 );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 2 );
+		await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
+		await expectCentredFocusFrame( stage );
 	}
 } );
 
@@ -312,8 +330,13 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
+	await expectCentredFocusFrame( page.locator( '.pigment-stage' ) );
 	const tabs = page.locator( '.pigment-mobile-tabs' );
 	await expect( tabs ).toHaveCSS( 'order', '1' );
+	for ( const icon of await tabs.locator( '.pigment-chrome-icon' ).all() ) {
+		await expect( icon ).toHaveCSS( 'fill', 'none' );
+	}
+	await expect( page.getByRole( 'button', { name: 'Next frame' } ).locator( '.pigment-chrome-icon' ) ).toHaveCSS( 'fill', 'none' );
 	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 4 );
 	await expect( tabs.getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
@@ -782,13 +805,13 @@ test( 'design header does not wrap at mobile widths', { tag: '@merge' }, async (
 } );
 
 
-test( 'Pigment loads local Inter and uses one consistent application icon family', async ( { page } ) => {
+test( 'Pigment loads local Inter and uses one consistent application icon family', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
 	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 22 );
-	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
+	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), fill: getComputedStyle( node ).fill, hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
-		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, hidden: 'true', lucide: true } );
+		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, fill: 'none', hidden: 'true', lucide: true } );
 	}
 	const fonts = await page.evaluate( async () => {
 		await document.fonts.ready;
