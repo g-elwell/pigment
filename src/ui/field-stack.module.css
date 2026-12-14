@@ -1,0 +1,23 @@
+.stack {
+	display: grid;
+	gap: var(--pigment-space-2);
+	min-width: 0;
+}
+
+.value :global(.components-base-control),
+.custom :global(.components-base-control) {
+	margin: 0;
+	min-width: 0;
+}
+
+.value :global(.components-font-size-picker) {
+	min-width: 0;
+}
+
+.custom :global(.components-button) {
+	justify-content: center;
+}
+
+.custom small {
+	color: var(--pigment-muted);
+}

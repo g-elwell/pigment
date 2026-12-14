@@ -6,6 +6,13 @@ Status: Pigment is the approved product identity and active interface direction.
 
 Pigment is a calm, canvas-first design environment inside WordPress. A midnight navy navigation panel and white inspector sit flush against a cool neutral workspace. All sidebar selections use the same subtle neutral highlight without a contrasting edge stripe. The canvas uses a subtle repeating SVG wallpaper of small solid and outlined approved fluid P marks, varied in scale and rotation; no dot grid. The ultramarine fluid P mark and compact bold wordmark provide identity; the application chrome stays restrained. Preserve functional density and let the edited artefact dominate. Figma inspires hierarchy, density and contextual controls, not a pixel-perfect clone. WordPress remains the component and capability foundation. Avoid decorative dashboards, excess cards, prominent borders, gradients and large headings. Let the canvas dominate. Navigation is confident and high contrast; editing controls and the canvas remain quiet.
 
+## Interface simplicity
+
+- Use one contextual heading per editing panel at every viewport. Do not repeat the panel name inside its body or describe conventional interactions.
+- Omit counts and persistent metadata unless they inform a decision. Reveal creation, provenance and advanced options on demand.
+- Surface unsaved changes at the relevant item and ancestors; only offer change filtering where changes exist. Keep restoring saved values distinct from resetting inheritance.
+- Reduce visible complexity rather than touch target size. Preserve accessible names, disclosure, focus, and meaningful scope warnings. Review narrow desktop and mobile layouts.
+
 ## Foundations
 
 The authoritative interface tokens are in `src/ui/foundations.css`. These are **not** the theme's design tokens. Scope application chrome separately from native block previews and front-end documents. Use semantic CSS variables for chrome, not ad hoc hex values or edited-theme presets. Rebind shared state tokens on the navigation surface; portals, inspector and theme previews retain their independent styling. The background artwork is CSS-only, stationary, non-interactive and never part of site content. Use native components directly when appropriate and extract Pigment-specific components only when they encode a repeated convention. Prefer simple composition over wrappers for every WordPress primitive. Keep the existing WP Scripts production pipeline and dependency extraction; Storybook is a separate development-only preview.
@@ -103,3 +110,13 @@ Review compares the selected design's saved and editable user layers, not
 resolved CSS. Draft saves remain direct; live saves require a review. Canvas
 persistence is separate. Keep change indicators accessible by name and preserve
 manual disclosure state when changing filters.
+
+Review uses grouped native declaration paths and shared before/after values for
+unsaved edits and draft publication. Display literal colour swatches and named
+preset references without resolving them to CSS or losing their stored identity.
+Publication comparisons are read-only and use the saved draft and the current
+published record; the existing revision checks remain authoritative.
+
+### Entry and style lifecycle
+
+Communicate through hierarchy, terminology, specimens and available actions, not instructional panels. Group navigation from foundations to components without numbering, completion indicators or required order. Use the default inspector for a compact visual overview of actual available tokens. Keep the canvas visible. Reserve explanatory copy for consequential actions and disclose help contextually. Use Published styles for the native default live name, Save as draft for preserving live edits, Save draft for existing drafts and Publish for explicit live changes. Keep user-assigned names and the existing native draft promotion mechanism.

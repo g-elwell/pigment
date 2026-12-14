@@ -5,6 +5,7 @@ import {
 	fromRecord,
 	stableJSON,
 	designChanges,
+	designSaveRequest,
 	restoreDocumentPath,
 	restoreTokenChange,
 } from './document';
@@ -39,10 +40,11 @@ const actions = {
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
 	setBusy: ( busy ) => ( { type: 'BUSY', busy } ),
-	receiveSaved: ( record, submitted ) => ( {
+	receiveSaved: ( record, submitted, submittedName ) => ( {
 		type: 'SAVED',
 		record,
 		submitted,
+		submittedName,
 	} ),
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
@@ -57,29 +59,26 @@ const actions = {
 			dispatch.receiveDesigns( designs );
 		},
 	save:
-		() =>
+		( draftName, publishLive = false ) =>
 		async ( { select, dispatch } ) => {
 			if ( select.isBusy() ) {
 				return;
 			}
 			const editor = select.getEditor();
+			const { id, ...data } = designSaveRequest(
+				editor,
+				draftName,
+				publishLive
+			);
 			dispatch.setBusy( true );
 			dispatch.setError( '' );
 			try {
 				const record = await apiFetch( {
-					path:
-						route +
-						'/designs' +
-						( editor.id ? '/' + editor.id : '' ),
+					path: route + '/designs' + ( id ? '/' + id : '' ),
 					method: 'POST',
-					data: {
-						name: editor.name,
-						status: editor.status,
-						document: JSON.stringify( editor.document ),
-						revision: editor.revision,
-					},
+					data,
 				} );
-				dispatch.receiveSaved( record, editor.document );
+				dispatch.receiveSaved( record, editor.document, editor.name );
 				if ( record.status === 'live' ) {
 					dispatch.receiveBootstrap( {
 						...select.getBootstrap(),
@@ -320,6 +319,10 @@ export const store = createReduxStore( 'pigment/design', {
 						...state.editor,
 						id: saved.id,
 						status: saved.status,
+						name:
+							state.editor.name === action.submittedName
+								? saved.name
+								: state.editor.name,
 						document:
 							action.submitted &&
 							stableJSON( state.editor.document ) ===

@@ -1,0 +1,26 @@
+.modes,
+.units {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pigment-space-1);
+	padding: var(--pigment-space-half);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
+}
+
+.modes :global(.components-button) {
+	flex: 1;
+	justify-content: center;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--pigment-space-2);
+}
+
+.grid > div {
+	min-width: 0;
+	display: grid;
+	gap: var(--pigment-space-1);
+}

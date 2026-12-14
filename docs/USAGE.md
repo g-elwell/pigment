@@ -6,14 +6,14 @@
 
 [**Launch the WordPress Playground demo**](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fpigment%2Fplayground-build%2Fplayground.zip)
 
-The WordPress 7.2 demo includes Twenty Twenty-Five (initially active), Ipsum, Suede, Ollie and a pinned development version of Mētis. Use Pigment's back arrow to open **Appearance → Themes**, activate another installed block theme, then reopen **Appearance → Pigment**. Designs and personal canvases are scoped to the active theme. You can also install your own block theme through WordPress.
+The WordPress 7.2 demo includes Twenty Twenty-Five (initially active), Ipsum, Suede, Ollie and pinned development versions of Mētis and Brian Gardner’s Prequel. Use Pigment's back arrow to open **Appearance → Themes**, activate another installed block theme, then reopen **Appearance → Pigment**. Designs and personal canvases are scoped to the active theme. You can also install your own block theme through WordPress.
 
 The demo opens Pigment in a disposable WordPress site with Twenty Twenty-Five and sample content. Nothing touches your own website.
 
 1. Open the canvas to compare desktop, tablet and mobile views.
 2. Select a design token or global style and inspect its controls.
-3. Create a draft before experimenting with changes.
-4. Save the draft; use Preview site to explore it on the frontend. Follow the preview/cache guidance below for real sites.
+3. Edit the published styles directly or create a draft for an alternative design.
+4. Use Save as draft to keep edits without affecting the website. Save draft preserves further progress; Preview site opens the saved draft on the frontend. Publish explicitly to apply styles. Follow the preview/cache guidance below for real sites.
 
 ### Install on a test site
 

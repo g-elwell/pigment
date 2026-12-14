@@ -1,0 +1,48 @@
+.preview {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: var(--pigment-swatch-height);
+	min-height: var(--pigment-swatch-height);
+	width: 100%;
+	overflow: hidden;
+	border: 1px solid var(--pigment-control-border);
+	border-radius: var(--pigment-radius);
+	background-color: var(--pigment-token-surface);
+	color: var(--pigment-token-ink);
+}
+
+.preview > span {
+	flex-shrink: 0;
+}
+
+.preview.spacing {
+	justify-content: flex-start;
+	padding: calc(var(--pigment-space-1) + var(--pigment-space-half));
+	box-sizing: border-box;
+}
+
+.spacingSample {
+	display: block;
+	height: 18px;
+	max-width: 100%;
+	background: var(--pigment-accent);
+	border-radius: var(--pigment-space-half);
+}
+
+.shadowSample {
+	width: 55%;
+	height: 50%;
+	border-radius: var(--pigment-radius);
+	background: var(--pigment-surface);
+}
+
+.duotoneSample {
+	display: flex;
+	width: 100%;
+	height: 100%;
+}
+
+.duotoneSample > span {
+	flex: 1;
+}

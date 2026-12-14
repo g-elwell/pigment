@@ -13,7 +13,7 @@ acceptance surface. The existing `playground/homepage.spec.mjs` and
 `playground/responsive.spec.mjs` are the starting suite, retaining every
 existing assertion; new journeys live under `playground/acceptance/`.
 The homepage journey covers native rendering, interaction states, private
-canvas persistence, draft creation, stale publication, promotion, restoration,
+canvas persistence, safe saving of edited published styles as a draft, draft creation, stale publication, promotion, restoration,
 cancellation and theme isolation. The responsive journey verifies native
 viewport resolution and reset without changing live styles. The native
 server ability journey exercises discovery, draft creation, targeted updates,

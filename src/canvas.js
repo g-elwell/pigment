@@ -1,4 +1,28 @@
-import { FrameHeader, CanvasToolbar, LayerRow, FrameSection } from './ui';
+import { FrameInspectorSection, PanelMessage } from './ui/panel-content';
+import { EditorDialog } from './ui/editor-dialog';
+import {
+	CanvasSurface,
+	CanvasStage,
+	CanvasBoard,
+	EmptyCanvas,
+	IsolateEmpty,
+} from './ui/canvas-surface';
+import {
+	PreviewCard,
+	FrameViewport,
+	FrameRender,
+	FramePlaceholder,
+	MeasuredPreview,
+	PreviewUpdating,
+	PreviewError,
+} from './ui/preview-surface';
+import {
+	FrameHeader,
+	CanvasToolbar,
+	LayerRow,
+	FrameSection,
+	NavigationList,
+} from './ui';
 import {
 	FrameSettings,
 	sourceRecords,
@@ -200,10 +224,10 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 		[ settings ]
 	);
 	return (
-		<Modal
+		<EditorDialog
+			composition
 			title={ __( 'Edit preview composition', 'pigment' ) }
 			onRequestClose={ onClose }
-			className="pigment-composition-dialog"
 		>
 			<p>
 				{ __(
@@ -232,7 +256,7 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 			>
 				{ __( 'Save composition', 'pigment' ) }
 			</Button>
-		</Modal>
+		</EditorDialog>
 	);
 }
 function Frontend( { request, document, onStatus, reload } ) {
@@ -288,14 +312,14 @@ function Frontend( { request, document, onStatus, reload } ) {
 				/>
 			) }
 			{ error ? (
-				<div className="pigment-preview-error">
+				<PreviewError>
 					<Notice status="error" isDismissible={ false }>
 						{ error }
 					</Notice>
 					<Button onClick={ () => setRefresh( refresh + 1 ) }>
 						Retry
 					</Button>
-				</div>
+				</PreviewError>
 			) : (
 				! result && <Spinner />
 			) }
@@ -465,11 +489,11 @@ function MeasuredBlockPreview( { blocks, context, width, onMeasure } ) {
 		return () => observer.disconnect();
 	}, [ width ] );
 	return (
-		<div ref={ ref } className="pigment-measured-preview">
+		<MeasuredPreview measureRef={ ref }>
 			<BlockContextProvider value={ context }>
 				<BlockPreview blocks={ blocks } viewportWidth={ width } />
 			</BlockContextProvider>
-		</div>
+		</MeasuredPreview>
 	);
 }
 function PreviewFrame( {
@@ -535,18 +559,18 @@ function PreviewFrame( {
 	let previewContent;
 	if ( ! visible ) {
 		previewContent = (
-			<div className="pigment-frame-placeholder">
+			<FramePlaceholder>
 				{ __( 'Preview suspended', 'pigment' ) }
-			</div>
+			</FramePlaceholder>
 		);
 	} else if ( missing ) {
 		previewContent = (
-			<div className="pigment-frame-placeholder">
+			<FramePlaceholder>
 				{ __(
 					'Choose available content in frame settings.',
 					'pigment'
 				) }
-			</div>
+			</FramePlaceholder>
 		);
 	} else if ( frame.renderer === 'frontend' ) {
 		previewContent = (
@@ -559,12 +583,12 @@ function PreviewFrame( {
 		);
 	} else if ( ! blocks.length ) {
 		previewContent = (
-			<div className="pigment-frame-placeholder">
+			<FramePlaceholder>
 				{ __(
 					'Empty preview. Use Edit blocks to add content.',
 					'pigment'
 				) }
-			</div>
+			</FramePlaceholder>
 		);
 	} else {
 		previewContent = (
@@ -577,11 +601,9 @@ function PreviewFrame( {
 		);
 	}
 	return (
-		<article
-			ref={ root }
-			className={
-				'pigment-preview-card' + ( selected ? ' is-selected' : '' )
-			}
+		<PreviewCard
+			cardRef={ root }
+			selected={ selected }
 			style={ {
 				width,
 				...( focus
@@ -640,8 +662,7 @@ function PreviewFrame( {
 					setOffset( null );
 				} }
 			/>
-			<div
-				className="pigment-frame-viewport"
+			<FrameViewport
 				style={ { height } }
 				onPointerDown={ ( event ) => {
 					if ( event.pointerType !== 'touch' ) {
@@ -649,9 +670,8 @@ function PreviewFrame( {
 					}
 				} }
 			>
-				<div
-					ref={ body }
-					className="pigment-frame-render"
+				<FrameRender
+					bodyRef={ body }
 					style={ {
 						width: frame.width,
 						height: frame.height,
@@ -659,16 +679,16 @@ function PreviewFrame( {
 					} }
 				>
 					{ previewContent }
-				</div>
-			</div>
+				</FrameRender>
+			</FrameViewport>
 			{ frame.renderer === 'frontend' &&
 				visible &&
 				status === 'updating' && (
-					<span className="pigment-frame-updating">
+					<PreviewUpdating>
 						{ __( 'Updating…', 'pigment' ) }
-					</span>
+					</PreviewUpdating>
 				) }
-		</article>
+		</PreviewCard>
 	);
 }
 function BlockLayer( {
@@ -837,7 +857,7 @@ export function FrameNavigator( {
 			onAdd={ () => onRequest( { type: 'add' } ) }
 		>
 			{ !! canvas?.frames.length && (
-				<ul className="pigment-frame-list">
+				<NavigationList>
 					{ canvas?.frames.map( ( frame ) => (
 						<FrameLayer
 							key={ frame.id }
@@ -856,14 +876,14 @@ export function FrameNavigator( {
 							} }
 						/>
 					) ) }
-				</ul>
+				</NavigationList>
 			) }
 			{ ! canvas?.frames.length && (
-				<p className="pigment-layer-empty">
+				<PanelMessage variant="layer">
 					{ canvas
 						? __( 'Add a preview frame to begin.', 'pigment' )
 						: __( 'Loading frames…', 'pigment' ) }
-				</p>
+				</PanelMessage>
 			) }
 		</FrameSection>
 	);
@@ -885,9 +905,9 @@ export function FrameInspector( {
 	const frame = canvas?.frames.find( ( item ) => item.id === selectedId );
 	if ( ! frame ) {
 		return (
-			<p className="pigment-layer-empty">
+			<PanelMessage variant="layer">
 				{ __( 'Select or add a frame.', 'pigment' ) }
-			</p>
+			</PanelMessage>
 		);
 	}
 	const target = frame.previewState?.target || [];
@@ -907,9 +927,9 @@ export function FrameInspector( {
 			state === frame.previewState?.state
 	);
 	return (
-		<div className="pigment-frame-inspector">
+		<FrameInspectorSection>
 			<strong>{ frame.name }</strong>
-			<p className="pigment-muted">
+			<PanelMessage>
 				{
 					sourceOptions.find(
 						( item ) => item.value === frame.source
@@ -919,12 +939,12 @@ export function FrameInspector( {
 				{ frame.renderer === 'editor' && frame.heightMode !== 'fixed'
 					? __( 'Fit content', 'pigment' )
 					: frame.height + ' px' }
-			</p>
+			</PanelMessage>
 			{ frame.previewState?.target.length > 0 && (
 				<>
-					<p className="pigment-muted">
+					<PanelMessage>
 						{ targetName( frame.previewState.target, blockTypes ) }
-					</p>
+					</PanelMessage>
 					<SelectControl
 						label={ __( 'Preview state', 'pigment' ) }
 						value={ frame.previewState.state }
@@ -1015,13 +1035,13 @@ export function FrameInspector( {
 			>
 				{ __( 'Remove frame', 'pigment' ) }
 			</Button>
-			<p className="pigment-muted">
+			<PanelMessage>
 				{ __(
 					'Frame changes affect the preview only, not the published website.',
 					'pigment'
 				) }
-			</p>
-		</div>
+			</PanelMessage>
+		</FrameInspectorSection>
 	);
 }
 function IsolatedBlockPreview( { item, selectors, width } ) {
@@ -1033,12 +1053,12 @@ function IsolatedBlockPreview( { item, selectors, width } ) {
 	);
 	if ( ! item.blocks?.length ) {
 		return (
-			<p className="pigment-isolate-empty">
+			<IsolateEmpty>
 				{ __(
 					'Preview unavailable. Styles remain editable.',
 					'pigment'
 				) }
-			</p>
+			</IsolateEmpty>
 		);
 	}
 	return (
@@ -1218,7 +1238,7 @@ export default function Canvas( {
 	}, [ reveal, canvas, renderedFrames, zoom ] );
 	if ( ! canvas ) {
 		return (
-			<div className="pigment-canvas pigment-loading">
+			<CanvasSurface loading>
 				{ error ? (
 					<>
 						<Notice status="error">{ error }</Notice>
@@ -1229,7 +1249,7 @@ export default function Canvas( {
 				) : (
 					<Spinner />
 				) }
-			</div>
+			</CanvasSurface>
 		);
 	}
 	const dispatch = ( action ) => change( editor.id, action );
@@ -1348,8 +1368,8 @@ export default function Canvas( {
 		}
 	};
 	return (
-		<section
-			className="pigment-canvas"
+		<CanvasSurface
+			as="section"
 			aria-label={ __( 'Design canvas', 'pigment' ) }
 		>
 			{ error && (
@@ -1382,16 +1402,13 @@ export default function Canvas( {
 			) }
 
 			{ /* The named canvas region supports focus, keyboard shortcuts and pointer panning. */ }
-			{ /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */ }
-			<div
-				ref={ stage }
+			<CanvasStage
+				stageRef={ stage }
 				tabIndex={ 0 }
 				role="region"
 				aria-label={ __( 'Preview board', 'pigment' ) }
 				onKeyDown={ shortcuts }
-				className={
-					'pigment-stage is-' + ( isolate ? 'isolate' : canvas.mode )
-				}
+				mode={ isolate ? 'isolate' : canvas.mode }
 				onPointerDown={ ( event ) => {
 					if ( isolate || event.pointerType === 'touch' ) {
 						return;
@@ -1432,7 +1449,7 @@ export default function Canvas( {
 				} }
 			>
 				{ ! isolate && ! canvas.frames.length && (
-					<div className="pigment-empty-canvas">
+					<EmptyCanvas>
 						<h2>{ __( 'Start with a frame', 'pigment' ) }</h2>
 						<p>
 							{ __(
@@ -1443,7 +1460,7 @@ export default function Canvas( {
 						<Button variant="primary" onClick={ newFrame }>
 							Add frame
 						</Button>
-					</div>
+					</EmptyCanvas>
 				) }
 				<SlotFillProvider>
 					<BlockEditorProvider
@@ -1499,8 +1516,8 @@ export default function Canvas( {
 								) }
 							/>
 						) : (
-							<div
-								className="pigment-board"
+							<CanvasBoard
+								focus={ focus }
 								style={ focus ? {} : bounds }
 							>
 								{ ( focus
@@ -1582,11 +1599,11 @@ export default function Canvas( {
 										} }
 									/>
 								) ) }
-							</div>
+							</CanvasBoard>
 						) }
 					</BlockEditorProvider>
 				</SlotFillProvider>
-			</div>
+			</CanvasStage>
 			<CanvasToolbar
 				focus={ focus }
 				isolate={ isolate }
@@ -1672,6 +1689,6 @@ export default function Canvas( {
 					} }
 				/>
 			) }
-		</section>
+		</CanvasSurface>
 	);
 }

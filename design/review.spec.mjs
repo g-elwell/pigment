@@ -35,8 +35,15 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await defaults.locator( 'summary' ).click();
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
 	await defaults.locator( 'summary' ).click();
-	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
-	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
+	const ink = page.getByRole( 'button', { name: /Ink/ } ).first();
+	await expect( ink.locator( '.pigment-token-preview' ) ).toHaveCSS( 'height', '48px' );
+	await expect( ink ).toHaveCSS( 'padding-top', '4px' );
+	await ink.click();
+	const layers = page.locator( 'details' ).filter( { has: page.getByText( 'Source layers', { exact: true } ) } );
+	await expect( layers ).not.toHaveAttribute( 'open' );
+	await layers.locator( 'summary' ).click();
+	await expect( layers ).toHaveAttribute( 'open', '' );
+	await expect( layers.locator( '.pigment-token-layers' ) ).toBeVisible();
 } );
 test( 'mobile gallery exposes previews', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
@@ -69,6 +76,9 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
 	const frame = page.locator( '.pigment-preview-card' ).first();
+	await expect( frame.locator( '.pigment-frame-bar' ) ).toHaveCSS( 'min-height', '38px' );
+	await expect( page.locator( '.pigment-floating-tools' ) ).toHaveCSS( 'position', 'absolute' );
+	await expect( page.locator( '.pigment-segment' ).first() ).toHaveCSS( 'display', 'flex' );
 	await expect( page.getByRole( 'group', { name: 'Preview renderer' } ) ).toHaveCount( 0 );
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Edit frame' } );
@@ -106,6 +116,21 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 } );
 
 
+async function expectCentredFocusFrame( stage ) {
+	await expect.poll( async () => stage.evaluate( ( node ) => {
+		const card = node.querySelector( '.pigment-preview-card' );
+		if ( ! card ) {
+			return false;
+		}
+		const { left } = node.getBoundingClientRect();
+		const right = left + node.clientWidth;
+		const bounds = card.getBoundingClientRect();
+		return bounds.width > 0 && bounds.left >= left - 1 &&
+			bounds.right <= right + 1 &&
+			Math.abs( ( bounds.left + bounds.right - left - right ) / 2 ) <= 2;
+	} ) ).toBe( true );
+}
+
 test( 'focus is initial on desktop and mobile and frames cycle in both directions', { tag: '@merge' }, async ( { page } ) => {
 	for ( const [ width, height ] of [ [ 390, 844 ], [ 1000, 844 ], [ 852, 393 ] ] ) {
 		await page.setViewportSize( { width, height } );
@@ -113,17 +138,24 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		const stage = page.locator( '.pigment-stage' );
 		const navigation = page.getByRole( 'group', { name: 'Frame navigation' } );
 		await expect( stage ).toHaveClass( /is-focus/ );
+		await expect( stage ).toHaveCSS( 'padding-bottom', '76px' );
+		await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
+		await expect( stage.locator( '.pigment-board' ) ).toHaveCSS( 'justify-content', 'center' );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
+		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
 		await expect( navigation ).toContainText( '1 / 2' );
-		await expect.poll( async () => stage.evaluate( ( node ) => node.querySelector( '.pigment-preview-card' ).getBoundingClientRect().width <= node.clientWidth ) ).toBe( true );
+		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
 		await expect( navigation ).toContainText( '2 / 2' );
 		await expect( stage.locator( '.pigment-frame-name' ) ).toHaveText( 'Home · mobile' );
+		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Next frame' } ).click();
 		await expect( navigation ).toContainText( '1 / 2' );
 		await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
 		await expect( navigation ).toHaveCount( 0 );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 2 );
+		await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
+		await expectCentredFocusFrame( stage );
 	}
 } );
 
@@ -179,13 +211,19 @@ test( 'mobile Tokens shortcut shares the inspector and restores its previous tar
 } );
 
 
-test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
+test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const left = page.locator( '.pigment-left' );
 	const right = page.locator( '.pigment-inspector' );
 	await expect( left ).toBeVisible();
 	await expect( right ).toBeVisible();
+	const app = page.locator( '.pigment-app' );
+	await expect( app ).toHaveCSS( 'display', 'flex' );
+	await expect( app ).toHaveCSS( 'flex-direction', 'column' );
+	await expect( app ).toHaveCSS( 'min-width', '0px' );
+	await expect( app ).toHaveCSS( 'font-size', '13px' );
+	await expect( right.locator( '.pigment-property-search' ).first() ).toHaveCSS( 'padding-top', '12px' );
 	await expect( page.locator( '.pigment-brand strong' ) ).toHaveText( 'Pigment' );
 	await expect( page.locator( 'svg.pigment-mark' ) ).toBeVisible();
 	const measures = await page.locator( '.pigment-layout' ).evaluate( ( el ) => {
@@ -292,7 +330,13 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
+	await expectCentredFocusFrame( page.locator( '.pigment-stage' ) );
 	const tabs = page.locator( '.pigment-mobile-tabs' );
+	await expect( tabs ).toHaveCSS( 'order', '1' );
+	for ( const icon of await tabs.locator( '.pigment-chrome-icon' ).all() ) {
+		await expect( icon ).toHaveCSS( 'fill', 'none' );
+	}
+	await expect( page.getByRole( 'button', { name: 'Next frame' } ).locator( '.pigment-chrome-icon' ) ).toHaveCSS( 'fill', 'none' );
 	await expect( tabs.getByRole( 'button', { includeHidden: true } ) ).toHaveCount( 4 );
 	await expect( tabs.getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
 	await expect( page.locator( '.pigment-floating-tools' ).getByRole( 'button', { name: 'Add frame', exact: true, includeHidden: true } ) ).toHaveCount( 0 );
@@ -306,10 +350,12 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await expect( inspector.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 	const canvas = page.locator( '.pigment-canvas' );
 	await expect( canvas ).toBeVisible();
+	await expect( inspector ).toHaveCSS( 'position', 'absolute' );
+	await expect( inspector ).toHaveCSS( 'border-top-left-radius', '16px' );
 	const initial = await inspector.boundingBox();
 	await inspector.getByRole( 'button', { name: 'Resize panel' } ).click();
 	await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );
-	await inspector.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	await inspector.getByRole( 'button', { name: 'Close panel', exact: true } ).click();
 	await expect( inspector ).toBeHidden();
 	await expect( canvas ).toBeVisible();
 	await expect( page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
@@ -353,6 +399,9 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	const childList = frame.locator( 'ul.pigment-layer-tree' ).first();
 	await expect( disclosure ).toHaveAttribute( 'aria-controls', await childList.getAttribute( 'id' ) );
 	await expect( childList ).toBeHidden();
+	await expect( row ).toHaveCSS( 'display', 'flex' );
+	await expect( disclosure ).toHaveCSS( 'width', '24px' );
+	await expect( select ).toHaveCSS( 'min-height', '32px' );
 	await expect( nav.locator( '.pigment-frame-list > li' ) ).toHaveCount( 2 );
 	await select.click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
@@ -426,14 +475,18 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
-	await size.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
+	await expect( size ).toHaveCSS( 'padding-top', '8px' );
+	await expect( size.locator( '.pigment-field-heading' ) ).toHaveCSS( 'display', 'flex' );
+	const reset = size.getByRole( 'button', { name: 'Reset: Font Size' } );
+	await expect( reset ).toHaveCSS( 'width', '24px' );
+	await reset.click();
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await expect( size.getByRole( 'spinbutton' ) ).toHaveValue( '16' );
 	await expect( inspector.locator( '.pigment-property-source.is-unset' ).first() ).toBeVisible();
 } );
 
-test( 'Pigment button colours remain legible at rest, hover and keyboard focus', async ( { page } ) => {
+test( 'Pigment button colours remain legible at rest, hover and keyboard focus', { tag: '@merge' }, async ( { page } ) => {
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--controls&viewMode=story' );
 	const button = ( name ) => page.getByRole( 'button', { name, exact: true } );
 	const assertColours = async ( locator, foreground, background ) => {
@@ -486,12 +539,16 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
 } );
 
-test( 'mobile colour field uses a dialog and selects a token', async ( { page } ) => {
+test( 'mobile colour field uses a dialog and selects a token', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
-	await page.getByRole( 'button', { name: 'Border colour', exact: true } ).click();
+	const trigger = page.getByRole( 'button', { name: 'Border colour', exact: true } );
+	await expect( trigger ).toHaveCSS( 'min-height', '44px' );
+	await expect( trigger.locator( '.pigment-colour-swatch' ) ).toHaveCSS( 'width', '28px' );
+	await trigger.click();
 	const dialog = page.getByRole( 'dialog', { name: 'Border colour' } );
 	await expect( dialog ).toBeVisible();
+	await expect( dialog.locator( '.pigment-colour-chooser' ) ).toHaveCSS( 'display', 'grid' );
 	await dialog.getByRole( 'button', { name: /Paper/ } ).click();
 	await expect( page.getByTestId( 'border-value' ) ).toHaveText( 'var:preset|color|paper' );
 	await expect( dialog ).toBeHidden();
@@ -513,7 +570,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 } );
 
-test( 'shared fields select native presets and edit corners and dimensions deliberately', async ( { page } ) => {
+test( 'shared fields select native presets and edit corners and dimensions deliberately', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
 	const radius = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Border radius', exact: true } ) } );
@@ -574,7 +631,7 @@ test( 'numeric fields, visual choices and media selection preserve explicit appl
 	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/selected.jpg' );
 } );
 
-test( 'shadow layers retain commas inside CSS functions and apply together', async ( { page } ) => {
+test( 'shadow layers retain commas inside CSS functions and apply together', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
 	const shadow = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Shadow', exact: true } ) } );
@@ -582,6 +639,8 @@ test( 'shadow layers retain commas inside CSS functions and apply together', asy
 	await shadow.getByRole( 'textbox', { name: 'Shadow', exact: true } ).fill( '0 2px 4px rgba(0, 0, 0, 0.2)' );
 	await shadow.getByRole( 'button', { name: 'Edit shadow layers…' } ).click();
 	await expect( shadow.getByRole( 'textbox', { name: 'Shadow layer 1' } ) ).toHaveValue( '0 2px 4px rgba(0, 0, 0, 0.2)' );
+	await expect( shadow.locator( '.pigment-shadow-layers' ) ).toHaveCSS( 'display', 'grid' );
+	await expect( shadow.locator( '.pigment-shadow-layer' ).first() ).toHaveCSS( 'padding-top', '8px' );
 	await shadow.getByRole( 'button', { name: 'Add shadow layer' } ).click();
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
 	await shadow.getByRole( 'button', { name: 'Apply value' } ).click();
@@ -602,11 +661,14 @@ test( 'reopening a simple shadow preserves its existing dimensions and colour', 
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
 } );
 
-test( 'native spacing and radius controls stage changes before application', async ( { page } ) => {
+test( 'native spacing and radius controls stage changes before application', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--native-suite&viewMode=story' );
 	const radius = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Native radius' } ) } );
-	await expect( radius.locator( '.components-border-radius-control' ) ).toBeVisible();
+	const radiusControl = radius.locator( '.components-border-radius-control' );
+	await expect( radiusControl ).toBeVisible();
+	await expect( radiusControl ).toHaveCSS( 'padding-top', '0px' );
+	await expect( radiusControl ).toHaveCSS( 'border-top-width', '0px' );
 	const slider = radius.getByRole( 'slider', { name: 'Border radius' } );
 	await slider.focus();
 	await page.keyboard.press( 'ArrowRight' );
@@ -693,7 +755,7 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await switcher.click();
 	const menu = page.locator( '.pigment-design-menu' );
 	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
-	await expect( menu.getByRole( 'button', { name: 'New design', exact: true } ) ).toBeEnabled();
+	await expect( menu.getByRole( 'button', { name: 'Create draft', exact: true } ) ).toBeEnabled();
 	await expect( menu.getByRole( 'button', { name: 'Duplicate design' } ) ).toHaveCount( 0 );
 	const menuBox = await menu.boundingBox();
 	const toggleBox = await switcher.boundingBox();
@@ -717,7 +779,7 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await expect( breadcrumb ).toContainText( 'Live' );
 	await switcher.click();
 	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
-	await page.getByRole( 'button', { name: 'New design', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Create draft', exact: true } ).click();
 	await expect( switcher ).toHaveText( 'Untitled design' );
 	await switcher.click();
 	await menu.getByRole( 'textbox', { name: 'Design name' } ).fill( 'New direction' );
@@ -728,27 +790,28 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await expect( switcher ).toHaveText( 'New direction copy' );
 } );
 
-test( 'design header does not wrap at mobile widths', async ( { page } ) => {
+test( 'design header does not wrap at mobile widths', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 320, height: 800 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	const header = page.locator( '.pigment-design-header' );
 	await expect( header ).toHaveCSS( 'flex-wrap', 'nowrap' );
+	await expect( header.locator( '.pigment-mark' ) ).toHaveCSS( 'width', '22px' );
 	expect( ( await header.boundingBox() ).height ).toBeLessThan( 80 );
 	expect( await header.evaluate( ( element ) => element.scrollWidth ) ).toBeLessThanOrEqual( 320 );
-	expect( ( await header.getByRole( 'button', { name: 'Save', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await header.getByRole( 'button', { name: 'Save draft', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
 } );
 
 
-test( 'Pigment loads local Inter and uses one consistent application icon family', async ( { page } ) => {
+test( 'Pigment loads local Inter and uses one consistent application icon family', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
 	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 22 );
-	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
+	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), fill: getComputedStyle( node ).fill, hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
-		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, hidden: 'true', lucide: true } );
+		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, fill: 'none', hidden: 'true', lucide: true } );
 	}
 	const fonts = await page.evaluate( async () => {
 		await document.fonts.ready;
@@ -884,11 +947,76 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	await field.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
 	await expect( field.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
+	const indicator = field.locator( '.pigment-change-indicator' );
+	await expect( indicator ).toHaveAttribute( 'aria-label', 'Unsaved changes' );
+	await expect( indicator ).toHaveCSS( 'background-color', 'rgb(167, 104, 19)' );
+	await expect( indicator ).toHaveCSS( 'width', '7px' );
 	await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'display', 'flex' );
+	await expect( dialog.locator( '.pigment-change-actions' ) ).toHaveCSS( 'gap', '8px' );
 	await expect( dialog.getByText( '18px', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Done' } ).click();
 	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+} );
+
+test( 'publication review groups native changes without offering restoration', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 393, height: 850 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--publication-changes&viewMode=story' );
+	const dialog = page.getByRole( 'dialog', { name: 'Publish design?' } );
+	await expect( dialog.getByRole( 'heading', { name: 'Tokens / Colours' } ) ).toBeVisible();
+	await expect( dialog.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	await expect( dialog.getByRole( 'heading', { name: 'Blocks / Button' } ) ).toBeVisible();
+	await expect( dialog.getByText( 'Primary · Color token', { exact: true } ) ).toBeVisible();
+	await expect( dialog.getByText( 'No override', { exact: true } ).first() ).toBeVisible();
+	await expect( dialog.getByRole( 'button', { name: 'Restore saved value' } ) ).toHaveCount( 0 );
+	await dialog.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
+	await expect( dialog ).not.toBeVisible();
+} );
+
+
+test( 'design overview opens the existing token inspector', { tag: '@merge' }, async ( { page } ) => {
+	await page.goto( '/iframe.html?id=patterns-workspace--design-overview-panel&viewMode=story' );
+	await expect( page.getByRole( 'heading', { name: 'Design overview' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	await expect( page.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+} );
+
+
+test( 'published edits distinguish draft saving from publication review', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1100, height: 600 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--published-edits&viewMode=story' );
+	await expect( page.locator( '.pigment-design-switcher-toggle' ) ).toHaveText( 'Published styles' );
+	await expect( page.getByRole( 'button', { name: 'Save as draft', exact: true } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Publish…', exact: true } ).click();
+	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
+	await page.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
+} );
+
+
+test( 'mobile token inspector has one contextual heading and progressive creation', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	const inspector = page.locator( '.pigment-inspector' );
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toHaveCount( 1 );
+	await expect( inspector.getByText( 'Active theme', { exact: true } ) ).toHaveCount( 0 );
+	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toHaveCount( 0 );
+	await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	await expect( inspector.getByText( 'Select to edit', { exact: true } ) ).toHaveCount( 0 );
+	await expect( inspector.locator( '.pigment-token-group > summary > small' ) ).toHaveCount( 0 );
+	await expect( inspector.getByLabel( 'Preset slug' ) ).toHaveCount( 0 );
+	await inspector.getByRole( 'button', { name: 'Add token', exact: true } ).click();
+	const create = page.getByRole( 'dialog', { name: 'Add token' } );
+	await create.getByRole( 'textbox', { name: 'Name', exact: true } ).fill( 'Brand accent' );
+	await create.getByText( 'Advanced', { exact: true } ).click();
+	await expect( create.getByLabel( 'Preset slug' ) ).toHaveValue( 'brand-accent' );
+	await create.getByRole( 'button', { name: 'Create token', exact: true } ).click();
+	await expect( page.getByRole( 'dialog', { name: 'Edit token' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Close token editor' } ).click();
+	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toBeVisible();
+	await expect( inspector.getByRole( 'button', { name: /Brand accent/ } ) ).toBeVisible();
 } );

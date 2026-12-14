@@ -1,0 +1,13 @@
+.composition {
+	width: min(1000px, 95vw);
+}
+
+.code {
+	width: min(760px, 95vw);
+}
+
+.code textarea,
+.field textarea {
+	font-family: monospace;
+	font-size: var(--pigment-text);
+}

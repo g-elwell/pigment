@@ -1,0 +1,18 @@
+.layers,
+.layer {
+	display: grid;
+	gap: var(--pigment-space-2);
+	min-width: 0;
+}
+
+.layer {
+	border: 1px solid var(--pigment-control-border);
+	padding: var(--pigment-space-2);
+	border-radius: var(--pigment-radius);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pigment-space-1);
+}

@@ -1,21 +1,27 @@
 import {
 	BoxControl,
-	ComboboxControl,
-	FontSizePicker,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- Compatibility adapter.
 	__experimentalUnitControl as UnitControl,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- Compatibility adapter.
 	__experimentalNumberControl as NumberControl,
 	Button,
-	DuotonePicker,
 	TextControl,
-	BorderControl,
 } from '@wordpress/components';
 import { __experimentalBorderRadiusControl as BorderRadiusControl } from '@wordpress/block-editor'; // eslint-disable-line import/no-unresolved, @wordpress/no-unsafe-wp-apis
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { boxOverride, boxValues, defaultTokenGroup } from '../document';
+import { simpleLength } from './field-definitions';
+import { FieldStack } from './field-stack';
+import styles from './native.module.css';
+
 export { PositionField } from './position-field';
+export { FontPresetField, SearchSelect } from './native-presets';
+export {
+	NativeDuotoneField,
+	NativeBorderField,
+	supportsNativeBorder,
+} from './native-literal-fields';
 
 /* All experimental WordPress imports are contained in this adapter.
  * Keep application state, token identity and the Apply boundary here. */
@@ -68,64 +74,8 @@ export function NativeNumber( { label, value, units, onChange, dimension } ) {
 	);
 }
 
-/* Slug mode is available in the pinned 6.9 package. The callback also
- * supplies the selected item; never infer a slug by matching a size. */
-export function FontPresetField( { slug, tokens, onChange } ) {
-	return (
-		<FontSizePicker
-			fontSizes={ tokens }
-			value={ slug }
-			valueMode="slug"
-			disableCustomFontSizes
-			withReset={ false }
-			__next40pxDefaultSize
-			onChange={ ( next, item ) => {
-				if ( item?.slug ) {
-					onChange( 'var:preset|font-size|' + item.slug );
-				}
-			} }
-		/>
-	);
-}
-
-export function SearchSelect( {
-	label,
-	value,
-	options,
-	onChange,
-	allowReset = false,
-} ) {
-	const [ query, setQuery ] = useState( '' );
-	const filtered = options.filter(
-		( option ) =>
-			option.value === value ||
-			option.label.toLowerCase().includes( query.toLowerCase() )
-	);
-	if ( value && ! options.some( ( option ) => option.value === value ) ) {
-		filtered.unshift( { label: value, value } );
-	}
-	return (
-		<ComboboxControl
-			label={ label }
-			value={ value || null }
-			options={ filtered }
-			allowReset={ allowReset }
-			onFilterValueChange={ setQuery }
-			onChange={ ( next ) => {
-				if ( next !== undefined && next !== null ) {
-					onChange( next );
-				} else if ( allowReset ) {
-					onChange( '' );
-				}
-			} }
-			__next40pxDefaultSize
-		/>
-	);
-}
-
 const sides = [ 'top', 'right', 'bottom', 'left' ];
 const corners = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
-const simpleLength = /^(?:-?\d*\.?\d+(?:px|em|rem|%|vw|vh|ch|vmin|vmax)|0)$/;
 
 export function supportsNativeBox( value, definition, tokens = [], units ) {
 	if ( definition.axes ) {
@@ -212,7 +162,7 @@ export function NativeBoxField( {
 		value: unit,
 	} ) );
 	return (
-		<div className="pigment-native-box pigment-value-field">
+		<FieldStack className={ styles.box + ' pigment-native-box' }>
 			{ inherited.length > 0 && (
 				<Button
 					variant="tertiary"
@@ -261,124 +211,6 @@ export function NativeBoxField( {
 			>
 				{ __( 'Apply value', 'pigment' ) }
 			</Button>
-		</div>
-	);
-}
-
-export function NativeDuotoneField( {
-	label,
-	value,
-	tokens = [],
-	colours = [],
-	onChange,
-} ) {
-	const [ draft, setDraft ] = useState(
-		Array.isArray( value ) ? value : undefined
-	);
-	const [ showDefaults, setShowDefaults ] = useState( false );
-	const hasDefaults = [ ...tokens, ...colours ].some( ( token ) =>
-		defaultTokenGroup( token.pigmentGroup )
-	);
-	const visible = ( items ) =>
-		items.filter(
-			( item ) => showDefaults || ! defaultTokenGroup( item.pigmentGroup )
-		);
-	return (
-		<div className="pigment-value-field">
-			{ hasDefaults && (
-				<Button
-					variant="tertiary"
-					aria-expanded={ showDefaults }
-					onClick={ () => setShowDefaults( ! showDefaults ) }
-				>
-					{ showDefaults
-						? __( 'Hide inherited presets', 'pigment' )
-						: __( 'Show inherited presets', 'pigment' ) }
-				</Button>
-			) }
-			<DuotonePicker
-				aria-label={ label }
-				colorPalette={ visible( colours ) }
-				duotonePalette={ visible( tokens ) }
-				value={ draft }
-				onChange={ setDraft }
-				unsetable={ false }
-				clearable={ false }
-			/>
-			<Button
-				variant="primary"
-				disabled={
-					! Array.isArray( draft ) ||
-					JSON.stringify( draft ) === JSON.stringify( value )
-				}
-				onClick={ () => onChange( draft ) }
-			>
-				{ __( 'Apply colours', 'pigment' ) }
-			</Button>
-		</div>
-	);
-}
-
-/* Native BorderControl returns literal colours and may normalise the width.
- * Only use it for representable literal borders without palette tokens. */
-const borderKeys = [ 'color', 'width', 'style' ];
-
-export function supportsNativeBorder( value, tokens = [] ) {
-	return (
-		! tokens.length &&
-		( value === undefined ||
-			( value &&
-				typeof value === 'object' &&
-				Object.keys( value ).every( ( key ) =>
-					borderKeys.includes( key )
-				) &&
-				( value.color === undefined ||
-					( ! /var\s*\(/i.test( value.color ) &&
-						window.CSS.supports( 'color', value.color ) ) ) &&
-				( value.width === undefined ||
-					simpleLength.test( String( value.width ) ) ) &&
-				( value.style === undefined ||
-					[ 'solid', 'dotted', 'dashed' ].includes(
-						value.style
-					) ) ) )
-	);
-}
-
-export function NativeBorderField( { label, value, own, onChange } ) {
-	const initial = value || {};
-	const [ draft, setDraft ] = useState( initial );
-	const changed = borderKeys.filter(
-		( key ) => draft[ key ] !== initial[ key ]
-	);
-	const apply = () => {
-		const result = { ...own };
-		for ( const key of changed ) {
-			if ( draft[ key ] === undefined ) {
-				delete result[ key ];
-			} else {
-				result[ key ] = draft[ key ];
-			}
-		}
-		onChange( Object.keys( result ).length ? result : undefined );
-	};
-	return (
-		<div className="pigment-value-field">
-			<BorderControl
-				label={ label }
-				colors={ [] }
-				value={ draft }
-				onChange={ ( next ) => setDraft( next || {} ) }
-				shouldSanitizeBorder={ false }
-				enableAlpha
-				__next40pxDefaultSize
-			/>
-			<Button
-				variant="primary"
-				disabled={ ! changed.length }
-				onClick={ apply }
-			>
-				{ __( 'Apply border', 'pigment' ) }
-			</Button>
-		</div>
+		</FieldStack>
 	);
 }

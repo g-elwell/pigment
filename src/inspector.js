@@ -1,3 +1,5 @@
+import { PanelSearch, PanelMessage } from './ui/panel-content';
+import { CodeField } from './ui/editor-dialog';
 import {
 	Button,
 	TextControl,
@@ -5,16 +7,27 @@ import {
 	ToggleControl,
 	PanelBody,
 	Notice,
-	Popover,
 	Modal,
 	SearchControl,
 } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import './tokens.css';
+import { TokenPreview } from './ui/token-preview';
+import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
+import {
+	TokenEditor,
+	TokenDetail,
+	TokenTitle,
+	TokenClose,
+	TokenLayers,
+} from './ui/token-editor';
+import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
+	FieldStack,
+	PropertyDetails,
+	ChangeDetails,
 	ChangeIndicator,
 	ChromeIcon,
 	ColourField,
@@ -39,6 +52,8 @@ import {
 	writeTokenList,
 	hasChangesAtPath,
 } from './document';
+
+export { DesignOverview } from './ui/design-overview';
 
 const styleGroups = {
 	color: [ 'text', 'background', 'gradient' ],
@@ -157,7 +172,7 @@ function JSONField( { title, value, onChange } ) {
 	);
 	const [ error, setError ] = useState( '' );
 	return (
-		<div className="pigment-json-field">
+		<CodeField>
 			<TextareaControl
 				label={ title }
 				value={ text }
@@ -182,7 +197,7 @@ function JSONField( { title, value, onChange } ) {
 			>
 				{ __( 'Apply JSON', 'pigment' ) }
 			</Button>
-		</div>
+		</CodeField>
 	);
 }
 
@@ -259,7 +274,7 @@ function Field( {
 			);
 		} else {
 			control = (
-				<div className="pigment-value-field">
+				<FieldStack>
 					<ColourField
 						label={ __( 'Colour', 'pigment' ) }
 						value={ value?.color }
@@ -293,7 +308,7 @@ function Field( {
 							setValue( { ...( own || {} ), style: next } )
 						}
 					/>
-				</div>
+				</FieldStack>
 			);
 		}
 	} else if (
@@ -383,15 +398,14 @@ function Field( {
 			[ 'top', 'right', 'bottom', 'left' ].includes( name ) )
 	) {
 		control = (
-			<details className="pigment-property-complex">
-				<summary>{ __( 'Edit value (JSON)', 'pigment' ) }</summary>
+			<PropertyDetails label={ __( 'Edit value (JSON)', 'pigment' ) }>
 				<JSONField
 					key={ JSON.stringify( value ) }
 					title={ nameLabel }
 					value={ value }
 					onChange={ setValue }
 				/>
-			</details>
+			</PropertyDetails>
 		);
 	} else if ( isColor ) {
 		control = (
@@ -416,6 +430,7 @@ function Field( {
 	}
 	return (
 		<PropertyRow
+			path={ path }
 			name={ nameLabel }
 			source={ source }
 			modified={ hasChangesAtPath( changes, path ) }
@@ -519,64 +534,6 @@ const originLabel = ( origin ) =>
 const displayToken = ( value ) =>
 	Array.isArray( value ) ? value.join( ' / ' ) : String( value ?? '' );
 
-function TokenPreview( { type, item } ) {
-	const value = item[ type.field ];
-	const safeGradient =
-		typeof value === 'string' &&
-		/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test( value ) &&
-		! /url\s*\(/i.test( value );
-	const size = typeof value === 'string' ? value : undefined;
-	let style = {};
-	let content = null;
-	if ( type.field === 'color' ) {
-		style = { backgroundColor: value };
-	} else if ( type.field === 'gradient' ) {
-		style = { backgroundImage: safeGradient ? value : undefined };
-	} else if ( type.field === 'fontFamily' ) {
-		content = (
-			<span style={ { fontFamily: value, fontSize: '24px' } }>Aa</span>
-		);
-	} else if ( type.field === 'size' && type.path[ 0 ] === 'typography' ) {
-		content = <span style={ { fontSize: size, lineHeight: 1.1 } }>Aa</span>;
-	} else if ( type.field === 'size' ) {
-		content = (
-			<span
-				className="pigment-spacing-sample"
-				style={ { width: size } }
-			/>
-		);
-	} else if ( type.field === 'shadow' ) {
-		content = (
-			<span
-				className="pigment-shadow-sample"
-				style={ { boxShadow: value } }
-			/>
-		);
-	} else if ( type.field === 'colors' ) {
-		content = (
-			<span className="pigment-duotone-sample">
-				{ ( Array.isArray( value ) ? value : [] ).map(
-					( color, index ) => (
-						<span
-							key={ index }
-							style={ { backgroundColor: color } }
-						/>
-					)
-				) }
-			</span>
-		);
-	}
-	return (
-		<span
-			aria-hidden="true"
-			className={ 'pigment-token-preview is-' + type.path.join( '-' ) }
-			style={ style }
-		>
-			{ content }
-		</span>
-	);
-}
-
 function Tokens( {
 	type,
 	document,
@@ -587,6 +544,7 @@ function Tokens( {
 	changes = [],
 	onRestore,
 	changesOnly = false,
+	reviewRequest,
 } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
@@ -607,7 +565,15 @@ function Tokens( {
 			entry.kind === 'removed' &&
 			! allRows.some( ( row ) => row.item.slug === entry.tokenSlug )
 	);
-	const [ slug, setSlug ] = useState( '' );
+	const [ creating, setCreating ] = useState( false );
+	const [ newName, setNewName ] = useState( '' );
+	const [ slug, setSlug ] = useState( null );
+	const generatedSlug = newName
+		.normalize( 'NFKD' )
+		.replace( /[\u0300-\u036f]/g, '' )
+		.toLowerCase()
+		.replace( /[^a-z0-9]+/g, '-' )
+		.replace( /^-+|-+$/g, '' );
 	const [ selected, setSelected ] = useState( '' );
 	const [ anchor, setAnchor ] = useState( null );
 	const [ narrow, setNarrow ] = useState(
@@ -623,7 +589,6 @@ function Tokens( {
 		setSelected( '' );
 		setAnchor( null );
 	};
-	const TokenEditor = narrow ? Modal : Popover;
 	const [ error, setError ] = useState( '' );
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
 	const row = rows.find( ( entry ) => entry.item.slug === selected );
@@ -635,300 +600,352 @@ function Tokens( {
 		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
 		<PanelBody title={ type.name } { ...panel }>
-			<div className="pigment-token-section-meta">
-				<span>
-					{ rows.length } { __( 'tokens', 'pigment' ) }
-				</span>
-				<span>{ __( 'Select to edit', 'pigment' ) }</span>
-			</div>
-			{ groupTokens( rows ).map( ( group ) => (
-				<TokenGroup
-					key={ group.group }
-					group={ group.group }
-					count={ group.items.length }
-					reveal={ group.items.some(
-						( entry ) => entry.item.slug === selected
-					) }
-				>
-					<div className="pigment-palette-grid pigment-token-grid">
-						{ group.items.map( ( entry ) => (
-							<Button
-								key={ entry.item.slug }
-								className={
-									'pigment-palette-tile ' +
-									( selected === entry.item.slug
-										? 'is-selected'
-										: '' )
-								}
-								onClick={ ( event ) => {
-									if ( selected === entry.item.slug ) {
-										close();
-									} else {
-										setAnchor( event.currentTarget );
-										setSelected( entry.item.slug );
+			<div data-pigment-change-path={ JSON.stringify( path ) }>
+				{ groupTokens( rows ).map( ( group ) => (
+					<TokenGroup
+						key={ group.group }
+						group={ group.group }
+						initialOpen={ group.items.some(
+							( entry ) =>
+								entry.item.slug === reviewRequest?.tokenSlug &&
+								hasChangesAtPath( [ reviewRequest ], path )
+						) }
+						reveal={ group.items.some(
+							( entry ) => entry.item.slug === selected
+						) }
+					>
+						<TokenGrid>
+							{ group.items.map( ( entry ) => (
+								<TokenTile
+									key={ entry.item.slug }
+									data-pigment-change-path={ JSON.stringify(
+										path
+									) }
+									data-pigment-token-slug={ entry.item.slug }
+									selected={ selected === entry.item.slug }
+									onClick={ ( event ) => {
+										if ( selected === entry.item.slug ) {
+											close();
+										} else {
+											setAnchor( event.currentTarget );
+											setSelected( entry.item.slug );
+										}
+									} }
+									aria-pressed={
+										selected === entry.item.slug
 									}
-								} }
-								aria-pressed={ selected === entry.item.slug }
-							>
-								<TokenPreview
-									type={ type }
-									item={ entry.item }
-								/>
-								<span>
-									{ entry.item.name || entry.item.slug }
-									{ tokenChange( entry.item.slug ) && (
-										<ChangeIndicator />
-									) }
-								</span>
-								<small
-									title={ displayToken(
-										entry.item[ type.field ]
-									) }
 								>
-									{ displayToken( entry.item[ type.field ] ) }
-								</small>
-								<small className="pigment-token-origin">
-									{ entry.origin === 'custom' &&
-										entry.group !== 'custom' &&
-										__( 'Override', 'pigment' ) }
-									{ ! entry.available &&
-										__( 'Disabled by design', 'pigment' ) }
-								</small>
-							</Button>
-						) ) }
-					</div>
-				</TokenGroup>
-			) ) }
-			{ removed.length > 0 && (
-				<div className="pigment-change-popover">
-					<strong>{ __( 'Removed tokens', 'pigment' ) }</strong>
-					{ removed.map( ( entry ) => (
-						<div key={ entry.tokenSlug }>
-							<span>
-								{ entry.before.name || entry.tokenSlug }
-							</span>{ ' ' }
-							<Button
-								variant="tertiary"
-								disabled={ ! onRestore }
-								onClick={ () =>
-									onRestore(
-										entry.path,
-										entry.tokenSlug,
-										entry.kind
-									)
-								}
+									<TokenPreview
+										type={ type }
+										item={ entry.item }
+									/>
+									<span>
+										{ entry.item.name || entry.item.slug }
+										{ tokenChange( entry.item.slug ) && (
+											<ChangeIndicator />
+										) }
+									</span>
+									<small
+										title={ displayToken(
+											entry.item[ type.field ]
+										) }
+									>
+										{ displayToken(
+											entry.item[ type.field ]
+										) }
+									</small>
+									<TokenOrigin>
+										{ entry.origin === 'custom' &&
+											entry.group !== 'custom' &&
+											__( 'Override', 'pigment' ) }
+										{ ! entry.available &&
+											__(
+												'Disabled by design',
+												'pigment'
+											) }
+									</TokenOrigin>
+								</TokenTile>
+							) ) }
+						</TokenGrid>
+					</TokenGroup>
+				) ) }
+				{ removed.length > 0 && (
+					<ChangeDetails>
+						<strong>{ __( 'Removed tokens', 'pigment' ) }</strong>
+						{ removed.map( ( entry ) => (
+							<div
+								key={ entry.tokenSlug }
+								data-pigment-change-path={ JSON.stringify(
+									path
+								) }
+								data-pigment-token-slug={ entry.tokenSlug }
 							>
-								{ __( 'Restore token', 'pigment' ) }
-							</Button>
-						</div>
-					) ) }
-				</div>
-			) }
-			{ item && (
-				<TokenEditor
-					{ ...( narrow
-						? {
-								title: __( 'Edit token', 'pigment' ),
-								onRequestClose: close,
-								className: 'pigment-token-sheet',
-							}
-						: {
-								anchor,
-								placement: 'left-start',
-								onClose: close,
-								className: 'pigment-token-popover',
-							} ) }
-				>
-					<div className="pigment-token pigment-token-detail">
-						<div className="pigment-token-title">
-							<strong>{ item.name || item.slug }</strong>
-							<code>{ item.slug }</code>
-							<Button
-								className="pigment-token-close"
-								label={ __( 'Close token editor', 'pigment' ) }
-								onClick={ close }
-							>
-								×
-							</Button>
-						</div>
-						<TextControl
-							label={ __( 'Name', 'pigment' ) }
-							value={ item.name || '' }
-							onChange={ ( name ) => change( { name } ) }
-						/>
-						{ type.field === 'colors' &&
-							( Array.isArray( item.colors )
-								? item.colors
-								: []
-							).map( ( color, index ) => (
-								<ColourField
-									key={ index }
-									label={
-										__( 'Colour', 'pigment' ) +
-										' ' +
-										( index + 1 )
+								<span>
+									{ entry.before.name || entry.tokenSlug }
+								</span>{ ' ' }
+								<Button
+									variant="tertiary"
+									disabled={ ! onRestore }
+									onClick={ () =>
+										onRestore(
+											entry.path,
+											entry.tokenSlug,
+											entry.kind
+										)
 									}
-									value={ color }
+								>
+									{ __( 'Restore token', 'pigment' ) }
+								</Button>
+							</div>
+						) ) }
+					</ChangeDetails>
+				) }
+				{ item && (
+					<TokenEditor
+						narrow={ narrow }
+						anchor={ anchor }
+						onClose={ close }
+					>
+						<TokenDetail>
+							<TokenTitle>
+								<strong>{ item.name || item.slug }</strong>
+								<code>{ item.slug }</code>
+								<TokenClose
+									label={ __(
+										'Close token editor',
+										'pigment'
+									) }
+									onClick={ close }
+								>
+									×
+								</TokenClose>
+							</TokenTitle>
+							<TextControl
+								label={ __( 'Name', 'pigment' ) }
+								value={ item.name || '' }
+								onChange={ ( name ) => change( { name } ) }
+							/>
+							{ type.field === 'colors' &&
+								( Array.isArray( item.colors )
+									? item.colors
+									: []
+								).map( ( color, index ) => (
+									<ColourField
+										key={ index }
+										label={
+											__( 'Colour', 'pigment' ) +
+											' ' +
+											( index + 1 )
+										}
+										value={ color }
+										allowTokens={ false }
+										inline
+										onChange={ ( value ) =>
+											change( {
+												colors: item.colors.map(
+													( existing, position ) =>
+														position === index
+															? value
+															: existing
+												),
+											} )
+										}
+									/>
+								) ) }
+							{ type.field === 'color' && (
+								<ColourField
+									label={ __( 'Value', 'pigment' ) }
+									value={ item.color }
 									allowTokens={ false }
 									inline
-									onChange={ ( value ) =>
-										change( {
-											colors: item.colors.map(
-												( existing, position ) =>
-													position === index
-														? value
-														: existing
-											),
-										} )
+									onChange={ ( color ) =>
+										change( { color } )
 									}
 								/>
-							) ) }
-						{ type.field === 'color' && (
-							<ColourField
-								label={ __( 'Value', 'pigment' ) }
-								value={ item.color }
-								allowTokens={ false }
-								inline
-								onChange={ ( color ) => change( { color } ) }
-							/>
-						) }
-						{ ! [ 'color', 'colors' ].includes( type.field ) && (
-							<ValueField
-								label={ __( 'Value', 'pigment' ) }
-								value={ item[ type.field ] }
-								definition={
-									type.definition || {
-										kind:
-											type.field === 'size'
-												? 'dimension'
-												: 'preset',
-										css: {
-											gradient: 'background-image',
-											fontFamily: 'font-family',
-											shadow: 'box-shadow',
-											size:
-												type.path[ 0 ] === 'typography'
-													? 'font-size'
-													: 'padding',
-										}[ type.field ],
+							) }
+							{ ! [ 'color', 'colors' ].includes(
+								type.field
+							) && (
+								<ValueField
+									label={ __( 'Value', 'pigment' ) }
+									value={ item[ type.field ] }
+									definition={
+										type.definition || {
+											kind:
+												type.field === 'size'
+													? 'dimension'
+													: 'preset',
+											css: {
+												gradient: 'background-image',
+												fontFamily: 'font-family',
+												shadow: 'box-shadow',
+												size:
+													type.path[ 0 ] ===
+													'typography'
+														? 'font-size'
+														: 'padding',
+											}[ type.field ],
+										}
 									}
-								}
-								allowTokens={ false }
-								onChange={ ( value ) =>
-									change( { [ type.field ]: value } )
-								}
-							/>
-						) }
-						{ ! row.available && (
-							<Notice status="info" isDismissible={ false }>
-								{ __(
-									'This WordPress preset is disabled for selection by the current design. Existing references are preserved.',
-									'pigment'
-								) }
-							</Notice>
-						) }
-						<div className="pigment-token-layers">
-							<strong>
-								{ __( 'Source layers', 'pigment' ) }
-							</strong>
-							{ [ ...row.layers ].reverse().map( ( layer ) => (
-								<div key={ layer.origin }>
-									<span>
-										{ originLabel( layer.origin ) }
-										{ layer.origin === row.origin
-											? ' · ' + __( 'Current', 'pigment' )
-											: '' }
-									</span>
-									<code>
-										{ displayToken(
-											layer.item[ type.field ]
-										) }
-									</code>
-								</div>
-							) ) }
-						</div>
-						{ tokenChange( item.slug ) && onRestore && (
-							<Button
-								variant="secondary"
-								onClick={ () => {
-									const entry = tokenChange( item.slug );
-									onRestore(
-										entry.path,
-										entry.tokenSlug,
-										entry.kind
-									);
-									close();
-								} }
-							>
-								{ __( 'Restore saved token', 'pigment' ) }
-							</Button>
-						) }
-						{ row.origin === 'custom' && (
-							<Button
-								variant="secondary"
-								isDestructive={ ! inherited }
-								onClick={ () => {
-									save( removePreset( list, item.slug ) );
-									if ( ! inherited ) {
+									allowTokens={ false }
+									onChange={ ( value ) =>
+										change( { [ type.field ]: value } )
+									}
+								/>
+							) }
+							{ ! row.available && (
+								<Notice status="info" isDismissible={ false }>
+									{ __(
+										'This WordPress preset is disabled for selection by the current design. Existing references are preserved.',
+										'pigment'
+									) }
+								</Notice>
+							) }
+							<details>
+								<summary>
+									{ __( 'Source layers', 'pigment' ) }
+								</summary>
+								<TokenLayers>
+									{ [ ...row.layers ]
+										.reverse()
+										.map( ( layer ) => (
+											<div key={ layer.origin }>
+												<span>
+													{ originLabel(
+														layer.origin
+													) }
+													{ layer.origin ===
+													row.origin
+														? ' · ' +
+															__(
+																'Current',
+																'pigment'
+															)
+														: '' }
+												</span>
+												<code>
+													{ displayToken(
+														layer.item[ type.field ]
+													) }
+												</code>
+											</div>
+										) ) }
+								</TokenLayers>
+							</details>
+							{ tokenChange( item.slug ) && onRestore && (
+								<Button
+									variant="secondary"
+									onClick={ () => {
+										const entry = tokenChange( item.slug );
+										onRestore(
+											entry.path,
+											entry.tokenSlug,
+											entry.kind
+										);
 										close();
-									}
-								} }
-							>
-								{ inherited
-									? __(
-											'Reset to inherited value',
-											'pigment'
-										)
-									: __( 'Remove token', 'pigment' ) }
-							</Button>
-						) }
-					</div>
-				</TokenEditor>
-			) }
-			<div className="pigment-token-create">
-				<TextControl
-					label={ __( 'New preset slug', 'pigment' ) }
-					value={ slug }
-					onChange={ setSlug }
-				/>
+									} }
+								>
+									{ __( 'Restore saved token', 'pigment' ) }
+								</Button>
+							) }
+							{ row.origin === 'custom' && (
+								<Button
+									variant="secondary"
+									isDestructive={ ! inherited }
+									onClick={ () => {
+										save( removePreset( list, item.slug ) );
+										if ( ! inherited ) {
+											close();
+										}
+									} }
+								>
+									{ inherited
+										? __(
+												'Reset to inherited value',
+												'pigment'
+											)
+										: __( 'Remove token', 'pigment' ) }
+								</Button>
+							) }
+						</TokenDetail>
+					</TokenEditor>
+				) }
 				<Button
-					variant="secondary"
-					disabled={ ! slug.trim() }
+					variant="tertiary"
 					onClick={ ( event ) => {
-						try {
-							if (
-								rows.some(
-									( entry ) => entry.item.slug === slug
-								)
-							) {
-								throw new Error(
-									__( 'This slug already exists.', 'pigment' )
-								);
-							}
-							save(
-								updatePreset( list, slug, {
-									name: slug,
-									[ type.field ]: type.initial,
-								} )
-							);
-							setAnchor( event.currentTarget );
-							setSelected( slug );
-							setSlug( '' );
-							setError( '' );
-						} catch ( e ) {
-							setError( e.message );
-						}
+						setNewName( '' );
+						setSlug( null );
+						setError( '' );
+						setAnchor( event.currentTarget );
+						setCreating( true );
 					} }
 				>
 					<ChromeIcon name="plus" />
 					{ __( 'Add token', 'pigment' ) }
 				</Button>
+				{ creating && (
+					<Modal
+						title={ __( 'Add token', 'pigment' ) }
+						onRequestClose={ () => setCreating( false ) }
+					>
+						<TextControl
+							label={ __( 'Name', 'pigment' ) }
+							value={ newName }
+							onChange={ setNewName }
+						/>
+						<details>
+							<summary>{ __( 'Advanced', 'pigment' ) }</summary>
+							<TextControl
+								label={ __( 'Preset slug', 'pigment' ) }
+								value={ slug ?? generatedSlug }
+								onChange={ setSlug }
+							/>
+						</details>
+						{ error && (
+							<Notice status="error" isDismissible={ false }>
+								{ error }
+							</Notice>
+						) }
+						<Button
+							variant="primary"
+							disabled={
+								! newName.trim() || ! ( slug ?? generatedSlug )
+							}
+							onClick={ () => {
+								const nextSlug = slug ?? generatedSlug;
+								try {
+									if (
+										allRows.some(
+											( entry ) =>
+												entry.item.slug === nextSlug
+										)
+									) {
+										throw new Error(
+											__(
+												'This slug already exists.',
+												'pigment'
+											)
+										);
+									}
+									save(
+										updatePreset( list, nextSlug, {
+											name: newName.trim(),
+											[ type.field ]: type.initial,
+										} )
+									);
+									setCreating( false );
+									setSelected( nextSlug );
+									setError( '' );
+								} catch ( e ) {
+									setError( e.message );
+								}
+							} }
+						>
+							{ __( 'Create token', 'pigment' ) }
+						</Button>
+					</Modal>
+				) }
 			</div>
-			{ error && (
-				<Notice status="error" isDismissible={ false }>
-					{ error }
-				</Notice>
-			) }
 		</PanelBody>
 	);
 }
@@ -945,19 +962,40 @@ export default function Inspector( {
 	savedDocument,
 	onRestore,
 	changes = [],
+	reviewRequest,
 } ) {
 	const [ localExpansion, setLocalExpansion ] = useState( {} );
 	const expanded = panelExpansion ?? localExpansion;
 	const setExpanded = setPanelExpansion ?? setLocalExpansion;
 	const [ search, setSearch ] = useState( '' );
-	const [ changesOnly, setChangesOnly ] = useState( false );
+	const [ filterChanges, setChangesOnly ] = useState( false );
+	const hasRelevantChanges =
+		mode === 'tokens'
+			? tokenTypes.some( ( type ) =>
+					hasChangesAtPath( changes, [ 'settings', ...type.path ] )
+				) || hasChangesAtPath( changes, [ 'settings', 'custom' ] )
+			: hasChangesAtPath( changes, [ mode, ...target ] );
+	const changesOnly = hasRelevantChanges && filterChanges;
+	useEffect( () => {
+		if ( ! hasRelevantChanges ) {
+			setChangesOnly( false );
+		}
+	}, [ hasRelevantChanges ] );
+	const [ reviewDismissed, setReviewDismissed ] = useState( false );
+	let requestedPanel = reviewPanel( reviewRequest );
 	const query = search.trim().toLowerCase();
 	const panel = ( name, reveal = false ) => {
 		const key = mode + ':' + name;
 		return {
-			opened: reveal || !! expanded[ key ],
+			opened:
+				reveal ||
+				( ! reviewDismissed && name === requestedPanel ) ||
+				!! expanded[ key ],
 			onToggle: ( opened ) => {
 				if ( ! reveal ) {
+					if ( name === requestedPanel ) {
+						setReviewDismissed( true );
+					}
 					setExpanded( ( current ) => ( {
 						...current,
 						[ key ]: opened,
@@ -1009,13 +1047,17 @@ export default function Inspector( {
 	if ( mode === 'tokens' ) {
 		return (
 			<>
-				<div className="pigment-property-search">
-					<ToggleControl
-						label={ __( 'Show changes only', 'pigment' ) }
-						checked={ changesOnly }
-						onChange={ setChangesOnly }
-					/>
-				</div>
+				{ hasRelevantChanges && (
+					<PanelSearch>
+						<Button
+							variant="tertiary"
+							aria-pressed={ changesOnly }
+							onClick={ () => setChangesOnly( ! changesOnly ) }
+						>
+							{ __( 'Show changes only', 'pigment' ) }
+						</Button>
+					</PanelSearch>
+				) }
 				{ tokenTypes
 					.filter(
 						( type ) =>
@@ -1044,6 +1086,7 @@ export default function Inspector( {
 						<Tokens
 							{ ...changeProps }
 							changesOnly={ changesOnly }
+							reviewRequest={ reviewRequest }
 							key={ type.name }
 							type={ type }
 							panel={ {
@@ -1097,6 +1140,7 @@ export default function Inspector( {
 			] )
 		),
 	};
+	requestedPanel = reviewPanel( reviewRequest, definitions );
 	const groups = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			isObject( fields ) &&
@@ -1115,25 +1159,29 @@ export default function Inspector( {
 	);
 	return (
 		<>
-			<div className="pigment-property-search">
+			<PanelSearch>
 				<SearchControl
 					label={ __( 'Search properties', 'pigment' ) }
 					value={ search }
 					onChange={ setSearch }
 					__nextHasNoMarginBottom
 				/>
-				<ToggleControl
-					label={ __( 'Show changes only', 'pigment' ) }
-					checked={ changesOnly }
-					onChange={ setChangesOnly }
-				/>
-			</div>
+				{ hasRelevantChanges && (
+					<Button
+						variant="tertiary"
+						aria-pressed={ changesOnly }
+						onClick={ () => setChangesOnly( ! changesOnly ) }
+					>
+						{ __( 'Show changes only', 'pigment' ) }
+					</Button>
+				) }
+			</PanelSearch>
 			{ ( query || changesOnly ) &&
 				! groups.length &&
 				! leaves.length && (
-					<p className="pigment-muted pigment-property-search">
+					<PanelMessage variant="search">
 						{ __( 'No matching properties.', 'pigment' ) }
-					</p>
+					</PanelMessage>
 				) }
 			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody
@@ -1198,17 +1246,19 @@ export default function Inspector( {
 				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
-				<JSONField
-					key={ JSON.stringify( readPath( document, prefix ) ) }
-					title={ __( 'Overrides only', 'pigment' ) }
-					value={ readPath( document, prefix ) || {} }
-					onChange={ ( next ) => {
-						if ( ! isObject( next ) ) {
-							throw new Error( 'Expected an object.' );
-						}
-						onChange( prefix, next );
-					} }
-				/>
+				<div data-pigment-change-fallback>
+					<JSONField
+						key={ JSON.stringify( readPath( document, prefix ) ) }
+						title={ __( 'Overrides only', 'pigment' ) }
+						value={ readPath( document, prefix ) || {} }
+						onChange={ ( next ) => {
+							if ( ! isObject( next ) ) {
+								throw new Error( 'Expected an object.' );
+							}
+							onChange( prefix, next );
+						} }
+					/>
+				</div>
 			</PanelBody>
 		</>
 	);

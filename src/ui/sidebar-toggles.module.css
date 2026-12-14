@@ -1,0 +1,31 @@
+.group {
+	display: grid;
+	gap: var(--pigment-space-half);
+	padding-top: var(--pigment-space-2);
+	border-top: 1px solid var(--pigment-border);
+}
+
+.group :global(.components-button) {
+	width: 100%;
+	justify-content: flex-start;
+	gap: var(--pigment-space-2);
+}
+
+.group :global(.components-button) > :where(span:first-of-type) {
+	flex: 1;
+	text-align: left;
+}
+
+.heading {
+	margin: var(--pigment-space-1) 0;
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	font-weight: var(--pigment-weight-medium);
+}
+
+@media (max-width: 900px) {
+
+	.group {
+		display: none;
+	}
+}

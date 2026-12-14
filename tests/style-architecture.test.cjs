@@ -14,11 +14,7 @@ function filesIn( directory ) {
 
 const sources = filesIn( 'src' );
 const globalStyles = new Set( [
-	'src/index.css',
-	'src/shell.css',
-	'src/tokens.css',
 	'src/ui/foundations.css',
-	'src/ui/studio.css',
 	'src/ui/wordpress.css',
 ] );
 
@@ -45,5 +41,23 @@ test( 'component modules and their colocated owners have bounded size', () => {
 	}
 	for ( const path of sources.filter( ( file ) => /^src\/ui\/components\/.*\.jsx?$/.test( file ) ) ) {
 		assert.ok( lineCount( path ) <= 300, path + ' exceeds 300 lines' );
+	}
+} );
+
+test( 'the shared UI barrel stays declarative', () => {
+	assert.doesNotMatch(
+		readFileSync( join( root, 'src/ui/index.jsx' ), 'utf8' ),
+		/^(?:import |(?:export )?function |(?:export )?const )/m
+	);
+} );
+
+test( 'retired global stylesheets cannot return', () => {
+	for ( const path of [
+		'src/index.css',
+		'src/shell.css',
+		'src/tokens.css',
+		'src/ui/studio.css',
+	] ) {
+		assert.ok( ! existsSync( join( root, path ) ), path );
 	}
 } );
