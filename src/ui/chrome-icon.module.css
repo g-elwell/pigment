@@ -5,3 +5,8 @@
 	flex: 0 0 auto;
 	vertical-align: middle;
 }
+
+/* Native buttons fill SVGs; Lucide icons use strokes, not solid fills. */
+.icon:global(.lucide) {
+	fill: none;
+}

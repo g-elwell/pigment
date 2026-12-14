@@ -10,8 +10,6 @@ body.sb-show-main { margin: 0; }
 .pigment-story-sample { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--pigment-border); }
 .pigment-story-sample span { height: 48px; border: 1px solid var(--pigment-border); }
 .pigment-app.pigment-story-layout { height: 100vh; }
-.pigment-story-layout .pigment-preview-card { position: absolute; }
-.pigment-story-layout .pigment-board { min-width: 1000px; min-height: 750px; }
 .pigment-story-page { box-sizing: border-box; font: 16px/1.6 Georgia, serif; padding: 36px; height: 100%; overflow: hidden; }
 .pigment-story-page h2 { font-size: 32px; line-height: 1.1; margin: 12px 0; }
 .pigment-story-page p { font-size: 14px; margin: 0 0 16px; }
