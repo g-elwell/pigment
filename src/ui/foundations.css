@@ -18,6 +18,7 @@ body:has(#pigment-root) {
 	--pigment-muted: #5b5f6b;
 	--pigment-preview-status-ink: #444;
 	--pigment-border: #d8dbe3;
+
 	/* Action, identity and interaction are deliberately independent roles. */
 	--pigment-brand: #3030e8;
 	--pigment-interaction: #3030e8;
