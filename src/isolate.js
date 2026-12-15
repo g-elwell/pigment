@@ -162,7 +162,7 @@ export function specimenGroups(
 						target: path,
 					},
 				];
-	const groups = scopes.map( ( scope ) => ( {
+	return scopes.map( ( scope ) => ( {
 		title: scope.title,
 		items: [ '', ...states ].map( ( state ) => ( {
 			label: state ? state.slice( 1 ) : __( 'Default', 'pigment' ),
@@ -173,7 +173,6 @@ export function specimenGroups(
 			blocks: specimenBlocks( scope.target ),
 		} ) ),
 	} ) );
-	return groups;
 }
 
 export function SpecimenLayout( {
@@ -183,6 +182,12 @@ export function SpecimenLayout( {
 	renderPreview,
 	onAdd,
 } ) {
+	const addLabel = __( 'Add to canvas', 'pigment' );
+	const add = ( item ) =>
+		onAdd( {
+			...item,
+			previewState: previewStateForTarget( item.target || [] ),
+		} );
 	if ( ! groups.length ) {
 		return (
 			<IsolateEmpty>
@@ -225,19 +230,11 @@ export function SpecimenLayout( {
 									{ onAdd && item.blocks?.length > 0 && (
 										<Button
 											className={ styles.action }
+											icon="plus"
+											label={ addLabel }
 											variant="tertiary"
-											onClick={ () =>
-												onAdd( {
-													...item,
-													previewState:
-														previewStateForTarget(
-															item.target || []
-														),
-												} )
-											}
-										>
-											{ __( 'Add to canvas', 'pigment' ) }
-										</Button>
+											onClick={ () => add( item ) }
+										/>
 									) }
 								</div>
 								<div className={ styles.preview }>

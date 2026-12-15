@@ -1050,6 +1050,13 @@ export function FrameInspector( {
 		</FrameInspectorSection>
 	);
 }
+// Centre the specimen on its stage without styling the button itself.
+const buttonStage = [
+	{
+		css: '.is-root-container { display: grid; justify-items: center; }',
+	},
+];
+
 function IsolatedBlockPreview( { item, selectors, width } ) {
 	const root = useRef();
 	usePreviewState(
@@ -1069,7 +1076,16 @@ function IsolatedBlockPreview( { item, selectors, width } ) {
 	}
 	return (
 		<div ref={ root }>
-			<BlockPreview blocks={ item.blocks } viewportWidth={ width } />
+			<BlockPreview
+				blocks={ item.blocks }
+				viewportWidth={ width }
+				additionalStyles={
+					item.blocks.length === 1 &&
+					item.blocks[ 0 ].name === 'core/button'
+						? buttonStage
+						: undefined
+				}
+			/>
 		</div>
 	);
 }
@@ -1265,12 +1281,13 @@ export default function Canvas( {
 	const scope = viewportScope( styleTarget || [] );
 	const viewportQuery = ( resolved?.viewportMediaQueries ??
 		bootstrap.schema?.viewportMediaQueries )?.[ scope ];
+	// Zero lets BlockPreview measure the card and render at native scale.
 	const isolateWidth = viewportQuery
 		? responsivePreviewWidth(
 				viewportQuery,
 				scope === '@mobile' ? 390 : 768
 			)
-		: Math.max( 240, Math.min( 560, stageWidth - 64 ) );
+		: 0;
 	const scale = focus
 		? Math.min(
 				1,

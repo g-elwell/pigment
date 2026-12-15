@@ -164,6 +164,12 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
 	const outline = isolate.locator( '.pigment-specimen-section' ).filter( { has: admin.getByRole( 'heading', { name: /^outline$/i } ) } );
 	await expect( outline ).toBeVisible();
+	await expect( isolate.getByRole( 'heading', { name: /^fill$/i } ) ).toBeVisible();
+	await expect.poll( () => isolate.locator( '.pigment-specimen iframe' ).first().evaluate( ( node ) => Math.abs( node.clientWidth - node.getBoundingClientRect().width ) ) ).toBeLessThan( 1 );
+	await expect.poll( () => stateButton( 'Default' ).evaluate( ( node ) => {
+		const rect = node.getBoundingClientRect();
+		return Math.abs( rect.left + rect.right - node.ownerDocument.documentElement.clientWidth );
+	} ) ).toBeLessThan( 2 );
 	await assertHover();
 	const outlineDefault = stateButton( 'Default', outline );
 	const outlineHover = stateButton( 'hover', outline );

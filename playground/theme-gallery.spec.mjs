@@ -170,7 +170,7 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
 		const isolate = admin.locator( '.pigment-isolate' );
 		const defaultGroup = isolate.locator( '.pigment-specimen-section' ).first();
-		await expect( defaultGroup.getByRole( 'heading', { name: /^Button/ } ) ).toBeVisible();
+		await expect( defaultGroup.getByRole( 'heading', { name: /^fill$/i } ) ).toBeVisible();
 		const outlineGroup = isolate.locator( '.pigment-specimen-section' ).filter( { has: admin.getByRole( 'heading', { name: /^outline$/i } ) } );
 		await expect( outlineGroup ).toBeVisible();
 		for ( const group of [ defaultGroup, outlineGroup ] ) {
@@ -202,6 +202,14 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		const label = firstCard.getByRole( 'button', { name: 'Default', exact: true } );
 		await page.mouse.move( 0, 0 );
 		await expect( label ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+		await expect( firstCard.getByRole( 'button', { name: 'Add to canvas' } ) ).toHaveText( '' );
+		const frame = firstCard.locator( 'iframe' );
+		await expect.poll( () => frame.evaluate( ( node ) => Math.abs( node.clientWidth - node.getBoundingClientRect().width ) ) ).toBeLessThan( 1 );
+		const button = firstCard.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
+		await expect.poll( () => button.evaluate( ( node ) => {
+			const rect = node.getBoundingClientRect();
+			return Math.abs( rect.left + rect.right - node.ownerDocument.documentElement.clientWidth );
+		} ) ).toBeLessThan( 2 );
 		const layout = await firstCard.evaluate( ( card ) => {
 			const header = card.firstElementChild.getBoundingClientRect();
 			const preview = card.querySelector( 'iframe' ).getBoundingClientRect();

@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { readPath } from './document';
 import { styleTargetParts } from './selection';
 
@@ -105,22 +105,12 @@ export function blockStyleGroups( block, blocks, schema, base, document ) {
 	const label = ( slug ) =>
 		registered?.styles?.find( ( item ) => item.name === slug )?.label ||
 		slug;
+	const defaultLabel = defaultStyle
+		? label( defaultStyle.name )
+		: __( 'Default', 'pigment' );
 	return [
 		{
-			title: variants.length
-				? sprintf(
-						/* translators: 1: block name, 2: default style name. */
-						__( '%1$s — %2$s', 'pigment' ),
-						name,
-						defaultStyle
-							? sprintf(
-									/* translators: %s: style name. */
-									__( '%s (default)', 'pigment' ),
-									label( defaultStyle.name )
-								)
-							: __( 'Default', 'pigment' )
-					)
-				: name,
+			title: variants.length ? defaultLabel : name,
 			target: root,
 		},
 		...variants
