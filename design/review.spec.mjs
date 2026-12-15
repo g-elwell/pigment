@@ -1003,7 +1003,7 @@ test( '[NAV-002] isolate follows catalogue selection without changing saved fram
 	await expect( layout ).toHaveCSS( 'gap', '24px' );
 	await expect( layout ).toHaveCSS( 'padding-bottom', '96px' );
 	const specimen = layout.locator( '.pigment-specimen' ).first();
-	await expect( specimen ).toHaveCSS( 'border-radius', '6px' );
+	await expect( specimen ).toHaveCSS( 'border-radius', '8px' );
 	await expect( specimen ).toHaveCSS( 'border-top-width', '1px' );
 	await expect( layout.getByRole( 'heading' ).first() ).toHaveCSS( 'font-size', '14px' );
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'Elements', exact: true } ).click();
