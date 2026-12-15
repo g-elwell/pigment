@@ -19,9 +19,6 @@
 	position: relative;
 	padding-bottom: calc(2 * var(--pigment-space-6) + var(--pigment-space-3));
 	background-color: var(--pigment-canvas);
-	background-image: url(./canvas-pattern.svg);
-	background-repeat: repeat;
-	background-size: 240px 192px;
 }
 
 .stage[data-mode="canvas"] {

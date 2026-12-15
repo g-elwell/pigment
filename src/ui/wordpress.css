@@ -6,7 +6,7 @@
 	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 		font-family: var(--pigment-font);
 		font-size: var(--pigment-text);
-		background-color: var(--pigment-surface);
+		background-color: var(--pigment-subtle);
 		color: var(--pigment-ink);
 		border-color: var(--pigment-control-edge);
 		border-radius: var(--pigment-radius);
@@ -20,6 +20,11 @@
 	/* WordPress injects a three-class width rule after the component styles. */
 	.pigment-unitless .components-unit-control__select {
 		min-width: calc(2 * var(--pigment-control-height));
+	}
+
+	.components-input-control__container {
+		background-color: var(--pigment-subtle);
+		border-radius: var(--pigment-radius);
 	}
 
 	.components-input-control__backdrop {
@@ -121,7 +126,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 	.components-button.is-secondary {
 		color: var(--pigment-ink);
-		background-color: var(--pigment-surface);
+		background-color: var(--pigment-subtle);
 		box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
 	}
 

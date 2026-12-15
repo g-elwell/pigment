@@ -5,25 +5,25 @@
 body:has(#pigment-root) {
 
 	/* Contextual chrome palette: navigation does not change theme styles. */
-	--pigment-nav-surface: #0d1026;
-	--pigment-nav-ink: #fff;
-	--pigment-nav-muted: #b8bed2;
-	--pigment-nav-divider: #35394f;
-	--pigment-nav-control-edge: #79819b;
-	--pigment-nav-hover: #252a40;
-	--pigment-nav-pressed: #343a53;
-	--pigment-nav-focus: #b9b9ff;
-	--pigment-signal: #d4f94b;
+	--pigment-nav-surface: #f7f7f8;
+	--pigment-nav-ink: #101014;
+	--pigment-nav-muted: #5b5f6b;
+	--pigment-nav-divider: #d8dbe3;
+	--pigment-nav-control-edge: #858895;
+	--pigment-nav-hover: #eeeff2;
+	--pigment-nav-pressed: #e7e7eb;
+	--pigment-nav-focus: #17171b;
+	--pigment-signal: #38764c;
 	--pigment-ink: #101014;
 	--pigment-muted: #5b5f6b;
 	--pigment-preview-status-ink: #444;
 	--pigment-border: #d8dbe3;
-	--pigment-accent: #3030e8;
-	--pigment-accent-ink: #2525bd;
-	--pigment-selected: #e8e8ff;
-	--pigment-selected-hover: #dcdcff;
-	--pigment-accent-hover: #2525c9;
-	--pigment-accent-active: #1e1eaa;
+	--pigment-accent: #17171b;
+	--pigment-accent-ink: #17171b;
+	--pigment-selected: #e7e7eb;
+	--pigment-selected-hover: #dedee3;
+	--pigment-accent-hover: #303036;
+	--pigment-accent-active: #101014;
 	--pigment-on-accent: #fff;
 	--pigment-pressed: #e1e3e7;
 	--pigment-disabled-ink: #777982;
@@ -79,9 +79,10 @@ body:has(#pigment-root) {
 	--pigment-icon-size: 16px;
 	--pigment-icon-large: 20px;
 	--pigment-icon-stroke: 1.8;
-	--pigment-radius: 6px;
-	--pigment-panel-radius: 6px;
-	--pigment-toolbar-radius: 6px;
+	--pigment-radius: 8px;
+	--pigment-panel-radius: 12px;
+	--pigment-toolbar-radius: 16px;
+	--pigment-duration-fast: 120ms;
 	--pigment-control-inline: 20px;
 	--pigment-control-icon: 24px;
 	--pigment-control-compact: 28px;
@@ -96,7 +97,7 @@ body:has(#pigment-root) {
 	--pigment-workspace-inset: 0px;
 	--pigment-swatch-height: 48px;
 	--pigment-sheet-radius: 16px;
-	--pigment-shadow-sheet: 0 -6px 28px #11152b24;
+	--pigment-shadow-sheet: 0 -6px 28px #10101420;
 	--pigment-shadow-panel: none;
 	--pigment-shadow: 0 2px 8px #10101412, 0 8px 20px #1010140a;
 	--pigment-shadow-control: 0 1px 2px #1010141a;
@@ -109,11 +110,11 @@ body.pigment-fullscreen {
 	--wp-admin-theme-color: var(--pigment-accent);
 	--wp-admin-theme-color-darker-10: var(--pigment-accent-hover);
 	--wp-admin-theme-color-darker-20: var(--pigment-accent-active);
-	--wp-admin-theme-color--rgb: 48, 48, 232;
+	--wp-admin-theme-color--rgb: 23, 23, 27;
 	--wp-components-color-accent: var(--pigment-accent);
 }
 
-/* Reuse the same native component state rules on the midnight surface.
+/* Reuse the same native component state rules on the light navigation surface.
  * These aliases stay inside navigation; portalled dialogs retain light tokens.
  */
 #pigment-root .pigment-left {
@@ -129,11 +130,11 @@ body.pigment-fullscreen {
 	--pigment-control-edge: var(--pigment-nav-control-edge);
 	--pigment-selected: var(--pigment-nav-pressed);
 	--pigment-selected-hover: var(--pigment-nav-pressed);
-	--pigment-accent-ink: var(--pigment-on-accent);
-	--pigment-disabled-ink: #9ca4bc;
+	--pigment-accent-ink: var(--pigment-nav-ink);
+	--pigment-disabled-ink: #777982;
 	--pigment-disabled-surface: var(--pigment-nav-hover);
 	--pigment-focus-ring: 2px solid var(--pigment-nav-focus);
-	--pigment-unsaved-ink: #f4bd65;
+	--pigment-unsaved-ink: #a76813;
 	--pigment-change-indicator-offset: auto;
 	--pigment-layer-selected-background: var(--pigment-selected);
 	--pigment-layer-selected-ink: var(--pigment-nav-ink);

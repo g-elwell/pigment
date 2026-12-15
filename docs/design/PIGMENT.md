@@ -1,6 +1,6 @@
 # Pigment — identity and interface refinement
 
-Status: approved Pigment creative direction, implemented in shared application styles; DESIGN.md is the authoritative interface contract. Font licensing and rendered visual review remain outstanding.
+Status: historical brand exploration. The fluid-P silhouette remains approved; Monochrome Precision in DESIGN.md supersedes the historical interface palette, wallpaper and typography proposals below. Current implementation uses local Inter Variable. Do not implement historical visual treatments as current guidance.
 
 ## Intent
 

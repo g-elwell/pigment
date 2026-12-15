@@ -1,5 +1,5 @@
 .trigger:global(.components-button) {
-	border: 1px solid var(--pigment-control-border);
+	border: 1px solid var(--pigment-control-edge);
 	border-radius: var(--pigment-radius);
 	color: inherit;
 	display: flex;
