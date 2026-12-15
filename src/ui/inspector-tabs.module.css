@@ -2,8 +2,8 @@
 	display: flex;
 	align-items: stretch;
 	border-bottom: 1px solid var(--pigment-border);
-	padding: 0 var(--pigment-space-2);
-	gap: calc(var(--pigment-space-half) * 1.5);
+	padding: 0 var(--pigment-space-3);
+	gap: var(--pigment-space-2);
 }
 
 .tabs .tab:global(.components-button) {

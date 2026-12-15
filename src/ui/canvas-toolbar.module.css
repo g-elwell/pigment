@@ -23,7 +23,7 @@
 	align-items: center;
 	background: var(--pigment-subtle);
 	padding: var(--pigment-space-half);
-	border-radius: var(--pigment-radius);
+	border-radius: var(--pigment-panel-radius);
 	gap: var(--pigment-space-half);
 }
 

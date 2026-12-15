@@ -5,7 +5,7 @@
 	gap: var(--pigment-space-half);
 	padding: var(--pigment-space-half);
 	background: var(--pigment-subtle);
-	border-radius: var(--pigment-radius);
+	border-radius: var(--pigment-panel-radius);
 }
 
 .group > :global(.components-button) {

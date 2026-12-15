@@ -79,9 +79,10 @@ body:has(#pigment-root) {
 	--pigment-icon-size: 16px;
 	--pigment-icon-large: 20px;
 	--pigment-icon-stroke: 1.8;
-	--pigment-radius: 6px;
-	--pigment-panel-radius: 6px;
+	--pigment-radius: 8px;
+	--pigment-panel-radius: 12px;
 	--pigment-toolbar-radius: 16px;
+	--pigment-duration-fast: 120ms;
 	--pigment-control-inline: 20px;
 	--pigment-control-icon: 24px;
 	--pigment-control-compact: 28px;
@@ -96,7 +97,7 @@ body:has(#pigment-root) {
 	--pigment-workspace-inset: 0px;
 	--pigment-swatch-height: 48px;
 	--pigment-sheet-radius: 16px;
-	--pigment-shadow-sheet: 0 -6px 28px #11152b24;
+	--pigment-shadow-sheet: 0 -6px 28px #10101420;
 	--pigment-shadow-panel: none;
 	--pigment-shadow: 0 2px 8px #10101412, 0 8px 20px #1010140a;
 	--pigment-shadow-control: 0 1px 2px #1010141a;
