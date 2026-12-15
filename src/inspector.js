@@ -477,7 +477,7 @@ function Field( {
 									onNavigate( { path: next } );
 								} }
 							/>
-					  )
+						)
 					: undefined
 			}
 			modified={ hasChangesAtPath( changes, path ) }
@@ -1079,7 +1079,13 @@ export default function Inspector( {
 		) : (
 			title
 		);
-	const changeProps = { savedDocument, onRestore, changes, blocks, onNavigate };
+	const changeProps = {
+		savedDocument,
+		onRestore,
+		changes,
+		blocks,
+		onNavigate,
+	};
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			return [
