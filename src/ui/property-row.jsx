@@ -21,7 +21,7 @@ export function PropertyRow( {
 } ) {
 	const sourceLabel = {
 		inherited: __( 'Inherited', 'pigment' ),
-		unset: __( 'Not set', 'pigment' ),
+		unset: __( 'No override', 'pigment' ),
 		override: __( 'Override', 'pigment' ),
 	}[ source ];
 	return (
