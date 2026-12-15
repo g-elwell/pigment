@@ -225,6 +225,11 @@ export function SpecimenLayout( {
 									{ onAdd && item.blocks?.length > 0 && (
 										<Button
 											className={ styles.action }
+											icon="plus"
+											label={ __(
+												'Add to canvas',
+												'pigment'
+											) }
 											variant="tertiary"
 											onClick={ () =>
 												onAdd( {
@@ -235,9 +240,7 @@ export function SpecimenLayout( {
 														),
 												} )
 											}
-										>
-											{ __( 'Add to canvas', 'pigment' ) }
-										</Button>
+										/>
 									) }
 								</div>
 								<div className={ styles.preview }>
