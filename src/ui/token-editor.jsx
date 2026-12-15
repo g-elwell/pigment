@@ -15,6 +15,8 @@ export function TokenEditor( { narrow, anchor, onClose, children } ) {
 				: {
 						anchor,
 						placement: 'left-start',
+						focusOnMount: 'firstElement',
+						offset: 8,
 						onClose,
 						className: styles.popover + ' pigment-token-popover',
 					} ) }

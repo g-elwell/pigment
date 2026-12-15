@@ -56,7 +56,7 @@
 	}
 }
 
-body:has(#pigment-root) :is(.pigment-token-popover .components-popover__content, .components-modal__frame:not(.pigment-composition-dialog)) {
+body:has(#pigment-root) :is(:is(.pigment-colour-popover, .pigment-change-popover, .pigment-token-popover) .components-popover__content, .components-modal__frame:not(.pigment-composition-dialog)) {
 	border-radius: var(--pigment-panel-radius);
 	box-shadow: var(--pigment-shadow);
 	color: var(--pigment-ink);
@@ -90,7 +90,8 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
    Scope to app chrome and its portals, never the preview's theme. */
 :is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
 
-	.components-button {
+	/* Native gradient stops need their circular shape and contrast ring. */
+	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)) {
 		--wp-components-color-accent: var(--pigment-accent);
 		color: var(--pigment-ink);
 		background-color: transparent;
@@ -165,11 +166,11 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 		background-color: var(--pigment-danger-active);
 	}
 
-	.components-button:focus:not(:focus-visible) {
+	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)):focus:not(:focus-visible) {
 		box-shadow: none;
 	}
 
-	.components-button:focus-visible {
+	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)):focus-visible {
 		outline: var(--pigment-focus-ring);
 		outline-offset: 2px;
 		box-shadow: none;
@@ -354,7 +355,7 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 
 @media (max-width: 900px) {
 
-	:where(#pigment-root) :is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile) {
+	:where(#pigment-root) :is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile, :where(.components-custom-gradient-picker__gradient-bar *)) {
 		min-height: var(--pigment-touch-height);
 	}
 
@@ -369,5 +370,49 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
 		min-height: var(--pigment-touch-height);
 		padding: var(--pigment-space-2) var(--pigment-space-3);
+	}
+}
+
+#pigment-root .pigment-target-search {
+
+	.components-input-control__container {
+		background: var(--pigment-nav-surface);
+		color: var(--pigment-nav-ink);
+	}
+
+	.components-toggle-control__label {
+		display: flex;
+		align-items: center;
+		min-height: var(--pigment-control-height);
+		color: var(--pigment-nav-ink);
+	}
+
+	.components-form-toggle__track {
+		background: var(--pigment-nav-pressed);
+		border-color: var(--pigment-nav-control-edge);
+	}
+
+	.components-form-toggle__thumb {
+		background: var(--pigment-nav-ink);
+	}
+
+	.is-checked .components-form-toggle__track {
+		background: var(--pigment-nav-focus);
+	}
+
+	.is-checked .components-form-toggle__thumb {
+		background: var(--pigment-nav-surface);
+	}
+
+	.components-form-toggle__input:focus-visible + .components-form-toggle__track {
+		outline: 2px solid var(--pigment-nav-focus);
+		outline-offset: 2px;
+	}
+
+	@media (max-width: 900px) {
+
+		.components-toggle-control__label {
+			min-height: var(--pigment-touch-height);
+		}
 	}
 }

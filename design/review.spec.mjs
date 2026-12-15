@@ -1379,3 +1379,53 @@ test( 'spacing and colour segments share touch sizing and preserve pressed state
 	await custom.click();
 	await expect( custom ).toHaveAttribute( 'aria-pressed', 'true' );
 } );
+
+test( 'gradient modes share a draft and only apply valid values explicitly', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=property-fields-background-and-effects--gradient&viewMode=story' );
+	const stored = page.getByTestId( 'catalogue-value' );
+	const picker = page.getByRole( 'button', { name: 'Picker', exact: true } );
+	const css = page.getByRole( 'button', { name: 'CSS', exact: true } );
+	const apply = page.getByRole( 'button', { name: 'Apply value' } );
+	await expect( picker ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( page.locator( '.pigment-value-sample' ) ).toHaveCount( 0 );
+	const stops = page.getByRole( 'button', { name: /Gradient control point/ } );
+	await expect( stops ).toHaveCount( 2 );
+	await expect( stops.first() ).not.toHaveCSS( 'box-shadow', 'none' );
+	await css.click();
+	const input = page.getByRole( 'textbox', { name: 'Gradient CSS' } );
+	await input.fill( 'url(example.png)' );
+	await expect( apply ).toBeDisabled();
+	await expect( picker ).toBeDisabled();
+	const draft = 'linear-gradient(45deg, #000 0%, #fff 100%)';
+	await input.fill( draft );
+	await picker.click();
+	await css.click();
+	await expect( input ).toHaveValue( draft );
+	await expect( stored ).toContainText( '90deg' );
+	const advanced = 'conic-gradient(red, blue)';
+	await input.fill( advanced );
+	await expect( picker ).toBeDisabled();
+	await apply.click();
+	await expect( stored ).toHaveText( JSON.stringify( advanced ) );
+	await expect( input ).toHaveValue( advanced );
+} );
+
+test( 'component search and override filtering are keyboard accessible', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
+	const layers = page.locator( '.pigment-style-targets' );
+	await layers.getByRole( 'button', { name: 'Blocks', exact: true } ).click();
+	const search = layers.getByLabel( 'Search style targets' );
+	await search.fill( 'Paragraph' );
+	await expect( layers.getByRole( 'button', { name: 'Paragraph', exact: true } ) ).toBeVisible();
+	await expect( layers.getByRole( 'button', { name: 'Button', exact: true } ) ).toHaveCount( 0 );
+	await search.clear();
+	const overrides = layers.getByLabel( 'Overrides only' );
+	await expect( layers.getByLabel( 'Show changes only' ) ).toHaveCount( 0 );
+	await overrides.press( 'Space' );
+	await expect( overrides ).toBeChecked();
+	await overrides.press( 'Space' );
+	await expect( overrides ).not.toBeChecked();
+	await expect( layers.getByRole( 'button', { name: 'Button', exact: true } ) ).toBeVisible();
+} );

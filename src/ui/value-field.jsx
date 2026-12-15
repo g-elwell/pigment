@@ -70,8 +70,9 @@ export function ValueField( {
 			? visibleTokens.map( ( item ) => ( {
 					label:
 						( item.name || item.slug ) +
-						' · ' +
-						String( item[ metadata.key ] ) +
+						( definition.preset === 'gradient'
+							? ''
+							: ' · ' + String( item[ metadata.key ] ) ) +
 						( defaultTokenGroup( item.pigmentGroup )
 							? ' · ' + tokenGroupLabel( item.pigmentGroup )
 							: '' ),

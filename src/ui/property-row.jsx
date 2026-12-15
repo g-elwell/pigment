@@ -54,6 +54,8 @@ export function PropertyRow( {
 				</div>
 				{ modified && (
 					<Dropdown
+						contentClassName="pigment-change-popover"
+						popoverProps={ { offset: 8 } }
 						renderToggle={ ( { isOpen, onToggle } ) => (
 							<Button
 								showTooltip

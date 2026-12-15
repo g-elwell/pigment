@@ -1,11 +1,7 @@
-import {
-	Button,
-	GradientPicker,
-	RangeControl,
-	TextControl,
-} from '@wordpress/components';
+import { Button, RangeControl, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { GradientField } from './gradient-field';
 import { NativeNumber } from './native';
 import { FieldStack } from './field-stack';
 import { ValueSample } from './value-sample';
@@ -23,7 +19,6 @@ export function CustomValue( {
 } ) {
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
 	const [ alternate, setAlternate ] = useState( null );
-	const [ editingGradient, setEditingGradient ] = useState( false );
 	const [ simpleShadow, setSimpleShadow ] = useState( false );
 	const match = /^(-?\d*\.?\d+)([a-z%]*)$/i.exec( draft );
 	const isDimension = [ 'dimension', 'radius', 'box' ].includes(
@@ -39,30 +34,24 @@ export function CustomValue( {
 			...( match?.[ 2 ] ? [ match[ 2 ] ] : [] ),
 		] ),
 	];
+	if ( definition.css === 'background-image' ) {
+		return (
+			<GradientField
+				value={ value }
+				definition={ definition }
+				allowTokens={ allowTokens }
+				onChange={ onChange }
+			/>
+		);
+	}
 	const valid =
 		!! draft.trim() &&
 		window.CSS.supports( definition.css || 'width', draft.trim() ) &&
-		( definition.css !== 'background-image' ||
-			! /url\s*\(/i.test( draft ) ) &&
 		( allowTokens || ! /\bvar\s*\(/i.test( draft ) );
 	const canSlide =
 		isDimension &&
 		! advanced &&
 		( ! draft || ( match && match[ 2 ] === 'px' ) );
-	if (
-		definition.css === 'background-image' &&
-		! value &&
-		! editingGradient
-	) {
-		return (
-			<Button
-				variant="tertiary"
-				onClick={ () => setEditingGradient( true ) }
-			>
-				{ __( 'Add gradient', 'pigment' ) }
-			</Button>
-		);
-	}
 	return (
 		<FieldStack variant="custom">
 			<ValueSample definition={ definition } value={ draft } />
@@ -76,18 +65,6 @@ export function CustomValue( {
 					onChange={ ( next ) => {
 						setDraft( next + 'px' );
 					} }
-				/>
-			) }
-			{ definition.css === 'background-image' && (
-				<GradientPicker
-					value={
-						/^(linear|radial)-gradient\(/i.test( draft )
-							? draft
-							: null
-					}
-					gradients={ [] }
-					clearable={ false }
-					onChange={ ( next ) => setDraft( next || '' ) }
 				/>
 			) }
 			{ [ 'box-shadow', 'text-shadow' ].includes( definition.css ) && (
@@ -160,17 +137,6 @@ export function CustomValue( {
 					{ __( 'Apply value', 'pigment' ) }
 				</Button>
 			</div>
-			{ editingGradient && (
-				<Button
-					variant="tertiary"
-					onClick={ () => {
-						setDraft( '' );
-						setEditingGradient( false );
-					} }
-				>
-					{ __( 'Cancel gradient', 'pigment' ) }
-				</Button>
-			) }
 			{ !! draft && ! valid && (
 				<small>{ __( 'Enter a valid CSS value.', 'pigment' ) }</small>
 			) }
