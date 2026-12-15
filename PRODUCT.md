@@ -37,7 +37,7 @@ The desired outcome is a workspace where people can build and refine a coherent 
 
 ## Design mode
 
-Operate: users are completing precise editing tasks. Prioritise scanability, familiar control behaviour, consistency, trustworthy draft/publish states and an unobstructed canvas. Use the approved Pigment modernist identity and canvas-first design contract in DESIGN.md. The application extends WordPress rather than introducing an alternative design format.
+Operate: users are completing precise editing tasks. Prioritise scanability, familiar control behaviour, consistency, trustworthy draft/publish states and an unobstructed canvas. Use the approved Pigment Monochrome Precision direction and canvas-first design contract in DESIGN.md. The application extends WordPress rather than introducing an alternative design format.
 
 ## Constraints
 

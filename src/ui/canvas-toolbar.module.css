@@ -37,7 +37,7 @@
 .segment .active {
 	background: var(--pigment-surface);
 	box-shadow: var(--pigment-shadow-control);
-	border-radius: calc(var(--pigment-space-half) * 1.5);
+	border-radius: var(--pigment-radius);
 }
 
 .zoom span {
