@@ -62,7 +62,7 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 - Every shared UI component and meaningful supported variant must be independently inspectable in Storybook, under Foundations, Primitives, Property fields, Compositions or Workspace. Provide controlled args where meaningful, representative narrow inspector widths, native and fallback cases, preset and custom values, and source/reset states. Keep production components shared; register every story in the review manifest and maintain interaction coverage. Do not mark new shared UI complete without catalogue coverage.
 
-- Publish Storybook from the existing successful main-branch design review build using GitHub Pages. Do not introduce duplicate build/install jobs, external deployment credentials or publishing permissions on pull requests. Keep static assets and review links relative for the repository subpath.
+- Publish both validated Storybooks on the existing GitHub Pages site: main at the root and redesign under /redesign/. The default-branch publisher assembles static artifacts from successful integration-branch design reviews; never execute artifact contents or publish from PRs. Do not introduce external deployment credentials. Keep static assets and review links relative.
 
 ## CI and merge discipline
 

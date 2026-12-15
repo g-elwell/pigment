@@ -43,11 +43,11 @@ jobs:
         run: |
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           git check-ref-format "refs/heads/$HEAD_BRANCH"
-          [[ "$HEAD_BRANCH" != main && "$HEAD_BRANCH" != playground-build ]] || exit 0
+          [[ "$HEAD_BRANCH" != main && "$HEAD_BRANCH" != redesign && "$HEAD_BRANCH" != playground-build ]] || exit 0
           pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
-            -f state=open -f base=main -f "head=$OWNER:$HEAD_BRANCH" |
+            -f state=open -f "head=$OWNER:$HEAD_BRANCH" |
             jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" --arg owner "$OWNER" \
-              '[.[] | select(.head.sha == $sha and .head.repo.full_name == $repo and .user.login == $owner)] | if length == 1 then .[0].number else empty end')
+              '[.[] | select((.base.ref == "main" or .base.ref == "redesign") and .head.sha == $sha and .head.repo.full_name == $repo and .user.login == $owner)] | if length == 1 then .[0].number else empty end')
           if [[ -z "$pr" ]]; then
             echo 'No matching current owner-authored PR.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -128,7 +128,7 @@ jobs:
             echo 'No LINT_REPAIR_TOKEN configured; patch retained for manual application.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open" and .base.ref == "main") | .head.sha')
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open" and (.base.ref == "main" or .base.ref == "redesign")) | .head.sha')
           if [[ "$current" != "$HEAD_SHA" ]]; then
             echo 'PR closed or head changed; no push.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
