@@ -50,11 +50,6 @@
 	font-size: var(--pigment-text-small);
 }
 
-.popover :global(.components-popover__content) {
-	border-radius: var(--pigment-panel-radius);
-	box-shadow: var(--pigment-shadow);
-}
-
 .popover .chooser {
 	width: min(304px, 86vw);
 	box-sizing: border-box;

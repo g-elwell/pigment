@@ -253,6 +253,7 @@ export function ColourField( {
 				<Popover
 					anchor={ anchor }
 					placement="bottom-start"
+					offset={ 8 }
 					className={ styles.popover + ' pigment-colour-popover' }
 					onClose={ close }
 					focusOnMount="firstElement"

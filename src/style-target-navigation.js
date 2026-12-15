@@ -25,8 +25,9 @@ export default function StyleTargetNavigation( {
 } ) {
 	const [ expanded, setExpanded ] = useState( {} );
 	const [ search, setSearch ] = useState( '' );
-	const [ overrides, setOverrides ] = useState( false );
-	const [ changesOnly, setChangesOnly ] = useState( false );
+	const [ activeFilter, setFilter ] = useState( '' );
+	const overrides = activeFilter === 'overrides';
+	const changesOnly = activeFilter === 'changes';
 	const modified = ( target ) =>
 		[ 'styles', 'settings' ].some( ( mode ) =>
 			hasChangesAtPath( changes, [ mode, ...target ] )
@@ -88,6 +89,39 @@ export default function StyleTargetNavigation( {
 			label={ __( 'Style targets', 'pigment' ) }
 			heading={ __( 'Components', 'pigment' ) }
 		>
+			{ ( expanded.elements ||
+				expanded.blocks ||
+				query ||
+				overrides ||
+				changesOnly ) && (
+				<PanelSearch navigation>
+					<SearchControl
+						label={ __( 'Search style targets', 'pigment' ) }
+						value={ search }
+						onChange={ setSearch }
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Overrides only', 'pigment' ) }
+						checked={ overrides }
+						onChange={ ( next ) =>
+							setFilter( next ? 'overrides' : '' )
+						}
+					/>
+					{ ( changesOnly ||
+						modified( [ 'elements' ] ) ||
+						modified( [ 'blocks' ] ) ) && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'Show changes only', 'pigment' ) }
+							checked={ changesOnly }
+							onChange={ ( next ) =>
+								setFilter( next ? 'changes' : '' )
+							}
+						/>
+					) }
+				</PanelSearch>
+			) }
 			{ [
 				[ 'elements', __( 'Elements', 'pigment' ) ],
 				[ 'blocks', __( 'Blocks', 'pigment' ) ],
@@ -119,39 +153,6 @@ export default function StyleTargetNavigation( {
 					</div>
 				);
 			} ) }
-			{ ( expanded.elements ||
-				expanded.blocks ||
-				query ||
-				overrides ||
-				changesOnly ) && (
-				<PanelSearch navigation>
-					<SearchControl
-						label={ __( 'Search style targets', 'pigment' ) }
-						value={ search }
-						onChange={ setSearch }
-					/>
-					<ToggleControl
-						label={ __( 'Overrides only', 'pigment' ) }
-						checked={ overrides }
-						onChange={ ( next ) => {
-							setOverrides( next );
-							if ( next ) {
-								setChangesOnly( false );
-							}
-						} }
-					/>
-					<ToggleControl
-						label={ __( 'Show changes only', 'pigment' ) }
-						checked={ changesOnly }
-						onChange={ ( next ) => {
-							setChangesOnly( next );
-							if ( next ) {
-								setOverrides( false );
-							}
-						} }
-					/>
-				</PanelSearch>
-			) }
 		</NavigationGroup>
 	);
 }
