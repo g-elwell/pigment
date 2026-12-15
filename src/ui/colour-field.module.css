@@ -7,8 +7,9 @@
 	height: auto;
 	min-height: var(--pigment-control-height);
 	gap: var(--pigment-space-2);
-	padding: var(--pigment-space-2);
+	padding: var(--pigment-space-1) var(--pigment-space-2);
 	text-align: left;
+	background: var(--pigment-subtle);
 }
 
 .swatch {
@@ -129,7 +130,7 @@
 }
 
 .trigger[aria-expanded="true"] {
-	border-color: var(--pigment-accent);
+	border-color: var(--pigment-interaction);
 }
 
 .optionLabel strong {

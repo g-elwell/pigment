@@ -45,6 +45,7 @@
 	border: 1px solid var(--pigment-soft-border);
 	box-shadow: var(--pigment-shadow-control);
 }
+.theme,
 .name,
 .choiceName {
 	overflow: hidden;

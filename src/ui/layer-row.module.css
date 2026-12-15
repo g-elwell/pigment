@@ -60,11 +60,11 @@
 }
 
 .active .name :global(.pigment-chrome-icon) {
-	color: var(--pigment-layer-selected-ink, var(--pigment-accent-ink));
+	color: var(--pigment-interaction);
 }
 
 .selected :global(.pigment-chrome-icon) {
-	color: var(--pigment-layer-selected-ink, var(--pigment-muted));
+	color: var(--pigment-interaction);
 }
 
 .label {

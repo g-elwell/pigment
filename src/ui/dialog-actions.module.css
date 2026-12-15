@@ -4,7 +4,9 @@
 	justify-content: flex-end;
 	align-items: center;
 	gap: var(--pigment-space-2);
-	margin-top: var(--pigment-space-4);
+	margin-top: var(--pigment-space-5);
+	padding-top: var(--pigment-space-3);
+	border-top: 1px solid var(--pigment-soft-border);
 }
 
 .actions > :global(.components-button) {
