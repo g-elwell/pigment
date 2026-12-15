@@ -1,9 +1,15 @@
 .sources {
 	display: grid;
 	gap: var(--pigment-space-2);
+	max-height: 60vh;
+	overflow-y: auto;
 	overflow-wrap: anywhere;
 }
 
 .sources code {
 	white-space: normal;
+}
+
+.part {
+	display: block;
 }

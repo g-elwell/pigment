@@ -51,7 +51,7 @@ export function PropertyRow( {
 									onClick={ onToggle }
 									label={ sprintf(
 										/* translators: %s: property name. */
-										__( 'Colour sources: %s', 'pigment' ),
+										__( 'Style sources: %s', 'pigment' ),
 										name
 									) }
 								>

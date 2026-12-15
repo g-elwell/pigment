@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { readPath } from './document';
 import { buildStyleTarget, styleTargetParts } from './selection';
 import { targetName } from './style-targets';
-import styles from './colour-sources.module.css';
+import styles from './property-sources.module.css';
 
 // Related native paths are navigation choices, never a CSS precedence order.
 function relatedTargets( target ) {
@@ -44,10 +44,18 @@ function display( value ) {
 	if ( value === undefined ) {
 		return __( 'Not set', 'pigment' );
 	}
+	if ( value && typeof value === 'object' && ! Array.isArray( value ) ) {
+		return Object.entries( value ).map( ( [ key, part ] ) => (
+			<span className={ styles.part } key={ key }>
+				{ key.replace( /([a-z])([A-Z])/g, '$1 $2' ) }{ ' ' }
+				{ display( part ) }
+			</span>
+		) );
+	}
 	return typeof value === 'string' ? value : JSON.stringify( value );
 }
 
-export function ColourSources( {
+export function PropertySources( {
 	path,
 	base,
 	document,
@@ -59,8 +67,8 @@ export function ColourSources( {
 	const rows = relatedTargets( target ).flatMap( ( next ) => {
 		const address = [ 'styles', ...next, ...path.slice( -2 ) ];
 		const own = readPath( document, address );
-		const value = own ?? readPath( base, address );
-		if ( value === undefined ) {
+		const inherited = readPath( base, address );
+		if ( own === undefined && inherited === undefined ) {
 			return [];
 		}
 		const { viewport } = styleTargetParts( next );
@@ -70,18 +78,24 @@ export function ColourSources( {
 				<Button variant="link" onClick={ () => onOpen( address ) }>
 					{ title } { viewport }
 				</Button>
-				<div>
-					{ own === undefined
-						? __( 'Base', 'pigment' )
-						: __( 'Design', 'pigment' ) }{ ' ' }
-					<code>{ display( value ) }</code>
-				</div>
+				{ own !== undefined && (
+					<div>
+						{ __( 'Design', 'pigment' ) }{ ' ' }
+						<code>{ display( own ) }</code>
+					</div>
+				) }
+				{ inherited !== undefined && (
+					<div>
+						{ __( 'WordPress base', 'pigment' ) }{ ' ' }
+						<code>{ display( inherited ) }</code>
+					</div>
+				) }
 			</div>,
 		];
 	} );
 	return (
 		<div className={ styles.sources }>
-			<strong>{ __( 'Colour sources', 'pigment' ) }</strong>
+			<strong>{ __( 'Style sources', 'pigment' ) }</strong>
 			<div>
 				{ __( 'Design', 'pigment' ) }{ ' ' }
 				<code>{ display( readPath( document, path ) ) }</code>
