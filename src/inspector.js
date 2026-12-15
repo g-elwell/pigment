@@ -8,11 +8,11 @@ import {
 	ToggleControl,
 	PanelBody,
 	Notice,
-	Modal,
 	SearchControl,
 } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { CreateToken } from './ui/create-token';
 import { TokenPreview } from './ui/token-preview';
 import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
 import {
@@ -504,7 +504,6 @@ const tokenTypes = [
 		path: [ 'color', 'palette' ],
 		name: __( 'Colours', 'pigment' ),
 		field: 'color',
-		initial: '#336699',
 	},
 	{
 		path: [ 'color', 'gradients' ],
@@ -613,14 +612,6 @@ function Tokens( {
 			! allRows.some( ( row ) => row.item.slug === entry.tokenSlug )
 	);
 	const [ creating, setCreating ] = useState( false );
-	const [ newName, setNewName ] = useState( '' );
-	const [ slug, setSlug ] = useState( null );
-	const generatedSlug = newName
-		.normalize( 'NFKD' )
-		.replace( /[\u0300-\u036f]/g, '' )
-		.toLowerCase()
-		.replace( /[^a-z0-9]+/g, '-' )
-		.replace( /^-+|-+$/g, '' );
 	const [ selected, setSelected ] = useState( '' );
 	const [ anchor, setAnchor ] = useState( null );
 	const [ narrow, setNarrow ] = useState(
@@ -636,7 +627,6 @@ function Tokens( {
 		setSelected( '' );
 		setAnchor( null );
 	};
-	const [ error, setError ] = useState( '' );
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
 	const row = rows.find( ( entry ) => entry.item.slug === selected );
 	const item = row?.item;
@@ -920,9 +910,6 @@ function Tokens( {
 				<Button
 					variant="tertiary"
 					onClick={ ( event ) => {
-						setNewName( '' );
-						setSlug( null );
-						setError( '' );
 						setAnchor( event.currentTarget );
 						setCreating( true );
 					} }
@@ -931,66 +918,26 @@ function Tokens( {
 					{ __( 'Add token', 'pigment' ) }
 				</Button>
 				{ creating && (
-					<Modal
-						title={ __( 'Add token', 'pigment' ) }
-						onRequestClose={ () => setCreating( false ) }
-					>
-						<TextControl
-							label={ __( 'Name', 'pigment' ) }
-							value={ newName }
-							onChange={ setNewName }
-						/>
-						<details>
-							<summary>{ __( 'Advanced', 'pigment' ) }</summary>
-							<TextControl
-								label={ __( 'Preset slug', 'pigment' ) }
-								value={ slug ?? generatedSlug }
-								onChange={ setSlug }
-							/>
-						</details>
-						{ error && (
-							<Notice status="error" isDismissible={ false }>
-								{ error }
-							</Notice>
-						) }
-						<Button
-							variant="primary"
-							disabled={
-								! newName.trim() || ! ( slug ?? generatedSlug )
+					<CreateToken
+						onClose={ () => setCreating( false ) }
+						type={ type }
+						onCreate={ ( nextSlug, preset ) => {
+							if (
+								allRows.some(
+									( entry ) => entry.item.slug === nextSlug
+								)
+							) {
+								throw new Error(
+									__( 'This slug already exists.', 'pigment' )
+								);
 							}
-							onClick={ () => {
-								const nextSlug = slug ?? generatedSlug;
-								try {
-									if (
-										allRows.some(
-											( entry ) =>
-												entry.item.slug === nextSlug
-										)
-									) {
-										throw new Error(
-											__(
-												'This slug already exists.',
-												'pigment'
-											)
-										);
-									}
-									save(
-										updatePreset( list, nextSlug, {
-											name: newName.trim(),
-											[ type.field ]: type.initial,
-										} )
-									);
-									setCreating( false );
-									setSelected( nextSlug );
-									setError( '' );
-								} catch ( e ) {
-									setError( e.message );
-								}
-							} }
-						>
-							{ __( 'Create token', 'pigment' ) }
-						</Button>
-					</Modal>
+							save( updatePreset( list, nextSlug, preset ) );
+							setCreating( false );
+							if ( type.field !== 'color' ) {
+								setSelected( nextSlug );
+							}
+						} }
+					/>
 				) }
 			</div>
 		</PanelBody>

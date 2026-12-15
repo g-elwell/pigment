@@ -1,0 +1,19 @@
+.modal {
+	width: min(100%, 420px);
+	max-height: 95dvh;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--pigment-space-2);
+	margin-top: var(--pigment-space-2);
+}
+
+@media (max-width: 900px) {
+
+	.actions :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}
