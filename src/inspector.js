@@ -1,4 +1,4 @@
-import { ColourSources } from './colour-sources';
+import { PropertySources } from './property-sources';
 import { PanelSearch, PanelMessage } from './ui/panel-content';
 import { CodeField } from './ui/editor-dialog';
 import {
@@ -463,10 +463,11 @@ function Field( {
 			sourceDetails={
 				onNavigate &&
 				path[ 0 ] === 'styles' &&
-				group === 'color' &&
-				[ 'background', 'text' ].includes( name )
+				( [ 'typography', 'spacing', 'border' ].includes( group ) ||
+					( group === 'color' &&
+						[ 'background', 'text' ].includes( name ) ) )
 					? ( close ) => (
-							<ColourSources
+							<PropertySources
 								path={ path }
 								base={ base }
 								document={ document }
