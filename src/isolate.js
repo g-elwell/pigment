@@ -141,7 +141,7 @@ export function specimenGroups(
 					const next = [ 'elements', 'h' + level ];
 					return {
 						label: 'H' + level,
-						target: next,
+						target: interactionTarget( next, '', path ),
 						blocks: specimenBlocks( next ),
 					};
 				} ),
@@ -168,7 +168,7 @@ export function specimenGroups(
 			label: state ? state.slice( 1 ) : __( 'Default', 'pigment' ),
 			state,
 			target: scope.target.length
-				? interactionTarget( scope.target, state )
+				? interactionTarget( scope.target, state, path )
 				: null,
 			blocks: specimenBlocks( scope.target ),
 		} ) ),
@@ -212,7 +212,8 @@ export function SpecimenLayout( {
 							>
 								<div className={ styles.heading }>
 									{ item.target ? (
-										<Button
+										<button
+											type="button"
 											className={ styles.action }
 											aria-pressed={
 												item.target.join( '/' ) ===
@@ -223,7 +224,7 @@ export function SpecimenLayout( {
 											}
 										>
 											{ item.label }
-										</Button>
+										</button>
 									) : (
 										<span>{ item.label }</span>
 									) }

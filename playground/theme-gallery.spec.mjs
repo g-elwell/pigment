@@ -226,6 +226,18 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		for ( const specimen of await specimens.all() ) {
 			await expect( specimen.frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first() ).toBeVisible();
 		}
+		const hoverLabel = outlineGroup.getByRole( 'button', { name: 'hover', exact: true } );
+		const hoverCard = outlineGroup.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
+		const previewArea = hoverCard.locator( ':scope > div' ).last();
+		await expect( previewArea ).toBeVisible();
+		const point = await previewArea.evaluate( ( area ) => ( {
+			x: area.offsetLeft + area.offsetWidth / 2,
+			y: area.offsetTop + area.offsetHeight / 2,
+		} ) );
+		await hoverLabel.click( { position: point } );
+		await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( inspector ).toContainText( 'Button / Outline / Hover' );
+		await page.mouse.move( 0, 0 );
 		await capture( 'buttons' );
 
 		await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );

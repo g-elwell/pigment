@@ -20,6 +20,8 @@
 }
 
 .specimen {
+	position: relative;
+	isolation: isolate;
 	min-width: 0;
 	overflow: hidden;
 	background: var(--pigment-surface);
@@ -27,16 +29,51 @@
 	border-radius: var(--pigment-radius);
 }
 
+.specimen:has(.action[aria-pressed="true"]) {
+	border-color: var(--pigment-accent);
+}
+
+/* Leave the preview inert and put the add action above the selection button. */
+.action[aria-pressed] {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	align-items: flex-start;
+	box-sizing: border-box;
+	height: 100%;
+	width: 100%;
+	padding: 0 var(--pigment-space-3);
+	background: transparent;
+	border: 0;
+	color: var(--pigment-ink);
+	font: inherit;
+	line-height: var(--pigment-control-height);
+	cursor: pointer;
+}
+
+.action[aria-pressed]:focus-visible {
+	outline: var(--pigment-focus-ring);
+	outline-offset: -2px;
+}
+
+.action:not([aria-pressed]) {
+	position: relative;
+	z-index: 2;
+	margin-inline-start: auto;
+}
+
 .heading {
 	display: flex;
 	align-items: center;
+	min-height: var(--pigment-control-height);
 	justify-content: space-between;
 	gap: var(--pigment-space-2);
 	padding: 0 var(--pigment-space-2);
 	border-bottom: 1px solid var(--pigment-border);
 }
 
-.heading .action {
+.heading .action:not([aria-pressed]) {
 	height: var(--pigment-control-height);
 	padding-inline: var(--pigment-space-1);
 }
@@ -48,11 +85,15 @@
 }
 
 .preview {
+
+	/* Keep WordPress preview overlays below the card controls. */
+	isolation: isolate;
 	padding: var(--pigment-space-3);
 }
 
 @media (pointer: coarse) {
 
+	.heading,
 	.heading .action {
 		min-height: var(--pigment-touch-height);
 	}
