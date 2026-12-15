@@ -23,3 +23,9 @@ The navigation and property refinement uses the same LayerRow, FrameSection, Pro
 ## Component catalogue
 
 Storybook is organised into Foundations, Primitives, Property fields, Compositions and Workspace. Each field has independent interactive examples using production components; use the Controls panel to adjust fixture values, source and panel width. Reference suites keep their existing story IDs for links and regression tests. The gallery groups stories using the manifest and supports search. Every indexed story must have a manifest entry and Chromium/WebKit screenshot coverage. The frame dialog is shared with the application; its content records and apply callback are synthetic. No public story writes to a real WordPress site.
+
+## Targeted visual diffs on design branches
+
+PRs from `design/` branches use the existing review workflow to compare the base and proposed Storybook builds. Set `design/comparison.json` to a small list of the affected existing story IDs (viewport dimensions come from the manifest). The `design-comparison` artifact contains an offline HTML index and PNGs of the before, after and changed pixels for each story. The index records the compared commits. Download and extract the archive, then open index.html. Pixels are evidence of change, not a quality score or approved baseline. A new story without a base counterpart is labelled new. Routine PRs retain the fast merge check. Actual WordPress rendering is not validated by this fixture comparison.
+
+Run locally after building both versions: `node design/compare.mjs /path/to/base/storybook-static storybook-static design-comparison`. This requires installed Chromium and dependencies. No baselines are written.

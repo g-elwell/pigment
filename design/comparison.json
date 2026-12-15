@@ -1,0 +1,10 @@
+[
+  "foundations-interface--design-tokens",
+  "foundations-interface--identity",
+  "primitives-controls--buttons",
+  "primitives-controls--inputs",
+  "patterns-workspace--navigation-panel",
+  "patterns-workspace--studio-properties",
+  "patterns-workspace--canvas-tools",
+  "patterns-workspace--mobile"
+]
