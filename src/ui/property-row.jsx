@@ -39,51 +39,6 @@ export function PropertyRow( {
 			<div className={ styles.heading + ' pigment-field-heading' }>
 				<div className={ styles.label + ' pigment-property-label' }>
 					<strong>{ name }</strong>
-					{ modified && (
-						<Dropdown
-							renderToggle={ ( { isOpen, onToggle } ) => (
-								<Button
-									className={
-										styles.changeDetail +
-										' pigment-change-detail'
-									}
-									aria-expanded={ isOpen }
-									onClick={ onToggle }
-									label={ sprintf(
-										/* translators: %s: property name. */
-										__(
-											'Inspect unsaved change: %s',
-											'pigment'
-										),
-										name
-									) }
-								>
-									<ChangeIndicator />
-								</Button>
-							) }
-							renderContent={ ( { onClose } ) => (
-								<ChangeDetails>
-									<ChangeValues
-										before={ savedValue }
-										after={ currentValue }
-									/>
-									<Button
-										variant="secondary"
-										onClick={ () => {
-											onRestore?.();
-											onClose();
-										} }
-										disabled={ ! onRestore }
-									>
-										{ __(
-											'Restore saved value',
-											'pigment'
-										) }
-									</Button>
-								</ChangeDetails>
-							) }
-						/>
-					) }
 					<span
 						className={
 							styles.source +
@@ -97,6 +52,49 @@ export function PropertyRow( {
 						{ sourceLabel }
 					</span>
 				</div>
+				{ modified && (
+					<Dropdown
+						renderToggle={ ( { isOpen, onToggle } ) => (
+							<Button
+								showTooltip
+								className={
+									styles.changeDetail +
+									' pigment-change-detail'
+								}
+								aria-expanded={ isOpen }
+								onClick={ onToggle }
+								label={ sprintf(
+									/* translators: %s: property name. */
+									__(
+										'Inspect unsaved change: %s',
+										'pigment'
+									),
+									name
+								) }
+							>
+								<ChangeIndicator />
+							</Button>
+						) }
+						renderContent={ ( { onClose } ) => (
+							<ChangeDetails>
+								<ChangeValues
+									before={ savedValue }
+									after={ currentValue }
+								/>
+								<Button
+									variant="secondary"
+									onClick={ () => {
+										onRestore?.();
+										onClose();
+									} }
+									disabled={ ! onRestore }
+								>
+									{ __( 'Restore saved value', 'pigment' ) }
+								</Button>
+							</ChangeDetails>
+						) }
+					/>
+				) }
 				{ onReset && (
 					<Button
 						className={ styles.reset + ' pigment-property-reset' }

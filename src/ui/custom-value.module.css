@@ -4,3 +4,25 @@
 	gap: var(--pigment-space-2);
 	align-items: end;
 }
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pigment-space-2);
+	justify-content: flex-end;
+}
+
+.actions :global(.components-button) {
+	min-height: var(--pigment-control-height);
+}
+
+.actions > :only-child {
+	flex: 1;
+}
+
+@media (max-width: 900px) {
+
+	.actions :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}

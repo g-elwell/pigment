@@ -531,10 +531,13 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
+	const title = await size.getByText( 'Font Size', { exact: true } ).boundingBox();
+	const source = await size.locator( '.pigment-property-source' ).boundingBox();
+	expect( source.y ).toBeLessThan( title.y + title.height );
 	await expect( size ).toHaveCSS( 'padding-top', '8px' );
 	await expect( size.locator( '.pigment-field-heading' ) ).toHaveCSS( 'display', 'flex' );
 	const reset = size.getByRole( 'button', { name: 'Reset: Font Size' } );
-	await expect( reset ).toHaveCSS( 'width', '24px' );
+	await expect( reset ).toHaveCSS( 'width', '32px' );
 	await reset.click();
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
@@ -1276,4 +1279,37 @@ test( 'custom CSS survives token browsing and only commits on apply', { tag: '@m
 	await input.fill( 'red' );
 	await page.keyboard.press( 'Escape' );
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( colour );
+} );
+
+test( 'dimensions retain numeric and expression drafts until applied', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 800 } );
+	await page.goto( '/iframe.html?id=property-fields-dimensions--custom-expression&viewMode=story' );
+	const stored = page.getByTestId( 'catalogue-value' );
+	const expression = page.getByRole( 'textbox', { name: 'Width' } );
+	const number = page.getByRole( 'spinbutton', { name: 'Width' } );
+	await expression.fill( 'calc(100% - 12px)' );
+	await page.getByRole( 'button', { name: 'Use number and unit' } ).click();
+	await number.fill( '70' );
+	await page.getByRole( 'button', { name: 'Enter CSS expression…' } ).click();
+	await expect( expression ).toHaveValue( 'calc(100% - 12px)' );
+	await expect( stored ).toHaveText( '"calc(100% - 32px)"' );
+	await page.getByRole( 'button', { name: 'Use number and unit' } ).click();
+	await expect( number ).toHaveValue( '70' );
+	await page.getByRole( 'button', { name: 'Enter CSS expression…' } ).click();
+	await page.getByRole( 'button', { name: 'Apply value' } ).click();
+	await expect( stored ).toHaveText( '"calc(100% - 12px)"' );
+} );
+
+test( 'narrow spacing controls fit and linking mixed sides stages no edits', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 800 } );
+	await page.goto( '/iframe.html?id=property-fields-spacing--advanced&viewMode=story' );
+	const grid = page.locator( '.pigment-box-grid' );
+	await expect( grid.getByRole( 'textbox', { name: 'Top' } ) ).toHaveValue( 'clamp(8px, 2vw, 24px)' );
+	await expect( grid.getByRole( 'spinbutton', { name: 'Right' } ) ).toHaveValue( '16' );
+	expect( await grid.evaluate( ( node ) => node.scrollWidth - node.clientWidth ) ).toBeLessThanOrEqual( 1 );
+	const stored = page.getByTestId( 'catalogue-value' );
+	const before = await stored.textContent();
+	await page.getByRole( 'button', { name: 'Together' } ).click();
+	await expect( page.getByText( /Mixed values/ ) ).toBeVisible();
+	await expect( stored ).toHaveText( before );
 } );
