@@ -45,13 +45,12 @@ function display( value ) {
 		return __( 'Not set', 'pigment' );
 	}
 	if ( value && typeof value === 'object' && ! Array.isArray( value ) ) {
-		return Object.entries( value )
-			.map( ( [ key, part ] ) => (
-				<span className={ styles.part } key={ key }>
-					{ key.replace( /([a-z])([A-Z])/g, '$1 $2' ) }{ ' ' }
-					{ display( part ) }
-				</span>
-			) );
+		return Object.entries( value ).map( ( [ key, part ] ) => (
+			<span className={ styles.part } key={ key }>
+				{ key.replace( /([a-z])([A-Z])/g, '$1 $2' ) }{ ' ' }
+				{ display( part ) }
+			</span>
+		) );
 	}
 	return typeof value === 'string' ? value : JSON.stringify( value );
 }
@@ -81,7 +80,8 @@ export function PropertySources( {
 				</Button>
 				{ own !== undefined && (
 					<div>
-						{ __( 'Design', 'pigment' ) } <code>{ display( own ) }</code>
+						{ __( 'Design', 'pigment' ) }{ ' ' }
+						<code>{ display( own ) }</code>
 					</div>
 				) }
 				{ inherited !== undefined && (
