@@ -207,10 +207,11 @@ test( 'saving live edits forks a draft; only explicit publication targets live',
 	assert.equal( saved.revision, 'draft-hash' );
 } );
 
-test( 'new draft names use the theme, local date and next available suffix', async () => {
+test( 'new designs use the first free number across live and draft names', async () => {
 	const { defaultDraftName } = await modulePromise;
-	const date = new Date( 2026, 11, 15 );
-	const name = date.toLocaleDateString( undefined, { dateStyle: 'medium' } ) + ' · Studio';
-	assert.equal( defaultDraftName( 'Studio', [], date ), name );
-	assert.equal( defaultDraftName( 'Studio', [ { name }, { name: name + ' (2)' } ], date ), name + ' (3)' );
+	const live = { name: 'Design 1' };
+	const draft = { name: 'Design 2' };
+	assert.equal( defaultDraftName( [], 'Design' ), 'Design 1' );
+	assert.equal( defaultDraftName( [ live, draft ], 'Design' ), 'Design 3' );
+	assert.equal( defaultDraftName( [ live, { name: 'Design 3' }, { name: 'Summer' } ], 'Design' ), 'Design 2' );
 } );

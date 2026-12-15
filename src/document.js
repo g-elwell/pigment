@@ -611,15 +611,11 @@ export function restoreTokenChange(
 	return editDocument( document, path, value );
 }
 
-export function defaultDraftName( theme, designs, date = new Date() ) {
-	const base =
-		date.toLocaleDateString( undefined, { dateStyle: 'medium' } ) +
-		' · ' +
-		theme;
+export function defaultDraftName( designs, label ) {
 	const names = new Set( designs.map( ( design ) => design.name ) );
-	let name = base;
-	for ( let i = 2; names.has( name ); i++ ) {
-		name = base + ' (' + i + ')';
+	let number = 1;
+	while ( names.has( label + ' ' + number ) ) {
+		number++;
 	}
-	return name;
+	return label + ' ' + number;
 }

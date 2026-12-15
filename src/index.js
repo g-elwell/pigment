@@ -797,10 +797,10 @@ function App() {
 		( a.title || a.name ).localeCompare( b.title || b.name )
 	);
 	const newDraftName = () =>
-		defaultDraftName( bootstrap.themeName, [
-			bootstrap.live,
-			...data.designs,
-		] );
+		defaultDraftName(
+			[ bootstrap.live, ...data.designs ],
+			__( 'Design', 'pigment' )
+		);
 	const switchDesign = ( value ) => {
 		if ( String( editor.id ) === value && value !== '0' ) {
 			return;
