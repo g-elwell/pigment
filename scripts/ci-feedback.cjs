@@ -113,8 +113,8 @@ function main() {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).workflow_run;
   if (!event || event.event !== 'pull_request' || event.head_repository?.full_name !== repo) return;
   const owner = repo.split('/')[0];
-  const matches = api('repos/' + repo + '/pulls', ['--method', 'GET', '-f', 'state=all', '-f', 'base=main', '-f', 'head=' + owner + ':' + event.head_branch, '-f', 'per_page=100'])
-    .filter(p => (p.state === 'open' || p.merged_at) && p.head.sha === event.head_sha && p.head.repo?.full_name === repo);
+  const matches = api('repos/' + repo + '/pulls', ['--method', 'GET', '-f', 'state=all', '-f', 'head=' + owner + ':' + event.head_branch, '-f', 'per_page=100'])
+    .filter(p => ['main', 'redesign'].includes(p.base.ref) && (p.state === 'open' || p.merged_at) && p.head.sha === event.head_sha && p.head.repo?.full_name === repo);
   if (matches.length !== 1) return;
   const pr = matches[0];
   const runs = api('repos/' + repo + '/actions/runs', ['--method', 'GET', '-f', 'event=pull_request', '-f', 'head_sha=' + pr.head.sha, '-f', 'per_page=100']).workflow_runs;
