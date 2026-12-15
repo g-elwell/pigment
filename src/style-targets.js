@@ -105,13 +105,12 @@ export function blockStyleGroups( block, blocks, schema, base, document ) {
 	const label = ( slug ) =>
 		registered?.styles?.find( ( item ) => item.name === slug )?.label ||
 		slug;
+	const defaultLabel = defaultStyle
+		? label( defaultStyle.name )
+		: __( 'Default', 'pigment' );
 	return [
 		{
-			title: variants.length
-				? defaultStyle
-					? label( defaultStyle.name )
-					: __( 'Default', 'pigment' )
-				: name,
+			title: variants.length ? defaultLabel : name,
 			target: root,
 		},
 		...variants

@@ -987,7 +987,7 @@ test( '[NAV-001] block style catalogue renders registered icon descriptors and s
 	await layers.getByRole( 'button', { name: 'outline', exact: true } ).click();
 	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline' );
 	const isolate = page.locator( '.pigment-isolate' );
-	await expect( isolate.getByRole( 'heading', { name: 'Button — Fill (default)' } ) ).toBeVisible();
+	await expect( isolate.getByRole( 'heading', { name: 'Fill', exact: true } ) ).toBeVisible();
 	const outline = isolate.locator( '.pigment-specimen-section' ).filter( { has: page.getByRole( 'heading', { name: 'Outline', exact: true } ) } );
 	await expect( outline.locator( '.pigment-specimen' ) ).toHaveCount( 3 );
 	await outline.getByRole( 'button', { name: 'hover', exact: true } ).click();
