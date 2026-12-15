@@ -610,3 +610,16 @@ export function restoreTokenChange(
 	const value = next.length || Array.isArray( saved ) ? next : undefined;
 	return editDocument( document, path, value );
 }
+
+export function defaultDraftName( theme, designs, date = new Date() ) {
+	const base =
+		date.toLocaleDateString( undefined, { dateStyle: 'medium' } ) +
+		' · ' +
+		theme;
+	const names = new Set( designs.map( ( design ) => design.name ) );
+	let name = base;
+	for ( let i = 2; names.has( name ); i++ ) {
+		name = base + ' (' + i + ')';
+	}
+	return name;
+}

@@ -1156,15 +1156,24 @@ export default function Canvas( {
 	);
 	const [ stageWidth, setStageWidth ] = useState( 700 );
 	const zoom = canvas?.zoom;
+	const [ updating, setUpdating ] = useState( false );
 	const key = stableJSON( editor.document );
 	useEffect( () => {
 		const controller = new AbortController();
-		const timer = setTimeout(
-			() => resolve( editor.document, key, controller.signal ),
-			180
-		);
+		const feedback = setTimeout( () => setUpdating( true ), 400 );
+		const timer = setTimeout( async () => {
+			try {
+				await resolve( editor.document, key, controller.signal );
+			} finally {
+				clearTimeout( feedback );
+				if ( ! controller.signal.aborted ) {
+					setUpdating( false );
+				}
+			}
+		}, 180 );
 		return () => {
 			clearTimeout( timer );
+			clearTimeout( feedback );
 			controller.abort();
 		};
 	}, [ key ] );
@@ -1394,6 +1403,7 @@ export default function Canvas( {
 		<CanvasSurface
 			as="section"
 			aria-label={ __( 'Design canvas', 'pigment' ) }
+			updating={ isolate && updating }
 		>
 			{ error && (
 				<Notice status="error" isDismissible={ false }>

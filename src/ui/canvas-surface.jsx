@@ -1,8 +1,10 @@
+import { __ } from '@wordpress/i18n';
 import styles from './canvas-surface.module.css';
 
 export function CanvasSurface( {
 	as: Surface = 'div',
 	loading,
+	updating,
 	children,
 	...props
 } ) {
@@ -16,6 +18,11 @@ export function CanvasSurface( {
 			}
 		>
 			{ children }
+			{ updating && (
+				<span className={ styles.updating } role="status">
+					{ __( 'Updating preview…', 'pigment' ) }
+				</span>
+			) }
 		</Surface>
 	);
 }
