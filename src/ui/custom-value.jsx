@@ -22,6 +22,7 @@ export function CustomValue( {
 	hideLabelFromVision = false,
 } ) {
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
+	const [ alternate, setAlternate ] = useState( null );
 	const [ editingGradient, setEditingGradient ] = useState( false );
 	const [ simpleShadow, setSimpleShadow ] = useState( false );
 	const match = /^(-?\d*\.?\d+)([a-z%]*)$/i.exec( draft );
@@ -128,29 +129,37 @@ export function CustomValue( {
 					) }
 				</div>
 			) }
-			{ numeric && (
-				<Button
-					variant="tertiary"
-					onClick={ () => {
-						if ( ! match && advanced ) {
-							// Clear only the uncommitted draft; never write on mode switch.
-							setDraft( '' );
+			<div className={ styles.actions }>
+				{ numeric && (
+					<Button
+						variant="tertiary"
+						aria-label={
+							advanced
+								? __( 'Use number and unit', 'pigment' )
+								: __( 'Enter CSS expression…', 'pigment' )
 						}
-						setAdvanced( ! advanced );
-					} }
+						onClick={ () => {
+							setAlternate( draft );
+							setDraft(
+								alternate ??
+									( advanced && ! match ? '' : draft )
+							);
+							setAdvanced( ! advanced );
+						} }
+					>
+						{ advanced
+							? __( 'Use number', 'pigment' )
+							: __( 'Enter CSS', 'pigment' ) }
+					</Button>
+				) }
+				<Button
+					variant="primary"
+					disabled={ ! valid }
+					onClick={ () => onChange( draft.trim() ) }
 				>
-					{ advanced
-						? __( 'Use number and unit', 'pigment' )
-						: __( 'Enter CSS expression…', 'pigment' ) }
+					{ __( 'Apply value', 'pigment' ) }
 				</Button>
-			) }
-			<Button
-				variant="primary"
-				disabled={ ! valid }
-				onClick={ () => onChange( draft.trim() ) }
-			>
-				{ __( 'Apply value', 'pigment' ) }
-			</Button>
+			</div>
 			{ editingGradient && (
 				<Button
 					variant="tertiary"

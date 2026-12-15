@@ -84,12 +84,12 @@ function AdvancedBoxField( {
 	} else if ( definition.axes ) {
 		keys = [ 'top', 'left' ];
 	}
+	let mixed = false;
 	let uniform = value;
 	if ( object ) {
 		const values = keys.map( ( key ) => value[ key ] );
-		uniform = values.every( ( item ) => item === values[ 0 ] )
-			? values[ 0 ]
-			: undefined;
+		mixed = values.some( ( item ) => item !== values[ 0 ] );
+		uniform = mixed ? undefined : values[ 0 ];
 	}
 	const update = ( key, next ) => {
 		let current = {};
@@ -119,6 +119,7 @@ function AdvancedBoxField( {
 		<ValueField
 			key={ key }
 			label={ nameFor( key ) }
+			hideLabelFromVision
 			value={ object ? value[ key ] : uniform }
 			definition={ definition }
 			tokens={ tokens }
@@ -148,6 +149,14 @@ function AdvancedBoxField( {
 						: __( 'Individual', 'pigment' ) }
 				</Button>
 			</div>
+			{ ! split && mixed && (
+				<small>
+					{ __(
+						'Mixed values. Applying a value replaces them all.',
+						'pigment'
+					) }
+				</small>
+			) }
 			{ split ? (
 				<div className={ styles.grid + ' pigment-box-grid' }>
 					{ keys.map( ( key ) => (
@@ -160,6 +169,7 @@ function AdvancedBoxField( {
 			) : (
 				<ValueField
 					label={ label }
+					hideLabelFromVision
 					value={ uniform }
 					definition={ definition }
 					tokens={ tokens }
