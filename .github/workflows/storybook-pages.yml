@@ -1,0 +1,87 @@
+name: Publish Storybook environments
+on:
+  workflow_run:
+    workflows: [Design system review]
+    types: [completed]
+    branches: [main, redesign]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: storybook-pages
+  cancel-in-progress: false
+jobs:
+  assemble:
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Read static outputs only from successful integration-branch reviews.
+      # Do not execute downloaded files.
+      - name: Assemble both validated Storybooks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest() {
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/design.yml/runs" \
+              -f branch="$1" -f status=success -f per_page=100 |
+              jq -r --arg repo "$GITHUB_REPOSITORY" --arg branch "$1" '
+                [.workflow_runs[] | select(.head_repository.full_name == $repo and .head_branch == $branch and
+                (.event == "push" or .event == "workflow_dispatch"))] | sort_by(.id) | last | .id // empty'
+          }
+          download() {
+            local run="$1" dest="$2"
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name design-review --dir "$dest"
+            test -f "$dest/storybook-static/index.html"
+            test -f "$dest/storybook-static/iframe.html"
+            test -f "$dest/storybook-static/index.json"
+            test -z "$(find "$dest/storybook-static" -type l -print -quit)"
+          }
+          main_run=$(latest main)
+          test -n "$main_run"
+          download "$main_run" "$RUNNER_TEMP/main"
+          mv "$RUNNER_TEMP/main/storybook-static" site
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$main_run" --jq .head_sha)
+          redesign_run=$(latest redesign)
+          redesign_sha=""
+          if [[ -n "$redesign_run" ]]; then
+            download "$redesign_run" "$RUNNER_TEMP/redesign"
+            test ! -e site/redesign
+            mv "$RUNNER_TEMP/redesign/storybook-static" site/redesign
+            redesign_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$redesign_run" --jq .head_sha)
+            comparison=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$redesign_run/artifacts" --jq '[.artifacts[] | select(.name == "design-comparison" and .expired == false)] | length')
+            if [[ "$comparison" == 1 ]]; then
+              gh run download "$redesign_run" --repo "$GITHUB_REPOSITORY" --name design-comparison --dir "$RUNNER_TEMP/comparison"
+              if [[ -f "$RUNNER_TEMP/comparison/index.html" ]] && [[ -z "$(find "$RUNNER_TEMP/comparison" -type l -print -quit)" ]]; then
+                test ! -e site/redesign/comparison
+                mv "$RUNNER_TEMP/comparison" site/redesign/comparison
+              fi
+            fi
+          fi
+          jq -n --arg main "$main_sha" --arg redesign "$redesign_sha" \
+            '{main: $main, redesign: (if $redesign == "" then null else $redesign end)}' > site/build-info.json
+          echo "Main: $main_sha; redesign: ${redesign_sha:-not yet validated}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+  publish:
+    needs: assemble
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy combined validated Storybooks
+        id: deployment
+        uses: actions/deploy-pages@v4
