@@ -51,7 +51,7 @@
 	cursor: pointer;
 }
 
-.action[aria-pressed]:focus-visible::after {
+.action:where([aria-pressed]):focus-visible::after {
 	outline: var(--pigment-focus-ring);
 	outline-offset: -2px;
 }

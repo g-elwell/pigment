@@ -194,7 +194,9 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	const hoverSpecimen = isolate.locator( '.pigment-specimen-section' ).first().locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();
 	const frameDialog = admin.getByRole( 'dialog', { name: 'Add frame' } );
-	await expect( outline.locator( 'button[aria-pressed="true"]' ) ).toHaveText( 'Default' );
+	await expect( frameDialog ).toBeVisible();
+	// The modal hides background roles from the accessibility tree.
+	await expect( isolate.locator( '.pigment-specimen-section' ).filter( { has: admin.locator( 'h2', { hasText: /^outline$/i } ) } ).locator( 'button[aria-pressed="true"]' ) ).toHaveText( 'Default' );
 	await frameDialog.getByRole( 'textbox', { name: 'Name' } ).fill( 'Button hover' );
 	await frameDialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
 	const pinned = cardNamed( /^Button hover$/ );
