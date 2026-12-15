@@ -1,4 +1,9 @@
 .group {
+	--pigment-selected: var(--pigment-interaction-surface);
+	--pigment-selected-hover: var(--pigment-interaction-hover);
+	--pigment-accent-ink: var(--pigment-interaction);
+	--pigment-button-selected-shadow: var(--pigment-shadow-control);
+
 	display: grid;
 	grid-auto-flow: column;
 	grid-auto-columns: minmax(0, 1fr);

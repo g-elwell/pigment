@@ -4,7 +4,7 @@ import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField, Value
 
 export default { title: 'Compositions/Reference suites', id: 'foundations-interface-tokens' };
 
-const colours = [ 'surface', 'subtle', 'canvas', 'border', 'ink', 'muted', 'accent', 'selected', 'warning-surface', 'hover', 'control-edge', 'danger' ];
+const colours = [ 'surface', 'subtle', 'canvas', 'border', 'ink', 'muted', 'brand', 'interaction', 'interaction-surface', 'accent', 'selected', 'warning-surface', 'hover', 'control-edge', 'danger' ];
 export const Tokens = {
 	render: () => <div className="pigment-story-demo"><h1>Interface foundations</h1><p>Application chrome only; not the theme under edit.</p><div className="pigment-story-samples">{ colours.map( ( name ) => <div key={ name } className="pigment-story-sample"><span style={ { background: 'var(--pigment-' + name + ')' } } /><strong>{ name }</strong><code>--pigment-{ name }</code></div> ) }</div><h2>Type and spacing</h2><InspectorHeading title="Panel heading" description="Secondary information" /><p style={ { fontWeight: 'var(--pigment-weight-regular)' } }>Standard interface text · 13px / regular</p><p style={ { fontWeight: 'var(--pigment-weight-medium)' } }>Control label · 13px / medium</p><p style={ { fontSize: 'var(--pigment-text-title)', fontWeight: 'var(--pigment-weight-semibold)' } }>Dialog title · 16px / semibold</p><p style={ { fontSize: 'var(--pigment-text-small)', color: 'var(--pigment-muted)' } }>Muted metadata · 12px / regular</p>{ [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => <div key={ n } className="pigment-story-row"><code>space-{ n }</code><span style={ { background: 'var(--pigment-accent)', height: 12, width: 'var(--pigment-space-' + n + ')' } } /></div> ) }</div>,
 };

@@ -169,6 +169,7 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		await expect( stage.locator( '.pigment-board' ) ).toHaveCSS( 'justify-content', 'center' );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
 		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
+		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-color', 'rgb(48, 48, 232)' );
 		await expect( navigation ).toContainText( '1 / 2' );
 		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
@@ -252,6 +253,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 	await expect( right.locator( '.pigment-property-search' ).first() ).toHaveCSS( 'padding-top', '12px' );
 	await expect( page.locator( '.pigment-brand strong' ) ).toHaveText( 'Pigment' );
 	await expect( page.locator( 'svg.pigment-mark' ) ).toBeVisible();
+	await expect( page.locator( 'svg.pigment-mark' ) ).toHaveCSS( 'color', 'rgb(48, 48, 232)' );
 	const measures = await page.locator( '.pigment-layout' ).evaluate( ( el ) => {
 		const l = el.querySelector( '.pigment-left' );
 		const r = el.querySelector( '.pigment-inspector' );
@@ -259,8 +261,8 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.pigment-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--pigment-control-height' ).trim(), right: r.getBoundingClientRect().width };
 	} );
 	expect( measures.canvas ).toBe( 'rgb(240, 241, 244)' );
-	expect( measures.radius ).toBe( '0px' );
-	expect( measures.gutter ).toBeCloseTo( 0, 0 );
+	expect( measures.radius ).toBe( '12px' );
+	expect( measures.gutter ).toBeCloseTo( 8, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
 	const header = page.locator( '.pigment-header' );
@@ -988,7 +990,7 @@ test( '[NAV-001] block style catalogue renders registered icon descriptors and s
 	} ) );
 	await hover.click( { position: point } );
 	await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( hoverCard ).toHaveCSS( 'border-top-color', 'rgb(23, 23, 27)' );
+	await expect( hoverCard ).toHaveCSS( 'border-top-color', 'rgb(48, 48, 232)' );
 	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline / :hover' );
 	expect( errors ).toEqual( [] );
 } );

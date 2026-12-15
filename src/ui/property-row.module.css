@@ -1,6 +1,6 @@
 .row {
 	padding: var(--pigment-space-2) 0;
-	border-bottom: 1px solid var(--pigment-soft-border);
+	border-bottom: 0;
 }
 
 .compact {
@@ -20,7 +20,7 @@
 }
 
 .complex .heading {
-	margin-bottom: var(--pigment-space-2);
+	margin-bottom: var(--pigment-space-3);
 }
 
 .label {
@@ -56,7 +56,7 @@
 }
 
 .source.override {
-	color: var(--pigment-accent-ink);
+	color: var(--pigment-interaction);
 	font-weight: var(--pigment-weight-medium);
 }
 

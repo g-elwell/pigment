@@ -1,6 +1,7 @@
 import { Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ChangeIndicator } from './change-indicator';
+import { ChromeIcon } from './chrome-icon';
 import styles from './inspector-tabs.module.css';
 
 export function InspectorTabs( { mode, onChange, changed } ) {
@@ -21,6 +22,7 @@ export function InspectorTabs( { mode, onChange, changed } ) {
 					}
 					onClick={ () => onChange( value ) }
 				>
+					<ChromeIcon name={ value } />
 					{ label }
 					{ changed?.( value ) && <ChangeIndicator /> }
 				</Button>

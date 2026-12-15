@@ -5,9 +5,9 @@
 	flex-wrap: nowrap;
 	flex-shrink: 0;
 	overflow: visible;
-	gap: var(--pigment-space-2);
+	gap: var(--pigment-space-3);
 	padding: var(--pigment-space-2) var(--pigment-section-space);
-	border-bottom: 1px solid var(--pigment-border);
+	border-bottom: 1px solid var(--pigment-soft-border);
 	background-color: var(--pigment-surface);
 }
 
@@ -24,8 +24,10 @@
 	min-width: 0;
 	display: flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-start;
 	gap: var(--pigment-space-2);
+	padding-inline-start: var(--pigment-space-4);
+	border-inline-start: 1px solid var(--pigment-border);
 }
 
 .switcher {
@@ -40,6 +42,8 @@
 	gap: var(--pigment-space-2);
 	min-width: 0;
 	max-width: 100%;
+	border: 1px solid var(--pigment-soft-border);
+	box-shadow: var(--pigment-shadow-control);
 }
 
 .theme,
@@ -66,8 +70,8 @@
 	flex: 0 0 auto;
 	width: auto;
 	flex-wrap: nowrap;
-	margin-left: 0;
-	gap: var(--pigment-space-1);
+	margin-left: auto;
+	gap: var(--pigment-space-2);
 }
 
 .site {
@@ -150,6 +154,7 @@
 
 	.header {
 		padding: var(--pigment-space-1);
+		gap: var(--pigment-space-1);
 		padding-inline: max(var(--pigment-space-1), env(safe-area-inset-left)) max(var(--pigment-space-1), env(safe-area-inset-right));
 	}
 
@@ -174,6 +179,8 @@
 		grid-template-rows: auto auto;
 		gap: 0 var(--pigment-space-1);
 		justify-content: stretch;
+		padding-inline-start: 0;
+		border-inline-start: 0;
 	}
 
 	.theme {
@@ -185,6 +192,8 @@
 		width: 100%;
 		min-height: var(--pigment-touch-height);
 		padding: 0;
+		border: 0;
+		box-shadow: none;
 		justify-content: flex-start;
 	}
 

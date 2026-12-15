@@ -12,5 +12,10 @@
   "property-fields-colour--linked-token",
   "property-fields-settings--capability-toggle",
   "compositions-inspector-and-frames--property-states",
-  "compositions-inspector-and-frames--frame-dialog"
+  "compositions-inspector-and-frames--frame-dialog",
+  "patterns-workspace--desktop",
+  "patterns-workspace--isolate-tools",
+  "patterns-workspace--properties",
+  "foundations-interface-tokens--controls",
+  "foundations-interface-tokens--overlays"
 ]

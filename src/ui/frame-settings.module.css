@@ -27,7 +27,7 @@
 	isolation: isolate;
 	padding: var(--pigment-space-half);
 	border: 1px solid var(--pigment-border);
-	border-radius: var(--pigment-radius);
+	border-radius: var(--pigment-panel-radius);
 	background: var(--pigment-subtle);
 }
 
@@ -36,7 +36,7 @@
 	z-index: -1;
 	inset: var(--pigment-space-half) auto var(--pigment-space-half) var(--pigment-space-half);
 	width: calc((100% - var(--pigment-space-1)) / 2);
-	border-radius: var(--pigment-radius-small);
+	border-radius: var(--pigment-radius);
 	background: var(--pigment-surface);
 	box-shadow: var(--pigment-shadow-control);
 	transform: translateX(0);

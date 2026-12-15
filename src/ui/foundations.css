@@ -12,12 +12,18 @@ body:has(#pigment-root) {
 	--pigment-nav-control-edge: #858895;
 	--pigment-nav-hover: #eeeff2;
 	--pigment-nav-pressed: #e7e7eb;
-	--pigment-nav-focus: #17171b;
+	--pigment-nav-focus: var(--pigment-interaction);
 	--pigment-signal: #38764c;
 	--pigment-ink: #101014;
 	--pigment-muted: #5b5f6b;
 	--pigment-preview-status-ink: #444;
 	--pigment-border: #d8dbe3;
+
+	/* Action, identity and interaction are deliberately independent roles. */
+	--pigment-brand: #3030e8;
+	--pigment-interaction: #3030e8;
+	--pigment-interaction-surface: #ecebff;
+	--pigment-interaction-hover: #e3e1ff;
 	--pigment-accent: #17171b;
 	--pigment-accent-ink: #17171b;
 	--pigment-selected: #e7e7eb;
@@ -94,15 +100,20 @@ body:has(#pigment-root) {
 	--pigment-frame-header-height: 38px;
 	--pigment-section-space: 16px;
 	--pigment-row-space: var(--pigment-space-1);
-	--pigment-workspace-inset: 0px;
+	--pigment-workspace-inset: 8px;
 	--pigment-swatch-height: 48px;
 	--pigment-sheet-radius: 16px;
 	--pigment-shadow-sheet: 0 -6px 28px #10101420;
-	--pigment-shadow-panel: none;
+	--pigment-shadow-panel: 0 1px 3px #1010140a;
+	--pigment-toolbar-surface: #fffffff2;
+	--pigment-toolbar-shadow: 0 1px 2px #1010140d, 0 6px 20px #1010141a;
+	--pigment-toolbar-blur: 12px;
+	--pigment-shadow-button: 0 1px 2px #1010141a;
+	--pigment-shadow-button-inset: inset 0 0 0 1px var(--pigment-control-edge), var(--pigment-shadow-button);
 	--pigment-shadow: 0 2px 8px #10101412, 0 8px 20px #1010140a;
 	--pigment-shadow-control: 0 1px 2px #1010141a;
-	--pigment-shadow-frame: 0 1px 4px #10101416;
-	--pigment-focus-ring: 2px solid var(--pigment-accent);
+	--pigment-shadow-frame: 0 2px 8px #10101416, 0 12px 32px #1010140d;
+	--pigment-focus-ring: 2px solid var(--pigment-interaction);
 }
 
 #pigment-root,
@@ -111,7 +122,7 @@ body.pigment-fullscreen {
 	--wp-admin-theme-color-darker-10: var(--pigment-accent-hover);
 	--wp-admin-theme-color-darker-20: var(--pigment-accent-active);
 	--wp-admin-theme-color--rgb: 23, 23, 27;
-	--wp-components-color-accent: var(--pigment-accent);
+	--wp-components-color-accent: var(--pigment-interaction);
 }
 
 /* Reuse the same native component state rules on the light navigation surface.
