@@ -1,6 +1,6 @@
 # Pigment — identity and interface refinement
 
-Status: historical brand exploration. The fluid-P silhouette remains approved; Monochrome Precision in DESIGN.md supersedes the historical interface palette, wallpaper and typography proposals below. Current implementation uses local Inter Variable. Do not implement historical visual treatments as current guidance.
+Status: historical brand exploration. The fluid-P silhouette and original ultramarine identity remain approved; Monochrome Precision in DESIGN.md supersedes the historical interface palette, wallpaper and typography proposals below. Current implementation uses local Inter Variable. Do not implement historical visual treatments as current guidance.
 
 ## Intent
 
