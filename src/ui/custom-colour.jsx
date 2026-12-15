@@ -10,6 +10,7 @@ export function CustomColour( {
 	linked,
 	allowExpressions,
 	onApply,
+	renderActions,
 } ) {
 	const colour = value.trim();
 	const hex = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(
@@ -22,6 +23,8 @@ export function CustomColour( {
 		( allowExpressions &&
 			! colourReference( colour ) &&
 			window.CSS.supports( 'color', colour ) );
+	const apply = () => onApply( colour );
+	const disabled = ! valid || ( ! css && ! hex );
 	return (
 		<div className={ styles.custom + ' pigment-colour-custom' }>
 			{ css ? (
@@ -86,13 +89,17 @@ export function CustomColour( {
 					) }
 				</span>
 			) }
-			<Button
-				variant="primary"
-				disabled={ ! valid || ( ! css && ! hex ) }
-				onClick={ () => onApply( colour ) }
-			>
-				{ __( 'Apply colour', 'pigment' ) }
-			</Button>
+			{ renderActions ? (
+				renderActions( apply, disabled )
+			) : (
+				<Button
+					variant="primary"
+					disabled={ disabled }
+					onClick={ apply }
+				>
+					{ __( 'Apply colour', 'pigment' ) }
+				</Button>
+			) }
 		</div>
 	);
 }

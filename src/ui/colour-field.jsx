@@ -8,7 +8,7 @@ import {
 	Popover,
 	SearchControl,
 } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { groupTokens } from '../document';
 import { ChromeIcon } from './chrome-icon';
@@ -31,7 +31,14 @@ function ColourSwatch( { colour } ) {
 	);
 }
 
-function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
+function ColourChooser( {
+	value,
+	tokens,
+	onChange,
+	allowTokens,
+	onClose,
+	renderActions,
+} ) {
 	const slug = colourReference( value );
 	const selected = tokens.find( ( token ) => token.slug === slug );
 	const hasTokens = allowTokens && tokens.length > 0;
@@ -40,6 +47,12 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	);
 	const [ draft, setDraft ] = useState( null );
 	const [ query, setQuery ] = useState( '' );
+	const selectedOption = useRef( null );
+	useEffect( () => {
+		if ( mode === 'tokens' && ! query ) {
+			selectedOption.current?.scrollIntoView( { block: 'nearest' } );
+		}
+	}, [ mode, slug, query ] );
 	const choose = ( next ) => {
 		onChange( next );
 		onClose?.();
@@ -108,6 +121,11 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 												styles.option +
 												' pigment-colour-option'
 											}
+											ref={
+												slug === token.slug
+													? selectedOption
+													: undefined
+											}
 											aria-pressed={ slug === token.slug }
 											onClick={ () =>
 												choose(
@@ -155,6 +173,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 					setDraft={ setDraft }
 					linked={ Boolean( slug ) }
 					onApply={ choose }
+					renderActions={ renderActions }
 					allowExpressions={ allowTokens }
 				/>
 			) }
@@ -171,6 +190,7 @@ export function ColourField( {
 	onChange,
 	allowTokens = true,
 	inline = false,
+	renderActions,
 	hideLabelFromVision = false,
 	disabled = false,
 } ) {
@@ -196,6 +216,7 @@ export function ColourField( {
 			onChange={ onChange }
 			allowTokens={ allowTokens }
 			onClose={ inline ? undefined : close }
+			renderActions={ renderActions }
 		/>
 	);
 	if ( inline ) {

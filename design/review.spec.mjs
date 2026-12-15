@@ -1239,7 +1239,23 @@ test( 'mobile token inspector has one contextual heading and progressive creatio
 	await create.getByRole( 'textbox', { name: 'Name', exact: true } ).fill( 'Brand accent' );
 	await create.getByText( 'Advanced', { exact: true } ).click();
 	await expect( create.getByLabel( 'Preset slug' ) ).toHaveValue( 'brand-accent' );
-	await create.getByRole( 'button', { name: 'Create token', exact: true } ).click();
+	const submit = create.getByRole( 'button', { name: 'Create token', exact: true } );
+	await expect( submit ).toBeDisabled();
+	await create.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
+	const css = create.getByLabel( 'CSS colour', { exact: true } );
+	await css.fill( 'var(--brand)' );
+	await expect( submit ).toBeDisabled();
+	await css.fill( '#77235C' );
+	await create.getByLabel( 'Preset slug' ).fill( 'ink' );
+	await submit.click();
+	await expect( create ).toContainText( 'This slug already exists.' );
+	await create.getByLabel( 'Preset slug' ).fill( 'brand-accent' );
+	await submit.click();
+	await expect( create ).toHaveCount( 0 );
+	await expect( page.getByRole( 'dialog', { name: 'Edit token' } ) ).toHaveCount( 0 );
+	const token = inspector.getByRole( 'button', { name: /Brand accent/ } );
+	await expect( token ).toContainText( '#77235C' );
+	await token.click();
 	await expect( page.getByRole( 'dialog', { name: 'Edit token' } ) ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Close token editor' } ).click();
 	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toBeVisible();
@@ -1428,4 +1444,41 @@ test( 'component search and override filtering are keyboard accessible', { tag: 
 	await overrides.press( 'Space' );
 	await expect( overrides ).not.toBeChecked();
 	await expect( layers.getByRole( 'button', { name: 'Button', exact: true } ) ).toBeVisible();
+} );
+
+test( 'cancelling colour creation discards both the name and picker value', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1050, height: 760 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
+	const inspector = page.locator( '.pigment-inspector' );
+	await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	const add = inspector.getByRole( 'button', { name: 'Add token' } );
+	await add.click();
+	const modal = page.getByRole( 'dialog', { name: 'Add token' } );
+	const name = modal.getByRole( 'textbox', { name: 'Name', exact: true } );
+	await name.fill( 'Ocean' );
+	await modal.locator( '.react-colorful__saturation' ).click( { position: { x: 85, y: 55 } } );
+	const create = modal.getByRole( 'button', { name: 'Create token' } );
+	await expect( create ).toBeEnabled();
+	await modal.getByRole( 'button', { name: 'Cancel' } ).click();
+	await expect( inspector.getByRole( 'button', { name: /Ocean|Show changes only/ } ) ).toHaveCount( 0 );
+	await add.click();
+	await expect( name ).toHaveValue( '' );
+	await name.fill( 'Ocean' );
+	await expect( create ).toBeDisabled();
+	await page.keyboard.press( 'Escape' );
+	await expect( modal ).toHaveCount( 0 );
+} );
+
+test( 'a reopened colour list reveals the selected swatch without moving focus', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 480 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
+	const text = page.getByRole( 'button', { name: 'Text colour', exact: true } );
+	await text.click();
+	const dialog = page.getByRole( 'dialog', { name: 'Text colour' } );
+	const clay = dialog.getByRole( 'button', { name: /Clay/ } );
+	await clay.click();
+	await text.click();
+	await expect( clay ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( clay ).toBeInViewport( { ratio: 0.99 } );
+	await expect( clay ).not.toBeFocused();
 } );
