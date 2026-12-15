@@ -392,7 +392,7 @@ function ContextInspector( {
 		selection.element;
 	const titles = {
 		block: blockTitle,
-		'style-target': targetName( selection.target || [], blocks ),
+		'style-target': targetName( target, blocks ),
 		tokens: __( 'Tokens', 'pigment' ),
 		'global-styles': __( 'Global', 'pigment' ),
 		'global-settings': __( 'Global', 'pigment' ),
@@ -1011,10 +1011,7 @@ function App() {
 						selection={ selection }
 						styleTarget={ styleTarget }
 						onStyleTarget={ ( target ) =>
-							chooseSelection(
-								{ type: 'style-target', target },
-								false
-							)
+							chooseSelection( { type: 'style-target', target } )
 						}
 						onInspect={ ( id, name, element, path ) =>
 							inspect( id, name, element, path, false )

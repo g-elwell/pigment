@@ -990,7 +990,11 @@ test( '[NAV-001] block style catalogue renders registered icon descriptors and s
 	await expect( isolate.getByRole( 'heading', { name: 'Fill', exact: true } ) ).toBeVisible();
 	const outline = isolate.locator( '.pigment-specimen-section' ).filter( { has: page.getByRole( 'heading', { name: 'Outline', exact: true } ) } );
 	await expect( outline.locator( '.pigment-specimen' ) ).toHaveCount( 3 );
-	await outline.getByRole( 'button', { name: 'hover', exact: true } ).click();
+	const hover = outline.getByRole( 'button', { name: 'hover', exact: true } );
+	const hoverCard = outline.locator( '.pigment-specimen' ).filter( { has: page.getByRole( 'button', { name: 'hover', exact: true } ) } );
+	await hoverCard.locator( ':scope > div' ).last().click();
+	await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( hoverCard ).toHaveCSS( 'border-top-color', 'rgb(48, 48, 232)' );
 	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline / :hover' );
 	expect( errors ).toEqual( [] );
 } );

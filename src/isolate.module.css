@@ -20,11 +20,35 @@
 }
 
 .specimen {
+	position: relative;
+	isolation: isolate;
 	min-width: 0;
 	overflow: hidden;
 	background: var(--pigment-surface);
 	border: 1px solid var(--pigment-border);
 	border-radius: var(--pigment-radius);
+}
+
+.specimen:has(.action[aria-pressed="true"]) {
+	border-color: var(--pigment-accent);
+}
+
+/* Stretch the selection button over the inert preview, below the add action. */
+.action[aria-pressed] {
+	position: static;
+}
+
+.action[aria-pressed]::after {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	content: "";
+	cursor: pointer;
+}
+
+.action:not([aria-pressed]) {
+	position: relative;
+	z-index: 2;
 }
 
 .heading {

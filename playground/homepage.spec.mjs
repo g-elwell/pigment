@@ -178,10 +178,20 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await expect( outlineDefault ).not.toHaveAttribute( 'data-pigment-preview-state', /hover/ );
 	await expect.poll( () => style( outlineDefault ) ).not.toEqual( await style( stateButton( 'Default' ) ) );
 	await expect.poll( () => buttonAppearance( outlineDefault ) ).toEqual( nativeOutline );
+	// Hit the visible preview through its inert iframe, then select by keyboard.
+	const hoverLabel = outline.getByRole( 'button', { name: 'hover', exact: true } );
+	const hoverCard = outline.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
+	await hoverCard.locator( ':scope > div' ).last().click();
+	await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline / Hover' );
+	await outline.getByRole( 'button', { name: 'Default', exact: true } ).press( 'Enter' );
+	await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'false' );
+	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline' );
 	// Explicitly pin a specimen using the existing Add frame flow.
 	const hoverSpecimen = isolate.locator( '.pigment-specimen-section' ).first().locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();
 	const frameDialog = admin.getByRole( 'dialog', { name: 'Add frame' } );
+	await expect( outline.locator( 'button[aria-pressed="true"]' ) ).toHaveText( 'Default' );
 	await frameDialog.getByRole( 'textbox', { name: 'Name' } ).fill( 'Button hover' );
 	await frameDialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
 	const pinned = cardNamed( /^Button hover$/ );

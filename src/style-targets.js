@@ -3,11 +3,11 @@ import { readPath } from './document';
 import { styleTargetParts } from './selection';
 
 export function targetName( target, blocks = [] ) {
-	const { block, variation, element } = styleTargetParts( target );
+	const { block, variation, element, state } = styleTargetParts( target );
 	const name = block
 		? blocks.find( ( item ) => item.name === block )?.title || block
 		: '';
-	return [ name, variation, element ]
+	return [ name, variation, element, state?.slice( 1 ) ]
 		.filter( Boolean )
 		.map( ( part ) => part.charAt( 0 ).toUpperCase() + part.slice( 1 ) )
 		.join( ' / ' );
@@ -77,8 +77,12 @@ export function targetContains( parent, child = [] ) {
 	return parent.every( ( part, index ) => child[ index ] === part );
 }
 
-export function interactionTarget( target, state ) {
+export function interactionTarget( target, state, source = target ) {
 	const base = target.filter( ( part ) => ! part.startsWith( ':' ) );
+	const { viewport } = styleTargetParts( source );
+	if ( viewport && ! base.includes( viewport ) ) {
+		base.push( viewport );
+	}
 	return state ? [ ...base, state ] : base;
 }
 
