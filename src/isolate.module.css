@@ -85,6 +85,7 @@
 }
 
 .preview {
+
 	/* Keep WordPress preview overlays below the card controls. */
 	isolation: isolate;
 	padding: var(--pigment-space-3);
