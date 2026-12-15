@@ -1,0 +1,21 @@
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pigment-space-1);
+}
+
+.row > :global(.components-base-control) {
+	flex: 1 0 88px;
+}
+
+.choices {
+	flex: 2 0 144px;
+}
+
+@media (max-width: 900px) {
+
+	.choices {
+		flex-basis: 188px;
+	}
+}

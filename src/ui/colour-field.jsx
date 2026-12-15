@@ -1,3 +1,4 @@
+import { Segments } from './segments';
 import { CustomColour } from './custom-colour';
 import { PanelMessage } from './panel-content';
 import {
@@ -51,10 +52,9 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	return (
 		<div className={ styles.chooser + ' pigment-colour-chooser' }>
 			{ hasTokens && (
-				<div
-					className={ styles.modes + ' pigment-colour-modes' }
-					role="group"
-					aria-label={ __( 'Colour source', 'pigment' ) }
+				<Segments
+					className="pigment-colour-modes"
+					label={ __( 'Colour source', 'pigment' ) }
 				>
 					<Button
 						aria-pressed={ mode === 'tokens' }
@@ -68,7 +68,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 					>
 						{ __( 'Custom', 'pigment' ) }
 					</Button>
-				</div>
+				</Segments>
 			) }
 			{ hasTokens && mode === 'tokens' && (
 				<>

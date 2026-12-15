@@ -10,3 +10,36 @@
 	overflow: hidden;
 	line-height: var(--pigment-leading-sample);
 }
+
+.size {
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-3);
+	min-width: 0;
+	padding: var(--pigment-space-2);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
+}
+
+.glyph {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 55%;
+	max-height: 100px;
+	overflow: hidden;
+	line-height: var(--pigment-leading-sample);
+}
+
+.description {
+	display: grid;
+	min-width: 0;
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
+	overflow-wrap: anywhere;
+}
+
+.description strong {
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text);
+}

@@ -6,13 +6,15 @@ import {
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { defaultTokenGroup } from '../document';
-import { FontPresetField, PositionField } from './native';
+import { VisualChoices } from './visual-choices';
+import { FontPresetField } from './native';
 import { PRESET_FIELDS, choices } from './field-definitions';
 import { tokenGroupLabel } from './token-group';
 import { FieldStack } from './field-stack';
 import { ValueSample } from './value-sample';
 import { CustomValue } from './custom-value';
 import styles from './value-field.module.css';
+import { weightLabel } from './weight-label';
 
 function referencedSlug( value, type ) {
 	if ( typeof value !== 'string' || ! type ) {
@@ -36,62 +38,6 @@ function literalValue( value, definition, tokens ) {
 		return tokens.find( ( item ) => item.slug === slug )?.[ metadata.key ];
 	}
 	return value;
-}
-
-function VisualChoices( { definition, value, onChange, label } ) {
-	if ( definition.css === 'background-position' ) {
-		return (
-			<PositionField
-				label={ label }
-				value={ value }
-				onChange={ onChange }
-			/>
-		);
-	}
-	if ( definition.css !== 'text-align' ) {
-		return null;
-	}
-	const labels = {
-		left: __( 'Left', 'pigment' ),
-		center: __( 'Centre', 'pigment' ),
-		right: __( 'Right', 'pigment' ),
-		justify: __( 'Justify', 'pigment' ),
-	};
-	return (
-		<div
-			className={
-				styles.choices + ' pigment-visual-choices is-alignment'
-			}
-			role="group"
-			aria-label={ label }
-		>
-			{ Object.entries( labels ).map( ( [ option, name ] ) => (
-				<Button
-					key={ option }
-					label={ name }
-					aria-pressed={ value === option }
-					onClick={ () => onChange( option ) }
-				>
-					<span
-						className={ styles.mark + ' pigment-alignment-mark' }
-						aria-hidden="true"
-						style={ {
-							alignItems: {
-								left: 'flex-start',
-								center: 'center',
-								right: 'flex-end',
-								justify: 'stretch',
-							}[ option ],
-						} }
-					>
-						<span />
-						<span />
-						<span />
-					</span>
-				</Button>
-			) ) }
-		</div>
-	);
 }
 
 /* One preset-first field for CSS scalar properties. The custom editor is
@@ -134,7 +80,11 @@ export function ValueField( {
 			: [];
 	const options = [
 		...presetOptions,
-		...choices( definition.options || [] ),
+		...choices( definition.options || [] ).map( ( option ) =>
+			definition.css === 'font-weight'
+				? { ...option, label: weightLabel( option.value ) }
+				: option
+		),
 	];
 	const hasChoices = options.length > 0;
 	const fontPresets =
@@ -145,6 +95,8 @@ export function ValueField( {
 		allowTokens &&
 		definition.preset === 'font-family' &&
 		visibleTokens.length > 0;
+	const sizeToken =
+		fontPresets && visibleTokens.find( ( token ) => token.slug === slug );
 	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
 	if ( slug && presetOptions.length ) {
@@ -164,11 +116,17 @@ export function ValueField( {
 		].includes( definition.css );
 	return (
 		<FieldStack>
-			<ValueSample
-				definition={ definition }
-				value={ literalValue( value, definition, tokens ) }
-			/>
+			{ ! showCustom && (
+				<ValueSample
+					presetName={
+						sizeToken && ( sizeToken.name || sizeToken.slug )
+					}
+					definition={ definition }
+					value={ literalValue( value, definition, tokens ) }
+				/>
+			) }
 			<VisualChoices
+				options={ options }
 				definition={ definition }
 				value={ value }
 				label={ label }
@@ -201,6 +159,8 @@ export function ValueField( {
 			) }
 			{ familyPresets && (
 				<CustomSelectControl
+					className={ styles.family }
+					hideLabelFromVision={ hideLabelFromVision }
 					label={ label }
 					options={ options.map( ( option ) => ( {
 						key: option.value,
@@ -229,27 +189,30 @@ export function ValueField( {
 					__next40pxDefaultSize
 				/>
 			) }
-			{ hasChoices && ! fontPresets && ! familyPresets && (
-				<SelectControl
-					label={ label }
-					hideLabelFromVision
-					value={ selected }
-					options={ [
-						{
-							value: '',
-							label: __( 'Choose…', 'pigment' ),
-							disabled: true,
-						},
-						...options,
-					] }
-					onChange={ ( next ) => {
-						if ( next && next !== selected ) {
-							onChange( next );
-							setCustom( false );
-						}
-					} }
-				/>
-			) }
+			{ hasChoices &&
+				! fontPresets &&
+				! familyPresets &&
+				definition.css !== 'text-align' && (
+					<SelectControl
+						label={ label }
+						hideLabelFromVision
+						value={ selected }
+						options={ [
+							{
+								value: '',
+								label: __( 'Choose…', 'pigment' ),
+								disabled: true,
+							},
+							...options,
+						] }
+						onChange={ ( next ) => {
+							if ( next && next !== selected ) {
+								onChange( next );
+								setCustom( false );
+							}
+						} }
+					/>
+				) }
 			{ ! closedChoice && (
 				<>
 					{ hasChoices && (
