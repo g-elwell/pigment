@@ -993,9 +993,12 @@ test( '[NAV-001] block style catalogue renders registered icon descriptors and s
 	const hover = outline.getByRole( 'button', { name: 'hover', exact: true } );
 	const hoverCard = outline.locator( '.pigment-specimen' ).filter( { has: page.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	const previewArea = hoverCard.locator( ':scope > div' ).last();
-	await previewArea.scrollIntoViewIfNeeded();
-	const bounds = await previewArea.boundingBox();
-	await page.mouse.click( bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 );
+	await expect( previewArea ).toBeVisible();
+	const point = await previewArea.evaluate( ( area ) => ( {
+		x: area.offsetLeft + area.offsetWidth / 2,
+		y: area.offsetTop + area.offsetHeight / 2,
+	} ) );
+	await hover.click( { position: point } );
 	await expect( hover ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( hoverCard ).toHaveCSS( 'border-top-color', 'rgb(48, 48, 232)' );
 	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'blocks / core/button / variations / outline / :hover' );

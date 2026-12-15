@@ -33,25 +33,26 @@
 	border-color: var(--pigment-accent);
 }
 
-/* Stretch the selection button over the inert preview, below the add action. */
+/* Leave the preview inert and put the add action above the selection button. */
 .action[aria-pressed] {
-	position: static;
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	align-items: flex-start;
+	box-sizing: border-box;
+	height: 100%;
+	width: 100%;
+	padding: 0 var(--pigment-space-3);
 	background: transparent;
 	border: 0;
 	color: var(--pigment-ink);
 	font: inherit;
+	line-height: var(--pigment-control-height);
 	cursor: pointer;
 }
 
-.action[aria-pressed]::after {
-	position: absolute;
-	inset: 0;
-	z-index: 1;
-	content: "";
-	cursor: pointer;
-}
-
-.action:where([aria-pressed]):focus-visible::after {
+.action[aria-pressed]:focus-visible {
 	outline: var(--pigment-focus-ring);
 	outline-offset: -2px;
 }
@@ -59,18 +60,20 @@
 .action:not([aria-pressed]) {
 	position: relative;
 	z-index: 2;
+	margin-inline-start: auto;
 }
 
 .heading {
 	display: flex;
 	align-items: center;
+	min-height: var(--pigment-control-height);
 	justify-content: space-between;
 	gap: var(--pigment-space-2);
 	padding: 0 var(--pigment-space-2);
 	border-bottom: 1px solid var(--pigment-border);
 }
 
-.heading .action {
+.heading .action:not([aria-pressed]) {
 	height: var(--pigment-control-height);
 	padding-inline: var(--pigment-space-1);
 }
@@ -87,6 +90,7 @@
 
 @media (pointer: coarse) {
 
+	.heading,
 	.heading .action {
 		min-height: var(--pigment-touch-height);
 	}
