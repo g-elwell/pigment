@@ -9,6 +9,7 @@ import styles from './property-row.module.css';
 export function PropertyRow( {
 	name,
 	source,
+	sourceDetails,
 	onReset,
 	modified = false,
 	savedValue,
@@ -39,18 +40,44 @@ export function PropertyRow( {
 			<div className={ styles.heading + ' pigment-field-heading' }>
 				<div className={ styles.label + ' pigment-property-label' }>
 					<strong>{ name }</strong>
-					<span
-						className={
-							styles.source +
-							' pigment-property-source is-' +
-							source +
-							( source === 'override'
-								? ' ' + styles.override
-								: '' )
-						}
-					>
-						{ sourceLabel }
-					</span>
+					{ sourceDetails ? (
+						<Dropdown
+							contentClassName="pigment-change-popover"
+							renderToggle={ ( { isOpen, onToggle } ) => (
+								<Button
+									variant="link"
+									className={ styles.source }
+									aria-expanded={ isOpen }
+									onClick={ onToggle }
+									label={ sprintf(
+										/* translators: %s: property name. */
+										__( 'Colour sources: %s', 'pigment' ),
+										name
+									) }
+								>
+									{ sourceLabel }
+								</Button>
+							) }
+							renderContent={ ( { onClose } ) => (
+								<ChangeDetails>
+									{ sourceDetails( onClose ) }
+								</ChangeDetails>
+							) }
+						/>
+					) : (
+						<span
+							className={
+								styles.source +
+								' pigment-property-source is-' +
+								source +
+								( source === 'override'
+									? ' ' + styles.override
+									: '' )
+							}
+						>
+							{ sourceLabel }
+						</span>
+					) }
 				</div>
 				{ modified && (
 					<Dropdown

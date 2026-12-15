@@ -1,3 +1,4 @@
+import { ColourSources } from './colour-sources';
 import { PanelSearch, PanelMessage } from './ui/panel-content';
 import { CodeField } from './ui/editor-dialog';
 import {
@@ -225,6 +226,8 @@ function JSONField( { title, value, onChange } ) {
 }
 
 function Field( {
+	blocks,
+	onNavigate,
 	name,
 	path,
 	document,
@@ -457,6 +460,26 @@ function Field( {
 			path={ path }
 			name={ nameLabel }
 			source={ source }
+			sourceDetails={
+				onNavigate &&
+				path[ 0 ] === 'styles' &&
+				group === 'color' &&
+				[ 'background', 'text' ].includes( name )
+					? ( close ) => (
+							<ColourSources
+								path={ path }
+								base={ base }
+								document={ document }
+								blocks={ blocks }
+								resolved={ resolved }
+								onOpen={ ( next ) => {
+									close();
+									onNavigate( { path: next } );
+								} }
+							/>
+						)
+					: undefined
+			}
 			modified={ hasChangesAtPath( changes, path ) }
 			savedValue={ readPath( savedDocument || {}, path ) }
 			currentValue={ own }
@@ -974,6 +997,8 @@ function Tokens( {
 	);
 }
 export default function Inspector( {
+	blocks,
+	onNavigate,
 	target,
 	mode,
 	document,
@@ -1054,7 +1079,13 @@ export default function Inspector( {
 		) : (
 			title
 		);
-	const changeProps = { savedDocument, onRestore, changes };
+	const changeProps = {
+		savedDocument,
+		onRestore,
+		changes,
+		blocks,
+		onNavigate,
+	};
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			return [

@@ -1,0 +1,9 @@
+.sources {
+	display: grid;
+	gap: var(--pigment-space-2);
+	overflow-wrap: anywhere;
+}
+
+.sources code {
+	white-space: normal;
+}

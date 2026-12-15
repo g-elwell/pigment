@@ -193,6 +193,18 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await outline.getByRole( 'button', { name: 'Default', exact: true } ).press( 'Enter' );
 	await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'false' );
 	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline' );
+	const colourPanel = admin.locator( '.pigment-inspector' ).getByRole( 'button', { name: 'Colour', exact: true } );
+	if ( await colourPanel.getAttribute( 'aria-expanded' ) !== 'true' ) {
+		await colourPanel.click();
+	}
+	const sources = admin.getByRole( 'button', { name: 'Colour sources: Text', exact: true } );
+	await sources.click();
+	const details = admin.locator( '.pigment-change-popover' ).filter( { hasText: 'WordPress base' } ).last();
+	await expect( details ).toContainText( 'Resolved here' );
+	await details.getByRole( 'button', { name: 'Global', exact: true } ).click();
+	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Global' );
+	await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();
+	await outline.getByRole( 'button', { name: 'Default', exact: true } ).press( 'Enter' );
 	// Explicitly pin a specimen using the existing Add frame flow.
 	const hoverSpecimen = isolate.locator( '.pigment-specimen-section' ).first().locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
 	await hoverSpecimen.getByRole( 'button', { name: 'Add to canvas' } ).click();

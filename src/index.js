@@ -293,6 +293,7 @@ function ContextInspector( {
 	setPanelExpansion,
 	styleTarget,
 	setStyleTarget,
+	onNavigate,
 	pinPreviewState,
 	reviewRequest,
 } ) {
@@ -484,6 +485,8 @@ function ContextInspector( {
 					onChange={ actions.edit }
 					savedDocument={ editor.savedDocument }
 					onRestore={ actions.restore }
+					onNavigate={ onNavigate }
+					blocks={ blocks }
 					changes={ changes }
 					reviewRequest={
 						reviewRequest?.mode === mode ? reviewRequest : undefined
@@ -1031,6 +1034,7 @@ function App() {
 						selection={ selection }
 						styleTarget={ styleTarget }
 						setStyleTarget={ setStyleTarget }
+						onNavigate={ navigateChange }
 						pinPreviewState={
 							currentCanvas?.active
 								? ( previewState ) =>
