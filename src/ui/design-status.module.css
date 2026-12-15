@@ -2,6 +2,9 @@
 	color: var(--pigment-muted);
 	font-size: var(--pigment-text-small);
 	flex-shrink: 0;
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	border-radius: var(--pigment-radius-pill);
+	background: var(--pigment-subtle);
 }
 
 .state.live {
