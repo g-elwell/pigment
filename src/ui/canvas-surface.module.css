@@ -71,3 +71,17 @@
 		touch-action: pan-x pan-y;
 	}
 }
+
+.updating {
+	position: absolute;
+	bottom: calc(4 * var(--pigment-space-4));
+	left: 50%;
+	transform: translateX(-50%);
+	pointer-events: none;
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	border-radius: var(--pigment-radius);
+	background: var(--pigment-surface);
+	color: var(--pigment-preview-status-ink);
+	box-shadow: var(--pigment-shadow);
+	font-size: var(--pigment-text-small);
+}

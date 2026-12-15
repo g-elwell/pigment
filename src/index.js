@@ -20,6 +20,7 @@ import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { registerEditorAbilities } from './editor-abilities';
 import {
+	defaultDraftName,
 	dirty,
 	parseDocument,
 	stableJSON,
@@ -795,6 +796,11 @@ function App() {
 	].sort( ( a, b ) =>
 		( a.title || a.name ).localeCompare( b.title || b.name )
 	);
+	const newDraftName = () =>
+		defaultDraftName( bootstrap.themeName, [
+			bootstrap.live,
+			...data.designs,
+		] );
 	const switchDesign = ( value ) => {
 		if ( String( editor.id ) === value && value !== '0' ) {
 			return;
@@ -804,7 +810,7 @@ function App() {
 		);
 		actions.openDesign(
 			record || bootstrap.live,
-			record ? undefined : __( 'Untitled design', 'pigment' )
+			record ? undefined : newDraftName()
 		);
 		setMessage( '' );
 		setFrameRequest( null );
@@ -841,8 +847,10 @@ function App() {
 	};
 	const onSave = async ( publishLive = false ) => {
 		const draftName =
+			editor.status === 'live' &&
+			! publishLive &&
 			editor.name === editor.savedName
-				? __( 'Untitled design', 'pigment' )
+				? newDraftName()
 				: editor.name;
 		const result = await actions.save( draftName, publishLive );
 		if ( result ) {

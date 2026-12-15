@@ -935,7 +935,7 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await switcher.click();
 	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Create draft', exact: true } ).click();
-	await expect( switcher ).toHaveText( 'Untitled design' );
+	await expect( switcher ).toHaveText( /^.+ · Twenty Twenty-Five$/ );
 	await switcher.click();
 	await menu.getByRole( 'textbox', { name: 'Design name' } ).fill( 'New direction' );
 	await expect( switcher ).toHaveText( 'New direction' );
