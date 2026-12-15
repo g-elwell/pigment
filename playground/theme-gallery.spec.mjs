@@ -228,7 +228,10 @@ test( 'Capture the native theme comparison gallery', async ( { page }, testInfo 
 		}
 		const hoverLabel = outlineGroup.getByRole( 'button', { name: 'hover', exact: true } );
 		const hoverCard = outlineGroup.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
-		await hoverCard.locator( ':scope > div' ).last().click();
+		const previewArea = hoverCard.locator( ':scope > div' ).last();
+		await previewArea.scrollIntoViewIfNeeded();
+		const bounds = await previewArea.boundingBox();
+		await page.mouse.click( bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 );
 		await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'true' );
 		await expect( inspector ).toContainText( 'Button / Outline / Hover' );
 		await page.mouse.move( 0, 0 );

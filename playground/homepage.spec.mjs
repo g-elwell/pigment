@@ -181,7 +181,10 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	// Hit the visible preview through its inert iframe, then select by keyboard.
 	const hoverLabel = outline.getByRole( 'button', { name: 'hover', exact: true } );
 	const hoverCard = outline.locator( '.pigment-specimen' ).filter( { has: admin.getByRole( 'button', { name: 'hover', exact: true } ) } );
-	await hoverCard.locator( ':scope > div' ).last().click();
+	const previewArea = hoverCard.locator( ':scope > div' ).last();
+	await previewArea.scrollIntoViewIfNeeded();
+	const bounds = await previewArea.boundingBox();
+	await page.mouse.click( bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 );
 	await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline / Hover' );
 	await outline.getByRole( 'button', { name: 'Default', exact: true } ).press( 'Enter' );

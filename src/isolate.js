@@ -212,7 +212,8 @@ export function SpecimenLayout( {
 							>
 								<div className={ styles.heading }>
 									{ item.target ? (
-										<Button
+										<button
+											type="button"
 											className={ styles.action }
 											aria-pressed={
 												item.target.join( '/' ) ===
@@ -223,7 +224,7 @@ export function SpecimenLayout( {
 											}
 										>
 											{ item.label }
-										</Button>
+										</button>
 									) : (
 										<span>{ item.label }</span>
 									) }

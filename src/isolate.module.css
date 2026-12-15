@@ -36,6 +36,11 @@
 /* Stretch the selection button over the inert preview, below the add action. */
 .action[aria-pressed] {
 	position: static;
+	background: transparent;
+	border: 0;
+	color: var(--pigment-ink);
+	font: inherit;
+	cursor: pointer;
 }
 
 .action[aria-pressed]::after {
@@ -44,6 +49,11 @@
 	z-index: 1;
 	content: "";
 	cursor: pointer;
+}
+
+.action[aria-pressed]:focus-visible::after {
+	outline: var(--pigment-focus-ring);
+	outline-offset: -2px;
 }
 
 .action:not([aria-pressed]) {
