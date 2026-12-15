@@ -163,7 +163,9 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		const navigation = page.getByRole( 'group', { name: 'Frame navigation' } );
 		await expect( stage ).toHaveClass( /is-focus/ );
 		await expect( stage ).toHaveCSS( 'padding-bottom', '76px' );
-		await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
+		await expect( stage ).toHaveCSS( 'background-size', 'auto' );
+		await expect( stage ).toHaveCSS( 'background-image', 'none' );
+		await expect( stage ).toHaveCSS( 'background-color', 'rgb(240, 241, 244)' );
 		await expect( stage.locator( '.pigment-board' ) ).toHaveCSS( 'justify-content', 'center' );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
 		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
