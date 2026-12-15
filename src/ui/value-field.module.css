@@ -1,39 +1,16 @@
-.choices {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--pigment-space-half);
-	padding: var(--pigment-space-half);
-	background: var(--pigment-subtle);
+.family {
+	min-width: 0;
+}
+
+.family :global([role="combobox"]) {
 	border-radius: var(--pigment-radius);
-}
-
-.choices :global(.components-button) {
-	display: grid;
-	place-items: center;
-	min-height: var(--pigment-control-height);
-	padding: calc(var(--pigment-space-1) + var(--pigment-space-half));
-}
-
-.mark {
-	display: flex;
-	flex-direction: column;
-	gap: calc(var(--pigment-space-half) * 1.5);
-	width: 18px;
-}
-
-.mark > span {
-	height: 2px;
-	width: 100%;
-	background: currentcolor;
-}
-
-.mark > span:nth-child(2) {
-	width: 65%;
+	font-family: var(--pigment-font);
+	font-size: var(--pigment-text);
 }
 
 @media (max-width: 900px) {
 
-	.choices :global(.components-button) {
+	.family :global([role="combobox"]) {
 		min-height: var(--pigment-touch-height);
 	}
 }

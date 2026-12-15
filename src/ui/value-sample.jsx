@@ -1,6 +1,6 @@
 import styles from './value-sample.module.css';
 
-export function ValueSample( { definition, value } ) {
+export function ValueSample( { definition, value, presetName } ) {
 	if (
 		typeof value !== 'string' ||
 		! window.CSS.supports( definition.css || 'width', value ) ||
@@ -23,9 +23,24 @@ export function ValueSample( { definition, value } ) {
 	} else if ( property === 'text-shadow' ) {
 		style = { textShadow: value };
 	} else if ( property === 'font-family' ) {
-		style = { fontFamily: value };
+		style = { fontFamily: value, fontSize: 'var(--pigment-text-title)' };
+		content = 'Aa Bb Cc 123';
 	} else if ( property === 'font-size' ) {
-		style = { fontSize: value };
+		return (
+			<span className={ styles.size + ' pigment-value-sample' }>
+				<span
+					aria-hidden="true"
+					className={ styles.glyph }
+					style={ { fontSize: value } }
+				>
+					Aa
+				</span>
+				<span className={ styles.description } title={ value }>
+					{ presetName && <strong>{ presetName }</strong> }
+					{ value }
+				</span>
+			</span>
+		);
 	} else if ( property === 'aspect-ratio' ) {
 		style = { aspectRatio: value, width: 'auto', maxWidth: '100%' };
 		content = '';

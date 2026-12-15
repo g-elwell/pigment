@@ -1,3 +1,4 @@
+import { Segments } from './segments';
 import { Button } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -129,11 +130,7 @@ function AdvancedBoxField( {
 	);
 	return (
 		<FieldStack variant="box">
-			<div
-				className={ styles.modes + ' pigment-box-modes' }
-				role="group"
-				aria-label={ label }
-			>
+			<Segments className="pigment-box-modes" label={ label }>
 				<Button
 					aria-pressed={ ! split }
 					onClick={ () => setSplit( false ) }
@@ -148,7 +145,7 @@ function AdvancedBoxField( {
 						? __( 'Corners', 'pigment' )
 						: __( 'Individual', 'pigment' ) }
 				</Button>
-			</div>
+			</Segments>
 			{ ! split && mixed && (
 				<small>
 					{ __(

@@ -1,0 +1,25 @@
+.group {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: var(--pigment-space-half);
+	padding: var(--pigment-space-half);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
+}
+
+.group > :global(.components-button) {
+	justify-content: center;
+	min-height: var(--pigment-control-height);
+	height: auto;
+	padding: var(--pigment-space-1);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+
+	.group > :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+}

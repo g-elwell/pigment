@@ -1,4 +1,8 @@
 import {
+	AlignLeft,
+	AlignCenter,
+	AlignRight,
+	AlignJustify,
 	ArrowLeft,
 	ArrowLeftRight,
 	Check,
@@ -27,6 +31,10 @@ import {
 import styles from './chrome-icon.module.css';
 
 const chromeIcons = {
+	left: AlignLeft,
+	center: AlignCenter,
+	right: AlignRight,
+	justify: AlignJustify,
 	tokens: Component,
 	global: Globe,
 	palette: Grid2X2,

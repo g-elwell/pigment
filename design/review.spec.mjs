@@ -1313,3 +1313,59 @@ test( 'narrow spacing controls fit and linking mixed sides stages no edits', { t
 	await expect( page.getByText( /Mixed values/ ) ).toBeVisible();
 	await expect( stored ).toHaveText( before );
 } );
+
+test( 'typography displays preset values and saves the native reference or weight', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1100, height: 840 } );
+	const story = ( name ) => page.goto( '/iframe.html?id=property-fields-typography--' + name + '&viewMode=story' );
+	const stored = page.getByTestId( 'catalogue-value' );
+	await story( 'font-size' );
+	const sample = page.locator( '.pigment-value-sample' );
+	await expect( sample ).toContainText( 'Body' );
+	await expect( sample ).toContainText( '16px' );
+	await page.getByRole( 'radio', { name: 'Large' } ).click();
+	await expect( sample ).toContainText( '32px' );
+	await expect( stored ).toHaveText( '"var:preset|font-size|large"' );
+	await story( 'font-family' );
+	const family = page.getByRole( 'combobox', { name: 'Font family' } );
+	await family.click();
+	await page.getByRole( 'option', { name: /Sans/ } ).click();
+	await expect( stored ).toHaveText( '"var:preset|font-family|sans"' );
+	await expect( sample ).toHaveCSS( 'font-family', /Arial/ );
+	await story( 'weight' );
+	const weight = page.getByRole( 'combobox', { name: 'Font weight' } );
+	await expect( weight.locator( 'option:checked' ) ).toHaveText( 'Semi-bold · 600' );
+	await weight.selectOption( '700' );
+	await expect( stored ).toHaveText( '"700"' );
+} );
+
+test( 'alignment keeps logical and physical values distinct at phone width', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 720 } );
+	await page.goto( '/iframe.html?id=property-fields-typography--alignment&viewMode=story' );
+	const align = page.getByRole( 'group', { name: 'Text alignment' } );
+	const more = page.getByRole( 'combobox', { name: 'Text alignment' } );
+	const stored = page.getByTestId( 'catalogue-value' );
+	await expect( more.locator( 'option' ) ).toHaveText( [ 'More…', 'Start', 'End' ] );
+	await more.selectOption( 'start' );
+	await expect( stored ).toHaveText( '"start"' );
+	await expect( align.locator( '[aria-pressed=true]' ) ).toHaveCount( 0 );
+	const right = align.getByRole( 'button', { name: 'Right' } );
+	await right.click();
+	await expect( stored ).toHaveText( '"right"' );
+	await expect( right ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( more ).toHaveValue( '' );
+	expect( ( await right.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
+} );
+
+test( 'spacing and colour segments share touch sizing and preserve pressed state', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=property-fields-spacing--gap&viewMode=story' );
+	const separate = page.getByRole( 'button', { name: 'Individual' } );
+	await expect( separate ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( separate ).toHaveCSS( 'min-height', '44px' );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Text colour', exact: true } ).click();
+	const custom = page.getByRole( 'button', { name: 'Custom', exact: true } );
+	await expect( custom ).toHaveCSS( 'min-height', '44px' );
+	await custom.click();
+	await expect( custom ).toHaveAttribute( 'aria-pressed', 'true' );
+} );
