@@ -197,15 +197,13 @@ export function ColourField( {
 	const [ anchor, setAnchor ] = useState( null );
 	const slug = colourReference( value );
 	const token = tokens.find( ( item ) => item.slug === slug );
-	let display = value || __( 'Not set', 'pigment' );
-	let description = __( 'Custom colour', 'pigment' );
+	let display = value || __( 'Choose colour', 'pigment' );
+	let description = value ? __( 'Custom colour', 'pigment' ) : '';
 	if ( slug ) {
 		display = token?.name || slug;
 		description = token
 			? __( 'Linked token', 'pigment' )
 			: __( 'Missing token', 'pigment' );
-	} else if ( ! value ) {
-		description = __( 'Choose colour', 'pigment' );
 	}
 	const close = () => setAnchor( null );
 	const chooser = (
@@ -242,7 +240,9 @@ export function ColourField( {
 			<Button
 				className={ styles.trigger + ' pigment-colour-trigger' }
 				aria-label={ label }
-				aria-description={ display + ', ' + description }
+				aria-description={
+					description ? display + ', ' + description : display
+				}
 				aria-expanded={ !! anchor }
 				aria-haspopup="dialog"
 				disabled={ disabled }
@@ -257,7 +257,7 @@ export function ColourField( {
 					}
 				>
 					<strong>{ display }</strong>
-					<small>{ description }</small>
+					{ description && <small>{ description }</small> }
 				</span>
 				<ChromeIcon name="chevronDown" />
 			</Button>

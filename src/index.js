@@ -734,6 +734,11 @@ function App() {
 	const [ draftConfirmation, setDraftConfirmation ] = useState( null );
 	const [ message, setMessage ] = useState( '' );
 	const isDirty = dirty( data.editor );
+	useEffect( () => {
+		if ( isDirty ) {
+			setMessage( '' );
+		}
+	}, [ isDirty ] );
 	const changes = designChanges( data.editor );
 	const canvasPending = useSelect(
 		( selectData ) => selectData( canvasStore ).hasPending(),

@@ -543,6 +543,7 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await expect( size.getByRole( 'spinbutton' ) ).toHaveValue( '16' );
 	await expect( inspector.locator( '.pigment-property-source.is-unset' ).first() ).toBeVisible();
+	await expect( inspector.locator( '.pigment-property-source.is-unset' ).first() ).toHaveText( 'No override' );
 } );
 
 test( 'Pigment button colours remain legible at rest, hover and keyboard focus', { tag: '@merge' }, async ( { page } ) => {
@@ -617,6 +618,8 @@ test( 'mobile colour field uses a dialog and selects a token', { tag: '@merge' }
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
 	const trigger = page.getByRole( 'button', { name: 'Border colour', exact: true } );
+	await expect( trigger ).toHaveText( 'Choose colour' );
+	await expect( trigger ).toHaveAccessibleDescription( 'Choose colour' );
 	await expect( trigger ).toHaveCSS( 'min-height', '44px' );
 	await expect( trigger.locator( '.pigment-colour-swatch' ) ).toHaveCSS( 'width', '28px' );
 	await trigger.click();
