@@ -63,7 +63,10 @@ export function PropertyRow( {
 									aria-description={ sourceLabel }
 									onClick={ onToggle }
 									onKeyDown={ ( event ) => {
-										if ( isOpen && event.key === 'Escape' ) {
+										if (
+											isOpen &&
+											event.key === 'Escape'
+										) {
 											event.preventDefault();
 											event.stopPropagation();
 											onToggle();
