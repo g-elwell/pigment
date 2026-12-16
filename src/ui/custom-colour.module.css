@@ -40,3 +40,49 @@
 		min-height: var(--pigment-touch-height);
 	}
 }
+
+/* Native ColorPicker's default 216px square dominates compact editors. */
+.custom .picker :global(.react-colorful__saturation) {
+	height: calc(4 * var(--pigment-control-height));
+	border-radius: var(--pigment-field-radius);
+}
+
+.picker > div,
+.picker :global(.react-colorful) {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.picker :global(.react-colorful__hue),
+.picker :global(.react-colorful__alpha) {
+	width: calc(100% - 2 * var(--pigment-space-4));
+}
+
+.picker :global(.components-flex) {
+	gap: var(--pigment-space-2);
+	align-items: center;
+	min-width: 0;
+}
+
+.picker :global(.components-input-control) {
+	min-width: 0;
+}
+
+.picker :global(.components-input-control__input),
+.picker :global(.components-select-control__input) {
+	min-height: var(--pigment-control-large);
+}
+
+.picker :global(.components-range-control) {
+	margin: 0;
+	min-width: 0;
+}
+
+@media (max-width: 900px) {
+
+	.picker :global(.components-input-control__input),
+	.picker :global(.components-select-control__input) {
+		min-height: var(--pigment-touch-height);
+	}
+}

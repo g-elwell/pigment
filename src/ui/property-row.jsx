@@ -38,6 +38,7 @@ export function PropertyRow( {
 					? ' ' + styles.mobileCompact + ' is-mobile-compact'
 					: '' )
 			}
+			data-source={ source }
 			data-pigment-change-path={
 				path ? JSON.stringify( path ) : undefined
 			}
@@ -59,35 +60,49 @@ export function PropertyRow( {
 										source
 									}
 									aria-expanded={ isOpen }
+									aria-description={ sourceLabel }
 									onClick={ onToggle }
-									label={ sprintf(
+									onKeyDown={ ( event ) => {
+										if (
+											isOpen &&
+											event.key === 'Escape'
+										) {
+											event.preventDefault();
+											event.stopPropagation();
+											onToggle();
+										}
+									} }
+									aria-label={ sprintf(
 										/* translators: %s: property name. */
 										__( 'Style sources: %s', 'pigment' ),
 										name
 									) }
 								>
-									{ sourceLabel }
+									{ source === 'override' ? (
+										<ChromeIcon name="layers" />
+									) : (
+										sourceLabel
+									) }
 								</Button>
 							) }
 							renderContent={ ( { onClose } ) => (
-								<ChangeDetails>
+								<ChangeDetails popover>
 									{ sourceDetails( onClose ) }
 								</ChangeDetails>
 							) }
 						/>
 					) : (
-						<span
-							className={
-								styles.source +
-								' pigment-property-source is-' +
-								source +
-								( source === 'override'
-									? ' ' + styles.override
-									: '' )
-							}
-						>
-							{ sourceLabel }
-						</span>
+						source !== 'override' && (
+							<span
+								className={
+									styles.source +
+									' pigment-property-source is-' +
+									source
+								}
+							>
+								{ sourceLabel }
+							</span>
+						)
 					) }
 				</div>
 				{ modified && (
@@ -116,7 +131,7 @@ export function PropertyRow( {
 							</Button>
 						) }
 						renderContent={ ( { onClose } ) => (
-							<ChangeDetails>
+							<ChangeDetails popover>
 								<ChangeValues
 									before={ savedValue }
 									after={ currentValue }

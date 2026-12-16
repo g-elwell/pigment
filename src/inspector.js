@@ -5,7 +5,7 @@ import {
 	PanelTitle,
 	SectionListLabel,
 } from './ui/panel-content';
-import { Disclosure, DisclosureSection } from './ui/disclosure';
+import { Disclosure } from './ui/disclosure';
 import { CodeField } from './ui/editor-dialog';
 import { ResponsiveValueField } from './ui/responsive-value-field';
 import {
@@ -22,12 +22,9 @@ import { CreateToken } from './ui/create-token';
 import { TokenPreview } from './ui/token-preview';
 import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
 import {
-	TokenEditor,
-	TokenDetail,
-	TokenTitle,
-	TokenClose,
-	TokenLayers,
-} from './ui/token-editor';
+	TokenDefinitionEditor,
+	displayToken,
+} from './ui/token-definition-editor';
 import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
@@ -53,7 +50,6 @@ import {
 	readPath,
 	fieldValue,
 	updatePreset,
-	removePreset,
 	designTokenRows,
 	groupTokens,
 	writeTokenList,
@@ -607,15 +603,6 @@ const tokenTypes = [
 		definition: { kind: 'preset', css: 'text-shadow' },
 	},
 ];
-const originLabel = ( origin ) =>
-	( {
-		default: __( 'WordPress default', 'pigment' ),
-		blocks: __( 'Block defaults', 'pigment' ),
-		theme: __( 'Theme (resolved)', 'pigment' ),
-		custom: __( 'Design override', 'pigment' ),
-	} )[ origin ];
-const displayToken = ( value ) =>
-	Array.isArray( value ) ? value.join( ' / ' ) : String( value ?? '' );
 
 function Tokens( {
 	type,
@@ -651,29 +638,14 @@ function Tokens( {
 	const [ creating, setCreating ] = useState( false );
 	const [ selected, setSelected ] = useState( '' );
 	const [ anchor, setAnchor ] = useState( null );
-	const [ narrow, setNarrow ] = useState(
-		() => window.matchMedia( '(max-width: 900px)' ).matches
-	);
-	useEffect( () => {
-		const media = window.matchMedia( '(max-width: 900px)' );
-		const change = () => setNarrow( media.matches );
-		media.addEventListener( 'change', change );
-		return () => media.removeEventListener( 'change', change );
-	}, [] );
 	const close = () => {
 		setSelected( '' );
 		setAnchor( null );
 	};
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
 	const row = rows.find( ( entry ) => entry.item.slug === selected );
-	const item = row?.item;
-	const inherited = row?.layers
-		.filter( ( layer ) => layer.origin !== 'custom' )
-		.at( -1 );
-	const change = ( updates ) =>
-		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
-		<DisclosureSection title={ type.name } { ...panel }>
+		<Disclosure section title={ type.name } { ...panel }>
 			<div data-pigment-change-path={ JSON.stringify( path ) }>
 				{ groupTokens( rows ).map( ( group ) => (
 					<TokenGroup
@@ -774,174 +746,17 @@ function Tokens( {
 						) ) }
 					</ChangeDetails>
 				) }
-				{ item && (
-					<TokenEditor
-						narrow={ narrow }
+				{ row && (
+					<TokenDefinitionEditor
+						type={ type }
+						row={ row }
+						document={ document }
+						onChange={ onChange }
+						changeEntry={ tokenChange( row.item.slug ) }
+						onRestore={ onRestore }
 						anchor={ anchor }
 						onClose={ close }
-					>
-						<TokenDetail>
-							<TokenTitle>
-								<strong>{ item.name || item.slug }</strong>
-								<code>{ item.slug }</code>
-								<TokenClose
-									label={ __(
-										'Close token editor',
-										'pigment'
-									) }
-									onClick={ close }
-								>
-									×
-								</TokenClose>
-							</TokenTitle>
-							<TextControl
-								label={ __( 'Name', 'pigment' ) }
-								value={ item.name || '' }
-								onChange={ ( name ) => change( { name } ) }
-							/>
-							{ type.field === 'colors' &&
-								( Array.isArray( item.colors )
-									? item.colors
-									: []
-								).map( ( color, index ) => (
-									<ColourField
-										key={ index }
-										label={
-											__( 'Colour', 'pigment' ) +
-											' ' +
-											( index + 1 )
-										}
-										value={ color }
-										allowTokens={ false }
-										inline
-										onChange={ ( value ) =>
-											change( {
-												colors: item.colors.map(
-													( existing, position ) =>
-														position === index
-															? value
-															: existing
-												),
-											} )
-										}
-									/>
-								) ) }
-							{ type.field === 'color' && (
-								<ColourField
-									label={ __( 'Value', 'pigment' ) }
-									value={ item.color }
-									allowTokens={ false }
-									inline
-									onChange={ ( color ) =>
-										change( { color } )
-									}
-								/>
-							) }
-							{ ! [ 'color', 'colors' ].includes(
-								type.field
-							) && (
-								<ValueField
-									label={ __( 'Value', 'pigment' ) }
-									value={ item[ type.field ] }
-									definition={
-										type.definition || {
-											kind:
-												type.field === 'size'
-													? 'dimension'
-													: 'preset',
-											css: {
-												gradient: 'background-image',
-												fontFamily: 'font-family',
-												shadow: 'box-shadow',
-												size:
-													type.path[ 0 ] ===
-													'typography'
-														? 'font-size'
-														: 'padding',
-											}[ type.field ],
-										}
-									}
-									allowTokens={ false }
-									onChange={ ( value ) =>
-										change( { [ type.field ]: value } )
-									}
-								/>
-							) }
-							{ ! row.available && (
-								<Notice status="info" isDismissible={ false }>
-									{ __(
-										'This WordPress preset is disabled for selection by the current design. Existing references are preserved.',
-										'pigment'
-									) }
-								</Notice>
-							) }
-							<Disclosure
-								title={ __( 'Source layers', 'pigment' ) }
-							>
-								<TokenLayers>
-									{ [ ...row.layers ]
-										.reverse()
-										.map( ( layer ) => (
-											<div key={ layer.origin }>
-												<span>
-													{ originLabel(
-														layer.origin
-													) }
-													{ layer.origin ===
-													row.origin
-														? ' · ' +
-															__(
-																'Current',
-																'pigment'
-															)
-														: '' }
-												</span>
-												<code>
-													{ displayToken(
-														layer.item[ type.field ]
-													) }
-												</code>
-											</div>
-										) ) }
-								</TokenLayers>
-							</Disclosure>
-							{ tokenChange( item.slug ) && onRestore && (
-								<Button
-									variant="secondary"
-									onClick={ () => {
-										const entry = tokenChange( item.slug );
-										onRestore(
-											entry.path,
-											entry.tokenSlug,
-											entry.kind
-										);
-										close();
-									} }
-								>
-									{ __( 'Restore saved token', 'pigment' ) }
-								</Button>
-							) }
-							{ row.origin === 'custom' && (
-								<Button
-									variant="secondary"
-									isDestructive={ ! inherited }
-									onClick={ () => {
-										save( removePreset( list, item.slug ) );
-										if ( ! inherited ) {
-											close();
-										}
-									} }
-								>
-									{ inherited
-										? __(
-												'Reset to inherited value',
-												'pigment'
-											)
-										: __( 'Remove token', 'pigment' ) }
-								</Button>
-							) }
-						</TokenDetail>
-					</TokenEditor>
+					/>
 				) }
 				<Button
 					variant="tertiary"
@@ -976,7 +791,7 @@ function Tokens( {
 					/>
 				) }
 			</div>
-		</DisclosureSection>
+		</Disclosure>
 	);
 }
 export default function Inspector( {
@@ -1019,7 +834,7 @@ export default function Inspector( {
 	const panel = ( name, reveal = false ) => {
 		const key = mode + ':' + name;
 		return {
-			opened:
+			open:
 				reveal ||
 				( ! reviewDismissed && name === requestedPanel ) ||
 				!! expanded[ key ],
@@ -1147,7 +962,8 @@ export default function Inspector( {
 					) ) }
 				{ ( ! changesOnly ||
 					hasChangesAtPath( changes, [ 'settings', 'custom' ] ) ) && (
-					<DisclosureSection
+					<Disclosure
+						section
 						title={ panelTitle(
 							__( 'Custom variables', 'pigment' ),
 							[ 'settings', 'custom' ]
@@ -1164,7 +980,7 @@ export default function Inspector( {
 							onChange={ onChange }
 							presets={ presets }
 						/>
-					</DisclosureSection>
+					</Disclosure>
 				) }
 			</>
 		);
@@ -1241,7 +1057,8 @@ export default function Inspector( {
 									: __( 'Layout and effects', 'pigment' ) }
 							</SectionListLabel>
 						) }
-					<DisclosureSection
+					<Disclosure
+						section
 						title={ panelTitle(
 							sectionLabel( group ),
 							[ ...prefix, group ],
@@ -1269,7 +1086,7 @@ export default function Inspector( {
 									schemaType={ marker }
 								/>
 							) ) }
-					</DisclosureSection>
+					</Disclosure>
 				</Fragment>
 			) ) }
 			{ ! query && ! changesOnly && (
@@ -1278,7 +1095,8 @@ export default function Inspector( {
 				</SectionListLabel>
 			) }
 			{ leaves.length > 0 && (
-				<DisclosureSection
+				<Disclosure
+					section
 					title={ __( 'Additional properties', 'pigment' ) }
 					{ ...panel( 'additional', !! query || changesOnly ) }
 				>
@@ -1306,9 +1124,10 @@ export default function Inspector( {
 								schemaType={ marker }
 							/>
 						) ) }
-				</DisclosureSection>
+				</Disclosure>
 			) }
-			<DisclosureSection
+			<Disclosure
+				section
 				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
@@ -1325,7 +1144,7 @@ export default function Inspector( {
 						} }
 					/>
 				</div>
-			</DisclosureSection>
+			</Disclosure>
 		</>
 	);
 }

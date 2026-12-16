@@ -76,7 +76,9 @@
         "src/ui/token-preview.jsx",
         "src/ui/token-grid.jsx",
         "src/ui/token-editor.jsx",
-        "src/ui/design-overview.jsx"
+        "src/ui/design-overview.jsx",
+        "src/ui/token-definition-editor.jsx",
+        "src/ui/disclosure.jsx"
       ],
       "tests": [
         "tests/document.test.cjs",
@@ -119,7 +121,9 @@
         "src/ui/duotone-field.jsx",
         "src/ui/panel-content.jsx",
         "src/ui/editor-dialog.jsx",
-        "src/ui/dialog-actions.jsx"
+        "src/ui/dialog-actions.jsx",
+        "src/property-sources.js",
+        "src/ui/disclosure.jsx"
       ],
       "tests": [
         "tests/document.test.cjs",

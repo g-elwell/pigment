@@ -69,7 +69,14 @@ test( 'application disclosures use the shared Pigment component', () => {
 		assert.doesNotMatch(
 			readFileSync( join( root, path ), 'utf8' ),
 			/<(?:details|summary|PanelBody)\b/,
-			path + ' must use Disclosure or DisclosureSection'
+			path + ' must use Disclosure'
 		);
+	}
+} );
+
+
+test( 'all application accordions share one implementation', () => {
+	for ( const path of sources.filter( ( file ) => /\.jsx?$/.test( file ) ) ) {
+		assert.doesNotMatch( readFileSync( join( root, path ), 'utf8' ), /\bDisclosureSection\b/, path );
 	}
 } );
