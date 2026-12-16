@@ -42,7 +42,7 @@
 }
 
 /* Native ColorPicker's default 216px square dominates compact editors. */
-.picker :global(.react-colorful__saturation) {
+.custom .picker :global(.react-colorful__saturation) {
 	height: calc(4 * var(--pigment-control-height));
 	border-radius: var(--pigment-field-radius);
 }

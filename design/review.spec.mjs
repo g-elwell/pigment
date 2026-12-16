@@ -1770,7 +1770,7 @@ test( 'property provenance popover has readable width and retains contextual sou
 	await trigger.click();
 	const details = page.locator( '.pigment-change-popover' ).filter( { hasText: 'Resolved here' } ).last();
 	await expect( details ).toBeVisible();
-	expect( ( await details.boundingBox() ).width ).toBeGreaterThanOrEqual( 240 );
+	await expect.poll( async () => ( await details.boundingBox() ).width ).toBeGreaterThanOrEqual( 240 );
 	await expect( details ).toContainText( 'WordPress base' );
 	await page.screenshot( { path: info.outputPath( 'desktop-property-sources.png' ), animations: 'disabled' } );
 	await page.keyboard.press( 'Escape' );

@@ -51,11 +51,8 @@ export function TokenDefinitionEditor( {
 	}, [] );
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
-	const list = Array.isArray( current )
-		? current
-		: Array.isArray( current?.custom )
-			? current.custom
-			: [];
+	const custom = Array.isArray( current?.custom ) ? current.custom : [];
+	const list = Array.isArray( current ) ? current : custom;
 	const item = row.item;
 	const inherited = row.layers
 		.filter( ( layer ) => layer.origin !== 'custom' )
