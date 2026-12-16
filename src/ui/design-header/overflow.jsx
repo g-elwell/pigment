@@ -88,7 +88,8 @@ export function DocumentMenu( {
 				<Button
 					data-menu-back
 					aria-label={ sprintf(
-						__( 'Back to document menu: %s', 'pigment' ),
+						/* translators: %s: current document menu section. */
+							__( 'Back to document menu: %s', 'pigment' ),
 						pages[ page ]
 					) }
 					onClick={ () => setPage( 'root' ) }
