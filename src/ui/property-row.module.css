@@ -71,6 +71,7 @@
 
 	.label .sourceLink:global(.components-button) {
 		min-height: var(--pigment-touch-height);
+		min-width: var(--pigment-touch-height);
 	}
 }
 

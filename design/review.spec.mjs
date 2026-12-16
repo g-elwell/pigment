@@ -30,21 +30,29 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
 	await page.locator( '.pigment-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	const defaults = page.locator( '.pigment-inspector [data-token-group="default"]' );
-	await expect( defaults ).not.toHaveAttribute( 'open' );
-	await expect( page.locator( '.pigment-inspector [data-token-group="theme"]' ) ).toHaveAttribute( 'open', '' );
+	const defaultsTrigger = defaults.locator( ':scope > .pigment-disclosure-trigger' );
+	const themeTrigger = page.locator( '.pigment-inspector [data-token-group="theme"] > .pigment-disclosure-trigger' );
+	await expect( defaultsTrigger ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( themeTrigger ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( defaults ).toHaveClass( /pigment-disclosure/ );
-	await expect( defaults.locator( 'summary' ) ).toHaveCSS( 'border-radius', '8px' );
-	await defaults.locator( 'summary' ).click();
+	await expect( defaultsTrigger ).toHaveCSS( 'border-radius', '8px' );
+	await expect( defaultsTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'none' );
+	await expect( themeTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'matrix(0, 1, -1, 0, 0, 0)' );
+	await defaultsTrigger.click();
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
-	await defaults.locator( 'summary' ).click();
+	await expect( defaultsTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'matrix(0, 1, -1, 0, 0, 0)' );
+	await defaultsTrigger.click();
+	await expect( defaultsTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'none' );
+	await expect( themeTrigger ).toHaveAttribute( 'aria-expanded', 'true' );
 	const ink = page.getByRole( 'button', { name: /Ink/ } ).first();
 	await expect( ink.locator( '.pigment-token-preview' ) ).toHaveCSS( 'height', '48px' );
 	await expect( ink ).toHaveCSS( 'padding-top', '4px' );
 	await ink.click();
-	const layers = page.locator( 'details' ).filter( { has: page.getByText( 'Source layers', { exact: true } ) } );
-	await expect( layers ).not.toHaveAttribute( 'open' );
-	await layers.locator( 'summary' ).click();
-	await expect( layers ).toHaveAttribute( 'open', '' );
+	const layers = page.locator( '.pigment-token-detail .pigment-disclosure' ).filter( { has: page.getByRole( 'button', { name: 'Source layers', exact: true } ) } );
+	const layersTrigger = layers.getByRole( 'button', { name: 'Source layers', exact: true } );
+	await expect( layersTrigger ).toHaveAttribute( 'aria-expanded', 'false' );
+	await layersTrigger.click();
+	await expect( layersTrigger ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( layers.locator( '.pigment-token-layers' ) ).toBeVisible();
 } );
 test( 'mobile gallery exposes previews', async ( { page } ) => {
@@ -320,7 +328,7 @@ test( 'workspace panels share material while navigation preserves meaningful sta
 	await expect( tokens ).toBeFocused();
 	const designSystem = nav.getByRole( 'navigation', { name: 'Design system' } );
 	await expect( designSystem.getByRole( 'heading' ) ).toHaveCount( 0 );
-	await expect( designSystem.getByRole( 'button' ) ).toHaveCount( 2 );
+	await expect( designSystem.getByRole( 'button' ) ).toHaveCount( 3 );
 	const frames = nav.getByRole( 'region', { name: 'Frames' } );
 	await expect( frames.getByRole( 'heading', { name: 'Frames', exact: true } ) ).toBeVisible();
 	const add = frames.getByRole( 'button', { name: 'Add frame', exact: true } );
@@ -553,10 +561,9 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
-	const title = await size.getByText( 'Font Size', { exact: true } ).boundingBox();
-	const source = await size.locator( '.pigment-property-source' ).boundingBox();
-	expect( source.y ).toBeLessThan( title.y + title.height );
+	await expect( size ).toHaveAttribute( 'data-source', 'override' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveCount( 0 );
+	await expect( size.getByRole( 'button', { name: 'Reset: Font Size' } ) ).toBeVisible();
 	await expect( size ).toHaveCSS( 'padding-top', '8px' );
 	await expect( size.locator( '.pigment-field-heading' ) ).toHaveCSS( 'display', 'flex' );
 	const reset = size.getByRole( 'button', { name: 'Reset: Font Size' } );
@@ -615,7 +622,7 @@ test( 'signature fields and native toggle keep material and keyboard semantics',
 	await expect( toggle ).toBeChecked();
 	await expect( track ).toHaveCSS( 'width', '42px' );
 	await expect( track ).toHaveCSS( 'height', '24px' );
-	await expect( track ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+	await expect( track ).toHaveCSS( 'background-color', 'rgb(23, 23, 27)' );
 	await expect( thumb ).toHaveCSS( 'width', '18px' );
 	await toggle.focus();
 	await page.keyboard.press( 'Space' );
@@ -714,7 +721,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.pigment-inspector' );
-	await expect( inspector.locator( '.components-panel__body-toggle' ).first() ).toHaveText( 'Colour' );
+	await expect( inspector.locator( '.pigment-disclosure-section > .pigment-disclosure-trigger' ).first() ).toHaveText( 'Colour' );
 	await inspector.getByRole( 'button', { name: 'Colour', exact: true } ).click();
 	const addGradient = inspector.getByRole( 'button', { name: 'Add gradient' } );
 	await addGradient.click();
@@ -725,7 +732,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	const dialog = page.getByRole( 'dialog', { name: 'Text' } );
 	await dialog.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: /Moss/ } ).click();
-	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
+	await expect( field ).toHaveAttribute( 'data-source', 'override' );
 	await expect( field.getByRole( 'button', { name: 'Text', exact: true } ) ).toContainText( 'Moss' );
 	await field.getByRole( 'button', { name: 'Reset: Text', exact: true } ).click();
 	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
@@ -1216,7 +1223,7 @@ test( 'mobile unsaved property actions retain accessible touch targets and resto
 	await expect( restore ).toHaveCSS( 'min-height', '44px' );
 	await restore.click();
 	await expect( detail ).toHaveCount( 0 );
-	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+	await expect( field ).toHaveAttribute( 'data-source', 'override' );
 	await expect( page.getByRole( 'button', { name: 'Review changes (0)' } ) ).toBeVisible();
 } );
 
@@ -1256,7 +1263,7 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	await dialog.getByRole( 'button', { name: 'Restore saved value' } ).click();
 	await expect( dialog.getByText( 'No unsaved changes.', { exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Done' } ).click();
-	await expect( field.getByText( 'Override', { exact: true } ) ).toBeVisible();
+	await expect( field ).toHaveAttribute( 'data-source', 'override' );
 } );
 
 test( 'publication review groups native changes without offering restoration', { tag: '@merge' }, async ( { page } ) => {
@@ -1279,13 +1286,45 @@ test( 'publication review groups native changes without offering restoration', {
 } );
 
 
-test( 'design overview opens the existing token inspector', { tag: '@merge' }, async ( { page } ) => {
+test( 'design overview edits the same native tokens and offers discoverable return navigation', { tag: '@merge' }, async ( { page }, info ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--design-overview-panel&viewMode=story' );
-	await expect( page.getByRole( 'heading', { name: 'Design overview' } ) ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Colours', exact: true } ).click();
-	await expect( page.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	const overview = page.getByRole( 'region', { name: 'Design overview' } );
+	await expect( overview ).toBeVisible();
+	await expect( page.getByRole( 'heading', { name: 'Design overview' } ) ).toBeHidden();
+	const ink = overview.getByRole( 'button', { name: 'Colours: Ink', exact: true } );
+	const preview = ink.locator( '.pigment-token-preview' );
+	const bounds = await preview.boundingBox();
+	const tile = await ink.boundingBox();
+	expect( bounds.x + bounds.width ).toBeLessThanOrEqual( tile.x + tile.width );
+	await expect( preview ).toHaveCSS( 'box-sizing', 'border-box' );
+	await ink.click();
+	const editor = page.locator( '.pigment-token-detail' );
+	await expect( editor.getByRole( 'textbox', { name: 'Name', exact: true } ) ).toHaveValue( 'Ink' );
+	await expect.poll( async () => ( await editor.locator( '.react-colorful__saturation' ).boundingBox() ).height ).toBeLessThanOrEqual( 140 );
+	await page.screenshot( { path: info.outputPath( 'desktop-overview-token-editor.png' ), animations: 'disabled' } );
+	await editor.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
+	await editor.getByRole( 'textbox', { name: 'CSS colour' } ).fill( '#123456' );
+	await editor.getByRole( 'button', { name: 'Apply colour' } ).click();
+	await editor.getByRole( 'button', { name: 'Close token editor' } ).click();
+	await expect( preview ).toHaveCSS( 'background-color', 'rgb(18, 52, 86)' );
+	await overview.getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	const inspector = page.locator( '.pigment-inspector' );
+	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await expect( inspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( inspector.getByRole( 'button', { name: /Ink/ } ).first() ).toContainText( '#123456' );
+	await page.locator( '.pigment-left' ).getByRole( 'button', { name: 'Overview', exact: true } ).click();
+	await expect( overview ).toBeVisible();
+	await expect( preview ).toHaveCSS( 'background-color', 'rgb(18, 52, 86)' );
+	const size = overview.getByRole( 'button', { name: 'Type scale: Small', exact: true } );
+	await size.click();
+	await expect( editor.getByRole( 'textbox', { name: 'Name', exact: true } ) ).toHaveValue( 'Small' );
+	await editor.getByRole( 'spinbutton', { name: 'Value' } ).fill( '18' );
+	await editor.getByRole( 'button', { name: 'Apply value' } ).click();
+	await editor.getByRole( 'button', { name: 'Close token editor' } ).click();
+	await expect( size.locator( '.pigment-token-preview > span' ) ).toHaveCSS( 'font-size', '18px' );
+	await page.screenshot( { path: info.outputPath( 'desktop-interactive-overview.png' ), animations: 'disabled' } );
 } );
-
 
 test( 'capture publication and unsaved changes dialogs at desktop and mobile widths', async ( { page }, info ) => {
 	for ( const [ name, width, height ] of [ [ 'desktop', 1100, 900 ], [ 'mobile', 390, 844 ] ] ) {
@@ -1324,7 +1363,7 @@ test( 'mobile token inspector has one contextual heading and progressive creatio
 	await expect( inspector.getByRole( 'button', { name: 'Show changes only' } ) ).toHaveCount( 0 );
 	await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await expect( inspector.getByText( 'Select to edit', { exact: true } ) ).toHaveCount( 0 );
-	await expect( inspector.locator( '.pigment-token-group > summary > small' ) ).toHaveCount( 0 );
+	await expect( inspector.locator( '.pigment-token-group > .pigment-disclosure-trigger > small' ) ).toHaveCount( 0 );
 	await expect( inspector.getByLabel( 'Preset slug' ) ).toHaveCount( 0 );
 	await inspector.getByRole( 'button', { name: 'Add token', exact: true } ).click();
 	const create = page.getByRole( 'dialog', { name: 'Add token' } );
@@ -1638,7 +1677,7 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	await expect( dialog ).toHaveCount( 0 );
 	await expect( trigger ).toContainText( 'Large' );
 	await expect( trigger ).toContainText( '32px' );
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
+	await expect( size ).toHaveAttribute( 'data-source', 'override' );
 	await trigger.click();
 	await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await expect( dialog.getByRole( 'spinbutton' ) ).toHaveValue( '32' );
@@ -1717,4 +1756,36 @@ test( 'contextual mobile value dialogs fit content and keep custom actions reach
 		await expect( dialog ).toHaveCount( 0 );
 		await expect( trigger ).toContainText( '22px' );
 	}
+} );
+
+
+test( 'property provenance popover has readable width and retains contextual sources for overridden values', { tag: '@merge' }, async ( { page }, info ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--property-sources&viewMode=story' );
+	const inspector = page.locator( '.pigment-inspector' );
+	await inspector.getByRole( 'button', { name: 'Colour', exact: true } ).click();
+	const field = inspector.locator( '.pigment-field' ).filter( { has: page.getByRole( 'button', { name: 'Background', exact: true } ) } );
+	const trigger = field.getByRole( 'button', { name: 'Style sources: Background', exact: true } );
+	await expect( trigger ).toHaveText( 'Inherited' );
+	await trigger.click();
+	const details = page.locator( '.pigment-change-popover' ).filter( { hasText: 'Resolved here' } ).last();
+	await expect( details ).toBeVisible();
+	expect( ( await details.boundingBox() ).width ).toBeGreaterThanOrEqual( 240 );
+	await expect( details ).toContainText( 'WordPress base' );
+	await page.screenshot( { path: info.outputPath( 'desktop-property-sources.png' ), animations: 'disabled' } );
+	await page.keyboard.press( 'Escape' );
+	await field.getByRole( 'button', { name: 'Background', exact: true } ).click();
+	const picker = page.getByRole( 'dialog', { name: 'Background' } );
+	await picker.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	await picker.getByRole( 'button', { name: /Moss/ } ).click();
+	await expect( field ).toHaveAttribute( 'data-source', 'override' );
+	await expect( trigger ).toHaveText( '' );
+	await expect( trigger ).toHaveAttribute( 'aria-description', 'Override' );
+	await trigger.click();
+	await expect( details ).toContainText( 'Design' );
+	await expect( details ).toContainText( 'var:preset|color|moss' );
+	await page.keyboard.press( 'Escape' );
+	await field.getByRole( 'button', { name: 'Reset: Background' } ).click();
+	await expect( field ).toHaveAttribute( 'data-source', 'inherited' );
+	await expect( trigger ).toHaveText( 'Inherited' );
 } );

@@ -119,7 +119,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
 	await catalogue.getByRole( 'button', { name: 'button', exact: true } ).click();
 	const scope = admin.locator( '.pigment-inspector-scope' );
-	await scope.locator( 'summary' ).click();
+	await scope.locator( '.pigment-disclosure-trigger' ).click();
 	const stateControl = scope.getByLabel( 'Interaction state' );
 	await stateControl.selectOption( ':hover' );
 	const activeButton = cardNamed( focusedName ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
@@ -215,6 +215,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await sources.click();
 	const details = admin.locator( '.pigment-change-popover' ).filter( { hasText: 'WordPress base' } ).last();
 	await expect( details ).toContainText( 'Resolved here' );
+	expect( ( await details.boundingBox() ).width ).toBeGreaterThanOrEqual( 200 );
 	await details.getByRole( 'button', { name: 'Global', exact: true } ).click();
 	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Global' );
 	await catalogue.locator( '#pigment-targets-blocks' ).getByRole( 'button', { name: 'Button', exact: true } ).click();

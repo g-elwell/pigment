@@ -555,8 +555,8 @@
   {
     "id": "patterns-workspace--design-overview-panel",
     "title": "Design overview",
-    "width": 380,
-    "height": 650,
+    "width": 1440,
+    "height": 900,
     "category": "Workspace",
     "reference": true
   },
@@ -567,5 +567,12 @@
     "height": 600,
     "category": "Workspace",
     "reference": true
+  },
+  {
+    "id": "patterns-workspace--property-sources",
+    "title": "Property provenance",
+    "category": "Workspace",
+    "width": 380,
+    "height": 850
   }
 ]
