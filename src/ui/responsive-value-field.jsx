@@ -75,7 +75,9 @@ export function ResponsiveValueField( props ) {
 				<span className={ styles.summary }>
 					<strong title={ display.name }>{ display.name }</strong>
 					{ display.detail && (
-						<small title={ display.detail }>{ display.detail }</small>
+						<small title={ display.detail }>
+							{ display.detail }
+						</small>
 					) }
 				</span>
 				<ChromeIcon name="chevronDown" />

@@ -34,7 +34,9 @@ export function PropertyRow( {
 				( wide
 					? styles.complex + ' is-complex'
 					: styles.compact + ' is-compact' ) +
-				( mobileCompact ? ' ' + styles.mobileCompact + ' is-mobile-compact' : '' )
+				( mobileCompact
+					? ' ' + styles.mobileCompact + ' is-mobile-compact'
+					: '' )
 			}
 			data-pigment-change-path={
 				path ? JSON.stringify( path ) : undefined

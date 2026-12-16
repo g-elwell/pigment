@@ -512,10 +512,17 @@ function Field( {
 			mobileCompact={
 				! complex &&
 				!! definition &&
-				[ 'dimension', 'number', 'preset', 'choice', 'boolean', 'colour' ].includes(
-					definition.kind
-				) &&
-				! [ 'text-align', 'background-position' ].includes( definition.css )
+				[
+					'dimension',
+					'number',
+					'preset',
+					'choice',
+					'boolean',
+					'colour',
+				].includes( definition.kind ) &&
+				! [ 'text-align', 'background-position' ].includes(
+					definition.css
+				)
 			}
 			wide={
 				complex ||
