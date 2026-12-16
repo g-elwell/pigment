@@ -17,5 +17,13 @@
   "patterns-workspace--isolate-tools",
   "patterns-workspace--properties",
   "foundations-interface-tokens--controls",
-  "foundations-interface-tokens--overlays"
+  "foundations-interface-tokens--overlays",
+  "patterns-workspace--expanded-inspector",
+  "primitives-controls--search",
+  "property-fields-typography--font-size",
+  "property-fields-typography--font-family",
+  "property-fields-typography--line-height",
+  "property-fields-spacing--linked",
+  "property-fields-colour--disabled",
+  "foundations-interface--icons"
 ]

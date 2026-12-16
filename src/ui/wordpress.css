@@ -8,7 +8,7 @@
 		font-size: var(--pigment-text);
 		background-color: var(--pigment-field-surface);
 		color: var(--pigment-ink);
-		border-color: var(--pigment-control-edge);
+		border-color: var(--pigment-field-edge);
 		border-radius: var(--pigment-field-radius);
 		caret-color: var(--pigment-interaction);
 	}
@@ -39,7 +39,7 @@
 	}
 
 	.components-input-control__backdrop {
-		border-color: var(--pigment-control-edge);
+		border-color: var(--pigment-field-edge);
 		border-radius: var(--pigment-field-radius);
 	}
 
@@ -47,6 +47,10 @@
 		background-color: var(--pigment-field-surface);
 		border-radius: var(--pigment-field-radius);
 		box-shadow: var(--pigment-shadow-field);
+	}
+
+	:is(.components-text-control__input, .components-textarea-control__input) {
+		padding-inline: var(--pigment-field-inset);
 	}
 
 	:is(.components-text-control__input, .components-select-control__input, .components-textarea-control__input, .components-search-control__input):focus {
@@ -58,11 +62,60 @@
 		border-inline-start: 1px solid var(--pigment-control-border);
 		color: var(--pigment-muted);
 		font-variant-numeric: tabular-nums;
+		font-size: var(--pigment-text-small);
+	}
+
+	/* Composite combobox owns the field edge; the input remains unboxed. */
+	.components-combobox-control__suggestions-container {
+		background-color: var(--pigment-field-surface);
+		border-color: var(--pigment-field-edge);
+		border-radius: var(--pigment-field-radius);
+		box-shadow: var(--pigment-shadow-field);
+	}
+
+	.components-combobox-control__suggestions-container:focus-within {
+		background-color: var(--pigment-field-focus);
+		border-color: var(--pigment-interaction);
+		outline: var(--pigment-focus-ring);
+		outline-offset: 2px;
+	}
+
+	input.components-combobox-control__input[type="text"] {
+		background-color: transparent;
+		color: var(--pigment-ink);
+		font-family: var(--pigment-font);
+	}
+
+	input.components-combobox-control__input[type="text"]:focus-visible {
+		outline: none;
+	}
+
+	:is(.components-text-control__input, .components-select-control__input, .components-textarea-control__input, .components-search-control__input):disabled {
+		background-color: var(--pigment-field-disabled);
+		color: var(--pigment-field-disabled-ink);
+		border-color: var(--pigment-control-border);
+		box-shadow: none;
+		cursor: not-allowed;
+		opacity: 1;
+	}
+
+	.components-input-control__container:has(input:disabled) {
+		background-color: var(--pigment-field-disabled);
+		box-shadow: none;
+	}
+
+	.components-input-control__input:disabled {
+		color: var(--pigment-field-disabled-ink);
+		cursor: not-allowed;
+	}
+
+	.components-search-control__input {
+		border-color: var(--pigment-field-edge);
 	}
 
 	.components-button {
 		font-family: var(--pigment-font);
-		font-size: var(--pigment-text);
+		font-size: var(--pigment-button-text, var(--pigment-text));
 	}
 
 	:is(.components-button.is-primary, .components-button.is-secondary) {
@@ -290,8 +343,20 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	}
 
 	.components-button {
-		font-weight: var(--pigment-weight-medium);
+		font-weight: var(--pigment-button-weight, var(--pigment-weight-medium));
 		line-height: var(--pigment-leading-tight);
+	}
+
+	.components-button.pigment-property-source-link {
+		font-size: var(--pigment-text-small);
+		font-weight: var(--pigment-weight-regular);
+		color: var(--pigment-muted);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.components-button.pigment-property-source-link.is-override {
+		color: var(--pigment-interaction);
 	}
 }
 
@@ -410,6 +475,18 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	padding: var(--pigment-space-2) var(--pigment-space-1);
 	font-size: var(--pigment-text-heading);
 	font-weight: var(--pigment-weight-semibold);
+}
+
+#pigment-root .pigment-inspector .components-panel__body-toggle {
+	--pigment-button-text: var(--pigment-text-heading);
+	--pigment-button-weight: var(--pigment-weight-semibold);
+
+	border-radius: var(--pigment-radius-small);
+}
+
+#pigment-root .pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
+	background-color: var(--pigment-sample-surface);
+	border-radius: var(--pigment-radius);
 }
 
 #pigment-root .pigment-left .pigment-add-frame.components-button {

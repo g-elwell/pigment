@@ -44,3 +44,14 @@
 .layerMessage {
 	padding: 0 var(--pigment-space-3);
 }
+
+.sectionTitle {
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	gap: var(--pigment-space-2);
+}
+
+.sectionTitle :global(.pigment-chrome-icon) {
+	color: var(--pigment-muted);
+}
