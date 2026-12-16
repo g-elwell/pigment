@@ -100,11 +100,12 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await expect( admin.locator( '.pigment-design-breadcrumb' ) ).toContainText( 'Draft' );
 		const catalogue = admin.locator( '.pigment-style-targets' );
 		await expect( catalogue ).toBeVisible();
-		const elements = catalogue.getByRole( 'button', { name: 'Elements', exact: true } );
+		// Authored changes add an accessible Unsaved changes indicator to the row.
+		const elements = catalogue.locator( 'button[aria-controls="pigment-targets-elements"]' );
 		if ( await elements.getAttribute( 'aria-expanded' ) !== 'true' ) {
 			await elements.click();
 		}
-		await catalogue.locator( '#pigment-targets-elements' ).getByRole( 'button', { name: 'button', exact: true } ).click();
+		await catalogue.locator( '#pigment-targets-elements' ).getByRole( 'button', { name: /^button(?: Unsaved changes)?$/i } ).click();
 		await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
 		const isolate = admin.locator( '.pigment-isolate' );
 		await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
