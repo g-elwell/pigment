@@ -145,6 +145,21 @@
 	.compact:has(:is(.changeDetail, .reset)) {
 		grid-template-columns: minmax(0, 1fr);
 	}
+
+	.mobileCompact:not(:has(:is(.changeDetail, .reset))) {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		align-items: center;
+		gap: var(--pigment-space-2);
+	}
+
+	.mobileCompact:not(:has(:is(.changeDetail, .reset))) .heading {
+		margin: 0;
+	}
+
+	.mobileCompact:not(:has(:is(.changeDetail, .reset))) .label {
+		display: grid;
+	}
 }
 
 @media (max-width: 359px) {

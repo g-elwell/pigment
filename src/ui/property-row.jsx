@@ -18,6 +18,7 @@ export function PropertyRow( {
 	onRestore,
 	path,
 	wide = false,
+	mobileCompact = false,
 	children,
 } ) {
 	const sourceLabel = {
@@ -32,7 +33,8 @@ export function PropertyRow( {
 				' pigment-field ' +
 				( wide
 					? styles.complex + ' is-complex'
-					: styles.compact + ' is-compact' )
+					: styles.compact + ' is-compact' ) +
+				( mobileCompact ? ' ' + styles.mobileCompact + ' is-mobile-compact' : '' )
 			}
 			data-pigment-change-path={
 				path ? JSON.stringify( path ) : undefined
