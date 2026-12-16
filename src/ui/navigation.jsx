@@ -66,6 +66,7 @@ export function DesignSystemNavigation( {
 	changes = [],
 } ) {
 	const items = [
+		[ 'canvas', __( 'Overview', 'pigment' ), 'layout' ],
 		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
 		[ 'global-styles', __( 'Global', 'pigment' ), 'global' ],
 	];
@@ -94,7 +95,7 @@ export function DesignSystemNavigation( {
 				>
 					<ChromeIcon name={ icon } />
 					{ label }
-					{ changes.some( ( change ) => {
+					{ type !== 'canvas' && changes.some( ( change ) => {
 						const [ root, group, name ] = change.path;
 						const token =
 							root === 'settings' &&

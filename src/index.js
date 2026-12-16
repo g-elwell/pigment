@@ -357,6 +357,10 @@ function ContextInspector( {
 				base={ bootstrap.base }
 				document={ editor.document }
 				schema={ bootstrap.schema }
+				onChange={ actions.edit }
+				onRestore={ actions.restore }
+				changes={ changes }
+				busy={ busy }
 				onSelect={ ( next, path ) => {
 					if ( path ) {
 						setPanelExpansion( ( current ) => ( {
