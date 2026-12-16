@@ -2,6 +2,7 @@ import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { MIN_CANVAS_ZOOM } from '../frames';
 import { ChromeIcon } from './chrome-icon';
+import { Segments } from './segments';
 import styles from './canvas-toolbar.module.css';
 
 export function CanvasToolbar( {
@@ -19,35 +20,19 @@ export function CanvasToolbar( {
 } ) {
 	return (
 		<div className={ styles.toolbar + ' pigment-floating-tools' }>
-			<div className={ styles.segment + ' pigment-segment' }>
-				<Button
-					aria-pressed={ focus }
-					className={ focus ? styles.active + ' is-active' : '' }
-					onClick={ () => onModeChange( 'focus' ) }
-				>
+			<Segments className="pigment-segment" label={ __( 'Canvas mode', 'pigment' ) }>
+				<Button aria-pressed={ focus } onClick={ () => onModeChange( 'focus' ) }>
 					{ __( 'Focus', 'pigment' ) }
 				</Button>
-				<Button
-					aria-pressed={ ! focus && ! isolate }
-					className={
-						! focus && ! isolate ? styles.active + ' is-active' : ''
-					}
-					onClick={ () => onModeChange( 'canvas' ) }
-				>
+				<Button aria-pressed={ ! focus && ! isolate } onClick={ () => onModeChange( 'canvas' ) }>
 					{ __( 'Canvas', 'pigment' ) }
 				</Button>
 				{ canIsolate && (
-					<Button
-						aria-pressed={ isolate }
-						className={
-							isolate ? styles.active + ' is-active' : ''
-						}
-						onClick={ () => onModeChange( 'isolate' ) }
-					>
+					<Button aria-pressed={ isolate } onClick={ () => onModeChange( 'isolate' ) }>
 						{ __( 'Isolate', 'pigment' ) }
 					</Button>
 				) }
-			</div>
+			</Segments>
 			{ focus && frameCount > 0 && (
 				<div
 					className={

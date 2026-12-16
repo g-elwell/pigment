@@ -12,6 +12,7 @@ export {
 export { LayerRow } from './layer-row';
 export { PropertyRow, PropertyDetails } from './property-row';
 export { InspectorTabs } from './inspector-tabs';
+export { Segments } from './segments';
 export { ChangeDetails } from './change-list';
 export { ColourField } from './colour-field';
 export { TokenGroup, tokenGroupLabel } from './token-group';

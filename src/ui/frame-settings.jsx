@@ -11,6 +11,7 @@ import { SearchSelect } from './native';
 import { DialogActions } from './dialog-actions';
 import styles from './frame-settings.module.css';
 import { Disclosure } from './disclosure';
+import { Segments } from './segments';
 
 export const title = ( item ) =>
 	item.title?.raw ||
@@ -137,27 +138,13 @@ export function FrameSettings( {
 					/>
 				) }
 				<FieldStack>
-					<div
-						className={ styles.viewportPresets }
-						role="group"
-						aria-label={ __( 'Viewport presets', 'pigment' ) }
-					>
+					<Segments label={ __( 'Viewport presets', 'pigment' ) }>
 						{ presets.map( ( [ width, label ] ) => (
-							<Button
-								key={ width }
-								className={ styles.viewportPreset }
-								aria-pressed={ Number( draft.width ) === width }
-								variant={
-									Number( draft.width ) === width
-										? 'primary'
-										: 'secondary'
-								}
-								onClick={ () => update( { width } ) }
-							>
+							<Button key={ width } aria-pressed={ Number( draft.width ) === width } onClick={ () => update( { width } ) }>
 								{ label }
 							</Button>
 						) ) }
-					</div>
+					</Segments>
 					<TextControl
 						type="number"
 						min={ 240 }
@@ -211,30 +198,16 @@ function AdvancedFrameOptions( { draft, update, data } ) {
 		<Disclosure title={ __( 'Advanced', 'pigment' ) }>
 			<FieldStack variant="form">
 				{ draft.source !== 'url' && (
-					<div
-						className={ styles.rendererSwitch }
-						role="group"
-						aria-label={ __( 'Preview renderer', 'pigment' ) }
-						data-renderer={ draft.renderer }
-					>
-						<span
-							className={ styles.rendererIndicator }
-							aria-hidden="true"
-						/>
+					<Segments label={ __( 'Preview renderer', 'pigment' ) }>
 						{ [
 							[ 'editor', __( 'Editor', 'pigment' ) ],
 							[ 'frontend', __( 'Front end', 'pigment' ) ],
 						].map( ( [ renderer, label ] ) => (
-							<Button
-								key={ renderer }
-								className="pigment-renderer-option"
-								aria-pressed={ draft.renderer === renderer }
-								onClick={ () => update( { renderer } ) }
-							>
+							<Button key={ renderer } aria-pressed={ draft.renderer === renderer } onClick={ () => update( { renderer } ) }>
 								{ label }
 							</Button>
 						) ) }
-					</div>
+					</Segments>
 				) }
 				{ draft.renderer === 'editor' && (
 					<SelectControl

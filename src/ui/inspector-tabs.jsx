@@ -2,15 +2,15 @@ import { Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ChangeIndicator } from './change-indicator';
 import { ChromeIcon } from './chrome-icon';
+import { Segments } from './segments';
 import styles from './inspector-tabs.module.css';
 
 export function InspectorTabs( { mode, onChange, changed } ) {
 	return (
-		<div
+		<Segments
 			className={ styles.tabs + ' pigment-sidebar-tabs' }
-			data-mode={ mode }
+			label={ __( 'Inspector view', 'pigment' ) }
 		>
-			<span className={ styles.indicator } aria-hidden="true" />
 			{ [
 				[ 'styles', __( 'Styles', 'pigment' ) ],
 				[ 'settings', __( 'Settings', 'pigment' ) ],
@@ -18,12 +18,6 @@ export function InspectorTabs( { mode, onChange, changed } ) {
 				<Button
 					key={ value }
 					aria-pressed={ mode === value }
-					className={
-						styles.tab +
-						( mode === value
-							? ' ' + styles.active + ' is-active'
-							: '' )
-					}
 					onClick={ () => onChange( value ) }
 				>
 					<ChromeIcon name={ value } />
@@ -31,6 +25,6 @@ export function InspectorTabs( { mode, onChange, changed } ) {
 					{ changed?.( value ) && <ChangeIndicator /> }
 				</Button>
 			) ) }
-		</div>
+		</Segments>
 	);
 }
