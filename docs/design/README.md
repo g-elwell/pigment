@@ -28,6 +28,6 @@ Use `design/comparison.json` for relevant story IDs and manifest viewports. Buil
 node design/compare.mjs /path/to/base/storybook-static /path/to/candidate/storybook-static design-comparison
 ```
 
-The comparator requires Chromium and dependencies; set `PIGMENT_BASE_SHA` and `PIGMENT_CANDIDATE_SHA` to record exact revisions. It writes an offline HTML index and before/after/changed-pixel PNGs, marking stories without base counterparts as new. No baselines are written. Comparisons are opt-in, not a CI or publication dependency. The former redesign branch and its [final comparison run](https://github.com/g-elwell/pigment/actions/runs/49752401858) are historical evidence subject to artifact retention.
+The comparator requires Chromium and dependencies; set `PIGMENT_BASE_SHA` and `GITHUB_SHA` (the candidate revision) to record exact revisions. It writes an offline HTML index and before/after/changed-pixel PNGs, marking stories without base counterparts as new. No baselines are written. Comparisons are opt-in, not a CI or publication dependency. The former redesign branch and its [final comparison run](https://github.com/g-elwell/pigment/actions/runs/49752401858) are historical evidence subject to artifact retention.
 
 For mobile work, follow the [mobile design brief](MOBILE.md) and capture actual editing states, not just the empty workspace.
