@@ -1,2 +1,2 @@
-Media captured by successful Playground smoke. Bundle commit: 1533dab095c4f97e5e7222b1c01777fec9379b8a
-Workflow run: https://github.com/g-elwell/pigment/actions/runs/49088820518
+Media captured by successful Playground smoke. Bundle commit: 93bea0715f1047bf7f18f5ebcd8943c34e961614
+Workflow run: https://github.com/g-elwell/pigment/actions/runs/49896769050
