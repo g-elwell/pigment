@@ -1291,7 +1291,7 @@ test( 'design overview edits the same native tokens and offers discoverable retu
 	await page.goto( '/iframe.html?id=patterns-workspace--design-overview-panel&viewMode=story' );
 	const overview = page.getByRole( 'region', { name: 'Design overview' } );
 	await expect( overview ).toBeVisible();
-	await expect( page.getByRole( 'heading', { name: 'Design overview' } ) ).toBeHidden();
+	await expect( page.getByRole( 'heading', { name: 'Design overview', includeHidden: true } ) ).toBeHidden();
 	const ink = overview.getByRole( 'button', { name: 'Colours: Ink', exact: true } );
 	const preview = ink.locator( '.pigment-token-preview' );
 	const bounds = await preview.boundingBox();

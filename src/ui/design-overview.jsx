@@ -53,7 +53,7 @@ export function DesignOverview( { base, document, schema, onSelect, onChange, on
 									</TokenTile>
 								) ) }
 							</div>
-							{ row && onChange && (
+							{ row && onChange && ! busy && (
 								<TokenDefinitionEditor
 									type={ type }
 									row={ row }

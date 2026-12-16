@@ -40,6 +40,7 @@
 
 .trigger:global(.components-button)[aria-expanded="true"] {
 	--pigment-button-background: var(--pigment-subtle);
+	--pigment-button-radius: var(--pigment-field-radius) var(--pigment-field-radius) 0 0;
 
 	border-radius: var(--pigment-field-radius) var(--pigment-field-radius) 0 0;
 	border-bottom: 1px solid var(--pigment-sample-edge);

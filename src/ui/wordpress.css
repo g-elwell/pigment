@@ -187,7 +187,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 		color: var(--pigment-ink);
 		background-color: var(--pigment-button-background, transparent);
 		box-shadow: var(--pigment-button-rest-shadow, none);
-		border-radius: var(--pigment-radius);
+		border-radius: var(--pigment-button-radius, var(--pigment-radius));
 	}
 
 	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {

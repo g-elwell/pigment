@@ -47,8 +47,16 @@
 	border-radius: var(--pigment-field-radius);
 }
 
+.picker > div,
 .picker :global(.react-colorful) {
+	width: 100%;
+	min-width: 0;
 	max-width: 100%;
+}
+
+.picker :global(.react-colorful__hue),
+.picker :global(.react-colorful__alpha) {
+	width: calc(100% - 2 * var(--pigment-space-4));
 }
 
 .picker :global(.components-flex) {
