@@ -5,6 +5,7 @@ import { ChromeIcon } from '../chrome-icon';
 import { DesignState } from '../design-status';
 import { designDisplayName } from '../design-name';
 import styles from './styles.module.css';
+import menuStyles from './menu.module.css';
 
 export function DesignSwitcher( {
 	design,
@@ -40,11 +41,11 @@ export function DesignSwitcher( {
 			renderContent={ ( { onClose } ) => (
 				<div
 					className={
-						styles.menu +
+						menuStyles.menu +
 						' pigment-draft-menu-content pigment-design-menu'
 					}
 				>
-					<div className={ styles.rename + ' pigment-design-rename' }>
+					<div className={ menuStyles.rename + ' pigment-design-rename' }>
 						<TextControl
 							label={ __( 'Design name', 'pigment' ) }
 							hideLabelFromVision
@@ -58,7 +59,7 @@ export function DesignSwitcher( {
 							onChange={ onRename }
 						/>
 					</div>
-					<div className={ styles.list + ' pigment-design-list' }>
+					<div className={ menuStyles.list + ' pigment-design-list' }>
 						{ [ live, ...drafts ]
 							.filter( Boolean )
 							.map( ( record, index ) => (
@@ -67,7 +68,7 @@ export function DesignSwitcher( {
 										( index === 1 && live ) ) && (
 										<div
 											className={
-												styles.listHeading +
+												menuStyles.listHeading +
 												' pigment-design-list-heading'
 											}
 										>
@@ -78,7 +79,7 @@ export function DesignSwitcher( {
 									) }
 									<Button
 										className={
-											styles.choice +
+											menuStyles.choice +
 											' pigment-design-choice'
 										}
 										aria-label={
@@ -97,7 +98,7 @@ export function DesignSwitcher( {
 									>
 										<span
 											className={
-												styles.choiceName +
+												menuStyles.choiceName +
 												' pigment-design-choice-name'
 											}
 										>
@@ -119,9 +120,9 @@ export function DesignSwitcher( {
 					</div>
 					<div
 						className={
-							styles.menuActions +
+							menuStyles.menuActions +
 							' ' +
-							styles.create +
+							menuStyles.create +
 							' pigment-draft-menu-actions pigment-design-new'
 						}
 					>

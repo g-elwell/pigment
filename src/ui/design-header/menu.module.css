@@ -1,0 +1,82 @@
+.choice:global(.components-button) {
+	width: 100%;
+	justify-content: flex-start;
+	gap: var(--pigment-space-2);
+}
+
+.choiceName {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+	flex: 1;
+	text-align: left;
+}
+
+.menu {
+	display: grid;
+	gap: var(--pigment-space-2);
+	width: min(280px, 90vw);
+	padding: var(--pigment-space-3);
+	box-sizing: border-box;
+}
+
+.overflow {
+	max-height: 70vh;
+	overflow-y: auto;
+}
+
+.rename :global(.components-base-control) {
+	margin: 0;
+}
+
+.rename :global(.components-base-control__field) {
+	margin-bottom: 0;
+}
+
+.list {
+	display: grid;
+	gap: var(--pigment-space-half);
+	border-top: 1px solid var(--pigment-border);
+	padding-top: var(--pigment-space-2);
+	max-height: min(320px, 45vh);
+	overflow-y: auto;
+}
+
+.listHeading {
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+}
+
+.menuActions,
+.menuSection {
+	display: grid;
+	gap: var(--pigment-space-half);
+}
+
+.menuActions {
+	padding-top: var(--pigment-space-2);
+	border-top: 1px solid var(--pigment-border);
+}
+
+.menuActions :global(.components-button),
+.menuSection :global(.components-button) {
+	width: 100%;
+	justify-content: flex-start;
+}
+
+.create :global(.components-button) {
+	gap: var(--pigment-space-2);
+}
+
+@media (max-width: 900px) {
+
+	.menu :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
+
+	.menuActions :global(.components-button) {
+		height: auto;
+	}
+}

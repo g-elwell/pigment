@@ -2,6 +2,7 @@ import { Button, Dropdown } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ChromeIcon } from '../chrome-icon';
 import styles from './styles.module.css';
+import menuStyles from './menu.module.css';
 
 export function DesignOverflow( {
 	design,
@@ -36,15 +37,15 @@ export function DesignOverflow( {
 			renderContent={ ( { onClose } ) => (
 				<div
 					className={
-						styles.menu +
+						menuStyles.menu +
 						' ' +
-						styles.overflow +
+						menuStyles.overflow +
 						' pigment-draft-menu-content pigment-header-menu'
 					}
 				>
 					<div
 						className={
-							styles.menuSection + ' pigment-menu-section'
+							menuStyles.menuSection + ' pigment-menu-section'
 						}
 					>
 						<Button
@@ -93,7 +94,7 @@ export function DesignOverflow( {
 					{ sidebars }
 					<div
 						className={
-							styles.menuActions + ' pigment-draft-menu-actions'
+							menuStyles.menuActions + ' pigment-draft-menu-actions'
 						}
 					>
 						<Button

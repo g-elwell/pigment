@@ -165,6 +165,7 @@ body.pigment-fullscreen {
 /* Both workspace panels share the same material. Navigation retains its
  * contextual row states, not a second application palette. */
 #pigment-root .pigment-left {
+	--pigment-accent-ink: var(--pigment-ink);
 	--pigment-change-indicator-offset: auto;
 	--pigment-layer-selected-background: var(--pigment-selected);
 	--pigment-layer-selected-ink: var(--pigment-ink);
