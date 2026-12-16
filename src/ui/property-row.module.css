@@ -138,6 +138,17 @@
 		min-height: var(--pigment-touch-height);
 	}
 
+	.row {
+		padding-block: var(--pigment-space-1);
+	}
+
+	.compact:has(:is(.changeDetail, .reset)) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 359px) {
+
 	.compact {
 		grid-template-columns: minmax(0, 1fr);
 	}

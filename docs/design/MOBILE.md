@@ -1,17 +1,15 @@
 # Mobile workspace design brief
 
-Status: exploration pending; desktop interface approved. The present two-row mobile header fixed clipping and target sizing, but the user has not approved its design. Scope this pass to the mobile workspace, without changing desktop appearance or native design semantics.
+Status: concept approved 16 December 2026; implementation and rendered validation required. Desktop remains approved apart from the explicitly approved shared document-toolbar refinement.
 
-## Outcomes
+## Approved direction
 
-- A dense, calm, app-like interface with meaningful information visible at a glance and substantially more canvas/inspector space.
-- Desktop-equivalent capabilities remain available; their placement can change. Do not remove save, explicit publish, preview, design switching, undo/redo, frame creation, layer navigation, token editing, style scope, reset, source details or settings to achieve density.
-- Explore a single compact document bar: identity/back, readable current design and lifecycle state, one contextual primary action or clear actions entry. Do not simply squeeze desktop buttons into one row. Move secondary actions to a contextual menu or sheet; consider alternative layouts if the primary action would become undiscoverable.
-- Treat bottom navigation, floating canvas tools, sheet handles, sheet headers and property rows as one composition. Remove redundant labels, duplicate headings, dead space, excessive cards and unnecessary persistent controls. Prefer compact grouped control surfaces, adaptive sheet/full-height editing and meaningful property hierarchy.
-- Maintain readable text, accessible names, visible focus, 44px touch hit areas (visual icons/surfaces may be smaller), sufficient contrast and safe-area handling. Avoid hover-only discovery. Keep canvas mounted and editing state intact when switching modes; preserve native WordPress preview dimensions and gesture/scroll behaviour.
+- Use the same document identity treatment on all viewports: fluid-P mark, theme above design name, Live/Draft state and unsaved indicator. One chevron opens a single document menu. No wordmark, back button, split button or separate overflow.
+- Save as draft / Save draft remains a direct neutral secondary action. Publication is the contrasting action within the opened document menu, with existing confirmation and revision checks. Keep review and preview beside it in a distinct contained surface. No redundant section titles or repeated document identity. Secondary document operations are progressively disclosed in the same menu; Exit to WordPress is available there.
+- Layers, Tokens and Inspector open at maximum available height. Preserve the existing smaller snap heights, Canvas tab, selection and native viewport state. Keep the bottom navigation compact with accessible touch targets.
+- Compact simple property rows where width permits; keep complex fields and rows with multiple actions usable on narrow screens. Preserve source/reset/restore and all desktop capabilities. Avoid duplicate headings, dead space and excessive cards; grouping before explanation.
+- Keep readable labels, 44px touch targets, safe areas, keyboard navigation, focus, scroll and native preview geometry. Do not change draft/publish semantics or create a separate mobile editor.
 
-## Review process
+## Review
 
-Inspect current actual browser captures first. Produce at least two materially different layout studies for the mobile workspace, with real controls/labels and existing behaviours. Review a compact header plus canvas, navigation, Tokens and Inspector (collapsed and expanded), picker/dialog and overflow. Use representative 320, 375/390 and 430px phone widths and a short landscape viewport; verify keyboard, clipping, horizontal overflow, safe areas and state transitions. Compare visible editing area and information density against the current two-row layout. Check desktop regression at the breakpoint and 1440px.
-
-Prefer real Storybook exploration fixtures and native components; visual studies alone are not implementation evidence. No production mobile layout or screenshot baseline is approved implicitly. Present alternatives and trade-offs, obtain explicit visual approval, then implement the chosen direction and validate the real mobile WordPress workspace. Keep standard fast PR CI and additional visual evidence on demand.
+Capture actual mobile workspace, document menu, navigation, Tokens, collapsed/expanded inspector, dialogs and pickers. Check 320, 390 and 430px widths, short landscape and desktop at 1440px. Verify default full-height panels, resizing, close/reopen, single-row header, clipping, menu focus and existing save/publication journeys. Compare usable editing area to the former two-row header. The approved concept does not approve visual regression baselines automatically. Review actual WordPress rendering as well as shared Storybook fixtures; retain ordinary fast PR checks.

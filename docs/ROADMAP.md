@@ -8,7 +8,7 @@ Retire the temporary integration branch as an active target; main is canonical. 
 
 ## 2. Mobile-only design pass
 
-Desktop is approved; mobile composition is not. See [mobile design brief](design/MOBILE.md). Explore before changing production. Use the same capabilities, component language and stores. Prefer a compact app-like viewport with coherent contextual editing rather than a shrunken desktop. Validate actual layouts at narrow phone widths and request explicit visual approval before release.
+The shared single-menu document toolbar and default full-height mobile sheets are approved for implementation. See [mobile design brief](design/MOBILE.md). Use the same capabilities, component language and stores. Validate the rendered compact workspace at narrow phone widths and review the result before moving on to the product exercises.
 
 ## 3. Real theme-building exercises
 

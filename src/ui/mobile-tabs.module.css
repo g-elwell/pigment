@@ -19,12 +19,12 @@
 		flex: 1;
 		justify-content: center;
 		flex-direction: column;
-		gap: var(--pigment-space-1);
+		gap: var(--pigment-space-half);
 		font-size: var(--pigment-text-caption);
-		min-height: var(--pigment-header-height);
+		min-height: var(--pigment-touch-height);
 		height: auto;
 		min-width: 0;
-		padding: var(--pigment-space-1);
+		padding: var(--pigment-space-half);
 	}
 
 	.tab :global(.pigment-chrome-icon) {

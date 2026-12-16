@@ -26,7 +26,7 @@ export function InspectorHeading( { title, description } ) {
 	);
 }
 
-const sheetStops = [ 32, 55, 90 ];
+const sheetStops = [ 32, 55, 100 ];
 
 export function MobileSheetControls( {
 	title,
@@ -81,7 +81,7 @@ export function MobileSheetControls( {
 							Math.max(
 								25,
 								Math.min(
-									95,
+									100,
 									height +
 										( delta / drag.current.height ) * 100
 								)

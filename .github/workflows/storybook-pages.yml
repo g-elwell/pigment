@@ -50,7 +50,7 @@ jobs:
           download "$main_run" "$RUNNER_TEMP/main"
           mv "$RUNNER_TEMP/main/storybook-static" site
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$main_run" --jq .head_sha)
-          jq -n --arg main "$main_sha" '{main: $main_sha}' > site/build-info.json
+          jq -n --arg main "$main_sha" '{main: $main}' > site/build-info.json
           echo "Main: $main_sha" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -5,32 +5,13 @@
 	flex-wrap: nowrap;
 	flex-shrink: 0;
 	overflow: visible;
-	gap: var(--pigment-space-3);
-	padding: var(--pigment-space-2) var(--pigment-section-space);
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-1) var(--pigment-space-2);
 	margin: var(--pigment-workspace-inset) var(--pigment-workspace-inset) 0;
 	border: 1px solid var(--pigment-panel-edge);
 	border-radius: var(--pigment-panel-radius);
 	box-shadow: var(--pigment-shadow-panel);
 	background-color: var(--pigment-surface);
-}
-
-.header :global(.components-base-control) {
-	margin: 0;
-}
-
-.header :global(.components-base-control__field) {
-	margin-bottom: 0;
-}
-
-.breadcrumb {
-	flex: 1 1 auto;
-	min-width: 0;
-	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-	gap: var(--pigment-space-2);
-	padding-inline-start: var(--pigment-space-4);
-	border-inline-start: 1px solid var(--pigment-border);
 }
 
 .switcher {
@@ -45,8 +26,18 @@
 	gap: var(--pigment-space-2);
 	min-width: 0;
 	max-width: 100%;
-	border: 1px solid var(--pigment-soft-border);
-	box-shadow: var(--pigment-shadow-control);
+	min-height: var(--pigment-touch-height);
+	height: auto;
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	justify-content: flex-start;
+}
+
+.identity {
+	display: grid;
+	min-width: 0;
+	text-align: left;
+	gap: var(--pigment-space-half);
+	line-height: var(--pigment-leading-tight);
 }
 
 .theme,
@@ -57,122 +48,56 @@
 	min-width: 0;
 }
 
-.theme,
-.separator {
+.theme {
 	color: var(--pigment-muted);
+	font-size: var(--pigment-text-caption);
 }
 
 .name {
-	font-weight: var(--pigment-weight-medium);
+	font-weight: var(--pigment-weight-semibold);
+}
+
+.nameRow {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	gap: var(--pigment-space-1);
+}
+
+.nameRow :global(.pigment-design-state) {
+	padding-block: var(--pigment-space-half);
+}
+
+.nameRow :global(.pigment-change-indicator) {
+	position: static;
+	flex-shrink: 0;
+}
+
+.switcherToggle > :global(.pigment-chrome-icon) {
+	flex-shrink: 0;
+	color: var(--pigment-muted);
 }
 
 .actions {
 	display: flex;
 	align-items: center;
 	flex: 0 0 auto;
-	width: auto;
-	flex-wrap: nowrap;
 	margin-left: auto;
-	gap: var(--pigment-space-2);
-}
-
-.site {
-	gap: var(--pigment-space-1);
-}
-
-.reviewCount {
-	display: none;
 }
 
 @media (max-width: 900px) {
 
 	.header {
-		display: grid;
-		grid-template-columns: auto auto minmax(0, 1fr);
-		grid-template-rows: auto auto;
-		padding: var(--pigment-space-2);
-		gap: var(--pigment-space-1) var(--pigment-space-2);
 		margin-inline: max(var(--pigment-workspace-inset), env(safe-area-inset-left)) max(var(--pigment-workspace-inset), env(safe-area-inset-right));
 		margin-top: max(var(--pigment-workspace-inset), env(safe-area-inset-top));
-	}
-
-	.actions {
-		grid-column: 1 / -1;
-		width: 100%;
-		justify-content: flex-end;
-		margin-left: 0;
-		padding-top: var(--pigment-space-1);
-		border-top: 1px solid var(--pigment-soft-border);
-		gap: var(--pigment-space-1);
-	}
-
-	.actions > :global(.pigment-header-save) {
-		flex: 1 1 auto;
-		justify-content: center;
-		min-width: 0;
-	}
-
-	.actions > :global(.pigment-review-trigger) {
-		min-width: var(--pigment-touch-height);
-		justify-content: center;
 	}
 
 	.header :global(.components-button) {
 		min-height: var(--pigment-touch-height);
 	}
 
-	.back,
-	.more :global(.components-button) {
-		min-width: var(--pigment-touch-height);
-		justify-content: center;
-	}
-
-	.breadcrumb {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-rows: auto auto;
-		gap: 0 var(--pigment-space-1);
-		justify-content: stretch;
-		padding-inline-start: 0;
-		border-inline-start: 0;
-	}
-
-	.theme {
-		grid-column: 1 / -1;
-		font-size: var(--pigment-text-small);
-	}
-
 	.switcherToggle:global(.components-button) {
-		width: 100%;
-		min-height: var(--pigment-touch-height);
-		padding: 0;
-		border: 0;
-		box-shadow: none;
-		justify-content: flex-start;
-	}
-
-	.separator,
-	.site,
-	.publish {
-		display: none;
-	}
-
-	.reviewLabel {
-		display: none;
-	}
-
-	.reviewCount {
-		display: inline;
-	}
-}
-
-@media (max-width: 600px) {
-
-	.theme {
-		display: none;
-	}
-
-	.breadcrumb {
-		grid-template-rows: auto;
+		padding-inline: var(--pigment-space-1);
+		gap: var(--pigment-space-1);
 	}
 }
