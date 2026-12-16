@@ -19,7 +19,10 @@ export function Segments( { label, className = '', children } ) {
 			} }
 			data-selected={ selected >= 0 ? 'true' : 'false' }
 		>
-			<span className={ styles.indicator + ' pigment-segment-indicator' } aria-hidden="true" />
+			<span
+				className={ styles.indicator + ' pigment-segment-indicator' }
+				aria-hidden="true"
+			/>
 			{ options }
 		</div>
 	);

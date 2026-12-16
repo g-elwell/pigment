@@ -20,15 +20,27 @@ export function CanvasToolbar( {
 } ) {
 	return (
 		<div className={ styles.toolbar + ' pigment-floating-tools' }>
-			<Segments className="pigment-segment" label={ __( 'Canvas mode', 'pigment' ) }>
-				<Button aria-pressed={ focus } onClick={ () => onModeChange( 'focus' ) }>
+			<Segments
+				className="pigment-segment"
+				label={ __( 'Canvas mode', 'pigment' ) }
+			>
+				<Button
+					aria-pressed={ focus }
+					onClick={ () => onModeChange( 'focus' ) }
+				>
 					{ __( 'Focus', 'pigment' ) }
 				</Button>
-				<Button aria-pressed={ ! focus && ! isolate } onClick={ () => onModeChange( 'canvas' ) }>
+				<Button
+					aria-pressed={ ! focus && ! isolate }
+					onClick={ () => onModeChange( 'canvas' ) }
+				>
 					{ __( 'Canvas', 'pigment' ) }
 				</Button>
 				{ canIsolate && (
-					<Button aria-pressed={ isolate } onClick={ () => onModeChange( 'isolate' ) }>
+					<Button
+						aria-pressed={ isolate }
+						onClick={ () => onModeChange( 'isolate' ) }
+					>
 						{ __( 'Isolate', 'pigment' ) }
 					</Button>
 				) }

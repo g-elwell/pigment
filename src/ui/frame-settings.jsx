@@ -140,7 +140,11 @@ export function FrameSettings( {
 				<FieldStack>
 					<Segments label={ __( 'Viewport presets', 'pigment' ) }>
 						{ presets.map( ( [ width, label ] ) => (
-							<Button key={ width } aria-pressed={ Number( draft.width ) === width } onClick={ () => update( { width } ) }>
+							<Button
+								key={ width }
+								aria-pressed={ Number( draft.width ) === width }
+								onClick={ () => update( { width } ) }
+							>
 								{ label }
 							</Button>
 						) ) }
@@ -203,7 +207,11 @@ function AdvancedFrameOptions( { draft, update, data } ) {
 							[ 'editor', __( 'Editor', 'pigment' ) ],
 							[ 'frontend', __( 'Front end', 'pigment' ) ],
 						].map( ( [ renderer, label ] ) => (
-							<Button key={ renderer } aria-pressed={ draft.renderer === renderer } onClick={ () => update( { renderer } ) }>
+							<Button
+								key={ renderer }
+								aria-pressed={ draft.renderer === renderer }
+								onClick={ () => update( { renderer } ) }
+							>
 								{ label }
 							</Button>
 						) ) }

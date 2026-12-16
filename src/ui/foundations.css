@@ -94,6 +94,7 @@ body:has(#pigment-root) {
 	--pigment-toolbar-radius: var(--pigment-panel-radius);
 	--pigment-segment-inset: var(--pigment-space-half);
 	--pigment-segment-radius: calc(var(--pigment-action-radius) + var(--pigment-segment-inset));
+
 	/* Subtract the outer 1px border from the effective concentric inset. */
 	--pigment-toolbar-action-inset: calc(var(--pigment-toolbar-radius) - var(--pigment-action-radius) - 1px);
 	--pigment-toolbar-track-inset: calc(var(--pigment-toolbar-radius) - var(--pigment-segment-radius) - 1px);
