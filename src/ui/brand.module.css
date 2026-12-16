@@ -34,6 +34,7 @@
 }
 
 .compact {
+	margin: 0;
 	gap: var(--pigment-space-1);
 	flex-shrink: 0;
 }

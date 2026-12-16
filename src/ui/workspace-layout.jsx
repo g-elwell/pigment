@@ -1,4 +1,4 @@
-import { useRef, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { InspectorSheetContext, MobileSheetControls } from './mobile-sheet';
 import styles from './workspace-layout.module.css';
 
@@ -13,9 +13,13 @@ export function WorkspaceLayout( {
 	onMobilePanelChange,
 	panelWidths = { left: 240, right: 320 },
 } ) {
-	const [ height, setHeight ] = useState( 55 );
+	const [ height, setHeight ] = useState( 100 );
 	const [ dragHeight, setDragHeight ] = useState( null );
 	const layout = useRef();
+	useEffect( () => {
+		setHeight( 100 );
+		setDragHeight( null );
+	}, [ mobilePanel ] );
 	const close = () => {
 		onMobilePanelChange?.( 'canvas' );
 		layout.current
