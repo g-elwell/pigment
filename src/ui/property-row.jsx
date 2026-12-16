@@ -70,7 +70,9 @@ export function PropertyRow( {
 								>
 									{ source === 'override' ? (
 										<ChromeIcon name="layers" />
-									) : sourceLabel }
+									) : (
+										sourceLabel
+									) }
 								</Button>
 							) }
 							renderContent={ ( { onClose } ) => (
@@ -81,7 +83,13 @@ export function PropertyRow( {
 						/>
 					) : (
 						source !== 'override' && (
-							<span className={ styles.source + ' pigment-property-source is-' + source }>
+							<span
+								className={
+									styles.source +
+									' pigment-property-source is-' +
+									source
+								}
+							>
 								{ sourceLabel }
 							</span>
 						)

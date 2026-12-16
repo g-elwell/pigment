@@ -13,7 +13,9 @@ export function InspectorHeading( { title, description, mobileOnly = false } ) {
 			className={
 				styles.heading +
 				' pigment-inspector-heading' +
-				( sheet ? ' ' + styles.withSheet + ' has-sheet-controls' : '' ) +
+				( sheet
+					? ' ' + styles.withSheet + ' has-sheet-controls'
+					: '' ) +
 				( mobileOnly ? ' ' + styles.mobileOnly : '' )
 			}
 		>

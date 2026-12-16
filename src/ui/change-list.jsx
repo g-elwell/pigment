@@ -5,7 +5,13 @@ import styles from './change-list.module.css';
 
 export function ChangeDetails( { children, popover = false } ) {
 	return (
-		<div className={ styles.details + ' pigment-change-popover' + ( popover ? ' ' + styles.popover : '' ) }>
+		<div
+			className={
+				styles.details +
+				' pigment-change-popover' +
+				( popover ? ' ' + styles.popover : '' )
+			}
+		>
 			{ children }
 		</div>
 	);

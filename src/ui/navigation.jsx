@@ -95,24 +95,25 @@ export function DesignSystemNavigation( {
 				>
 					<ChromeIcon name={ icon } />
 					{ label }
-					{ type !== 'canvas' && changes.some( ( change ) => {
-						const [ root, group, name ] = change.path;
-						const token =
-							root === 'settings' &&
-							( group === 'custom' ||
-								Object.values( PRESET_FIELDS ).some(
-									( field ) =>
-										field.path[ 0 ] === group &&
-										field.path[ 1 ] === name
-								) );
-						return type === 'tokens'
-							? token
-							: [ 'styles', 'settings' ].includes( root ) &&
-									! [ 'blocks', 'elements' ].includes(
-										group
-									) &&
-									! token;
-					} ) && <ChangeIndicator /> }
+					{ type !== 'canvas' &&
+						changes.some( ( change ) => {
+							const [ root, group, name ] = change.path;
+							const token =
+								root === 'settings' &&
+								( group === 'custom' ||
+									Object.values( PRESET_FIELDS ).some(
+										( field ) =>
+											field.path[ 0 ] === group &&
+											field.path[ 1 ] === name
+									) );
+							return type === 'tokens'
+								? token
+								: [ 'styles', 'settings' ].includes( root ) &&
+										! [ 'blocks', 'elements' ].includes(
+											group
+										) &&
+										! token;
+						} ) && <ChangeIndicator /> }
 				</NavigationRow>
 			) ) }
 		</NavigationGroup>

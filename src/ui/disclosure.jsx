@@ -22,8 +22,12 @@ export function Disclosure( {
 		<div
 			{ ...props }
 			className={
-				styles.disclosure + ' pigment-disclosure ' + className +
-				( section ? ' ' + styles.section + ' pigment-disclosure-section' : '' ) +
+				styles.disclosure +
+				' pigment-disclosure ' +
+				className +
+				( section
+					? ' ' + styles.section + ' pigment-disclosure-section'
+					: '' ) +
 				( expanded ? ' is-opened' : '' )
 			}
 		>
@@ -39,7 +43,10 @@ export function Disclosure( {
 				} }
 			>
 				<span className={ styles.label }>{ title }</span>
-				<span className={ styles.chevron + ' pigment-disclosure-chevron' } aria-hidden="true">
+				<span
+					className={ styles.chevron + ' pigment-disclosure-chevron' }
+					aria-hidden="true"
+				>
 					<ChromeIcon name="chevronRight" />
 				</span>
 			</Button>

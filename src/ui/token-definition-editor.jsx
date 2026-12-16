@@ -1,11 +1,22 @@
 import { Button, Notice, TextControl } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { readPath, updatePreset, removePreset, writeTokenList } from '../document';
+import {
+	readPath,
+	updatePreset,
+	removePreset,
+	writeTokenList,
+} from '../document';
 import { ColourField } from './colour-field';
 import { ValueField } from './value-field';
 import { Disclosure } from './disclosure';
-import { TokenEditor, TokenDetail, TokenTitle, TokenClose, TokenLayers } from './token-editor';
+import {
+	TokenEditor,
+	TokenDetail,
+	TokenTitle,
+	TokenClose,
+	TokenLayers,
+} from './token-editor';
 
 const originLabel = ( origin ) =>
 	( {
@@ -19,7 +30,16 @@ export const displayToken = ( value ) =>
 
 // Both the overview and Tokens edit the same native token definition through
 // this component, preserving its origin, slug and existing draft semantics.
-export function TokenDefinitionEditor( { type, row, document, onChange, changeEntry, onRestore, anchor, onClose: close } ) {
+export function TokenDefinitionEditor( {
+	type,
+	row,
+	document,
+	onChange,
+	changeEntry,
+	onRestore,
+	anchor,
+	onClose: close,
+} ) {
 	const [ narrow, setNarrow ] = useState(
 		() => window.matchMedia( '(max-width: 900px)' ).matches
 	);
@@ -31,26 +51,26 @@ export function TokenDefinitionEditor( { type, row, document, onChange, changeEn
 	}, [] );
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
-	const list = Array.isArray( current ) ? current : ( Array.isArray( current?.custom ) ? current.custom : [] );
+	const list = Array.isArray( current )
+		? current
+		: Array.isArray( current?.custom )
+			? current.custom
+			: [];
 	const item = row.item;
-	const inherited = row.layers.filter( ( layer ) => layer.origin !== 'custom' ).at( -1 );
+	const inherited = row.layers
+		.filter( ( layer ) => layer.origin !== 'custom' )
+		.at( -1 );
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
-	const change = ( updates ) => save( updatePreset( list, item.slug, { ...item, ...updates } ) );
+	const change = ( updates ) =>
+		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
-		<TokenEditor
-			narrow={ narrow }
-			anchor={ anchor }
-			onClose={ close }
-		>
+		<TokenEditor narrow={ narrow } anchor={ anchor } onClose={ close }>
 			<TokenDetail>
 				<TokenTitle>
 					<strong>{ item.name || item.slug }</strong>
 					<code>{ item.slug }</code>
 					<TokenClose
-						label={ __(
-							'Close token editor',
-							'pigment'
-						) }
+						label={ __( 'Close token editor', 'pigment' ) }
 						onClick={ close }
 					>
 						×
@@ -62,46 +82,41 @@ export function TokenDefinitionEditor( { type, row, document, onChange, changeEn
 					onChange={ ( name ) => change( { name } ) }
 				/>
 				{ type.field === 'colors' &&
-					( Array.isArray( item.colors )
-						? item.colors
-						: []
-					).map( ( color, index ) => (
-						<ColourField
-							key={ index }
-							label={
-								__( 'Colour', 'pigment' ) +
-								' ' +
-								( index + 1 )
-							}
-							value={ color }
-							allowTokens={ false }
-							inline
-							onChange={ ( value ) =>
-								change( {
-									colors: item.colors.map(
-										( existing, position ) =>
-											position === index
-												? value
-												: existing
-									),
-								} )
-							}
-						/>
-					) ) }
+					( Array.isArray( item.colors ) ? item.colors : [] ).map(
+						( color, index ) => (
+							<ColourField
+								key={ index }
+								label={
+									__( 'Colour', 'pigment' ) +
+									' ' +
+									( index + 1 )
+								}
+								value={ color }
+								allowTokens={ false }
+								inline
+								onChange={ ( value ) =>
+									change( {
+										colors: item.colors.map(
+											( existing, position ) =>
+												position === index
+													? value
+													: existing
+										),
+									} )
+								}
+							/>
+						)
+					) }
 				{ type.field === 'color' && (
 					<ColourField
 						label={ __( 'Value', 'pigment' ) }
 						value={ item.color }
 						allowTokens={ false }
 						inline
-						onChange={ ( color ) =>
-							change( { color } )
-						}
+						onChange={ ( color ) => change( { color } ) }
 					/>
 				) }
-				{ ! [ 'color', 'colors' ].includes(
-					type.field
-				) && (
+				{ ! [ 'color', 'colors' ].includes( type.field ) && (
 					<ValueField
 						label={ __( 'Value', 'pigment' ) }
 						value={ item[ type.field ] }
@@ -116,8 +131,7 @@ export function TokenDefinitionEditor( { type, row, document, onChange, changeEn
 									fontFamily: 'font-family',
 									shadow: 'box-shadow',
 									size:
-										type.path[ 0 ] ===
-										'typography'
+										type.path[ 0 ] === 'typography'
 											? 'font-size'
 											: 'padding',
 								}[ type.field ],
@@ -137,34 +151,21 @@ export function TokenDefinitionEditor( { type, row, document, onChange, changeEn
 						) }
 					</Notice>
 				) }
-				<Disclosure
-					title={ __( 'Source layers', 'pigment' ) }
-				>
+				<Disclosure title={ __( 'Source layers', 'pigment' ) }>
 					<TokenLayers>
-						{ [ ...row.layers ]
-							.reverse()
-							.map( ( layer ) => (
-								<div key={ layer.origin }>
-									<span>
-										{ originLabel(
-											layer.origin
-										) }
-										{ layer.origin ===
-										row.origin
-											? ' · ' +
-												__(
-													'Current',
-													'pigment'
-												)
-											: '' }
-									</span>
-									<code>
-										{ displayToken(
-											layer.item[ type.field ]
-										) }
-									</code>
-								</div>
-							) ) }
+						{ [ ...row.layers ].reverse().map( ( layer ) => (
+							<div key={ layer.origin }>
+								<span>
+									{ originLabel( layer.origin ) }
+									{ layer.origin === row.origin
+										? ' · ' + __( 'Current', 'pigment' )
+										: '' }
+								</span>
+								<code>
+									{ displayToken( layer.item[ type.field ] ) }
+								</code>
+							</div>
+						) ) }
 					</TokenLayers>
 				</Disclosure>
 				{ changeEntry && onRestore && (
@@ -195,10 +196,7 @@ export function TokenDefinitionEditor( { type, row, document, onChange, changeEn
 						} }
 					>
 						{ inherited
-							? __(
-									'Reset to inherited value',
-									'pigment'
-								)
+							? __( 'Reset to inherited value', 'pigment' )
 							: __( 'Remove token', 'pigment' ) }
 					</Button>
 				) }

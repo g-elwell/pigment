@@ -21,7 +21,10 @@ import { __ } from '@wordpress/i18n';
 import { CreateToken } from './ui/create-token';
 import { TokenPreview } from './ui/token-preview';
 import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
-import { TokenDefinitionEditor, displayToken } from './ui/token-definition-editor';
+import {
+	TokenDefinitionEditor,
+	displayToken,
+} from './ui/token-definition-editor';
 import { reviewPanel } from './change-review';
 import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
@@ -959,7 +962,8 @@ export default function Inspector( {
 					) ) }
 				{ ( ! changesOnly ||
 					hasChangesAtPath( changes, [ 'settings', 'custom' ] ) ) && (
-					<Disclosure section
+					<Disclosure
+						section
 						title={ panelTitle(
 							__( 'Custom variables', 'pigment' ),
 							[ 'settings', 'custom' ]
@@ -1053,7 +1057,8 @@ export default function Inspector( {
 									: __( 'Layout and effects', 'pigment' ) }
 							</SectionListLabel>
 						) }
-					<Disclosure section
+					<Disclosure
+						section
 						title={ panelTitle(
 							sectionLabel( group ),
 							[ ...prefix, group ],
@@ -1090,7 +1095,8 @@ export default function Inspector( {
 				</SectionListLabel>
 			) }
 			{ leaves.length > 0 && (
-				<Disclosure section
+				<Disclosure
+					section
 					title={ __( 'Additional properties', 'pigment' ) }
 					{ ...panel( 'additional', !! query || changesOnly ) }
 				>
@@ -1120,7 +1126,8 @@ export default function Inspector( {
 						) ) }
 				</Disclosure>
 			) }
-			<Disclosure section
+			<Disclosure
+				section
 				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
