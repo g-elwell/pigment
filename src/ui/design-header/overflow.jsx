@@ -94,7 +94,8 @@ export function DesignOverflow( {
 					{ sidebars }
 					<div
 						className={
-							menuStyles.menuActions + ' pigment-draft-menu-actions'
+							menuStyles.menuActions +
+							' pigment-draft-menu-actions'
 						}
 					>
 						<Button

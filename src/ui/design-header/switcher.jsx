@@ -45,7 +45,11 @@ export function DesignSwitcher( {
 						' pigment-draft-menu-content pigment-design-menu'
 					}
 				>
-					<div className={ menuStyles.rename + ' pigment-design-rename' }>
+					<div
+						className={
+							menuStyles.rename + ' pigment-design-rename'
+						}
+					>
 						<TextControl
 							label={ __( 'Design name', 'pigment' ) }
 							hideLabelFromVision

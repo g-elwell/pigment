@@ -11,7 +11,9 @@ export function Disclosure( { title, children, className = '', ...props } ) {
 			{ ...props }
 			className={ styles.details + ' pigment-disclosure ' + className }
 		>
-			<summary className={ styles.trigger + ' pigment-disclosure-trigger' }>
+			<summary
+				className={ styles.trigger + ' pigment-disclosure-trigger' }
+			>
 				<span className={ styles.label }>{ title }</span>
 				<span className={ styles.chevron } aria-hidden="true">
 					<ChromeIcon name="chevronRight" />
@@ -34,7 +36,9 @@ export function DisclosureSection( { className = '', title, ...props } ) {
 					</span>
 				</span>
 			}
-			className={ styles.section + ' pigment-disclosure-section ' + className }
+			className={
+				styles.section + ' pigment-disclosure-section ' + className
+			}
 		/>
 	);
 }

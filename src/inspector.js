@@ -859,7 +859,9 @@ function Tokens( {
 									) }
 								</Notice>
 							) }
-							<Disclosure title={ __( 'Source layers', 'pigment' ) }>
+							<Disclosure
+								title={ __( 'Source layers', 'pigment' ) }
+							>
 								<TokenLayers>
 									{ [ ...row.layers ]
 										.reverse()
@@ -1211,17 +1213,18 @@ export default function Inspector( {
 				) }
 			{ groups.map( ( [ group, fields ], index ) => (
 				<Fragment key={ group }>
-					{ mode === 'styles' && ! query && ! changesOnly && (
-						index === 0 ||
-						isEssential( groups[ index - 1 ][ 0 ] ) !==
-							isEssential( group )
-					) && (
-						<SectionListLabel>
-							{ isEssential( group )
-								? __( 'Essentials', 'pigment' )
-								: __( 'Layout and effects', 'pigment' ) }
-						</SectionListLabel>
-					) }
+					{ mode === 'styles' &&
+						! query &&
+						! changesOnly &&
+						( index === 0 ||
+							isEssential( groups[ index - 1 ][ 0 ] ) !==
+								isEssential( group ) ) && (
+							<SectionListLabel>
+								{ isEssential( group )
+									? __( 'Essentials', 'pigment' )
+									: __( 'Layout and effects', 'pigment' ) }
+							</SectionListLabel>
+						) }
 					<DisclosureSection
 						title={ panelTitle(
 							sectionLabel( group ),
@@ -1254,7 +1257,9 @@ export default function Inspector( {
 				</Fragment>
 			) ) }
 			{ ! query && ! changesOnly && (
-				<SectionListLabel>{ __( 'Advanced', 'pigment' ) }</SectionListLabel>
+				<SectionListLabel>
+					{ __( 'Advanced', 'pigment' ) }
+				</SectionListLabel>
 			) }
 			{ leaves.length > 0 && (
 				<DisclosureSection
