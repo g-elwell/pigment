@@ -78,7 +78,7 @@
 }
 
 .modal :global(.components-modal__header) :global(.components-button) {
-	min-width: var(--pigment-touch-height);
+	flex: 0 0 var(--pigment-touch-height);
 }
 
 .modal :global(.components-button) {
