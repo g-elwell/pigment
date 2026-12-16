@@ -6,7 +6,11 @@ import styles from './inspector-tabs.module.css';
 
 export function InspectorTabs( { mode, onChange, changed } ) {
 	return (
-		<div className={ styles.tabs + ' pigment-sidebar-tabs' }>
+		<div
+			className={ styles.tabs + ' pigment-sidebar-tabs' }
+			data-mode={ mode }
+		>
+			<span className={ styles.indicator } aria-hidden="true" />
 			{ [
 				[ 'styles', __( 'Styles', 'pigment' ) ],
 				[ 'settings', __( 'Settings', 'pigment' ) ],

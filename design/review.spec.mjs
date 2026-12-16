@@ -109,7 +109,8 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expectEndAlignedActions( actions );
 	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '32px' );
 	await expect( actions.getByRole( 'button', { name: 'Save changes' } ) ).toHaveCSS( 'min-height', '32px' );
-	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
+	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(233, 233, 238)' );
+	await expect( renderer ).toHaveCSS( 'background-image', /linear-gradient/ );
 	await expect( editor ).toHaveCSS( 'min-height', '28px' );
 	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 	await frontend.click();
@@ -544,6 +545,8 @@ test( 'Pigment button colours remain legible at rest, hover and keyboard focus',
 	const secondary = button( 'Save draft' );
 	const selected = button( 'Selected row' );
 	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(23, 23, 27)' );
+	await expect( primary ).toHaveCSS( 'background-image', /linear-gradient/ );
+	await expect( primary ).toHaveCSS( 'border-radius', '9px' );
 	await primary.hover();
 	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 54)' );
 	await page.mouse.move( 0, 0 );
@@ -557,6 +560,30 @@ test( 'Pigment button colours remain legible at rest, hover and keyboard focus',
 	await expect( selected ).toHaveAttribute( 'aria-pressed', 'false' );
 	await assertColours( selected, 'rgb(16, 16, 20)', 'rgb(238, 239, 242)' );
 	await expect( button( 'Disabled' ) ).toBeDisabled();
+	await expect( button( 'Disabled' ) ).toHaveCSS( 'background-image', 'none' );
+} );
+
+test( 'signature fields and native toggle keep material and keyboard semantics', { tag: '@merge' }, async ( { page } ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.goto( '/iframe.html?id=primitives-controls--inputs&viewMode=story' );
+	const input = page.getByRole( 'textbox', { name: 'Text', exact: true } );
+	await expect( input ).toHaveCSS( 'background-color', 'rgb(244, 244, 247)' );
+	await input.focus();
+	await expect( input ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	const toggle = page.getByLabel( 'Enabled', { exact: true } );
+	const track = page.locator( '.components-form-toggle__track' ).first();
+	const thumb = page.locator( '.components-form-toggle__thumb' ).first();
+	await expect( toggle ).toBeChecked();
+	await expect( track ).toHaveCSS( 'width', '42px' );
+	await expect( track ).toHaveCSS( 'height', '24px' );
+	await expect( track ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+	await expect( thumb ).toHaveCSS( 'width', '18px' );
+	await toggle.focus();
+	await page.keyboard.press( 'Space' );
+	await expect( toggle ).not.toBeChecked();
+	await expect( track ).toHaveCSS( 'background-color', 'rgb(233, 233, 238)' );
+	await page.keyboard.press( 'Space' );
+	await expect( toggle ).toBeChecked();
 } );
 
 test( 'colour field preserves references and separates custom edits from token definitions', { tag: '@merge' }, async ( { page } ) => {

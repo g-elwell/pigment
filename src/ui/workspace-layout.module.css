@@ -44,14 +44,14 @@
 
 	.left {
 		margin-right: var(--pigment-workspace-inset);
-		border: 1px solid var(--pigment-control-border);
+		border: 1px solid var(--pigment-panel-edge);
 		border-radius: var(--pigment-panel-radius);
 		box-shadow: var(--pigment-shadow-panel);
 	}
 
 	.right {
 		margin-left: var(--pigment-workspace-inset);
-		border: 1px solid var(--pigment-control-border);
+		border: 1px solid var(--pigment-panel-edge);
 		border-radius: var(--pigment-panel-radius);
 		box-shadow: var(--pigment-shadow-panel);
 	}

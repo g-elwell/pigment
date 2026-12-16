@@ -1,15 +1,18 @@
 .group {
-	--pigment-selected: var(--pigment-interaction-surface);
-	--pigment-selected-hover: var(--pigment-interaction-hover);
+	--pigment-selected: var(--pigment-surface);
+	--pigment-selected-hover: var(--pigment-surface);
 	--pigment-accent-ink: var(--pigment-interaction);
-	--pigment-button-selected-shadow: var(--pigment-shadow-control);
+	--pigment-button-selected-shadow: var(--pigment-shadow-segment);
+	--pigment-button-selected-material: var(--pigment-material-secondary);
 
 	display: grid;
 	grid-auto-flow: column;
 	grid-auto-columns: minmax(0, 1fr);
 	gap: var(--pigment-space-half);
 	padding: var(--pigment-space-half);
-	background: var(--pigment-subtle);
+	background-color: var(--pigment-segment-track);
+	background-image: var(--pigment-material-track);
+	box-shadow: var(--pigment-shadow-track);
 	border-radius: var(--pigment-panel-radius);
 }
 
