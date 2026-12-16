@@ -5,11 +5,11 @@
 body:has(#pigment-root) {
 
 	/* Contextual chrome palette: navigation does not change theme styles. */
-	--pigment-nav-surface: #f7f7f8;
+	--pigment-nav-surface: var(--pigment-surface);
 	--pigment-nav-ink: #101014;
 	--pigment-nav-muted: #5b5f6b;
-	--pigment-nav-divider: #d8dbe3;
-	--pigment-nav-control-edge: #858895;
+	--pigment-nav-divider: var(--pigment-border);
+	--pigment-nav-control-edge: var(--pigment-control-edge);
 	--pigment-nav-hover: #eeeff2;
 	--pigment-nav-pressed: #e7e7eb;
 	--pigment-nav-focus: var(--pigment-interaction);
@@ -162,29 +162,11 @@ body.pigment-fullscreen {
 	--wp-components-color-accent: var(--pigment-interaction);
 }
 
-/* Reuse the same native component state rules on the light navigation surface.
- * These aliases stay inside navigation; portalled dialogs retain light tokens.
- */
+/* Both workspace panels share the same material. Navigation retains its
+ * contextual row states, not a second application palette. */
 #pigment-root .pigment-left {
-	--pigment-surface: var(--pigment-nav-surface);
-	--pigment-ink: var(--pigment-nav-ink);
-	--pigment-muted: var(--pigment-nav-muted);
-	--pigment-border: var(--pigment-nav-divider);
-	--pigment-soft-border: var(--pigment-nav-divider);
-	--pigment-subtle: var(--pigment-nav-hover);
-	--pigment-hover: var(--pigment-nav-hover);
-	--pigment-pressed: var(--pigment-nav-pressed);
-	--pigment-control-border: var(--pigment-nav-control-edge);
-	--pigment-control-edge: var(--pigment-nav-control-edge);
-	--pigment-selected: var(--pigment-nav-pressed);
-	--pigment-selected-hover: var(--pigment-nav-pressed);
-	--pigment-accent-ink: var(--pigment-nav-ink);
-	--pigment-disabled-ink: #777982;
-	--pigment-disabled-surface: var(--pigment-nav-hover);
-	--pigment-focus-ring: 2px solid var(--pigment-nav-focus);
-	--pigment-unsaved-ink: #a76813;
 	--pigment-change-indicator-offset: auto;
 	--pigment-layer-selected-background: var(--pigment-selected);
-	--pigment-layer-selected-ink: var(--pigment-nav-ink);
+	--pigment-layer-selected-ink: var(--pigment-ink);
 	--pigment-nav-icon-ink: var(--pigment-muted);
 }

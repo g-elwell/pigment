@@ -516,8 +516,8 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 #pigment-root .pigment-target-search {
 
 	.components-input-control__container {
-		background: var(--pigment-nav-surface);
-		color: var(--pigment-nav-ink);
+		background: var(--pigment-field-surface);
+		color: var(--pigment-ink);
 	}
 
 	.components-toggle-control__label {
