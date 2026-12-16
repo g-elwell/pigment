@@ -2,6 +2,7 @@ import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { MIN_CANVAS_ZOOM } from '../frames';
 import { ChromeIcon } from './chrome-icon';
+import { Segments } from './segments';
 import styles from './canvas-toolbar.module.css';
 
 export function CanvasToolbar( {
@@ -19,19 +20,18 @@ export function CanvasToolbar( {
 } ) {
 	return (
 		<div className={ styles.toolbar + ' pigment-floating-tools' }>
-			<div className={ styles.segment + ' pigment-segment' }>
+			<Segments
+				className="pigment-segment"
+				label={ __( 'Canvas mode', 'pigment' ) }
+			>
 				<Button
 					aria-pressed={ focus }
-					className={ focus ? styles.active + ' is-active' : '' }
 					onClick={ () => onModeChange( 'focus' ) }
 				>
 					{ __( 'Focus', 'pigment' ) }
 				</Button>
 				<Button
 					aria-pressed={ ! focus && ! isolate }
-					className={
-						! focus && ! isolate ? styles.active + ' is-active' : ''
-					}
 					onClick={ () => onModeChange( 'canvas' ) }
 				>
 					{ __( 'Canvas', 'pigment' ) }
@@ -39,15 +39,12 @@ export function CanvasToolbar( {
 				{ canIsolate && (
 					<Button
 						aria-pressed={ isolate }
-						className={
-							isolate ? styles.active + ' is-active' : ''
-						}
 						onClick={ () => onModeChange( 'isolate' ) }
 					>
 						{ __( 'Isolate', 'pigment' ) }
 					</Button>
 				) }
-			</div>
+			</Segments>
 			{ focus && frameCount > 0 && (
 				<div
 					className={

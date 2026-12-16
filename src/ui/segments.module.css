@@ -1,33 +1,83 @@
 .group {
-	--pigment-selected: var(--pigment-surface);
-	--pigment-selected-hover: var(--pigment-surface);
-	--pigment-accent-ink: var(--pigment-interaction);
-	--pigment-button-selected-shadow: var(--pigment-shadow-segment);
-	--pigment-button-selected-material: var(--pigment-material-secondary);
+	--pigment-selected: transparent;
+	--pigment-selected-hover: transparent;
+	--pigment-accent-ink: var(--pigment-ink);
+	--pigment-button-background: transparent;
+	--pigment-button-hover: transparent;
+	--pigment-button-pressed: transparent;
+	--pigment-button-selected-shadow: none;
+	--pigment-button-selected-material: none;
 
+	position: relative;
+	isolation: isolate;
 	display: grid;
-	grid-auto-flow: column;
-	grid-auto-columns: minmax(0, 1fr);
-	gap: var(--pigment-space-half);
-	padding: var(--pigment-space-half);
+	grid-template-columns: repeat(var(--pigment-segment-count), minmax(0, 1fr));
+	align-items: stretch;
+	gap: 0;
+	padding: var(--pigment-segment-inset);
+	border-radius: var(--pigment-segment-radius);
 	background-color: var(--pigment-segment-track);
 	background-image: var(--pigment-material-track);
 	box-shadow: var(--pigment-shadow-track);
-	border-radius: var(--pigment-panel-radius);
+	min-width: 0;
+}
+
+.indicator {
+	position: absolute;
+	z-index: -1;
+	inset: var(--pigment-segment-inset) auto var(--pigment-segment-inset) var(--pigment-segment-inset);
+	width: calc((100% - 2 * var(--pigment-segment-inset)) / var(--pigment-segment-count));
+	border-radius: var(--pigment-action-radius);
+	background-color: var(--pigment-surface);
+	background-image: var(--pigment-material-secondary);
+	box-shadow: var(--pigment-shadow-segment);
+	transform: translateX(calc(100% * var(--pigment-segment-index)));
+	transition: transform var(--pigment-duration-slide) var(--pigment-ease-slide), opacity var(--pigment-duration-fast) ease-out;
+	pointer-events: none;
+}
+
+.group[data-selected="false"] > .indicator {
+	opacity: 0;
 }
 
 .group > :global(.components-button) {
 	justify-content: center;
 	min-height: var(--pigment-control-height);
 	height: auto;
-	padding: var(--pigment-space-1);
+	min-width: 0;
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	gap: var(--pigment-space-1);
 	white-space: normal;
 	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+.group > :global(.components-button)[aria-pressed="true"] {
+	--pigment-button-weight: var(--pigment-weight-semibold);
 }
 
 @media (max-width: 900px) {
 
 	.group > :global(.components-button) {
 		min-height: var(--pigment-touch-height);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.indicator {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+
+	.indicator {
+		display: none;
+	}
+
+	.group > :global(.components-button)[aria-pressed="true"] {
+		outline: 1px solid Highlight;
+		outline-offset: -1px;
 	}
 }

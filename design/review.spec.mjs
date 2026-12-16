@@ -35,7 +35,7 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await expect( defaultsTrigger ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( themeTrigger ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( defaults ).toHaveClass( /pigment-disclosure/ );
-	await expect( defaultsTrigger ).toHaveCSS( 'border-radius', '8px' );
+	await expect( defaultsTrigger ).toHaveCSS( 'border-radius', '10px' );
 	await expect( defaultsTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'none' );
 	await expect( themeTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'matrix(0, 1, -1, 0, 0, 0)' );
 	await defaultsTrigger.click();
@@ -105,7 +105,10 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	const frame = page.locator( '.pigment-preview-card' ).first();
 	await expect( frame.locator( '.pigment-frame-bar' ) ).toHaveCSS( 'min-height', '38px' );
 	await expect( page.locator( '.pigment-floating-tools' ) ).toHaveCSS( 'position', 'absolute' );
-	await expect( page.locator( '.pigment-segment' ).first() ).toHaveCSS( 'display', 'flex' );
+	const modes = page.getByRole( 'group', { name: 'Canvas mode' } );
+	await expect( modes ).toHaveCSS( 'display', 'grid' );
+	await expect( modes ).toHaveCSS( 'border-radius', '12px' );
+	await expect( modes.locator( '.pigment-segment-indicator' ) ).toHaveCSS( 'border-radius', '10px' );
 	await expect( page.getByRole( 'group', { name: 'Preview renderer' } ) ).toHaveCount( 0 );
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Edit frame' } );
@@ -121,7 +124,7 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expect( actions.getByRole( 'button', { name: 'Save changes' } ) ).toHaveCSS( 'min-height', '32px' );
 	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(233, 233, 238)' );
 	await expect( renderer ).toHaveCSS( 'background-image', /linear-gradient/ );
-	await expect( editor ).toHaveCSS( 'min-height', '28px' );
+	await expect( editor ).toHaveCSS( 'min-height', '32px' );
 	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 	await frontend.click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
@@ -272,7 +275,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.pigment-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--pigment-control-height' ).trim(), right: r.getBoundingClientRect().width };
 	} );
 	expect( measures.canvas ).toBe( 'rgb(240, 241, 244)' );
-	expect( measures.radius ).toBe( '12px' );
+	expect( measures.radius ).toBe( '16px' );
 	expect( measures.gutter ).toBeCloseTo( 8, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
@@ -314,9 +317,9 @@ test( 'workspace panels share material while navigation preserves meaningful sta
 	const selected = nav.getByRole( 'button', { name: 'Global', exact: true } );
 	const tokens = nav.getByRole( 'button', { name: 'Tokens', exact: true } );
 	await expect( nav ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
-	await expect( nav ).toHaveCSS( 'border-radius', '12px' );
-	await expect( page.locator( '.pigment-inspector' ) ).toHaveCSS( 'border-radius', '12px' );
-	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'border-radius', '12px' );
+	await expect( nav ).toHaveCSS( 'border-radius', '16px' );
+	await expect( page.locator( '.pigment-inspector' ) ).toHaveCSS( 'border-radius', '16px' );
+	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'border-radius', '16px' );
 	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'margin-left', '8px' );
 	await expect( selected ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await expect( selected ).toHaveCSS( 'color', 'rgb(16, 16, 20)' );
@@ -588,7 +591,7 @@ test( 'Pigment button colours remain legible at rest, hover and keyboard focus',
 	const selected = button( 'Selected row' );
 	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(23, 23, 27)' );
 	await expect( primary ).toHaveCSS( 'background-image', /linear-gradient/ );
-	await expect( primary ).toHaveCSS( 'border-radius', '9px' );
+	await expect( primary ).toHaveCSS( 'border-radius', '10px' );
 	await primary.hover();
 	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 54)' );
 	await page.mouse.move( 0, 0 );
@@ -1030,7 +1033,7 @@ test( 'mobile document toolbar fits in one row with shared identity and lifecycl
 		const document = header.locator( '.pigment-design-switcher-toggle' );
 		const save = header.getByRole( 'button', { name: 'Save draft', exact: true } );
 		await expect( header ).toHaveCSS( 'display', 'flex' );
-		await expect( header ).toHaveCSS( 'border-radius', '12px' );
+		await expect( header ).toHaveCSS( 'border-radius', '16px' );
 		await expect( header.locator( '.pigment-mark' ) ).toHaveCSS( 'width', '22px' );
 		await expect( document.locator( '.pigment-design-theme' ) ).toBeVisible();
 		await expect( document.locator( '.pigment-design-name' ) ).toBeVisible();
@@ -1117,7 +1120,7 @@ test( '[NAV-002] isolate follows catalogue selection without changing saved fram
 	await expect( layout ).toHaveCSS( 'gap', '24px' );
 	await expect( layout ).toHaveCSS( 'padding-bottom', '96px' );
 	const specimen = layout.locator( '.pigment-specimen' ).first();
-	await expect( specimen ).toHaveCSS( 'border-radius', '8px' );
+	await expect( specimen ).toHaveCSS( 'border-radius', '10px' );
 	await expect( specimen ).toHaveCSS( 'border-top-width', '1px' );
 	await expect( layout.getByRole( 'heading' ).first() ).toHaveCSS( 'font-size', '14px' );
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'Elements', exact: true } ).click();
