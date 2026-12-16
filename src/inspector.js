@@ -7,6 +7,7 @@ import {
 } from './ui/panel-content';
 import { Disclosure, DisclosureSection } from './ui/disclosure';
 import { CodeField } from './ui/editor-dialog';
+import { ResponsiveValueField } from './ui/responsive-value-field';
 import {
 	Button,
 	TextControl,
@@ -428,7 +429,7 @@ function Field( {
 		definition.kind !== 'image'
 	) {
 		control = (
-			<ValueField
+			<ResponsiveValueField
 				hideLabelFromVision
 				label={ nameLabel }
 				value={ value }
@@ -507,6 +508,21 @@ function Field( {
 			onRestore={ onRestore ? () => onRestore( path ) : undefined }
 			onReset={
 				own === undefined ? undefined : () => setValue( undefined )
+			}
+			mobileCompact={
+				! complex &&
+				!! definition &&
+				[
+					'dimension',
+					'number',
+					'preset',
+					'choice',
+					'boolean',
+					'colour',
+				].includes( definition.kind ) &&
+				! [ 'text-align', 'background-position' ].includes(
+					definition.css
+				)
 			}
 			wide={
 				complex ||

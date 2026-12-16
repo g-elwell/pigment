@@ -1593,3 +1593,85 @@ test( 'capture compact mobile document menu and full-height workspace panels', a
 		}
 	}
 } );
+
+
+test( 'mobile scalar editors expose values without staging or losing native preset identity', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
+	const inspector = page.locator( '.pigment-inspector' );
+	await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
+	const size = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
+	const trigger = size.getByRole( 'button', { name: 'Font Size', exact: true } );
+	await expect( trigger ).toContainText( '16px' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( size.getByRole( 'spinbutton' ) ).toHaveCount( 0 );
+	await expect( size.getByRole( 'radio' ) ).toHaveCount( 0 );
+	expect( ( await trigger.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await size.boundingBox() ).height ).toBeLessThan( 100 );
+	expect( await size.evaluate( ( node ) => node.scrollWidth <= node.clientWidth + 1 ) ).toBe( true );
+	await trigger.click();
+	const dialog = page.getByRole( 'dialog', { name: 'Font Size', exact: true } );
+	await expect( dialog ).toBeVisible();
+	await expect( dialog.getByRole( 'radio', { name: 'Large', exact: true } ) ).toBeVisible();
+	await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
+	await dialog.getByRole( 'spinbutton' ).fill( '27' );
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toHaveCount( 0 );
+	await expect( trigger ).toContainText( '16px' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await trigger.click();
+	await dialog.getByRole( 'radio', { name: 'Large', exact: true } ).click();
+	await expect( dialog ).toHaveCount( 0 );
+	await expect( trigger ).toContainText( 'Large' );
+	await expect( trigger ).toContainText( '32px' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
+	await trigger.click();
+	await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
+	await expect( dialog.getByRole( 'spinbutton' ) ).toHaveValue( '32' );
+	await dialog.getByRole( 'spinbutton' ).fill( '24' );
+	await dialog.getByRole( 'button', { name: 'Apply value', exact: true } ).click();
+	await expect( dialog ).toHaveCount( 0 );
+	await expect( trigger ).toContainText( '24px' );
+	await size.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
+	await expect( trigger ).toContainText( '16px' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await page.setViewportSize( { width: 320, height: 800 } );
+	const family = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Family', { exact: true } ) } ).first();
+	const familyTrigger = family.getByRole( 'button', { name: 'Font Family', exact: true } );
+	await expect( familyTrigger ).toContainText( 'Choose…' );
+	expect( await family.evaluate( ( node ) => node.scrollWidth <= node.clientWidth + 1 ) ).toBe( true );
+	await familyTrigger.click();
+	const familyDialog = page.getByRole( 'dialog', { name: 'Font Family', exact: true } );
+	await expect( familyDialog.getByRole( 'button', { name: 'Custom value…' } ) ).toHaveCount( 0 );
+	await familyDialog.getByRole( 'textbox', { name: 'Font Family', exact: true } ).fill( 'Georgia, serif' );
+	await familyDialog.getByRole( 'button', { name: 'Apply value', exact: true } ).click();
+	await expect( familyDialog ).toHaveCount( 0 );
+	await expect( familyTrigger ).toContainText( 'Georgia, serif' );
+	await family.getByRole( 'button', { name: 'Reset: Font Family' } ).click();
+	await expect( familyTrigger ).toContainText( 'Choose…' );
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await expect( size.locator( '.pigment-compact-value-trigger' ) ).toHaveCount( 0 );
+	await expect( size.getByRole( 'button', { name: 'Custom value…' } ) ).toBeVisible();
+} );
+
+test( 'capture compact typography and contextual value editors at phone widths', async ( { page }, info ) => {
+	for ( const width of [ 320, 390, 430 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+		await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
+		const inspector = page.locator( '.pigment-inspector' );
+		await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
+		await page.evaluate( () => document.fonts.ready );
+		await page.screenshot( { path: info.outputPath( width + '-mobile-compact-typography.png' ), animations: 'disabled' } );
+		await inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first().getByRole( 'button', { name: 'Font Size', exact: true } ).click();
+		const dialog = page.getByRole( 'dialog', { name: 'Font Size', exact: true } );
+		await expect( dialog ).toBeVisible();
+		await page.screenshot( { path: info.outputPath( width + '-mobile-font-size-picker.png' ), animations: 'disabled' } );
+		await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
+		await page.screenshot( { path: info.outputPath( width + '-mobile-font-size-custom.png' ), animations: 'disabled' } );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toHaveCount( 0 );
+	}
+} );

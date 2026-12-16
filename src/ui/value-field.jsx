@@ -16,7 +16,7 @@ import { CustomValue } from './custom-value';
 import styles from './value-field.module.css';
 import { weightLabel } from './weight-label';
 
-function referencedSlug( value, type ) {
+export function referencedSlug( value, type ) {
 	if ( typeof value !== 'string' || ! type ) {
 		return undefined;
 	}
@@ -38,6 +38,18 @@ function literalValue( value, definition, tokens ) {
 		return tokens.find( ( item ) => item.slug === slug )?.[ metadata.key ];
 	}
 	return value;
+}
+
+export function hasCustomValue( definition ) {
+	return (
+		definition.kind !== 'choice' ||
+		[
+			'background-size',
+			'background-position',
+			'font-weight',
+			'text-decoration',
+		].includes( definition.css )
+	);
 }
 
 /* One preset-first field for CSS scalar properties. The custom editor is
@@ -107,14 +119,7 @@ export function ValueField( {
 	if ( hasChoices && selected && ! hasSelected ) {
 		options.push( { value: selected, label: selected } );
 	}
-	const closedChoice =
-		definition.kind === 'choice' &&
-		! [
-			'background-size',
-			'background-position',
-			'font-weight',
-			'text-decoration',
-		].includes( definition.css );
+	const closedChoice = ! hasCustomValue( definition );
 	return (
 		<FieldStack>
 			{ ! showCustom && (

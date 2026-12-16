@@ -1,0 +1,65 @@
+.field {
+	min-width: 0;
+}
+
+.trigger:global(.components-button) {
+	--pigment-button-background: var(--pigment-field-surface);
+	--pigment-button-hover: var(--pigment-field-focus);
+	--pigment-button-rest-shadow: var(--pigment-shadow-field);
+
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-width: 0;
+	min-height: var(--pigment-touch-height);
+	height: auto;
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	gap: var(--pigment-space-1);
+	border: 1px solid var(--pigment-field-edge);
+	border-radius: var(--pigment-field-radius);
+	background-color: var(--pigment-field-surface);
+	text-align: left;
+}
+
+.summary {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+	gap: var(--pigment-space-half);
+	line-height: var(--pigment-leading-label);
+}
+
+.summary strong,
+.summary small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.summary strong {
+	font-weight: var(--pigment-weight-medium);
+}
+
+.summary small {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+}
+
+.trigger > :global(.pigment-chrome-icon) {
+	flex-shrink: 0;
+	color: var(--pigment-muted);
+}
+
+.trigger[aria-expanded="true"] {
+	border-color: var(--pigment-interaction);
+}
+
+.modal {
+	width: min(420px, 95vw);
+	max-height: 90dvh;
+}
+
+.modal :global(.components-button) {
+	min-height: var(--pigment-touch-height);
+}
