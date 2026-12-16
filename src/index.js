@@ -434,6 +434,7 @@ function ContextInspector( {
 			<fieldset ref={ inspectorRef } disabled={ busy }>
 				{ mode === 'styles' && (
 					<InspectorScope
+						title={ __( 'Style scope', 'pigment' ) }
 						open={ !! panelExpansion[ 'styles:scope' ] }
 						onToggle={ ( event ) => {
 							const opened = event.currentTarget.open;
@@ -443,7 +444,6 @@ function ContextInspector( {
 							} ) );
 						} }
 					>
-						<summary>{ __( 'Style scope', 'pigment' ) }</summary>
 						<ScopeOptions
 							mode={ mode }
 							target={ target }

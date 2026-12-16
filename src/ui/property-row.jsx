@@ -4,6 +4,7 @@ import { ChromeIcon } from './chrome-icon';
 import { ChangeIndicator } from './change-indicator';
 import { ChangeDetails, ChangeValues } from './change-list';
 import styles from './property-row.module.css';
+import { Disclosure } from './disclosure';
 
 /* Source and reset affordance are consistent for every inspector property. */
 export function PropertyRow( {
@@ -151,9 +152,8 @@ export function PropertyRow( {
 
 export function PropertyDetails( { label, children } ) {
 	return (
-		<details className={ styles.details + ' pigment-property-complex' }>
-			<summary>{ label }</summary>
+		<Disclosure title={ label } className="pigment-property-complex">
 			{ children }
-		</details>
+		</Disclosure>
 	);
 }

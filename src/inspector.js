@@ -1,16 +1,21 @@
 import { PropertySources } from './property-sources';
-import { PanelSearch, PanelMessage, PanelTitle } from './ui/panel-content';
+import {
+	PanelSearch,
+	PanelMessage,
+	PanelTitle,
+	SectionListLabel,
+} from './ui/panel-content';
+import { Disclosure, DisclosureSection } from './ui/disclosure';
 import { CodeField } from './ui/editor-dialog';
 import {
 	Button,
 	TextControl,
 	TextareaControl,
 	ToggleControl,
-	PanelBody,
 	Notice,
 	SearchControl,
 } from '@wordpress/components';
-import { useEffect, useState } from '@wordpress/element';
+import { Fragment, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { CreateToken } from './ui/create-token';
 import { TokenPreview } from './ui/token-preview';
@@ -82,6 +87,8 @@ const sectionOrder = [
 	'background',
 	'position',
 ];
+const isEssential = ( key ) =>
+	[ 'color', 'typography', 'spacing' ].includes( key );
 const rank = ( key ) =>
 	sectionOrder.includes( key )
 		? sectionOrder.indexOf( key )
@@ -650,7 +657,7 @@ function Tokens( {
 	const change = ( updates ) =>
 		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
-		<PanelBody title={ type.name } { ...panel }>
+		<DisclosureSection title={ type.name } { ...panel }>
 			<div data-pigment-change-path={ JSON.stringify( path ) }>
 				{ groupTokens( rows ).map( ( group ) => (
 					<TokenGroup
@@ -852,10 +859,7 @@ function Tokens( {
 									) }
 								</Notice>
 							) }
-							<details>
-								<summary>
-									{ __( 'Source layers', 'pigment' ) }
-								</summary>
+							<Disclosure title={ __( 'Source layers', 'pigment' ) }>
 								<TokenLayers>
 									{ [ ...row.layers ]
 										.reverse()
@@ -882,7 +886,7 @@ function Tokens( {
 											</div>
 										) ) }
 								</TokenLayers>
-							</details>
+							</Disclosure>
 							{ tokenChange( item.slug ) && onRestore && (
 								<Button
 									variant="secondary"
@@ -954,7 +958,7 @@ function Tokens( {
 					/>
 				) }
 			</div>
-		</PanelBody>
+		</DisclosureSection>
 	);
 }
 export default function Inspector( {
@@ -1125,7 +1129,7 @@ export default function Inspector( {
 					) ) }
 				{ ( ! changesOnly ||
 					hasChangesAtPath( changes, [ 'settings', 'custom' ] ) ) && (
-					<PanelBody
+					<DisclosureSection
 						title={ panelTitle(
 							__( 'Custom variables', 'pigment' ),
 							[ 'settings', 'custom' ]
@@ -1142,7 +1146,7 @@ export default function Inspector( {
 							onChange={ onChange }
 							presets={ presets }
 						/>
-					</PanelBody>
+					</DisclosureSection>
 				) }
 			</>
 		);
@@ -1205,40 +1209,55 @@ export default function Inspector( {
 						{ __( 'No matching properties.', 'pigment' ) }
 					</PanelMessage>
 				) }
-			{ groups.map( ( [ group, fields ] ) => (
-				<PanelBody
-					title={ panelTitle(
-						sectionLabel( group ),
-						[ ...prefix, group ],
-						sectionIcons[ group ]
+			{ groups.map( ( [ group, fields ], index ) => (
+				<Fragment key={ group }>
+					{ mode === 'styles' && ! query && ! changesOnly && (
+						index === 0 ||
+						isEssential( groups[ index - 1 ][ 0 ] ) !==
+							isEssential( group )
+					) && (
+						<SectionListLabel>
+							{ isEssential( group )
+								? __( 'Essentials', 'pigment' )
+								: __( 'Layout and effects', 'pigment' ) }
+						</SectionListLabel>
 					) }
-					key={ group }
-					{ ...panel( group, !! query || changesOnly ) }
-				>
-					{ Object.entries( fields )
-						.filter(
-							( [ name, marker ] ) =>
-								( ! target.length || marker !== 'top' ) &&
-								matches( group, name )
-						)
-						.map( ( [ name, marker ] ) => (
-							<Field
-								{ ...changeProps }
-								key={ name }
-								name={ name }
-								path={ [ ...prefix, group, name ] }
-								document={ document }
-								effective={ effective }
-								base={ base }
-								onChange={ onChange }
-								presets={ presets }
-								schemaType={ marker }
-							/>
-						) ) }
-				</PanelBody>
+					<DisclosureSection
+						title={ panelTitle(
+							sectionLabel( group ),
+							[ ...prefix, group ],
+							sectionIcons[ group ]
+						) }
+						{ ...panel( group, !! query || changesOnly ) }
+					>
+						{ Object.entries( fields )
+							.filter(
+								( [ name, marker ] ) =>
+									( ! target.length || marker !== 'top' ) &&
+									matches( group, name )
+							)
+							.map( ( [ name, marker ] ) => (
+								<Field
+									{ ...changeProps }
+									key={ name }
+									name={ name }
+									path={ [ ...prefix, group, name ] }
+									document={ document }
+									effective={ effective }
+									base={ base }
+									onChange={ onChange }
+									presets={ presets }
+									schemaType={ marker }
+								/>
+							) ) }
+					</DisclosureSection>
+				</Fragment>
 			) ) }
+			{ ! query && ! changesOnly && (
+				<SectionListLabel>{ __( 'Advanced', 'pigment' ) }</SectionListLabel>
+			) }
 			{ leaves.length > 0 && (
-				<PanelBody
+				<DisclosureSection
 					title={ __( 'Additional properties', 'pigment' ) }
 					{ ...panel( 'additional', !! query || changesOnly ) }
 				>
@@ -1266,9 +1285,9 @@ export default function Inspector( {
 								schemaType={ marker }
 							/>
 						) ) }
-				</PanelBody>
+				</DisclosureSection>
 			) }
-			<PanelBody
+			<DisclosureSection
 				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
@@ -1285,7 +1304,7 @@ export default function Inspector( {
 						} }
 					/>
 				</div>
-			</PanelBody>
+			</DisclosureSection>
 		</>
 	);
 }
