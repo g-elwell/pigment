@@ -1595,6 +1595,13 @@ test( 'capture compact mobile document menu and full-height workspace panels', a
 } );
 
 
+// The native opening animation scales the frame and its touch targets.
+async function waitForDialogAnimation( dialog ) {
+	await dialog.evaluate( async ( frame ) => {
+		await Promise.all( frame.getAnimations().map( ( animation ) => animation.finished ) );
+	} );
+}
+
 test( 'mobile scalar editors expose values without staging or losing native preset identity', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
@@ -1614,6 +1621,7 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	await trigger.click();
 	const dialog = page.getByRole( 'dialog', { name: 'Font Size', exact: true } );
 	await expect( dialog ).toBeVisible();
+	await waitForDialogAnimation( dialog );
 	await expect.poll( async () => ( await dialog.boundingBox() ).height ).toBeLessThan( 422 );
 	const close = dialog.locator( '.components-modal__header' ).getByRole( 'button' );
 	expect( ( await close.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
@@ -1692,6 +1700,7 @@ test( 'contextual mobile value dialogs fit content and keep custom actions reach
 		await trigger.click();
 		const dialog = page.getByRole( 'dialog', { name: 'Font Size', exact: true } );
 		await expect( dialog ).toBeVisible();
+		await waitForDialogAnimation( dialog );
 		await expect.poll( async () => ( await dialog.boundingBox() ).height ).toBeLessThan( Math.min( height - 16, 422 ) );
 		await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
 		const number = dialog.getByRole( 'spinbutton' );
