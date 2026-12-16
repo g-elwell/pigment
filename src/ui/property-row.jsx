@@ -62,6 +62,13 @@ export function PropertyRow( {
 									aria-expanded={ isOpen }
 									aria-description={ sourceLabel }
 									onClick={ onToggle }
+									onKeyDown={ ( event ) => {
+										if ( isOpen && event.key === 'Escape' ) {
+											event.preventDefault();
+											event.stopPropagation();
+											onToggle();
+										}
+									} }
 									aria-label={ sprintf(
 										/* translators: %s: property name. */
 										__( 'Style sources: %s', 'pigment' ),
