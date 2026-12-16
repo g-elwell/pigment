@@ -37,27 +37,46 @@ export function DesignHeader( {
 	const name = designDisplayName( design );
 	const status = isLive ? __( 'Live', 'pigment' ) : __( 'Draft', 'pigment' );
 	return (
-		<header className={ styles.header + ' pigment-header pigment-design-header' }>
+		<header
+			className={
+				styles.header + ' pigment-header pigment-design-header'
+			}
+		>
 			<Dropdown
 				className={ styles.switcher + ' pigment-design-switcher' }
 				popoverProps={ { placement: 'bottom-start' } }
 				renderToggle={ ( { isOpen, onToggle } ) => (
 					<Button
-						className={ styles.switcherToggle + ' pigment-design-switcher-toggle pigment-design-breadcrumb' }
+						className={
+							styles.switcherToggle +
+							' pigment-design-switcher-toggle pigment-design-breadcrumb'
+						}
 						aria-expanded={ isOpen }
 						title={ __( 'Document menu', 'pigment' ) }
 						onClick={ onToggle }
 					>
 						<Brand compact markOnly />
 						<span className={ styles.identity }>
-							<span className={ styles.theme + ' pigment-design-theme' } title={ themeName }>
+							<span
+								className={
+									styles.theme + ' pigment-design-theme'
+								}
+								title={ themeName }
+							>
 								{ themeName }
 							</span>
 							<span className={ styles.nameRow }>
-								<span className={ styles.name + ' pigment-design-name' } title={ name }>
+								<span
+									className={
+										styles.name + ' pigment-design-name'
+									}
+									title={ name }
+								>
 									{ name }
 								</span>
-								<DesignState live={ isLive }>{ status }</DesignState>
+								<DesignState live={ isLive }>
+									{ status }
+								</DesignState>
 								{ dirty && <ChangeIndicator /> }
 							</span>
 						</span>
@@ -95,10 +114,17 @@ export function DesignHeader( {
 				<Button
 					className="pigment-header-save"
 					variant="secondary"
-					disabled={ busy || ! design.name.trim() || ( !! design.id && ! dirty ) || ! onSave }
+					disabled={
+						busy ||
+						! design.name.trim() ||
+						( !! design.id && ! dirty ) ||
+						! onSave
+					}
 					onClick={ onSave }
 				>
-					{ isLive ? __( 'Save as draft', 'pigment' ) : __( 'Save draft', 'pigment' ) }
+					{ isLive
+						? __( 'Save as draft', 'pigment' )
+						: __( 'Save draft', 'pigment' ) }
 				</Button>
 			</div>
 		</header>
