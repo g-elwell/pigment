@@ -62,7 +62,7 @@ export function PropertyRow( {
 									aria-expanded={ isOpen }
 									aria-description={ sourceLabel }
 									onClick={ onToggle }
-									label={ sprintf(
+									aria-label={ sprintf(
 										/* translators: %s: property name. */
 										__( 'Style sources: %s', 'pigment' ),
 										name
