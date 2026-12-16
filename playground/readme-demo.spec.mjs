@@ -136,10 +136,27 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await admin.locator( '.pigment-design-switcher-toggle' ).click();
 		await expect( admin.locator( '.pigment-design-switcher-toggle' ) ).toHaveAttribute( 'aria-expanded', 'true' );
 		await capture( 'design-switcher' );
-		await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
-		await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
-		await expect( admin.getByRole( 'button', { name: 'Publish changes', exact: true } ) ).toBeEnabled();
-		await capture( 'publication-confirmation' );
+		const switcher = admin.locator( '.pigment-design-switcher-toggle' );
+		const publish = admin.getByRole( 'button', { name: 'Publish design…', exact: true } );
+		await expect( publish ).toBeDisabled();
+		await switcher.click();
+		await expect( switcher ).toHaveAttribute( 'aria-expanded', 'false' );
+		const save = admin.getByRole( 'button', { name: 'Save draft', exact: true } );
+		await expect( save ).toBeEnabled();
+		await save.click();
+		await expect( save ).toBeDisabled();
+		await switcher.click();
+		await expect( publish ).toBeEnabled();
+		await publish.click();
+		const dialog = admin.getByRole( 'dialog', { name: 'Publish design?' } );
+		await expect( dialog ).toContainText( 'Live → Draft' );
+		await expect( dialog ).toContainText( 'Draft → Live' );
+		await expect( dialog ).toContainText( 'Changes to published styles' );
+		await expect( dialog.getByRole( 'button', { name: 'Publish design', exact: true } ) ).toBeEnabled();
+		// WordPress renders its modal in a portal outside the application root.
+		console.log( 'Capturing README scene: publication-confirmation' );
+		await page.waitForTimeout( 1800 );
+		await dialog.screenshot( { path: testInfo.outputPath( 'publication-confirmation.png' ), animations: 'disabled' } );
 		to = ( Date.now() - started ) / 1000;
 	} finally {
 		await context.close();
