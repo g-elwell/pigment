@@ -1,9 +1,13 @@
 .family {
+	--pigment-button-background: var(--pigment-field-surface);
+	--pigment-button-hover: var(--pigment-field-focus);
+	--pigment-button-rest-shadow: var(--pigment-shadow-field);
+
 	min-width: 0;
 }
 
 .family :global([role="combobox"]) {
-	border-radius: var(--pigment-radius);
+	border-radius: var(--pigment-field-radius);
 	font-family: var(--pigment-font);
 	font-size: var(--pigment-text);
 }

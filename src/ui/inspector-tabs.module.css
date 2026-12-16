@@ -1,9 +1,11 @@
 .tabs {
-	--pigment-selected: var(--pigment-surface);
-	--pigment-selected-hover: var(--pigment-surface);
-	--pigment-accent-ink: var(--pigment-ink);
-	--pigment-button-selected-shadow: var(--pigment-shadow-control);
+	--pigment-accent-ink: var(--pigment-interaction);
+	--pigment-selected: transparent;
+	--pigment-selected-hover: transparent;
+	--pigment-button-selected-shadow: none;
 
+	position: relative;
+	isolation: isolate;
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: stretch;
@@ -11,7 +13,33 @@
 	padding: var(--pigment-space-half);
 	gap: var(--pigment-space-half);
 	border-radius: var(--pigment-radius-large);
-	background: var(--pigment-subtle);
+	background-color: var(--pigment-segment-track);
+	background-image: var(--pigment-material-track);
+	box-shadow: var(--pigment-shadow-track);
+}
+
+.indicator {
+	position: absolute;
+	inset: var(--pigment-space-half) auto var(--pigment-space-half) var(--pigment-space-half);
+	z-index: -1;
+	width: calc((100% - 3 * var(--pigment-space-half)) / 2);
+	border-radius: var(--pigment-radius);
+	background-color: var(--pigment-surface);
+	background-image: var(--pigment-material-secondary);
+	box-shadow: var(--pigment-shadow-segment);
+	pointer-events: none;
+	transition: transform var(--pigment-duration-slide) var(--pigment-ease-slide);
+}
+
+.tabs[data-mode="settings"] .indicator {
+	transform: translateX(calc(100% + var(--pigment-space-half)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.indicator {
+		transition: none;
+	}
 }
 
 .tabs .tab:global(.components-button) {
@@ -26,7 +54,7 @@
 
 .tab.active {
 	font-weight: var(--pigment-weight-semibold);
-	color: var(--pigment-ink);
+	color: var(--pigment-interaction);
 }
 
 @media (max-width: 900px) {

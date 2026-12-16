@@ -20,10 +20,11 @@
 }
 
 .segment {
-	--pigment-selected: var(--pigment-interaction-surface);
-	--pigment-selected-hover: var(--pigment-interaction-hover);
+	--pigment-selected: var(--pigment-surface);
+	--pigment-selected-hover: var(--pigment-surface);
 	--pigment-accent-ink: var(--pigment-interaction);
-	--pigment-button-selected-shadow: var(--pigment-shadow-control);
+	--pigment-button-selected-shadow: var(--pigment-shadow-segment);
+	--pigment-button-selected-material: var(--pigment-material-secondary);
 
 	display: flex;
 	align-items: center;
@@ -41,8 +42,9 @@
 }
 
 .segment .active {
-	background: var(--pigment-interaction-surface);
-	box-shadow: var(--pigment-shadow-control);
+	background-color: var(--pigment-surface);
+	background-image: var(--pigment-material-secondary);
+	box-shadow: var(--pigment-shadow-segment);
 	border-radius: var(--pigment-radius);
 }
 
