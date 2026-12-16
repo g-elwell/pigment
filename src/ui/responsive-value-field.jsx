@@ -22,13 +22,13 @@ function displayValue( value, definition, tokens ) {
 		};
 	}
 	const literal = String( value ?? '' );
-	return {
-		name: literal
-			? definition.css === 'font-weight'
-				? weightLabel( literal )
-				: literal
-			: __( 'Choose…', 'pigment' ),
-	};
+	if ( ! literal ) {
+		return { name: __( 'Choose…', 'pigment' ) };
+	}
+	if ( definition.css === 'font-weight' ) {
+		return { name: weightLabel( literal ) };
+	}
+	return { name: literal };
 }
 
 // Mobile presentation only. The existing editor owns all value validation,
