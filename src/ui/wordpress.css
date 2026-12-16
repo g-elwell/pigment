@@ -115,7 +115,7 @@
 
 	.components-button {
 		font-family: var(--pigment-font);
-		font-size: var(--pigment-text);
+		font-size: var(--pigment-button-text, var(--pigment-text));
 	}
 
 	:is(.components-button.is-primary, .components-button.is-secondary) {
@@ -343,7 +343,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	}
 
 	.components-button {
-		font-weight: var(--pigment-weight-medium);
+		font-weight: var(--pigment-button-weight, var(--pigment-weight-medium));
 		line-height: var(--pigment-leading-tight);
 	}
 
@@ -478,8 +478,9 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 }
 
 #pigment-root .pigment-inspector .components-panel__body-toggle {
-	font-size: var(--pigment-text-heading);
-	font-weight: var(--pigment-weight-semibold);
+	--pigment-button-text: var(--pigment-text-heading);
+	--pigment-button-weight: var(--pigment-weight-semibold);
+
 	border-radius: var(--pigment-radius-small);
 }
 

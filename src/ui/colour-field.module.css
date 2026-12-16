@@ -52,7 +52,7 @@
 }
 
 .optionLabel small {
-	color: var(--pigment-muted);
+	color: var(--pigment-field-metadata, var(--pigment-muted));
 	font-size: var(--pigment-text-small);
 }
 
@@ -145,11 +145,9 @@
 }
 
 .trigger:disabled {
-	border-color: var(--pigment-control-border);
-}
+	--pigment-field-metadata: var(--pigment-field-disabled-ink);
 
-.trigger:disabled .optionLabel small {
-	color: var(--pigment-field-disabled-ink);
+	border-color: var(--pigment-control-border);
 }
 
 .optionLabel strong {

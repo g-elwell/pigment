@@ -516,6 +516,7 @@ test( 'expanded inspector maintains labelled disclosure and field hierarchy', { 
 	await expect( colour ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( colour.locator( '.pigment-section-title .pigment-chrome-icon' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	await expect( colour ).toHaveCSS( 'font-size', '14px' );
+	await expect( colour ).toHaveCSS( 'font-weight', '600' );
 	await colour.focus();
 	await page.keyboard.press( 'Enter' );
 	await expect( colour ).toHaveAttribute( 'aria-expanded', 'false' );
@@ -996,7 +997,7 @@ test( 'design header does not wrap at mobile widths', { tag: '@merge' }, async (
 test( 'Pigment loads local Inter and uses one consistent application icon family', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
-	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 22 );
+	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 28 );
 	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), fill: getComputedStyle( node ).fill, hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
 		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, fill: 'none', hidden: 'true', lucide: true } );
