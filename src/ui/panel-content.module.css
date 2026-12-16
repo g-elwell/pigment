@@ -5,9 +5,6 @@
 .frame {
 	padding: var(--pigment-section-space);
 	border-bottom: 1px solid var(--pigment-border);
-}
-
-.frame {
 	display: grid;
 	gap: var(--pigment-space-2);
 }
