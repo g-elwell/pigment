@@ -1614,6 +1614,10 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	await trigger.click();
 	const dialog = page.getByRole( 'dialog', { name: 'Font Size', exact: true } );
 	await expect( dialog ).toBeVisible();
+	await expect.poll( async () => ( await dialog.boundingBox() ).height ).toBeLessThan( 422 );
+	const close = dialog.locator( '.components-modal__header' ).getByRole( 'button' );
+	expect( ( await close.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await close.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
 	await expect( dialog.getByRole( 'radio', { name: 'Large', exact: true } ) ).toBeVisible();
 	await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await dialog.getByRole( 'spinbutton' ).fill( '27' );
@@ -1673,5 +1677,35 @@ test( 'capture compact typography and contextual value editors at phone widths',
 		await page.screenshot( { path: info.outputPath( width + '-mobile-font-size-custom.png' ), animations: 'disabled' } );
 		await page.keyboard.press( 'Escape' );
 		await expect( dialog ).toHaveCount( 0 );
+	}
+} );
+
+
+test( 'contextual mobile value dialogs fit content and keep custom actions reachable in landscape', { tag: '@merge' }, async ( { page } ) => {
+	for ( const [ width, height ] of [ [ 320, 800 ], [ 430, 844 ], [ 852, 393 ] ] ) {
+		await page.setViewportSize( { width, height } );
+		await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+		await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
+		const inspector = page.locator( '.pigment-inspector' );
+		await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
+		const trigger = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first().getByRole( 'button', { name: 'Font Size', exact: true } );
+		await trigger.click();
+		const dialog = page.getByRole( 'dialog', { name: 'Font Size', exact: true } );
+		await expect( dialog ).toBeVisible();
+		await expect.poll( async () => ( await dialog.boundingBox() ).height ).toBeLessThan( Math.min( height - 16, 422 ) );
+		await dialog.getByRole( 'button', { name: 'Custom value…' } ).click();
+		const number = dialog.getByRole( 'spinbutton' );
+		await number.fill( '22' );
+		const apply = dialog.getByRole( 'button', { name: 'Apply value', exact: true } );
+		await apply.scrollIntoViewIfNeeded();
+		const bounds = await dialog.boundingBox();
+		expect( bounds.x ).toBeGreaterThanOrEqual( 0 );
+		expect( bounds.x + bounds.width ).toBeLessThanOrEqual( width + 1 );
+		expect( bounds.y ).toBeGreaterThanOrEqual( 0 );
+		expect( bounds.y + bounds.height ).toBeLessThanOrEqual( height + 1 );
+		await expect( apply ).toBeInViewport();
+		await apply.click();
+		await expect( dialog ).toHaveCount( 0 );
+		await expect( trigger ).toContainText( '22px' );
 	}
 } );

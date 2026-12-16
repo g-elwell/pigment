@@ -55,9 +55,30 @@
 	border-color: var(--pigment-interaction);
 }
 
-.modal {
-	width: min(420px, 95vw);
-	max-height: 90dvh;
+/* Native phone modals stretch across their flex overlay by default.
+ * Value pickers should fit their content, not fill the editing workspace. */
+.modal:global(.components-modal__frame) {
+	margin: auto;
+	width: min(420px, calc(100% - 2 * var(--pigment-space-2)));
+	min-width: 0;
+	max-width: calc(100% - 2 * var(--pigment-space-2));
+	max-height: calc(100dvh - 2 * var(--pigment-space-4));
+}
+
+.modal :global(.components-modal__header) {
+	height: calc(var(--pigment-touch-height) + 2 * var(--pigment-space-1));
+	padding: var(--pigment-space-1) var(--pigment-space-4);
+}
+
+.modal :global(.components-modal__content) {
+	margin-top: calc(var(--pigment-touch-height) + 2 * var(--pigment-space-1));
+	padding: var(--pigment-space-2) var(--pigment-space-4) var(--pigment-space-4);
+	min-height: 0;
+	overscroll-behavior: contain;
+}
+
+.modal :global(.components-modal__header) :global(.components-button) {
+	min-width: var(--pigment-touch-height);
 }
 
 .modal :global(.components-button) {
