@@ -3,7 +3,7 @@ on:
   workflow_run:
     workflows: [Design system review]
     types: [completed]
-    branches: [main, redesign]
+    branches: [main]
   workflow_dispatch:
 permissions:
   actions: read
@@ -22,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Read static outputs only from successful integration-branch reviews.
+      # Read static outputs only from successful main-branch reviews.
       # Do not execute downloaded files.
-      - name: Assemble both validated Storybooks
+      - name: Assemble validated Storybook
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -50,25 +50,8 @@ jobs:
           download "$main_run" "$RUNNER_TEMP/main"
           mv "$RUNNER_TEMP/main/storybook-static" site
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$main_run" --jq .head_sha)
-          redesign_run=$(latest redesign)
-          redesign_sha=""
-          if [[ -n "$redesign_run" ]]; then
-            download "$redesign_run" "$RUNNER_TEMP/redesign"
-            test ! -e site/redesign
-            mv "$RUNNER_TEMP/redesign/storybook-static" site/redesign
-            redesign_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$redesign_run" --jq .head_sha)
-            comparison=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$redesign_run/artifacts" --jq '[.artifacts[] | select(.name == "design-comparison" and .expired == false)] | length')
-            if [[ "$comparison" == 1 ]]; then
-              gh run download "$redesign_run" --repo "$GITHUB_REPOSITORY" --name design-comparison --dir "$RUNNER_TEMP/comparison"
-              if [[ -f "$RUNNER_TEMP/comparison/index.html" ]] && [[ -z "$(find "$RUNNER_TEMP/comparison" -type l -print -quit)" ]]; then
-                test ! -e site/redesign/comparison
-                mv "$RUNNER_TEMP/comparison" site/redesign/comparison
-              fi
-            fi
-          fi
-          jq -n --arg main "$main_sha" --arg redesign "$redesign_sha" \
-            '{main: $main, redesign: (if $redesign == "" then null else $redesign end)}' > site/build-info.json
-          echo "Main: $main_sha; redesign: ${redesign_sha:-not yet validated}" >> "$GITHUB_STEP_SUMMARY"
+          jq -n --arg main "$main_sha" '{main: $main_sha}' > site/build-info.json
+          echo "Main: $main_sha" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/
@@ -82,6 +65,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy combined validated Storybooks
+      - name: Deploy validated Storybook
         id: deployment
         uses: actions/deploy-pages@v4

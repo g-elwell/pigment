@@ -1,6 +1,6 @@
 # Pigment interface design system
 
-Status: Monochrome Precision (Direction A) is the approved application visual direction. Pigment remains the product identity. Rendered visual validation and individual regression baseline approval remain separate gates. See [brand reference](docs/design/PIGMENT.md).
+Status: the approved Monochrome Precision desktop interface is integrated into main. The current mobile layout is functional but its visual density has not been approved. Screenshot baseline approval remains separate. See [brand reference](docs/design/PIGMENT.md).
 
 ## Direction
 
@@ -8,7 +8,7 @@ Pigment is a calm, canvas-first design environment inside WordPress. Monochrome 
 
 ### Visual foundations and material rules
 
-| Role | Initial implementation |
+| Role | Current implementation |
 | --- | --- |
 | Navigation | #FFFFFF |
 | Inspector and header | #FFFFFF |
@@ -33,7 +33,7 @@ Use solid surfaces for navigation, property editing and previews. Use shallow el
 
 ## Foundations
 
-The authoritative interface tokens are in `src/ui/foundations.css`. These are **not** the theme's design tokens. Scope application chrome separately from native block previews and front-end documents. Use semantic CSS variables for chrome, not ad hoc hex values or edited-theme presets. Rebind shared state tokens on the navigation surface; portals, inspector and theme previews retain their independent styling. The default canvas is unpatterned. The historical wallpaper asset is retained for reference but not applied to the workspace. Use native components directly when appropriate and extract Pigment-specific components only when they encode a repeated convention. Prefer simple composition over wrappers for every WordPress primitive. Keep the existing WP Scripts production pipeline and dependency extraction; Storybook is a separate development-only preview.
+The authoritative interface tokens are in `src/ui/foundations.css`. These are **not** the theme's design tokens. Scope application chrome separately from native block previews and front-end documents. Use semantic CSS variables for chrome, not ad hoc hex values or edited-theme presets. Use the same panel material for navigation, inspector and header; scope only contextual navigation selection states. Portals use the same chrome tokens; theme previews retain their independent styling. The default canvas is unpatterned. The historical wallpaper asset is retained for reference but not applied to the workspace. Use native components directly when appropriate and extract Pigment-specific components only when they encode a repeated convention. Prefer simple composition over wrappers for every WordPress primitive. Keep the existing WP Scripts production pipeline and dependency extraction; Storybook is a separate development-only preview.
 
 Use compact 32px desktop navigation/control targets where appropriate, 44px minimum for touch controls, readable labels, visible focus, explicit pressed/selected states and meaningful accessible names. Avoid colour as the sole status signal. Use the token scale for repeated spacing and radius. Keep canvas dimensions independent of zoom.
 
@@ -88,12 +88,6 @@ See [native property field audit](docs/design/field-audit.md). Resolve editor ch
 
 Preset selection is conditional on actual applicable theme tokens. Never fabricate convenience presets or show an empty token tab. When tokens are absent, expose the appropriate custom control directly. Fixed CSS keyword choices are not presets and remain available.
 
-### Shared property fields
-
-See [native property field audit](docs/design/field-audit.md). Resolve editor choice by mode and property path, never by null schema marker. Use native preset metadata and preserve slug references. Prefer closed choices where possible; custom CSS is explicit, validated and applied deliberately. Radius and spacing support uniform and individual values. Unknown or composite native shapes remain available through advanced JSON. Do not create overrides while opening, previewing or switching editor modes.
-
-Preset selection is conditional on actual applicable theme tokens. Never fabricate convenience presets or show an empty token tab. When tokens are absent, expose the appropriate custom control directly. Fixed CSS keyword choices are not presets and remain available.
-
 Numeric fields use a numeric input and unit selector by default; preserve existing expressions in an explicit CSS mode. Visual keyword controls complement native choices. Media selection must reuse the WordPress media library, with an explicit Apply step. Shadow layer manipulation is local until Apply; opening a visual editor must not discard an existing value.
 
 ### WordPress component-first controls
@@ -101,13 +95,13 @@ Numeric fields use a numeric input and unit selector by default; preserve existi
 See [component-suite audit](docs/design/component-suite-audit.md). Use native WordPress controls as the interaction foundation, styled with Pigment chrome tokens. Adapters preserve the domain value contract; do not mechanically replace slug-aware or partial-override fields with lossy native value interfaces. Search and large entity selections use native SearchControl and ComboboxControl. Scope styling to app chrome and its portals.
 
 
-## Design lifecycle header (proposed iteration)
+## Design lifecycle header
 
-The active theme and named design form a breadcrumb. Live and Draft are explicit lifecycle states, independent of selection. Save is the primary action for either target; saving Live writes native Global Styles. The design dropdown is anchored to the name and chevron only: theme and lifecycle status are static text. Its content is a name field with a visually hidden accessible label, a separated list of designs, and one New design action. Publish, Duplicate and Delete belong in overflow; publication shows the old and new live status before confirmation. View site and Preview site are distinct external actions. History and advanced actions belong in overflow. The exact brand mark is retained and optically sized; mobile hides the brand and stacks the breadcrumb without wrapping the application header. Both sidebars remain visible by default and can be independently hidden or restored through the desktop overflow View group. Mobile continues using panel tabs.
+The active theme and design name form the desktop breadcrumb. Live and Draft are explicit lifecycle states, independent of selection. Save as draft preserves edits to live styles without publishing; Save draft edits an existing draft. Publication is a separate, explicit reviewed action. The design dropdown contains naming, design selection and creation. Keep preview, history, duplicate, deletion, JSON and export operations accessible through the existing header and overflow. Retain the approved brand mark and desktop sidebar visibility controls in the View group. Mobile currently uses separate context and action rows; this is a functional interim layout, not the approved mobile design. See [mobile design brief](docs/design/MOBILE.md).
 
 ### Inspector navigation and disclosure
 
-Tokens and Global sit above Frames without a visible design-system heading; retain the accessible navigation label. The Frames heading has no count and uses an icon-only, accessibly labelled plus action. Use consistent simple stroke icons, including a hash-style frame glyph. Global and selected blocks use the same Styles/Settings controls; elements without settings expose styles only. Preserve native scope and preset semantics. Frame and nested layer trees, token groups and property accordions start collapsed. Keep disclosure state in the editor session; selecting a frame or block never expands its ancestors, and searching properties temporarily reveals matching groups. A collapsed ancestor containing a selected element uses the same neutral highlight with an accessible description. Use semantic nested lists and independently named disclosure buttons linked to their controlled lists; leaves have no disclosure button. Keep token management as a separate inspector, not a third global tab.
+Tokens and Global sit above Frames without a visible design-system heading; retain the accessible navigation label. The Frames heading has no count and uses an icon-only, accessibly labelled plus action. Use consistent simple stroke icons, including a hash-style frame glyph. Global and selected blocks use the same Styles/Settings controls; elements without settings expose styles only. Preserve native scope and preset semantics. Frame and nested layer trees and inspector sections start collapsed. Token groups show theme/custom presets and initially collapse inherited defaults. Keep disclosure state in the editor session; selecting a frame or block never expands its ancestors, and searching properties temporarily reveals matching groups. A collapsed ancestor containing a selected element uses the same neutral highlight with an accessible description. Use semantic nested lists and independently named disclosure buttons linked to their controlled lists; leaves have no disclosure button. Keep token management as a separate inspector, not a third global tab.
 
 ## Visual refinement contract
 
@@ -140,21 +134,15 @@ published record; the existing revision checks remain authoritative.
 
 Communicate through hierarchy, terminology, specimens and available actions, not instructional panels. Group navigation from foundations to components without numbering, completion indicators or required order. Use the default inspector for a compact visual overview of actual available tokens. Keep the canvas visible. Reserve explanatory copy for consequential actions and disclose help contextually. Use Published styles for the native default live name, Save as draft for preserving live edits, Save draft for existing drafts and Publish for explicit live changes. Keep user-assigned names and the existing native draft promotion mechanism.
 
-## Redesign integration and visual review
+## Current workspace and visual review
 
-Target `redesign` for interface iterations until the full redesign is ready to release. Start each iteration from the latest redesign head. The first pass applies a coherent treatment to all shared controls and shell surfaces, then refine individual components in context. Keep the same required build and interaction checks, and use normal non-draft PRs and auto-merge where branch protection supports it. Human visual feedback informs subsequent iterations; it is not a per-PR merge gate. Only the final promotion to main requires an explicit release decision. Keep main changes synchronised when relevant through reviewed merges.
+The desktop workspace uses a distinct document/context header, inset 12px panels and 8px gutters, centred Focus composition, quiet inspector hierarchy, compact segmented controls and an elevated floating tool palette. Preserve panel resizing/collapse, native editing semantics and real preview dimensions.
 
-Use `design/comparison.json` to identify relevant real stories. Prefer local comparison when a runnable checkout is available; otherwise capture after merging to redesign. The post-merge design workflow builds main and redesign with identical Chromium runner, fonts, fixture data and viewport, and produces an advisory comparison artifact. Capture failure must not block otherwise valid PR merges. Review before/after/changed pixels and implementation diffs; never fabricate before images or approve baselines implicitly. Actual WordPress validation remains separate.
-
-Initial control geometry uses 8px control, 12px overlay and 16px floating-toolbar radii. Native editable inputs and secondary actions use neutral filled surfaces with readable control edges; preserve explicit focus, native validation and touch sizing. Tabs remain compact and docked, property value columns receive slightly more space, and nested segmented containers use proportional radii. These are initial shared component treatments for rendered review, not a final visual sign-off.
-
-### Compositional polish pass
-
-The first rendered version was judged too close to the original administrative layout. The next treatment uses a distinct document/context cluster in the header, a neutral Draft pill, inset desktop panels with 8px canvas gutters and 12px panel corners, centered Focus composition where space permits, quieter inset inspector separators and stronger section typography, icon-labelled full-width inspector segments, tactile shared controls and an optically raised floating tool palette. Preserve existing control meanings, panel resizing/collapse, narrow/mobile sheets, native editing semantics and preview dimensions. Colour remains on the fluid mark, canvas selection, keyboard focus, enabled toggles and active tools, not publish actions or theme content. Review these as provisional compositions using the published real screenshots; no baseline approval implied.
+Use real component stories and captured browser evidence for significant UI changes. Normal pull requests retain the fast build/review checks. Full design review runs on main after relevant changes. For targeted before/after evidence, build two revisions and run the local comparator with the relevant story IDs. Do not implicitly approve baselines. Actual WordPress validation remains separate.
 
 ### Signature component material
 
-Keep the approved workspace layout and colour roles. The component studies establish distinct surface recipes: raised 9px charcoal primary actions with directional light and restrained rim, pale secondary actions with a fine visible edge, recessed 8px fields with one continuous numeric/unit surface, 42×24px native switches with a white 18px thumb, inset segmented tracks with raised light selection and ultramarine text, and 16px elevated overlays. Use these recipes through shared production components and native integration rather than individual decorative overrides. Preserve the native WP 6.9 toggle input, accessible labels, disabled/keyboard states, unit choice and Apply semantics. Animate the inspector selector and thumb with a restrained 200ms easing curve, only when reduced motion is not requested. Dark primary text surfaces retain white foreground; destructive and disabled actions remain flat semantic treatments. The edited website and actual colour swatches must never receive these gradients. Do not use shadows as the sole focus indicator. Keep 44px touch targets and inspect the real desktop/mobile workspace and native controls after integration. Values are a concrete implementation of the approved component studies, subject to rendered review.
+The approved shared control recipes are: raised 9px charcoal primary actions with directional light and restrained rim, pale secondary actions with a fine visible edge, recessed 8px fields with one continuous numeric/unit surface, 42×24px native switches with a white 18px thumb, inset segmented tracks with raised light selection and ultramarine text, and 16px elevated overlays. Use these recipes through shared production components and native integration rather than individual decorative overrides. Preserve the native WP 6.9 toggle input, accessible labels, disabled/keyboard states, unit choice and Apply semantics. Animate the inspector selector and thumb with a restrained 200ms easing curve, only when reduced motion is not requested. Dark primary text surfaces retain white foreground; destructive and disabled actions remain flat semantic treatments. The edited website and actual colour swatches must never receive these gradients. Do not use shadows as the sole focus indicator. Keep 44px touch targets and inspect the real desktop/mobile workspace and native controls after integration. Use these recipes consistently, with viewport-specific composition rather than a separate visual system.
 
 ### Inspector craftsmanship
 
@@ -162,6 +150,6 @@ Keep the current workspace architecture and signature button material. Inspector
 
 ### Unified workspace and disclosure system
 
-All three workspace surfaces (header, navigation, inspector) share the white panel material, 12px panel radius, 8px workspace inset and subtle panel edge/shadow. The canvas remains neutral and independent. Mobile uses two deliberate header rows: document context first, actions second; keep the title and state readable and 44px touch targets. Hide the redundant theme breadcrumb at narrow widths and retain preview/publication and secondary actions in the existing overflow. Avoid fitting desktop controls into one compressed row. Preserve bottom navigation and usable canvas height.
+All three workspace surfaces (header, navigation, inspector) share the white panel material, 12px panel radius, 8px workspace inset and subtle panel edge/shadow. The canvas remains neutral and independent. The current mobile implementation uses two rows to avoid clipping; its density is explicitly open for redesign. Keep accessible touch targets, design identity, draft state, preview/publication and all secondary capabilities. The mobile-specific composition is to be reviewed separately.
 
 All product disclosure UI uses `src/ui/disclosure.jsx` (Disclosure or DisclosureSection). No raw accordion markup or direct PanelBody in product components. Native details and WP PanelBody remain internal implementation primitives, preserving controlled expansion, keyboard navigation, accessible names and lifecycle. Both variants use the shared rounded header, restrained recessed surface, Lucide chevron and focus state; open inspector sections have a tinted heading and a single contained editing surface. Group style sections into Essentials, Layout and effects, and Advanced. Keep manual expansion and search/change reveal behaviour; no extra nested cards for each field. Review density and mobile header height in actual screenshots before further changes.
