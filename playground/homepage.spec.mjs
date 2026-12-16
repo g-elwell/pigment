@@ -442,11 +442,11 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 			await expect( themeGroup ).toHaveCount( 0 );
 			continue;
 		}
-		await expect( themeGroup ).toHaveAttribute( 'open', '' );
+		await expect( themeGroup.locator( ':scope > .pigment-disclosure-trigger' ) ).toHaveAttribute( 'aria-expanded', 'true' );
 		await expect( themeGroup.locator( '.pigment-palette-tile' ).first() ).toBeVisible();
 		const coreGroup = tokenInspector.locator( '[data-token-group="default"]' );
 		if ( await coreGroup.count() ) {
-			await expect( coreGroup ).not.toHaveAttribute( 'open' );
+			await expect( coreGroup.locator( ':scope > .pigment-disclosure-trigger' ) ).toHaveAttribute( 'aria-expanded', 'false' );
 		}
 		const palette = await admin.evaluate( () => window.wp.data.select( 'pigment/design' ).getBootstrap().base.settings.color.palette.theme.map( ( entry ) => entry.name || entry.slug ) );
 		await expect( themeGroup.locator( '.pigment-palette-tile' ) ).toHaveCount( palette.length );
