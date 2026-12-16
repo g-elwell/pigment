@@ -447,7 +447,7 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	z-index: 100000;
 }
 
-/* Native PanelBody and fieldset spacing within the inspector. */
+/* Keep native fieldsets neutral; disclosures own their visual treatment. */
 :where(#pigment-root) .pigment-inspector fieldset {
 	border: 0;
 	margin: 0;
@@ -464,7 +464,6 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	:where(#pigment-root) :is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile, :where(.components-custom-gradient-picker__gradient-bar *)) {
 		min-height: var(--pigment-touch-height);
 	}
-
 }
 
 #pigment-root .pigment-target-search {

@@ -32,6 +32,8 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	const defaults = page.locator( '.pigment-inspector [data-token-group="default"]' );
 	await expect( defaults ).not.toHaveAttribute( 'open' );
 	await expect( page.locator( '.pigment-inspector [data-token-group="theme"]' ) ).toHaveAttribute( 'open', '' );
+	await expect( defaults ).toHaveClass( /pigment-disclosure/ );
+	await expect( defaults.locator( 'summary' ) ).toHaveCSS( 'border-radius', '8px' );
 	await defaults.locator( 'summary' ).click();
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
 	await defaults.locator( 'summary' ).click();
@@ -296,13 +298,17 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 } );
 
 
-test( 'monochrome navigation has independent colours and meaningful state indicators', { tag: '@merge' }, async ( { page } ) => {
+test( 'workspace panels share material while navigation preserves meaningful state indicators', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.pigment-left' );
 	const selected = nav.getByRole( 'button', { name: 'Global', exact: true } );
 	const tokens = nav.getByRole( 'button', { name: 'Tokens', exact: true } );
-	await expect( nav ).toHaveCSS( 'background-color', 'rgb(247, 247, 248)' );
+	await expect( nav ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await expect( nav ).toHaveCSS( 'border-radius', '12px' );
+	await expect( page.locator( '.pigment-inspector' ) ).toHaveCSS( 'border-radius', '12px' );
+	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'border-radius', '12px' );
+	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'margin-left', '8px' );
 	await expect( selected ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await expect( selected ).toHaveCSS( 'color', 'rgb(16, 16, 20)' );
 	await expect( selected ).toHaveCSS( 'border-left-width', '0px' );
@@ -517,6 +523,10 @@ test( 'expanded inspector maintains labelled disclosure and field hierarchy', { 
 	await expect( colour.locator( '.pigment-section-title .pigment-chrome-icon' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	await expect( colour ).toHaveCSS( 'font-size', '14px' );
 	await expect( colour ).toHaveCSS( 'font-weight', '600' );
+	await expect( inspector.getByText( 'Essentials', { exact: true } ) ).toBeVisible();
+	await expect( inspector.getByText( 'Layout and effects', { exact: true } ) ).toBeAttached();
+	await expect( colour.locator( '.pigment-section-title' ) ).toBeVisible();
+	await expect( inspector.locator( '.pigment-disclosure-section' ).first() ).toHaveClass( /is-opened/ );
 	await colour.focus();
 	await page.keyboard.press( 'Enter' );
 	await expect( colour ).toHaveAttribute( 'aria-expanded', 'false' );
@@ -979,15 +989,25 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await expect( switcher ).toHaveText( 'New direction copy' );
 } );
 
-test( 'design header does not wrap at mobile widths', { tag: '@merge' }, async ( { page } ) => {
+test( 'mobile header separates document context and actions without clipping', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 320, height: 800 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	const header = page.locator( '.pigment-design-header' );
-	await expect( header ).toHaveCSS( 'flex-wrap', 'nowrap' );
+	await expect( header ).toHaveCSS( 'display', 'grid' );
+	await expect( header ).toHaveCSS( 'border-radius', '12px' );
 	await expect( header.locator( '.pigment-mark' ) ).toHaveCSS( 'width', '22px' );
-	expect( ( await header.boundingBox() ).height ).toBeLessThan( 80 );
-	expect( await header.evaluate( ( element ) => element.scrollWidth ) ).toBeLessThanOrEqual( 320 );
-	expect( ( await header.getByRole( 'button', { name: 'Save draft', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	const bounds = await header.boundingBox();
+	const context = await header.locator( '.pigment-design-breadcrumb' ).boundingBox();
+	const actions = await header.locator( '.pigment-header-actions' ).boundingBox();
+	expect( bounds.height ).toBeLessThan( 132 );
+	expect( actions.y ).toBeGreaterThanOrEqual( context.y + context.height );
+	expect( actions.width ).toBeGreaterThan( context.width );
+	expect( await header.evaluate( ( element ) => element.scrollWidth <= element.clientWidth + 1 ) ).toBe( true );
+	for ( const name of [ 'Save draft', 'More actions' ] ) {
+		const control = await header.getByRole( 'button', { name, exact: true } ).boundingBox();
+		expect( control.height ).toBeGreaterThanOrEqual( 44 );
+		expect( control.x + control.width ).toBeLessThanOrEqual( bounds.x + bounds.width );
+	}
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();

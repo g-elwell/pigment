@@ -10,7 +10,7 @@ Pigment is a calm, canvas-first design environment inside WordPress. Monochrome 
 
 | Role | Initial implementation |
 | --- | --- |
-| Navigation | #F7F7F8 |
+| Navigation | #FFFFFF |
 | Inspector and header | #FFFFFF |
 | Canvas | #F0F1F4 |
 | Primary action | #17171B |
@@ -159,3 +159,9 @@ Keep the approved workspace layout and colour roles. The component studies estab
 ### Inspector craftsmanship
 
 Keep the current workspace architecture and signature button material. Inspector section labels use meaningful, muted 16px glyphs and clear text; expanded headings gain a quiet surface and stronger typography. Native disclosure and keyboard behaviour remain intact. Recessed editable fields use a dedicated contrast-preserving edge, explicit disabled treatment, one continuous composite input surface, and aligned units. The compact property grid gives values more space; preserve explicit source, reset and restore semantics, with an understated Override capsule and clearly interactive source links. Samples are distinct from editable fields and carry restrained boundaries. Review real expanded desktop properties alongside mobile, typography, search and token picker stories. See [professional reference notes](docs/design/references/inspector-craft.md).
+
+### Unified workspace and disclosure system
+
+All three workspace surfaces (header, navigation, inspector) share the white panel material, 12px panel radius, 8px workspace inset and subtle panel edge/shadow. The canvas remains neutral and independent. Mobile uses two deliberate header rows: document context first, actions second; keep the title and state readable and 44px touch targets. Hide the redundant theme breadcrumb at narrow widths and retain preview/publication and secondary actions in the existing overflow. Avoid fitting desktop controls into one compressed row. Preserve bottom navigation and usable canvas height.
+
+All product disclosure UI uses `src/ui/disclosure.jsx` (Disclosure or DisclosureSection). No raw accordion markup or direct PanelBody in product components. Native details and WP PanelBody remain internal implementation primitives, preserving controlled expansion, keyboard navigation, accessible names and lifecycle. Both variants use the shared rounded header, restrained recessed surface, Lucide chevron and focus state; open inspector sections have a tinted heading and a single contained editing surface. Group style sections into Essentials, Layout and effects, and Advanced. Keep manual expansion and search/change reveal behaviour; no extra nested cards for each field. Review density and mobile header height in actual screenshots before further changes.

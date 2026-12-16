@@ -22,10 +22,18 @@ export function Disclosure( { title, children, className = '', ...props } ) {
 	);
 }
 
-export function DisclosureSection( { className = '', ...props } ) {
+export function DisclosureSection( { className = '', title, ...props } ) {
 	return (
 		<PanelBody
 			{ ...props }
+			title={
+				<span className={ styles.sectionLabel }>
+					<span className={ styles.label }>{ title }</span>
+					<span className={ styles.chevron } aria-hidden="true">
+						<ChromeIcon name="chevronRight" />
+					</span>
+				</span>
+			}
 			className={ styles.section + ' pigment-disclosure-section ' + className }
 		/>
 	);
