@@ -1,3 +1,4 @@
+import { Disclosure } from './disclosure';
 import { Button, Modal, Notice, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -58,15 +59,14 @@ export function CreateToken( { type, onCreate, onClose } ) {
 					onChange={ setName }
 					__nextHasNoMarginBottom
 				/>
-				<details>
-					<summary>{ __( 'Advanced', 'pigment' ) }</summary>
+				<Disclosure title={ __( 'Advanced', 'pigment' ) }>
 					<TextControl
 						label={ __( 'Preset slug', 'pigment' ) }
 						value={ nextSlug }
 						onChange={ setSlug }
 						__nextHasNoMarginBottom
 					/>
-				</details>
+				</Disclosure>
 				{ type.field === 'color' ? (
 					<ColourField
 						label={ __( 'Colour', 'pigment' ) }

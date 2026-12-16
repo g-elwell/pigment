@@ -473,6 +473,15 @@
     "reference": true
   },
   {
+    "id": "patterns-workspace--expanded-inspector",
+    "title": "Pigment — expanded properties workspace",
+    "description": "Real inspector with Colour and Typography expanded; review field hierarchy and density in context.",
+    "width": 1440,
+    "height": 900,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
     "id": "patterns-workspace--navigation-panel",
     "title": "Navigation",
     "width": 380,

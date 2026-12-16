@@ -13,7 +13,7 @@ on:
       - 'vercel.json'
       - '.github/workflows/design.yml'
   # Keep the required review check stable: PRs run only the critical merge smoke tests.
-  # The full catalogue and cross-browser evidence run on main/redesign or manual dispatch.
+  # Full catalogue runs on main/redesign pushes or manual dispatch. Visual comparison is advisory.
   pull_request:
   workflow_dispatch:
 permissions:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,6 +102,29 @@ jobs:
       - name: Run full cross-browser design review and capture catalogue
         if: steps.changes.outputs.review == 'true' && github.event_name != 'pull_request'
         run: pnpm run design:test
+      - name: Capture targeted before and after design evidence
+        if: steps.changes.outputs.review == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/redesign'
+        continue-on-error: true
+        shell: bash
+        run: |
+          base_dir="$RUNNER_TEMP/pigment-before"
+          git fetch --no-tags origin main
+          git worktree add --detach "$base_dir" FETCH_HEAD
+          (
+            cd "$base_dir"
+            pnpm install --frozen-lockfile
+            pnpm run design:build
+          )
+          export PIGMENT_BASE_SHA=$(git -C "$base_dir" rev-parse HEAD)
+          node design/compare.mjs "$base_dir/storybook-static" storybook-static design-comparison
+      - name: Upload targeted design comparison
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/redesign' && steps.changes.outputs.review == 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-comparison
+          path: design-comparison/
+          if-no-files-found: ignore
       - name: Upload PR failure evidence only
         if: ${{ failure() && github.event_name == 'pull_request' && steps.changes.outputs.review == 'true' }}
         uses: actions/upload-artifact@v4

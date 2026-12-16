@@ -1,21 +1,65 @@
 .tabs {
-	display: flex;
+	--pigment-accent-ink: var(--pigment-interaction);
+	--pigment-selected: transparent;
+	--pigment-selected-hover: transparent;
+	--pigment-button-selected-shadow: none;
+
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: stretch;
-	border-bottom: 1px solid var(--pigment-border);
-	padding: 0 var(--pigment-space-2);
-	gap: calc(var(--pigment-space-half) * 1.5);
+	margin: var(--pigment-space-2) var(--pigment-space-3) 0;
+	padding: var(--pigment-space-half);
+	gap: var(--pigment-space-half);
+	border-radius: var(--pigment-radius-large);
+	background-color: var(--pigment-segment-track);
+	background-image: var(--pigment-material-track);
+	box-shadow: var(--pigment-shadow-track);
+}
+
+.indicator {
+	position: absolute;
+	inset: var(--pigment-space-half) auto var(--pigment-space-half) var(--pigment-space-half);
+	z-index: -1;
+	width: calc((100% - 3 * var(--pigment-space-half)) / 2);
+	border-radius: var(--pigment-radius);
+	background-color: var(--pigment-surface);
+	background-image: var(--pigment-material-secondary);
+	box-shadow: var(--pigment-shadow-segment);
+	pointer-events: none;
+	transition: transform var(--pigment-duration-slide) var(--pigment-ease-slide);
+}
+
+.tabs[data-mode="settings"] .indicator {
+	transform: translateX(calc(100% + var(--pigment-space-half)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.indicator {
+		transition: none;
+	}
 }
 
 .tabs .tab:global(.components-button) {
 	font-size: var(--pigment-text);
 	padding: var(--pigment-space-2);
-	min-height: var(--pigment-control-large);
+	min-height: var(--pigment-control-height);
 	height: auto;
-	border-radius: 0;
+	border-radius: var(--pigment-radius);
+	justify-content: center;
+	gap: var(--pigment-space-1);
 }
 
 .tab.active {
-	box-shadow: inset 0 -2px var(--pigment-accent);
-	font-weight: var(--pigment-weight-medium);
-	color: var(--pigment-accent-ink);
+	font-weight: var(--pigment-weight-semibold);
+	color: var(--pigment-interaction);
+}
+
+@media (max-width: 900px) {
+
+	.tabs .tab:global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
 }

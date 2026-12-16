@@ -5,8 +5,9 @@
 	max-height: 100px;
 	width: 100%;
 	box-sizing: border-box;
-	border: 1px solid var(--pigment-control-border);
-	background-color: var(--pigment-subtle);
+	border: 1px solid var(--pigment-sample-edge);
+	border-radius: var(--pigment-field-radius);
+	background-color: var(--pigment-sample-surface);
 	overflow: hidden;
 	line-height: var(--pigment-leading-sample);
 }
@@ -17,8 +18,9 @@
 	gap: var(--pigment-space-3);
 	min-width: 0;
 	padding: var(--pigment-space-2);
-	background: var(--pigment-subtle);
-	border-radius: var(--pigment-radius);
+	background: var(--pigment-sample-surface);
+	border: 1px solid var(--pigment-sample-edge);
+	border-radius: var(--pigment-field-radius);
 }
 
 .glyph {

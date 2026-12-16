@@ -30,7 +30,7 @@
 }
 
 .specimen:has(.action[aria-pressed="true"]) {
-	border-color: var(--pigment-accent);
+	border-color: var(--pigment-interaction);
 }
 
 /* Leave the preview inert and put the add action above the selection button. */

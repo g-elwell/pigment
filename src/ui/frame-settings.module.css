@@ -27,8 +27,10 @@
 	isolation: isolate;
 	padding: var(--pigment-space-half);
 	border: 1px solid var(--pigment-border);
-	border-radius: var(--pigment-radius);
-	background: var(--pigment-subtle);
+	border-radius: var(--pigment-panel-radius);
+	background-color: var(--pigment-segment-track);
+	background-image: var(--pigment-material-track);
+	box-shadow: var(--pigment-shadow-track);
 }
 
 .rendererIndicator {
@@ -36,11 +38,12 @@
 	z-index: -1;
 	inset: var(--pigment-space-half) auto var(--pigment-space-half) var(--pigment-space-half);
 	width: calc((100% - var(--pigment-space-1)) / 2);
-	border-radius: var(--pigment-radius-small);
-	background: var(--pigment-surface);
-	box-shadow: var(--pigment-shadow-control);
+	border-radius: var(--pigment-radius);
+	background-color: var(--pigment-surface);
+	background-image: var(--pigment-material-secondary);
+	box-shadow: var(--pigment-shadow-segment);
 	transform: translateX(0);
-	transition: transform 160ms ease-out;
+	transition: transform var(--pigment-duration-slide) var(--pigment-ease-slide);
 	pointer-events: none;
 }
 
@@ -53,12 +56,6 @@
 	.rendererIndicator {
 		transition: none;
 	}
-}
-
-.advanced > summary {
-	cursor: pointer;
-	font-weight: var(--pigment-weight-medium);
-	padding-block: var(--pigment-space-3);
 }
 
 .viewportPresets .viewportPreset {

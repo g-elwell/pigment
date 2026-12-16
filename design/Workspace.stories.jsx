@@ -97,10 +97,10 @@ export const CanvasTools = { render: function Render() {
 	return <AppShell className="pigment-story-layout"><CanvasFixture selection={ selection } onSelect={ setSelection } /></AppShell>;
 } };
 
-function WorkspaceDemo( { initialSelection = 'tokens', initialZoom = 80 } ) {
+function WorkspaceDemo( { initialSelection = 'tokens', initialZoom = 80, initialPanels = {} } ) {
 	const [ selection, setSelection ] = useState( { type: initialSelection } );
 	const [ blockTab, setBlockTab ] = useState( 'styles' );
-	const [ panelExpansion, setPanelExpansion ] = useState( {} );
+	const [ panelExpansion, setPanelExpansion ] = useState( initialPanels );
 	const [ leftCollapsed, setLeft ] = useState( false );
 	const [ rightCollapsed, setRight ] = useState( false );
 	const [ mobile, setMobile ] = useState( 'canvas' );
@@ -120,6 +120,8 @@ export const Mobile = { render: () => <WorkspaceDemo /> };
 
 
 export const StudioProperties = { render: () => <WorkspaceDemo initialSelection="global-styles" /> };
+
+export const ExpandedInspector = { render: () => <WorkspaceDemo initialSelection="global-styles" initialPanels={ { 'styles:color': true, 'styles:typography': true } } /> };
 
 export const GlobalSettings = { render: () => <WorkspaceDemo initialSelection="global-settings" /> };
 

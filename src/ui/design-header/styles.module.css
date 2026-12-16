@@ -5,9 +5,12 @@
 	flex-wrap: nowrap;
 	flex-shrink: 0;
 	overflow: visible;
-	gap: var(--pigment-space-2);
+	gap: var(--pigment-space-3);
 	padding: var(--pigment-space-2) var(--pigment-section-space);
-	border-bottom: 1px solid var(--pigment-border);
+	margin: var(--pigment-workspace-inset) var(--pigment-workspace-inset) 0;
+	border: 1px solid var(--pigment-panel-edge);
+	border-radius: var(--pigment-panel-radius);
+	box-shadow: var(--pigment-shadow-panel);
 	background-color: var(--pigment-surface);
 }
 
@@ -24,8 +27,10 @@
 	min-width: 0;
 	display: flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-start;
 	gap: var(--pigment-space-2);
+	padding-inline-start: var(--pigment-space-4);
+	border-inline-start: 1px solid var(--pigment-border);
 }
 
 .switcher {
@@ -40,11 +45,12 @@
 	gap: var(--pigment-space-2);
 	min-width: 0;
 	max-width: 100%;
+	border: 1px solid var(--pigment-soft-border);
+	box-shadow: var(--pigment-shadow-control);
 }
 
 .theme,
-.name,
-.choiceName {
+.name {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -66,80 +72,12 @@
 	flex: 0 0 auto;
 	width: auto;
 	flex-wrap: nowrap;
-	margin-left: 0;
-	gap: var(--pigment-space-1);
+	margin-left: auto;
+	gap: var(--pigment-space-2);
 }
 
 .site {
 	gap: var(--pigment-space-1);
-}
-
-.choice:global(.components-button) {
-	width: 100%;
-	justify-content: flex-start;
-	gap: var(--pigment-space-2);
-}
-
-.choiceName {
-	flex: 1;
-	text-align: left;
-}
-
-.menu {
-	display: grid;
-	gap: var(--pigment-space-2);
-	width: min(280px, 90vw);
-	padding: var(--pigment-space-3);
-	box-sizing: border-box;
-}
-
-.overflow {
-	max-height: 70vh;
-	overflow-y: auto;
-}
-
-.rename :global(.components-base-control) {
-	margin: 0;
-}
-
-.rename :global(.components-base-control__field) {
-	margin-bottom: 0;
-}
-
-.list {
-	display: grid;
-	gap: var(--pigment-space-half);
-	border-top: 1px solid var(--pigment-border);
-	padding-top: var(--pigment-space-2);
-	max-height: min(320px, 45vh);
-	overflow-y: auto;
-}
-
-.listHeading {
-	padding: var(--pigment-space-1) var(--pigment-space-2);
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-}
-
-.menuActions,
-.menuSection {
-	display: grid;
-	gap: var(--pigment-space-half);
-}
-
-.menuActions {
-	padding-top: var(--pigment-space-2);
-	border-top: 1px solid var(--pigment-border);
-}
-
-.menuActions :global(.components-button),
-.menuSection :global(.components-button) {
-	width: 100%;
-	justify-content: flex-start;
-}
-
-.create :global(.components-button) {
-	gap: var(--pigment-space-2);
 }
 
 .reviewCount {
@@ -149,17 +87,38 @@
 @media (max-width: 900px) {
 
 	.header {
-		padding: var(--pigment-space-1);
-		padding-inline: max(var(--pigment-space-1), env(safe-area-inset-left)) max(var(--pigment-space-1), env(safe-area-inset-right));
+		display: grid;
+		grid-template-columns: auto auto minmax(0, 1fr);
+		grid-template-rows: auto auto;
+		padding: var(--pigment-space-2);
+		gap: var(--pigment-space-1) var(--pigment-space-2);
+		margin-inline: max(var(--pigment-workspace-inset), env(safe-area-inset-left)) max(var(--pigment-workspace-inset), env(safe-area-inset-right));
+		margin-top: max(var(--pigment-workspace-inset), env(safe-area-inset-top));
 	}
 
-	.header :global(.components-button),
-	.menu :global(.components-button) {
+	.actions {
+		grid-column: 1 / -1;
+		width: 100%;
+		justify-content: flex-end;
+		margin-left: 0;
+		padding-top: var(--pigment-space-1);
+		border-top: 1px solid var(--pigment-soft-border);
+		gap: var(--pigment-space-1);
+	}
+
+	.actions > :global(.pigment-header-save) {
+		flex: 1 1 auto;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.actions > :global(.pigment-review-trigger) {
+		min-width: var(--pigment-touch-height);
+		justify-content: center;
+	}
+
+	.header :global(.components-button) {
 		min-height: var(--pigment-touch-height);
-	}
-
-	.menuActions :global(.components-button) {
-		height: auto;
 	}
 
 	.back,
@@ -174,6 +133,8 @@
 		grid-template-rows: auto auto;
 		gap: 0 var(--pigment-space-1);
 		justify-content: stretch;
+		padding-inline-start: 0;
+		border-inline-start: 0;
 	}
 
 	.theme {
@@ -185,6 +146,8 @@
 		width: 100%;
 		min-height: var(--pigment-touch-height);
 		padding: 0;
+		border: 0;
+		box-shadow: none;
 		justify-content: flex-start;
 	}
 
@@ -193,9 +156,6 @@
 	.publish {
 		display: none;
 	}
-}
-
-@media (max-width: 600px) {
 
 	.reviewLabel {
 		display: none;
@@ -203,5 +163,16 @@
 
 	.reviewCount {
 		display: inline;
+	}
+}
+
+@media (max-width: 600px) {
+
+	.theme {
+		display: none;
+	}
+
+	.breadcrumb {
+		grid-template-rows: auto;
 	}
 }

@@ -32,6 +32,8 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	const defaults = page.locator( '.pigment-inspector [data-token-group="default"]' );
 	await expect( defaults ).not.toHaveAttribute( 'open' );
 	await expect( page.locator( '.pigment-inspector [data-token-group="theme"]' ) ).toHaveAttribute( 'open', '' );
+	await expect( defaults ).toHaveClass( /pigment-disclosure/ );
+	await expect( defaults.locator( 'summary' ) ).toHaveCSS( 'border-radius', '8px' );
 	await defaults.locator( 'summary' ).click();
 	await expect( defaults.getByRole( 'button', { name: /Core black/ } ) ).toBeVisible();
 	await defaults.locator( 'summary' ).click();
@@ -109,7 +111,8 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expectEndAlignedActions( actions );
 	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '32px' );
 	await expect( actions.getByRole( 'button', { name: 'Save changes' } ) ).toHaveCSS( 'min-height', '32px' );
-	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
+	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(233, 233, 238)' );
+	await expect( renderer ).toHaveCSS( 'background-image', /linear-gradient/ );
 	await expect( editor ).toHaveCSS( 'min-height', '28px' );
 	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 	await frontend.click();
@@ -163,10 +166,13 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		const navigation = page.getByRole( 'group', { name: 'Frame navigation' } );
 		await expect( stage ).toHaveClass( /is-focus/ );
 		await expect( stage ).toHaveCSS( 'padding-bottom', '76px' );
-		await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
+		await expect( stage ).toHaveCSS( 'background-size', 'auto' );
+		await expect( stage ).toHaveCSS( 'background-image', 'none' );
+		await expect( stage ).toHaveCSS( 'background-color', 'rgb(240, 241, 244)' );
 		await expect( stage.locator( '.pigment-board' ) ).toHaveCSS( 'justify-content', 'center' );
 		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
 		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
+		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-color', 'rgb(48, 48, 232)' );
 		await expect( navigation ).toContainText( '1 / 2' );
 		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
@@ -250,6 +256,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 	await expect( right.locator( '.pigment-property-search' ).first() ).toHaveCSS( 'padding-top', '12px' );
 	await expect( page.locator( '.pigment-brand strong' ) ).toHaveText( 'Pigment' );
 	await expect( page.locator( 'svg.pigment-mark' ) ).toBeVisible();
+	await expect( page.locator( 'svg.pigment-mark' ) ).toHaveCSS( 'color', 'rgb(48, 48, 232)' );
 	const measures = await page.locator( '.pigment-layout' ).evaluate( ( el ) => {
 		const l = el.querySelector( '.pigment-left' );
 		const r = el.querySelector( '.pigment-inspector' );
@@ -257,8 +264,8 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.pigment-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--pigment-control-height' ).trim(), right: r.getBoundingClientRect().width };
 	} );
 	expect( measures.canvas ).toBe( 'rgb(240, 241, 244)' );
-	expect( measures.radius ).toBe( '0px' );
-	expect( measures.gutter ).toBeCloseTo( 0, 0 );
+	expect( measures.radius ).toBe( '12px' );
+	expect( measures.gutter ).toBeCloseTo( 8, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
 	const header = page.locator( '.pigment-header' );
@@ -291,19 +298,23 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 } );
 
 
-test( 'midnight navigation has independent colours and meaningful state indicators', { tag: '@merge' }, async ( { page } ) => {
+test( 'workspace panels share material while navigation preserves meaningful state indicators', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.pigment-left' );
 	const selected = nav.getByRole( 'button', { name: 'Global', exact: true } );
 	const tokens = nav.getByRole( 'button', { name: 'Tokens', exact: true } );
-	await expect( nav ).toHaveCSS( 'background-color', 'rgb(13, 16, 38)' );
-	await expect( selected ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
-	await expect( selected ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+	await expect( nav ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await expect( nav ).toHaveCSS( 'border-radius', '12px' );
+	await expect( page.locator( '.pigment-inspector' ) ).toHaveCSS( 'border-radius', '12px' );
+	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'border-radius', '12px' );
+	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'margin-left', '8px' );
+	await expect( selected ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
+	await expect( selected ).toHaveCSS( 'color', 'rgb(16, 16, 20)' );
 	await expect( selected ).toHaveCSS( 'border-left-width', '0px' );
 	await tokens.hover();
-	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(37, 42, 64)' );
-	await expect( tokens ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(238, 239, 242)' );
+	await expect( tokens ).toHaveCSS( 'color', 'rgb(16, 16, 20)' );
 	await tokens.focus();
 	await expect( tokens ).toBeFocused();
 	const designSystem = nav.getByRole( 'navigation', { name: 'Design system' } );
@@ -321,32 +332,15 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
 	await expect( page.locator( '.pigment-inspector' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
 	const stage = page.locator( '.pigment-stage' );
-	await expect( stage ).toHaveCSS( 'background-image', /^url\(".*\/canvas-pattern(?:-[^/]+)?\.svg"\)$/ );
-	await expect( stage ).toHaveCSS( 'background-repeat', 'repeat' );
-	await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
+	await expect( stage ).toHaveCSS( 'background-image', 'none' );
 	await expect( stage ).toHaveCSS( 'background-color', 'rgb(240, 241, 244)' );
-	const pattern = await stage.evaluate( async ( element ) => {
-		const url = getComputedStyle( element ).backgroundImage.slice( 5, -2 );
-		const image = new Image();
-		image.src = url;
-		await image.decode();
-		const response = await fetch( url );
-		const svg = new DOMParser().parseFromString( await response.text(), 'image/svg+xml' );
-		return {
-			width: image.naturalWidth,
-			height: image.naturalHeight,
-			mark: svg.querySelector( 'defs path' )?.getAttribute( 'd' ),
-			solid: svg.querySelectorAll( 'use[fill]:not([fill="none"])' ).length,
-			outline: svg.querySelectorAll( 'use[fill="none"][stroke]' ).length,
-		};
-	} );
-	const brandMark = await page.locator( 'svg.pigment-mark path' ).getAttribute( 'd' );
-	expect( pattern ).toEqual( { width: 240, height: 192, mark: brandMark, solid: 15, outline: 15 } );
+	await expect( page.locator( 'svg.pigment-mark path' ) ).toBeVisible();
+	await expect( page.locator( '.pigment-floating-tools' ) ).toHaveCSS( 'border-radius', '16px' );
 	await expect( page.locator( '.pigment-story-page' ).first() ).toHaveCSS( 'background-color', 'rgb(250, 248, 241)' );
 	await nav.getByRole( 'button', { name: 'Home · mobile', exact: true } ).click();
-	await expect( nav.locator( '.pigment-frame-layer' ).last().locator( '.pigment-layer-row' ) ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( nav.locator( '.pigment-frame-layer' ).last().locator( '.pigment-layer-row' ) ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await tokens.click();
-	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await expect( nav.locator( '.pigment-layer-row.is-active, .pigment-layer-row.contains-selection' ) ).toHaveCount( 0 );
 } );
 
@@ -461,13 +455,13 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	await expect( nav.locator( '.pigment-frame-list > li' ) ).toHaveCount( 2 );
 	await select.click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( row ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( page.locator( '.pigment-preview-card' ).first() ).toHaveClass( /is-selected/ );
 	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
 	await page.locator( '.pigment-preview-card' ).first().locator( '.pigment-frame-name' ).click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( row ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
 	await disclosure.focus();
 	await page.keyboard.press( 'Enter' );
@@ -480,7 +474,7 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'false' );
 	await expect( select ).toHaveAccessibleDescription( 'Contains the selected element' );
-	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( row ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await disclosure.click();
 	await frame.getByRole( 'button', { name: 'Expand block: Hero' } ).click();
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
@@ -520,6 +514,26 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
 } );
 
+test( 'expanded inspector maintains labelled disclosure and field hierarchy', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--expanded-inspector&viewMode=story' );
+	const inspector = page.locator( '.pigment-inspector' );
+	const colour = inspector.getByRole( 'button', { name: 'Colour', exact: true } );
+	await expect( colour ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( colour.locator( '.pigment-section-title .pigment-chrome-icon' ) ).toHaveAttribute( 'aria-hidden', 'true' );
+	await expect( colour ).toHaveCSS( 'font-size', '14px' );
+	await expect( colour ).toHaveCSS( 'font-weight', '600' );
+	await expect( inspector.getByText( 'Essentials', { exact: true } ) ).toBeVisible();
+	await expect( inspector.getByText( 'Layout and effects', { exact: true } ) ).toBeAttached();
+	await expect( colour.locator( '.pigment-section-title' ) ).toBeVisible();
+	await expect( inspector.locator( '.pigment-disclosure-section' ).first() ).toHaveClass( /is-opened/ );
+	await colour.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( colour ).toHaveAttribute( 'aria-expanded', 'false' );
+	await page.keyboard.press( 'Enter' );
+	await expect( colour ).toHaveAttribute( 'aria-expanded', 'true' );
+} );
+
 test( 'property source distinguishes unset, inherited and override and can reset', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
@@ -556,20 +570,50 @@ test( 'Pigment button colours remain legible at rest, hover and keyboard focus',
 	const primary = button( 'Publish' );
 	const secondary = button( 'Save draft' );
 	const selected = button( 'Selected row' );
-	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 232)' );
+	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(23, 23, 27)' );
+	await expect( primary ).toHaveCSS( 'background-image', /linear-gradient/ );
+	await expect( primary ).toHaveCSS( 'border-radius', '9px' );
 	await primary.hover();
-	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(37, 37, 201)' );
+	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 54)' );
 	await page.mouse.move( 0, 0 );
 	await primary.focus();
-	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 232)' );
+	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(23, 23, 27)' );
 	await secondary.hover();
 	await assertColours( secondary, 'rgb(16, 16, 20)', 'rgb(238, 239, 242)' );
 	await selected.hover();
-	await assertColours( selected, 'rgb(37, 37, 189)', 'rgb(220, 220, 255)' );
+	await assertColours( selected, 'rgb(23, 23, 27)', 'rgb(222, 222, 227)' );
 	await selected.click();
 	await expect( selected ).toHaveAttribute( 'aria-pressed', 'false' );
 	await assertColours( selected, 'rgb(16, 16, 20)', 'rgb(238, 239, 242)' );
 	await expect( button( 'Disabled' ) ).toBeDisabled();
+	await expect( button( 'Disabled' ) ).toHaveCSS( 'background-image', 'none' );
+} );
+
+test( 'signature fields and native toggle keep material and keyboard semantics', { tag: '@merge' }, async ( { page } ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.goto( '/iframe.html?id=primitives-controls--inputs&viewMode=story' );
+	const input = page.getByRole( 'textbox', { name: 'Text', exact: true } );
+	await expect( input ).toHaveCSS( 'background-color', 'rgb(244, 244, 247)' );
+	const disabled = page.getByRole( 'textbox', { name: 'Disabled', exact: true } );
+	await expect( disabled ).toBeDisabled();
+	await expect( disabled ).toHaveCSS( 'background-color', 'rgb(238, 239, 242)' );
+	await expect( disabled ).toHaveCSS( 'cursor', 'not-allowed' );
+	await input.focus();
+	await expect( input ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	const toggle = page.getByLabel( 'Enabled', { exact: true } );
+	const track = page.locator( '.components-form-toggle__track' ).first();
+	const thumb = page.locator( '.components-form-toggle__thumb' ).first();
+	await expect( toggle ).toBeChecked();
+	await expect( track ).toHaveCSS( 'width', '42px' );
+	await expect( track ).toHaveCSS( 'height', '24px' );
+	await expect( track ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+	await expect( thumb ).toHaveCSS( 'width', '18px' );
+	await toggle.focus();
+	await page.keyboard.press( 'Space' );
+	await expect( toggle ).not.toBeChecked();
+	await expect( track ).toHaveCSS( 'background-color', 'rgb(233, 233, 238)' );
+	await page.keyboard.press( 'Space' );
+	await expect( toggle ).toBeChecked();
 } );
 
 test( 'colour field preserves references and separates custom edits from token definitions', { tag: '@merge' }, async ( { page } ) => {
@@ -705,8 +749,8 @@ test( 'native font presets use the inspector palette and one visible label', { t
 	await expect( group ).toBeVisible();
 	await expect( page.locator( '.components-font-size-picker__header' ) ).toHaveCSS( 'clip-path', 'inset(50%)' );
 	await expect( body ).toHaveAttribute( 'aria-checked', 'true' );
-	await expect( body ).toHaveCSS( 'color', 'rgb(37, 37, 189)' );
-	await expect.poll( () => group.evaluate( ( node ) => getComputedStyle( node, '::before' ).backgroundColor ) ).toBe( 'rgb(232, 232, 255)' );
+	await expect( body ).toHaveCSS( 'color', 'rgb(23, 23, 27)' );
+	await expect.poll( () => group.evaluate( ( node ) => getComputedStyle( node, '::before' ).backgroundColor ) ).toBe( 'rgb(231, 231, 235)' );
 	await large.click();
 	await expect( large ).toHaveAttribute( 'aria-checked', 'true' );
 	await expect( page.getByTestId( 'catalogue-value' ) ).toHaveText( '"var:preset|font-size|large"' );
@@ -945,15 +989,25 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await expect( switcher ).toHaveText( 'New direction copy' );
 } );
 
-test( 'design header does not wrap at mobile widths', { tag: '@merge' }, async ( { page } ) => {
+test( 'mobile header separates document context and actions without clipping', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 320, height: 800 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	const header = page.locator( '.pigment-design-header' );
-	await expect( header ).toHaveCSS( 'flex-wrap', 'nowrap' );
+	await expect( header ).toHaveCSS( 'display', 'grid' );
+	await expect( header ).toHaveCSS( 'border-radius', '12px' );
 	await expect( header.locator( '.pigment-mark' ) ).toHaveCSS( 'width', '22px' );
-	expect( ( await header.boundingBox() ).height ).toBeLessThan( 80 );
-	expect( await header.evaluate( ( element ) => element.scrollWidth ) ).toBeLessThanOrEqual( 320 );
-	expect( ( await header.getByRole( 'button', { name: 'Save draft', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	const bounds = await header.boundingBox();
+	const context = await header.locator( '.pigment-design-breadcrumb' ).boundingBox();
+	const actions = await header.locator( '.pigment-header-actions' ).boundingBox();
+	expect( bounds.height ).toBeLessThan( 132 );
+	expect( actions.y ).toBeGreaterThanOrEqual( context.y + context.height );
+	expect( actions.width ).toBeGreaterThan( context.width );
+	expect( await header.evaluate( ( element ) => element.scrollWidth <= element.clientWidth + 1 ) ).toBe( true );
+	for ( const name of [ 'Save draft', 'More actions' ] ) {
+		const control = await header.getByRole( 'button', { name, exact: true } ).boundingBox();
+		expect( control.height ).toBeGreaterThanOrEqual( 44 );
+		expect( control.x + control.width ).toBeLessThanOrEqual( bounds.x + bounds.width );
+	}
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
 	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
@@ -963,7 +1017,7 @@ test( 'design header does not wrap at mobile widths', { tag: '@merge' }, async (
 test( 'Pigment loads local Inter and uses one consistent application icon family', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
-	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 22 );
+	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 28 );
 	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), fill: getComputedStyle( node ).fill, hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
 		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, fill: 'none', hidden: 'true', lucide: true } );
@@ -1018,7 +1072,7 @@ test( '[NAV-002] isolate follows catalogue selection without changing saved fram
 	await expect( layout ).toHaveCSS( 'gap', '24px' );
 	await expect( layout ).toHaveCSS( 'padding-bottom', '96px' );
 	const specimen = layout.locator( '.pigment-specimen' ).first();
-	await expect( specimen ).toHaveCSS( 'border-radius', '6px' );
+	await expect( specimen ).toHaveCSS( 'border-radius', '8px' );
 	await expect( specimen ).toHaveCSS( 'border-top-width', '1px' );
 	await expect( layout.getByRole( 'heading' ).first() ).toHaveCSS( 'font-size', '14px' );
 	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'Elements', exact: true } ).click();
