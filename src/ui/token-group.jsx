@@ -29,9 +29,9 @@ export function TokenGroup( {
 			className={ styles.group + ' pigment-token-group' }
 			data-token-group={ group }
 			open={ open }
-			onToggle={ ( event ) => {
+			onToggle={ ( next ) => {
 				if ( ! reveal ) {
-					setExpanded( event.currentTarget.open );
+					setExpanded( next );
 				}
 			} }
 		>

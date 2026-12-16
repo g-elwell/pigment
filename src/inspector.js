@@ -5,7 +5,7 @@ import {
 	PanelTitle,
 	SectionListLabel,
 } from './ui/panel-content';
-import { Disclosure, DisclosureSection } from './ui/disclosure';
+import { Disclosure } from './ui/disclosure';
 import { CodeField } from './ui/editor-dialog';
 import { ResponsiveValueField } from './ui/responsive-value-field';
 import {
@@ -673,7 +673,7 @@ function Tokens( {
 	const change = ( updates ) =>
 		save( updatePreset( list, item.slug, { ...item, ...updates } ) );
 	return (
-		<DisclosureSection title={ type.name } { ...panel }>
+		<Disclosure section title={ type.name } { ...panel }>
 			<div data-pigment-change-path={ JSON.stringify( path ) }>
 				{ groupTokens( rows ).map( ( group ) => (
 					<TokenGroup
@@ -976,7 +976,7 @@ function Tokens( {
 					/>
 				) }
 			</div>
-		</DisclosureSection>
+		</Disclosure>
 	);
 }
 export default function Inspector( {
@@ -1019,7 +1019,7 @@ export default function Inspector( {
 	const panel = ( name, reveal = false ) => {
 		const key = mode + ':' + name;
 		return {
-			opened:
+			open:
 				reveal ||
 				( ! reviewDismissed && name === requestedPanel ) ||
 				!! expanded[ key ],
@@ -1147,7 +1147,7 @@ export default function Inspector( {
 					) ) }
 				{ ( ! changesOnly ||
 					hasChangesAtPath( changes, [ 'settings', 'custom' ] ) ) && (
-					<DisclosureSection
+					<Disclosure section
 						title={ panelTitle(
 							__( 'Custom variables', 'pigment' ),
 							[ 'settings', 'custom' ]
@@ -1164,7 +1164,7 @@ export default function Inspector( {
 							onChange={ onChange }
 							presets={ presets }
 						/>
-					</DisclosureSection>
+					</Disclosure>
 				) }
 			</>
 		);
@@ -1241,7 +1241,7 @@ export default function Inspector( {
 									: __( 'Layout and effects', 'pigment' ) }
 							</SectionListLabel>
 						) }
-					<DisclosureSection
+					<Disclosure section
 						title={ panelTitle(
 							sectionLabel( group ),
 							[ ...prefix, group ],
@@ -1269,7 +1269,7 @@ export default function Inspector( {
 									schemaType={ marker }
 								/>
 							) ) }
-					</DisclosureSection>
+					</Disclosure>
 				</Fragment>
 			) ) }
 			{ ! query && ! changesOnly && (
@@ -1278,7 +1278,7 @@ export default function Inspector( {
 				</SectionListLabel>
 			) }
 			{ leaves.length > 0 && (
-				<DisclosureSection
+				<Disclosure section
 					title={ __( 'Additional properties', 'pigment' ) }
 					{ ...panel( 'additional', !! query || changesOnly ) }
 				>
@@ -1306,9 +1306,9 @@ export default function Inspector( {
 								schemaType={ marker }
 							/>
 						) ) }
-				</DisclosureSection>
+				</Disclosure>
 			) }
-			<DisclosureSection
+			<Disclosure section
 				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
@@ -1325,7 +1325,7 @@ export default function Inspector( {
 						} }
 					/>
 				</div>
-			</DisclosureSection>
+			</Disclosure>
 		</>
 	);
 }

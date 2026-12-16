@@ -56,15 +56,6 @@
 	color: var(--pigment-muted);
 }
 
-.source.override {
-	color: var(--pigment-interaction);
-	font-weight: var(--pigment-weight-medium);
-	background-color: var(--pigment-source-surface);
-	border-radius: var(--pigment-radius-small);
-	padding: var(--pigment-space-half) var(--pigment-space-1);
-	width: fit-content;
-}
-
 .heading :global(.components-dropdown) {
 	display: flex;
 }
@@ -167,4 +158,8 @@
 	.compact {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+.label .sourceLink:global(.components-button) {
+	color: var(--pigment-muted);
 }

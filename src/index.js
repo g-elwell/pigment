@@ -436,8 +436,7 @@ function ContextInspector( {
 					<InspectorScope
 						title={ __( 'Style scope', 'pigment' ) }
 						open={ !! panelExpansion[ 'styles:scope' ] }
-						onToggle={ ( event ) => {
-							const opened = event.currentTarget.open;
+						onToggle={ ( opened ) => {
 							setPanelExpansion( ( current ) => ( {
 								...current,
 								'styles:scope': opened,

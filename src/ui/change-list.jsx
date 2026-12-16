@@ -3,9 +3,9 @@ import { __ } from '@wordpress/i18n';
 import { groupDesignChanges, reviewDestination } from '../change-review';
 import styles from './change-list.module.css';
 
-export function ChangeDetails( { children } ) {
+export function ChangeDetails( { children, popover = false } ) {
 	return (
-		<div className={ styles.details + ' pigment-change-popover' }>
+		<div className={ styles.details + ' pigment-change-popover' + ( popover ? ' ' + styles.popover : '' ) }>
 			{ children }
 		</div>
 	);

@@ -5,6 +5,7 @@
 	height: var(--pigment-swatch-height);
 	min-height: var(--pigment-swatch-height);
 	width: 100%;
+	box-sizing: border-box;
 	overflow: hidden;
 	border: 1px solid var(--pigment-control-border);
 	border-radius: var(--pigment-radius);
