@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'PIGMENT_FILE', __FILE__ );
 require_once __DIR__ . '/inc/designs.php';
+require_once __DIR__ . '/inc/theme-documents.php';
 require_once __DIR__ . '/inc/abilities.php';
 require_once __DIR__ . '/inc/canvas.php';
 require_once __DIR__ . '/inc/class-rest-design-controller.php';

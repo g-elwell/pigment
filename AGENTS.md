@@ -115,3 +115,11 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Ordinary changes target `main`. Keep the required build/review gates fast; run additional visual comparisons on demand using `design/compare.mjs` and two actual Storybook builds. Preserve exact compared revisions and avoid implicit screenshot baseline approval. The approved desktop redesign is the current product; the approved mobile direction is the shared compact document toolbar and default full-height sheets. Validate rendered results before claiming completion. See [product maturity plan](docs/ROADMAP.md).
 
 - Use the single shared `Disclosure` for every application accordion, including advanced options, source layers, token groups and inspector sections. Its section variant shares the same markup, state and neutral connected header/body; never implement a second accordion. Scope chevrons to their own aria-expanded state. Keep the three workspace surfaces consistent and use the shared single-row document toolbar and group content visually before adding explanatory headings.
+
+## Theme source compatibility
+
+- Theme source and style variation documents are distinct from native Global Styles user drafts. Never publish theme source into a user-layer post or write theme files implicitly.
+- Preserve the original source verbatim on unchanged export; edit declared paths only, preserve unknown keys, object/list shape, preset identities, absent properties and schema version. Never export resolved styles as source.
+- Separate envelope validation, release-specific schema diagnostics and safe native rendering. Unknown or future configuration may be retained without claiming runtime compatibility. Migration must be explicit.
+- Reuse the canvas, property controls and revision-checked domain operations across targets; use native WordPress resolution with isolated theme-layer previews. Default theme-development previews exclude user overrides. Test clean WordPress installation without Pigment before claiming portable runtime compatibility.
+- See docs/THEME-DOCUMENTS.md for the delivery and verification contract.

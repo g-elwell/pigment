@@ -154,3 +154,25 @@ check( $first['stored'] === false && $saved['stored'] === true, 'Snapshot distin
 check( Pigment\validate_canvas( array_replace( $canvas, array( 'frames' => array( 'named' => $frame ) ) ) ) instanceof WP_Error, 'Non-list frames rejected' );
 $GLOBALS['canvas_meta'] = array( 'corrupt' => true );
 check( Pigment\get_canvas_snapshot( 0 ) instanceof WP_Error, 'Corrupted non-string metadata rejected without overwrite' );
+
+require __DIR__ . '/../inc/theme-documents.php';
+$theme_source = <<<'JSON'
+{
+  "$schema": "https://schemas.wp.org/wp/6.6/theme.json",
+  "version": 2,
+  "settings": {"appearanceTools":false,"custom":{"empty":{},"list":[],"zero":0,"nullable":null}},
+  "styles": {"color":{"text":"var:preset|color|brand"}},
+  "customTemplates": [{"name":"landing","title":"Landing","postTypes":["page"]}],
+  "futureProperty": {"keep":true}
+}
+JSON;
+$theme_import = Pigment\import_theme_document( $theme_source );
+check( ! is_wp_error( $theme_import ) && 2 === $theme_import['document']->version, 'Theme source accepts older schema without migration' );
+check( $theme_source === Pigment\export_theme_document( $theme_source ), 'Theme source exports byte-for-byte including metadata and unknown properties' );
+check( is_object( $theme_import['document']->settings->custom->empty ) && array() === $theme_import['document']->settings->custom->list, 'Theme source preserves object and array shape' );
+check( '{"version":3}' === Pigment\export_theme_document( '{"version":3}' ), 'Sparse theme document is not expanded' );
+check( '{"version":99,"future":true}' === Pigment\export_theme_document( '{"version":99,"future":true}' ), 'Future version remains portable without claiming runtime support' );
+foreach ( array( 'null', '[]', '{}', '{"version":"3"}', '{"version":0}', '{"version":3,"styles":[]}', '{"version":3,' ) as $invalid_theme ) {
+	check( is_wp_error( Pigment\import_theme_document( $invalid_theme ) ), 'Malformed theme envelope rejected: ' . $invalid_theme );
+}
+check( is_wp_error( Pigment\import_theme_document( str_repeat( 'a', 1048577 ) ) ), 'Oversized theme source rejected' );
