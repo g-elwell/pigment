@@ -8,6 +8,7 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		viewport: { width: 1440, height: 900 },
 		recordVideo: { dir: testInfo.outputPath( 'recordings' ), size: { width: 1440, height: 900 } },
 	} );
+	context.setDefaultTimeout( 30000 );
 	const page = await context.newPage();
 	const video = page.video();
 	const started = Date.now();
@@ -18,7 +19,8 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		const toolbar = admin.locator( '.pigment-floating-tools' );
 		const root = admin.locator( '#pigment-root' );
 		const capture = async ( name ) => {
-			await admin.evaluate( () => document.fonts.ready );
+			await admin.evaluate( async () => { await document.fonts.ready; } );
+			console.log( 'Capturing README scene:', name );
 			await page.waitForTimeout( 1800 ); // Deliberate dwell for the product recording only.
 			await root.screenshot( { path: testInfo.outputPath( name + '.png' ), animations: 'disabled' } );
 		};
@@ -29,7 +31,7 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		const inspector = admin.locator( '.pigment-inspector' );
 		await expect( inspector ).toContainText( 'Tokens' );
 		await inspector.getByRole( 'button', { name: 'Colours', exact: true } ).click();
-		await expect( inspector.locator( '.pigment-palette-grid' ) ).toBeVisible();
+		await expect( inspector.locator( '.pigment-palette-tile' ).first() ).toBeVisible();
 		await capture( 'design-tokens' );
 		await inspector.locator( '.pigment-palette-tile' ).first().click();
 		await expect( admin.locator( '.pigment-token-detail' ) ).toBeVisible();
@@ -133,6 +135,10 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		await admin.locator( '.pigment-design-switcher-toggle' ).click();
 		await expect( admin.locator( '.pigment-design-switcher-toggle' ) ).toHaveAttribute( 'aria-expanded', 'true' );
 		await capture( 'design-switcher' );
+		await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
+		await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
+		await expect( admin.getByRole( 'button', { name: 'Publish changes', exact: true } ) ).toBeEnabled();
+		await capture( 'publication-confirmation' );
 		to = ( Date.now() - started ) / 1000;
 	} finally {
 		await context.close();
