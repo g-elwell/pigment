@@ -133,19 +133,32 @@ jobs:
           # Locate the gallery first: its per-theme canvas.png files must not
           # be mistaken for the main README's canvas screenshot.
           mapfile -t galleries < <(find evidence -type d -name theme-gallery)
-          [[ "${#galleries[@]}" -eq 1 ]]
+          if [[ "${#galleries[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one theme gallery; found ${#galleries[@]}."
+            exit 1
+          fi
           gallery="${galleries[0]}"
           mkdir -p readme
           if [[ "$MEDIA" == 1 ]]; then
+            mapfile -t demos < <(find evidence -type f -name walkthrough-timing.json)
+            if [[ "${#demos[@]}" -ne 1 ]]; then
+              echo "::error::Expected exactly one walkthrough timing file; found ${#demos[@]}."
+              exit 1
+            fi
+            demo="$(dirname "${demos[0]}")"
             for name in design-tokens canvas block-styles publication-confirmation; do
-              mapfile -t matches < <(find evidence -path "$gallery" -prune -o -type f -name "$name.png" -print)
-              [[ "${#matches[@]}" -eq 1 ]]
-              cp "${matches[0]}" "readme/$name.png"
+              if [[ ! -s "$demo/$name.png" ]]; then
+                echo "::error::Missing walkthrough screenshot: $demo/$name.png"
+                exit 1
+              fi
+              cp "$demo/$name.png" "readme/$name.png"
             done
             for name in walkthrough.mp4 walkthrough.gif; do
-              mapfile -t matches < <(find evidence -type f -name "$name")
-              [[ "${#matches[@]}" -eq 1 ]]
-              cp "${matches[0]}" "readme/$name"
+              if [[ ! -s "evidence/readme/$name" ]]; then
+                echo "::error::Missing encoded walkthrough: evidence/readme/$name"
+                exit 1
+              fi
+              cp "evidence/readme/$name" "readme/$name"
             done
           fi
           # The gallery is generated alongside the captures and is published
@@ -161,10 +174,10 @@ jobs:
           echo "$GALLERY_SPEC" > readme/themes/gallery-spec
           cp "$gallery/README.md" readme/README.md
           provenance=readme/themes/BUILD.txt
-          if [[ "$MEDIA" == 1 ]]; then
-            provenance=readme/BUILD.txt
-          fi
           printf 'Media captured by successful Playground smoke. Bundle commit: %s\nWorkflow run: %s/%s/actions/runs/%s\n' "$TESTED_REF" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$provenance"
+          if [[ "$MEDIA" == 1 ]]; then
+            cp "$provenance" readme/BUILD.txt
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add readme/
@@ -181,5 +194,11 @@ jobs:
             done
           done
           git cat-file -e FETCH_HEAD:readme/README.md
+          if [[ "$MEDIA" == 1 ]]; then
+            for name in design-tokens.png canvas.png block-styles.png publication-confirmation.png walkthrough.mp4 walkthrough.gif; do
+              git cat-file -e "FETCH_HEAD:readme/$name"
+            done
+            echo 'Published and verified all six main README media files.' >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo 'Published and verified all 28 theme gallery screenshots and the gallery index.' >> "$GITHUB_STEP_SUMMARY"
           echo '[View the theme gallery](https://github.com/g-elwell/pigment/blob/main/docs/THEME-GALLERY.md)' >> "$GITHUB_STEP_SUMMARY"
