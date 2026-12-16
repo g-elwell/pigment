@@ -1774,6 +1774,8 @@ test( 'property provenance popover has readable width and retains contextual sou
 	await expect( details ).toContainText( 'WordPress base' );
 	await page.screenshot( { path: info.outputPath( 'desktop-property-sources.png' ), animations: 'disabled' } );
 	await page.keyboard.press( 'Escape' );
+	await expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( details ).toBeHidden();
 	await field.getByRole( 'button', { name: 'Background', exact: true } ).click();
 	const picker = page.getByRole( 'dialog', { name: 'Background' } );
 	await picker.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
@@ -1785,6 +1787,8 @@ test( 'property provenance popover has readable width and retains contextual sou
 	await expect( details ).toContainText( 'Design' );
 	await expect( details ).toContainText( 'var:preset|color|moss' );
 	await page.keyboard.press( 'Escape' );
+	await expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( details ).toBeHidden();
 	await field.getByRole( 'button', { name: 'Reset: Background' } ).click();
 	await expect( field ).toHaveAttribute( 'data-source', 'inherited' );
 	await expect( trigger ).toHaveText( 'Inherited' );
