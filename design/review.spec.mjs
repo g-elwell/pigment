@@ -508,6 +508,21 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
 } );
 
+test( 'expanded inspector maintains labelled disclosure and field hierarchy', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--expanded-inspector&viewMode=story' );
+	const inspector = page.locator( '.pigment-inspector' );
+	const colour = inspector.getByRole( 'button', { name: 'Colour', exact: true } );
+	await expect( colour ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( colour.locator( '.pigment-section-title .pigment-chrome-icon' ) ).toHaveAttribute( 'aria-hidden', 'true' );
+	await expect( colour ).toHaveCSS( 'font-size', '14px' );
+	await colour.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( colour ).toHaveAttribute( 'aria-expanded', 'false' );
+	await page.keyboard.press( 'Enter' );
+	await expect( colour ).toHaveAttribute( 'aria-expanded', 'true' );
+} );
+
 test( 'property source distinguishes unset, inherited and override and can reset', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
@@ -568,6 +583,10 @@ test( 'signature fields and native toggle keep material and keyboard semantics',
 	await page.goto( '/iframe.html?id=primitives-controls--inputs&viewMode=story' );
 	const input = page.getByRole( 'textbox', { name: 'Text', exact: true } );
 	await expect( input ).toHaveCSS( 'background-color', 'rgb(244, 244, 247)' );
+	const disabled = page.getByRole( 'textbox', { name: 'Disabled', exact: true } );
+	await expect( disabled ).toBeDisabled();
+	await expect( disabled ).toHaveCSS( 'background-color', 'rgb(238, 239, 242)' );
+	await expect( disabled ).toHaveCSS( 'cursor', 'not-allowed' );
 	await input.focus();
 	await expect( input ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
 	const toggle = page.getByLabel( 'Enabled', { exact: true } );

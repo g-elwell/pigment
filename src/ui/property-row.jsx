@@ -48,7 +48,8 @@ export function PropertyRow( {
 									variant="link"
 									className={
 										styles.source +
-										' ' + styles.sourceLink +
+										' ' +
+										styles.sourceLink +
 										' pigment-property-source-link is-' +
 										source
 									}
