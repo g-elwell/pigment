@@ -1,18 +1,4 @@
-/* Native disclosure keeps inherited preset catalogues out of the main flow. */
 .group {
 	margin-block: var(--pigment-space-2);
 	min-width: 0;
-}
-
-.group > summary {
-	cursor: pointer;
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-	font-weight: var(--pigment-weight-medium);
-	padding: var(--pigment-space-2) 0;
-}
-
-.group > summary:focus-visible {
-	outline: 2px solid var(--pigment-accent);
-	outline-offset: 2px;
 }

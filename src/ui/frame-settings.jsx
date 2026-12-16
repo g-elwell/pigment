@@ -10,6 +10,7 @@ import { __ } from '@wordpress/i18n';
 import { SearchSelect } from './native';
 import { DialogActions } from './dialog-actions';
 import styles from './frame-settings.module.css';
+import { Disclosure } from './disclosure';
 
 export const title = ( item ) =>
 	item.title?.raw ||
@@ -207,8 +208,7 @@ export function FrameSettings( {
 
 function AdvancedFrameOptions( { draft, update, data } ) {
 	return (
-		<details className={ styles.advanced }>
-			<summary>{ __( 'Advanced', 'pigment' ) }</summary>
+		<Disclosure title={ __( 'Advanced', 'pigment' ) }>
 			<FieldStack variant="form">
 				{ draft.source !== 'url' && (
 					<div
@@ -281,6 +281,6 @@ function AdvancedFrameOptions( { draft, update, data } ) {
 					/>
 				) }
 			</FieldStack>
-		</details>
+		</Disclosure>
 	);
 }

@@ -58,12 +58,6 @@
 	}
 }
 
-.advanced > summary {
-	cursor: pointer;
-	font-weight: var(--pigment-weight-medium);
-	padding-block: var(--pigment-space-3);
-}
-
 .viewportPresets .viewportPreset {
 	flex: 1;
 	justify-content: center;

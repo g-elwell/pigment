@@ -25,5 +25,8 @@
   "property-fields-typography--line-height",
   "property-fields-spacing--linked",
   "property-fields-colour--disabled",
-  "foundations-interface--icons"
+  "foundations-interface--icons",
+  "patterns-workspace--design-tokens",
+  "patterns-workspace--global-settings",
+  "compositions-inspector-and-frames--token-editor"
 ]

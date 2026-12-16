@@ -447,46 +447,12 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	z-index: 100000;
 }
 
-/* Native PanelBody and fieldset spacing within the inspector. */
+/* Keep native fieldsets neutral; disclosures own their visual treatment. */
 :where(#pigment-root) .pigment-inspector fieldset {
 	border: 0;
 	margin: 0;
 	padding: 0;
 	min-width: 0;
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body {
-	padding: var(--pigment-section-space) var(--pigment-space-1);
-	margin-inline: var(--pigment-space-3);
-	border: 0;
-	border-bottom: 1px solid var(--pigment-soft-border);
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body-title {
-	margin: calc(-1 * var(--pigment-section-space)) calc(-1 * var(--pigment-space-1));
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
-	margin-bottom: var(--pigment-space-2);
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
-	min-height: var(--pigment-section-height);
-	padding: var(--pigment-space-2) var(--pigment-space-1);
-	font-size: var(--pigment-text-heading);
-	font-weight: var(--pigment-weight-semibold);
-}
-
-#pigment-root .pigment-inspector .components-panel__body-toggle {
-	--pigment-button-text: var(--pigment-text-heading);
-	--pigment-button-weight: var(--pigment-weight-semibold);
-
-	border-radius: var(--pigment-radius-small);
-}
-
-#pigment-root .pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
-	background-color: var(--pigment-sample-surface);
-	border-radius: var(--pigment-radius);
 }
 
 #pigment-root .pigment-left .pigment-add-frame.components-button {
@@ -498,26 +464,13 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	:where(#pigment-root) :is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile, :where(.components-custom-gradient-picker__gradient-bar *)) {
 		min-height: var(--pigment-touch-height);
 	}
-
-	:where(#pigment-root) .pigment-inspector .components-panel__body {
-		padding: var(--pigment-space-3) var(--pigment-space-1);
-	}
-
-	:where(#pigment-root) .pigment-inspector .components-panel__body-title {
-		margin: calc(-1 * var(--pigment-space-3)) calc(-1 * var(--pigment-space-1));
-	}
-
-	:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
-		min-height: var(--pigment-touch-height);
-		padding: var(--pigment-space-2) var(--pigment-space-1);
-	}
 }
 
 #pigment-root .pigment-target-search {
 
 	.components-input-control__container {
-		background: var(--pigment-nav-surface);
-		color: var(--pigment-nav-ink);
+		background: var(--pigment-field-surface);
+		color: var(--pigment-ink);
 	}
 
 	.components-toggle-control__label {
