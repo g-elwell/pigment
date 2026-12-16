@@ -1311,7 +1311,7 @@ test( 'design overview edits the same native tokens and offers discoverable retu
 	await overview.getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	const inspector = page.locator( '.pigment-inspector' );
 	await expect( inspector.getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
-	await expect( inspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( inspector.getByRole( 'button', { name: 'Colours Unsaved changes', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( inspector.getByRole( 'button', { name: /Ink/ } ).first() ).toContainText( '#123456' );
 	await page.locator( '.pigment-left' ).getByRole( 'button', { name: 'Overview', exact: true } ).click();
 	await expect( overview ).toBeVisible();
