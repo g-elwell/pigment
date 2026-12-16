@@ -12,7 +12,7 @@ body:has(#pigment-root) {
 	--pigment-nav-control-edge: var(--pigment-control-edge);
 	--pigment-nav-hover: #eeeff2;
 	--pigment-nav-pressed: #e7e7eb;
-	--pigment-nav-focus: var(--pigment-interaction);
+	--pigment-nav-focus: var(--pigment-focus);
 	--pigment-signal: #38764c;
 	--pigment-ink: #101014;
 	--pigment-muted: #5b5f6b;
@@ -21,9 +21,11 @@ body:has(#pigment-root) {
 
 	/* Action, identity and interaction are deliberately independent roles. */
 	--pigment-brand: #3030e8;
-	--pigment-interaction: #3030e8;
-	--pigment-interaction-surface: #ecebff;
-	--pigment-interaction-hover: #e3e1ff;
+	--pigment-focus: #3030e8;
+	--pigment-canvas-selection: var(--pigment-focus);
+	--pigment-interaction: #17171b;
+	--pigment-interaction-surface: var(--pigment-selected);
+	--pigment-interaction-hover: var(--pigment-selected-hover);
 	--pigment-accent: #17171b;
 	--pigment-accent-ink: #17171b;
 	--pigment-selected: #e7e7eb;
@@ -131,7 +133,7 @@ body:has(#pigment-root) {
 	--pigment-material-primary-pressed: linear-gradient(180deg, #202026, #29292f);
 	--pigment-material-secondary: linear-gradient(180deg, #fff, #f0f0f4);
 	--pigment-material-secondary-hover: linear-gradient(180deg, #fff, #e8e8ed);
-	--pigment-material-toggle: linear-gradient(180deg, #5555ef, #3030d9);
+	--pigment-material-toggle: var(--pigment-material-primary);
 	--pigment-field-surface: #f4f4f7;
 	--pigment-field-focus: #fff;
 	--pigment-field-edge: #8d909a;
@@ -140,7 +142,7 @@ body:has(#pigment-root) {
 	--pigment-field-inset: 10px;
 	--pigment-sample-surface: #f8f8fa;
 	--pigment-sample-edge: #dfe1e7;
-	--pigment-source-surface: #ecebff;
+	--pigment-source-surface: var(--pigment-subtle);
 	--pigment-segment-track: #e9e9ee;
 	--pigment-material-track: linear-gradient(180deg, #e5e5eb, #eeeef2);
 	--pigment-material-overlay: linear-gradient(180deg, #fff, #fafafb);
@@ -157,7 +159,7 @@ body:has(#pigment-root) {
 	--pigment-shadow: 0 2px 8px #10101412, 0 8px 20px #1010140a;
 	--pigment-shadow-control: 0 1px 2px #1010141a;
 	--pigment-shadow-frame: 0 2px 8px #10101416, 0 12px 32px #1010140d;
-	--pigment-focus-ring: 2px solid var(--pigment-interaction);
+	--pigment-focus-ring: 2px solid var(--pigment-focus);
 }
 
 #pigment-root,

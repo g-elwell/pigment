@@ -10,7 +10,7 @@
 		color: var(--pigment-ink);
 		border-color: var(--pigment-field-edge);
 		border-radius: var(--pigment-field-radius);
-		caret-color: var(--pigment-interaction);
+		caret-color: var(--pigment-focus);
 	}
 
 	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
@@ -55,7 +55,7 @@
 
 	:is(.components-text-control__input, .components-select-control__input, .components-textarea-control__input, .components-search-control__input):focus {
 		background-color: var(--pigment-field-focus);
-		border-color: var(--pigment-interaction);
+		border-color: var(--pigment-focus);
 	}
 
 	.components-unit-control__select {
@@ -75,7 +75,7 @@
 
 	.components-combobox-control__suggestions-container:focus-within {
 		background-color: var(--pigment-field-focus);
-		border-color: var(--pigment-interaction);
+		border-color: var(--pigment-focus);
 		outline: var(--pigment-focus-ring);
 		outline-offset: 2px;
 	}
@@ -187,7 +187,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 		color: var(--pigment-ink);
 		background-color: var(--pigment-button-background, transparent);
 		box-shadow: var(--pigment-button-rest-shadow, none);
-		border-radius: var(--pigment-radius);
+		border-radius: var(--pigment-button-radius, var(--pigment-radius));
 	}
 
 	.components-button:where(:not(.pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
