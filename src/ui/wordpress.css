@@ -65,7 +65,11 @@
 		font-size: var(--pigment-text);
 	}
 
-	:is(.components-button.is-primary, .components-button.is-secondary, .components-button.is-tertiary) {
+	:is(.components-button.is-primary, .components-button.is-secondary) {
+		border-radius: var(--pigment-action-radius);
+	}
+
+	.components-button.is-tertiary {
 		border-radius: var(--pigment-radius);
 	}
 

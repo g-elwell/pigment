@@ -109,7 +109,8 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await expectEndAlignedActions( actions );
 	await expect( actions.getByRole( 'button', { name: 'Cancel' } ) ).toHaveCSS( 'min-height', '32px' );
 	await expect( actions.getByRole( 'button', { name: 'Save changes' } ) ).toHaveCSS( 'min-height', '32px' );
-	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(244, 244, 246)' );
+	await expect( renderer ).toHaveCSS( 'background-color', 'rgb(233, 233, 238)' );
+	await expect( renderer ).toHaveCSS( 'background-image', /linear-gradient/ );
 	await expect( editor ).toHaveCSS( 'min-height', '28px' );
 	await expect( editor ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 	await frontend.click();
