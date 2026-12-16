@@ -46,7 +46,12 @@ export function PropertyRow( {
 							renderToggle={ ( { isOpen, onToggle } ) => (
 								<Button
 									variant="link"
-									className={ styles.source }
+									className={
+										styles.source +
+										' ' + styles.sourceLink +
+										' pigment-property-source-link is-' +
+										source
+									}
 									aria-expanded={ isOpen }
 									onClick={ onToggle }
 									label={ sprintf(

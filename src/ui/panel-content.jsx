@@ -1,4 +1,14 @@
+import { ChromeIcon } from './chrome-icon';
 import styles from './panel-content.module.css';
+
+export function PanelTitle( { icon, children } ) {
+	return (
+		<span className={ styles.sectionTitle + ' pigment-section-title' }>
+			{ icon && <ChromeIcon name={ icon } /> }
+			{ children }
+		</span>
+	);
+}
 
 export function InspectorScope( { children, ...props } ) {
 	return (

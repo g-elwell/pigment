@@ -128,6 +128,13 @@ body:has(#pigment-root) {
 	--pigment-material-toggle: linear-gradient(180deg, #5555ef, #3030d9);
 	--pigment-field-surface: #f4f4f7;
 	--pigment-field-focus: #fff;
+	--pigment-field-edge: #8d909a;
+	--pigment-field-disabled: #eeeff2;
+	--pigment-field-disabled-ink: #686b76;
+	--pigment-field-inset: 10px;
+	--pigment-sample-surface: #f8f8fa;
+	--pigment-sample-edge: #dfe1e7;
+	--pigment-source-surface: #ecebff;
 	--pigment-segment-track: #e9e9ee;
 	--pigment-material-track: linear-gradient(180deg, #e5e5eb, #eeeef2);
 	--pigment-material-overlay: linear-gradient(180deg, #fff, #fafafb);

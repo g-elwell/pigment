@@ -1,5 +1,5 @@
 import { PropertySources } from './property-sources';
-import { PanelSearch, PanelMessage } from './ui/panel-content';
+import { PanelSearch, PanelMessage, PanelTitle } from './ui/panel-content';
 import { CodeField } from './ui/editor-dialog';
 import {
 	Button,
@@ -56,6 +56,19 @@ import {
 
 export { DesignOverview } from './ui/design-overview';
 
+const sectionIcons = {
+	color: 'palette',
+	typography: 'text',
+	spacing: 'spacing',
+	dimensions: 'frame',
+	layout: 'layout',
+	border: 'block',
+	shadow: 'shadow',
+	filter: 'filter',
+	outline: 'outline',
+	background: 'image',
+	position: 'position',
+};
 const sectionOrder = [
 	'color',
 	'typography',
@@ -1019,14 +1032,12 @@ export default function Inspector( {
 				...( group ? [ group ] : [] ),
 				name,
 			] ) );
-	const panelTitle = ( title, path ) =>
-		hasChangesAtPath( changes, path ) ? (
-			<>
-				{ title } <ChangeIndicator />
-			</>
-		) : (
-			title
-		);
+	const panelTitle = ( title, path, icon ) => (
+		<PanelTitle icon={ icon }>
+			{ title }
+			{ hasChangesAtPath( changes, path ) && <ChangeIndicator /> }
+		</PanelTitle>
+	);
 	const changeProps = {
 		savedDocument,
 		onRestore,
@@ -1196,10 +1207,11 @@ export default function Inspector( {
 				) }
 			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody
-					title={ panelTitle( sectionLabel( group ), [
-						...prefix,
-						group,
-					] ) }
+					title={ panelTitle(
+						sectionLabel( group ),
+						[ ...prefix, group ],
+						sectionIcons[ group ]
+					) }
 					key={ group }
 					{ ...panel( group, !! query || changesOnly ) }
 				>

@@ -3,7 +3,7 @@
 	--pigment-button-hover: var(--pigment-field-focus);
 	--pigment-button-rest-shadow: var(--pigment-shadow-field);
 
-	border: 1px solid var(--pigment-control-edge);
+	border: 1px solid var(--pigment-field-edge);
 	border-radius: var(--pigment-field-radius);
 	color: inherit;
 	display: flex;
@@ -13,6 +13,7 @@
 	gap: var(--pigment-space-2);
 	padding: var(--pigment-space-1) var(--pigment-space-2);
 	text-align: left;
+	justify-content: flex-start;
 	background: var(--pigment-field-surface);
 }
 
@@ -141,6 +142,14 @@
 	--pigment-button-background: var(--pigment-field-focus);
 
 	border-color: var(--pigment-interaction);
+}
+
+.trigger:disabled {
+	border-color: var(--pigment-control-border);
+}
+
+.trigger:disabled .optionLabel small {
+	color: var(--pigment-field-disabled-ink);
 }
 
 .optionLabel strong {
