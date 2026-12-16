@@ -81,3 +81,7 @@
 		white-space: normal;
 	}
 }
+
+.popover {
+	width: min(280px, calc(100vw - 2 * var(--pigment-space-4)));
+}

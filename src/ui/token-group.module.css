@@ -1,4 +1,4 @@
 .group {
-	margin-block: var(--pigment-space-2);
+	margin-block: 0 var(--pigment-space-2);
 	min-width: 0;
 }

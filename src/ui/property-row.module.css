@@ -56,20 +56,12 @@
 	color: var(--pigment-muted);
 }
 
-.source.override {
-	color: var(--pigment-interaction);
-	font-weight: var(--pigment-weight-medium);
-	background-color: var(--pigment-source-surface);
-	border-radius: var(--pigment-radius-small);
-	padding: var(--pigment-space-half) var(--pigment-space-1);
-	width: fit-content;
-}
-
 .heading :global(.components-dropdown) {
 	display: flex;
 }
 
 .label .sourceLink:global(.components-button) {
+	color: var(--pigment-muted);
 	min-height: var(--pigment-control-icon);
 	height: auto;
 	padding: 0;
@@ -80,6 +72,7 @@
 
 	.label .sourceLink:global(.components-button) {
 		min-height: var(--pigment-touch-height);
+		min-width: var(--pigment-touch-height);
 	}
 }
 

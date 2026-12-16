@@ -1,11 +1,11 @@
 .heading {
-	padding: var(--pigment-section-space);
+	padding: var(--pigment-space-2) var(--pigment-space-3);
 	border-bottom: 1px solid var(--pigment-border);
 }
 
 .heading h2 {
 	margin: 0 0 var(--pigment-space-half);
-	font-size: var(--pigment-text-title);
+	font-size: var(--pigment-text-heading);
 	font-weight: var(--pigment-weight-semibold);
 	overflow-wrap: anywhere;
 }
@@ -95,5 +95,12 @@
 		grid-row: 1;
 		justify-self: end;
 		min-width: var(--pigment-touch-height);
+	}
+}
+
+@media (min-width: 901px) {
+
+	.mobileOnly {
+		display: none;
 	}
 }

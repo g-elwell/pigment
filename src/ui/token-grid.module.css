@@ -2,7 +2,7 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
 	gap: var(--pigment-space-2);
-	margin-bottom: calc(var(--pigment-space-3) + var(--pigment-space-half));
+	margin-bottom: 0;
 }
 
 .tile:global(.components-button) {
