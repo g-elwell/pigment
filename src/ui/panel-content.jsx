@@ -1,14 +1,33 @@
+import { ChromeIcon } from './chrome-icon';
+import { Disclosure } from './disclosure';
 import styles from './panel-content.module.css';
+
+export function PanelTitle( { icon, children } ) {
+	return (
+		<span className={ styles.sectionTitle + ' pigment-section-title' }>
+			{ icon && (
+				<span className={ styles.sectionIcon }>
+					<ChromeIcon name={ icon } />
+				</span>
+			) }
+			{ children }
+		</span>
+	);
+}
 
 export function InspectorScope( { children, ...props } ) {
 	return (
-		<details
+		<Disclosure
 			{ ...props }
 			className={ styles.scope + ' pigment-inspector-scope' }
 		>
 			{ children }
-		</details>
+		</Disclosure>
 	);
+}
+
+export function SectionListLabel( { children } ) {
+	return <div className={ styles.listLabel }>{ children }</div>;
 }
 
 export function FrameInspectorSection( { children } ) {

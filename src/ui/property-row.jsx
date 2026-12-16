@@ -4,6 +4,7 @@ import { ChromeIcon } from './chrome-icon';
 import { ChangeIndicator } from './change-indicator';
 import { ChangeDetails, ChangeValues } from './change-list';
 import styles from './property-row.module.css';
+import { Disclosure } from './disclosure';
 
 /* Source and reset affordance are consistent for every inspector property. */
 export function PropertyRow( {
@@ -46,7 +47,13 @@ export function PropertyRow( {
 							renderToggle={ ( { isOpen, onToggle } ) => (
 								<Button
 									variant="link"
-									className={ styles.source }
+									className={
+										styles.source +
+										' ' +
+										styles.sourceLink +
+										' pigment-property-source-link is-' +
+										source
+									}
 									aria-expanded={ isOpen }
 									onClick={ onToggle }
 									label={ sprintf(
@@ -145,9 +152,8 @@ export function PropertyRow( {
 
 export function PropertyDetails( { label, children } ) {
 	return (
-		<details className={ styles.details + ' pigment-property-complex' }>
-			<summary>{ label }</summary>
+		<Disclosure title={ label } className="pigment-property-complex">
 			{ children }
-		</details>
+		</Disclosure>
 	);
 }

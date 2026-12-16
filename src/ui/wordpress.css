@@ -6,11 +6,11 @@
 	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 		font-family: var(--pigment-font);
 		font-size: var(--pigment-text);
-		background-color: var(--pigment-surface);
+		background-color: var(--pigment-field-surface);
 		color: var(--pigment-ink);
-		border-color: var(--pigment-control-edge);
-		border-radius: var(--pigment-radius);
-		caret-color: var(--pigment-accent);
+		border-color: var(--pigment-field-edge);
+		border-radius: var(--pigment-field-radius);
+		caret-color: var(--pigment-interaction);
 	}
 
 	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
@@ -22,17 +22,107 @@
 		min-width: calc(2 * var(--pigment-control-height));
 	}
 
+	/* A composite value field has one recessed surface, not nested boxes. */
+	.components-input-control__container {
+		background-color: var(--pigment-field-surface);
+		border-radius: var(--pigment-field-radius);
+		box-shadow: var(--pigment-shadow-field);
+	}
+
+	.components-input-control__container:focus-within {
+		background-color: var(--pigment-field-focus);
+	}
+
+	.components-input-control__input {
+		background-color: transparent;
+		font-variant-numeric: tabular-nums;
+	}
+
 	.components-input-control__backdrop {
-		border-color: var(--pigment-control-edge);
-		border-radius: var(--pigment-radius);
+		border-color: var(--pigment-field-edge);
+		border-radius: var(--pigment-field-radius);
+	}
+
+	:is(.components-text-control__input, .components-select-control__input, .components-textarea-control__input, .components-search-control__input) {
+		background-color: var(--pigment-field-surface);
+		border-radius: var(--pigment-field-radius);
+		box-shadow: var(--pigment-shadow-field);
+	}
+
+	:is(.components-text-control__input, .components-textarea-control__input) {
+		padding-inline: var(--pigment-field-inset);
+	}
+
+	:is(.components-text-control__input, .components-select-control__input, .components-textarea-control__input, .components-search-control__input):focus {
+		background-color: var(--pigment-field-focus);
+		border-color: var(--pigment-interaction);
+	}
+
+	.components-unit-control__select {
+		border-inline-start: 1px solid var(--pigment-control-border);
+		color: var(--pigment-muted);
+		font-variant-numeric: tabular-nums;
+		font-size: var(--pigment-text-small);
+	}
+
+	/* Composite combobox owns the field edge; the input remains unboxed. */
+	.components-combobox-control__suggestions-container {
+		background-color: var(--pigment-field-surface);
+		border-color: var(--pigment-field-edge);
+		border-radius: var(--pigment-field-radius);
+		box-shadow: var(--pigment-shadow-field);
+	}
+
+	.components-combobox-control__suggestions-container:focus-within {
+		background-color: var(--pigment-field-focus);
+		border-color: var(--pigment-interaction);
+		outline: var(--pigment-focus-ring);
+		outline-offset: 2px;
+	}
+
+	input.components-combobox-control__input[type="text"] {
+		background-color: transparent;
+		color: var(--pigment-ink);
+		font-family: var(--pigment-font);
+	}
+
+	input.components-combobox-control__input[type="text"]:focus-visible {
+		outline: none;
+	}
+
+	:is(.components-text-control__input, .components-select-control__input, .components-textarea-control__input, .components-search-control__input):disabled {
+		background-color: var(--pigment-field-disabled);
+		color: var(--pigment-field-disabled-ink);
+		border-color: var(--pigment-control-border);
+		box-shadow: none;
+		cursor: not-allowed;
+		opacity: 1;
+	}
+
+	.components-input-control__container:has(input:disabled) {
+		background-color: var(--pigment-field-disabled);
+		box-shadow: none;
+	}
+
+	.components-input-control__input:disabled {
+		color: var(--pigment-field-disabled-ink);
+		cursor: not-allowed;
+	}
+
+	.components-search-control__input {
+		border-color: var(--pigment-field-edge);
 	}
 
 	.components-button {
 		font-family: var(--pigment-font);
-		font-size: var(--pigment-text);
+		font-size: var(--pigment-button-text, var(--pigment-text));
 	}
 
-	:is(.components-button.is-primary, .components-button.is-secondary, .components-button.is-tertiary) {
+	:is(.components-button.is-primary, .components-button.is-secondary) {
+		border-radius: var(--pigment-action-radius);
+	}
+
+	.components-button.is-tertiary {
 		border-radius: var(--pigment-radius);
 	}
 
@@ -57,8 +147,9 @@
 }
 
 body:has(#pigment-root) :is(:is(.pigment-colour-popover, .pigment-change-popover, .pigment-token-popover) .components-popover__content, .components-modal__frame:not(.pigment-composition-dialog)) {
-	border-radius: var(--pigment-panel-radius);
-	box-shadow: var(--pigment-shadow);
+	border-radius: var(--pigment-overlay-radius);
+	box-shadow: var(--pigment-shadow-overlay);
+	background-image: var(--pigment-material-overlay);
 	color: var(--pigment-ink);
 }
 
@@ -92,61 +183,81 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 	/* Native gradient stops need their circular shape and contrast ring. */
 	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)) {
-		--wp-components-color-accent: var(--pigment-accent);
+		--wp-components-color-accent: var(--pigment-interaction);
 		color: var(--pigment-ink);
-		background-color: transparent;
-		box-shadow: none;
+		background-color: var(--pigment-button-background, transparent);
+		box-shadow: var(--pigment-button-rest-shadow, none);
 		border-radius: var(--pigment-radius);
 	}
 
 	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-ink);
-		background-color: var(--pigment-hover);
+		background-color: var(--pigment-button-hover, var(--pigment-hover));
 	}
 
 	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):active {
 		color: var(--pigment-ink);
-		background-color: var(--pigment-pressed);
+		background-color: var(--pigment-button-pressed, var(--pigment-pressed));
 	}
 
 	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected) {
 		color: var(--pigment-accent-ink);
 		background-color: var(--pigment-selected);
+		background-image: var(--pigment-button-selected-material, none);
+		box-shadow: var(--pigment-button-selected-shadow, none);
 	}
 
 	.components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected):not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-accent-ink);
 		background-color: var(--pigment-selected-hover);
+		background-image: var(--pigment-button-selected-material, none);
+		box-shadow: var(--pigment-button-selected-shadow, none);
 	}
 
 	.components-button.is-secondary {
 		color: var(--pigment-ink);
 		background-color: var(--pigment-surface);
-		box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
+		background-image: var(--pigment-material-secondary);
+		border-radius: var(--pigment-action-radius);
+		box-shadow: var(--pigment-shadow-button-inset);
 	}
 
 	.components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-ink);
 		background-color: var(--pigment-hover);
-		box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
+		background-image: var(--pigment-material-secondary-hover);
+		box-shadow: var(--pigment-shadow-button-inset);
 	}
 
 	.components-button.is-primary {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-accent);
+		background-image: var(--pigment-material-primary);
+		border-radius: var(--pigment-action-radius);
+		box-shadow: var(--pigment-shadow-button);
 	}
 
 	.components-button.is-primary:not(:disabled):not([aria-disabled="true"]):hover {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-accent-hover);
+		background-image: var(--pigment-material-primary-hover);
 	}
 
 	.components-button.is-primary:not(:disabled):not([aria-disabled="true"]):active {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-accent-active);
+		background-image: var(--pigment-material-primary-pressed);
+		box-shadow: var(--pigment-shadow-press);
+	}
+
+	.components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):active {
+		background-image: none;
+		background-color: var(--pigment-pressed);
+		box-shadow: var(--pigment-shadow-press);
 	}
 
 	.components-button.is-destructive {
+		background-image: none;
 		color: var(--pigment-danger);
 		background-color: transparent;
 	}
@@ -159,15 +270,17 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	.components-button.is-primary.is-destructive {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-danger);
+		background-image: none;
 	}
 
-	.components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	.components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):is(:hover, :active) {
 		color: var(--pigment-on-accent);
 		background-color: var(--pigment-danger-active);
+		background-image: none;
 	}
 
-	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)):focus:not(:focus-visible) {
-		box-shadow: none;
+	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *, .is-primary, .is-secondary, [aria-pressed="true"])):focus:not(:focus-visible) {
+		box-shadow: var(--pigment-button-rest-shadow, none);
 	}
 
 	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)):focus-visible {
@@ -179,6 +292,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	.components-button:is(:disabled, [aria-disabled="true"]) {
 		color: var(--pigment-disabled-ink);
 		background-color: var(--pigment-disabled-surface);
+		background-image: none;
 		box-shadow: none;
 		opacity: 1;
 		cursor: not-allowed;
@@ -229,8 +343,20 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	}
 
 	.components-button {
-		font-weight: var(--pigment-weight-medium);
+		font-weight: var(--pigment-button-weight, var(--pigment-weight-medium));
 		line-height: var(--pigment-leading-tight);
+	}
+
+	.components-button.pigment-property-source-link {
+		font-size: var(--pigment-text-small);
+		font-weight: var(--pigment-weight-regular);
+		color: var(--pigment-muted);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.components-button.pigment-property-source-link.is-override {
+		color: var(--pigment-interaction);
 	}
 }
 
@@ -321,32 +447,12 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	z-index: 100000;
 }
 
-/* Native PanelBody and fieldset spacing within the inspector. */
+/* Keep native fieldsets neutral; disclosures own their visual treatment. */
 :where(#pigment-root) .pigment-inspector fieldset {
 	border: 0;
 	margin: 0;
 	padding: 0;
 	min-width: 0;
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body {
-	padding: var(--pigment-section-space);
-	border-color: var(--pigment-border);
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body-title {
-	margin: calc(-1 * var(--pigment-section-space));
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
-	margin-bottom: var(--pigment-space-2);
-}
-
-:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
-	min-height: var(--pigment-section-height);
-	padding: var(--pigment-space-2) var(--pigment-section-space);
-	font-size: var(--pigment-text);
-	font-weight: var(--pigment-weight-medium);
 }
 
 #pigment-root .pigment-left .pigment-add-frame.components-button {
@@ -358,26 +464,13 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 	:where(#pigment-root) :is(.pigment-left, .pigment-inspector) .components-button:not(.pigment-palette-tile, :where(.components-custom-gradient-picker__gradient-bar *)) {
 		min-height: var(--pigment-touch-height);
 	}
-
-	:where(#pigment-root) .pigment-inspector .components-panel__body {
-		padding: var(--pigment-space-3);
-	}
-
-	:where(#pigment-root) .pigment-inspector .components-panel__body-title {
-		margin: calc(-1 * var(--pigment-space-3));
-	}
-
-	:where(#pigment-root) .pigment-inspector .components-panel__body-toggle {
-		min-height: var(--pigment-touch-height);
-		padding: var(--pigment-space-2) var(--pigment-space-3);
-	}
 }
 
 #pigment-root .pigment-target-search {
 
 	.components-input-control__container {
-		background: var(--pigment-nav-surface);
-		color: var(--pigment-nav-ink);
+		background: var(--pigment-field-surface);
+		color: var(--pigment-ink);
 	}
 
 	.components-toggle-control__label {
@@ -387,32 +480,98 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 		color: var(--pigment-nav-ink);
 	}
 
-	.components-form-toggle__track {
-		background: var(--pigment-nav-pressed);
-		border-color: var(--pigment-nav-control-edge);
-	}
-
-	.components-form-toggle__thumb {
-		background: var(--pigment-nav-ink);
-	}
-
-	.is-checked .components-form-toggle__track {
-		background: var(--pigment-nav-focus);
-	}
-
-	.is-checked .components-form-toggle__thumb {
-		background: var(--pigment-nav-surface);
-	}
-
-	.components-form-toggle__input:focus-visible + .components-form-toggle__track {
-		outline: 2px solid var(--pigment-nav-focus);
-		outline-offset: 2px;
-	}
-
 	@media (max-width: 900px) {
 
 		.components-toggle-control__label {
 			min-height: var(--pigment-touch-height);
+		}
+	}
+}
+
+/* WP 6.9 FormToggle exposes a native checkbox, track and thumb. Keep
+ * its input overlay and forced-colour border semantics; only the material
+ * and geometry are owned by Pigment. */
+:is(#pigment-root :where(.pigment-inspector, .pigment-story-demo, .pigment-left), body:has(#pigment-root) :where(.components-modal__frame:not(.pigment-composition-dialog))) {
+
+	.components-form-toggle {
+		height: var(--pigment-toggle-height);
+		width: var(--pigment-toggle-width);
+		flex-shrink: 0;
+	}
+
+	.components-form-toggle__track {
+		width: var(--pigment-toggle-width);
+		height: var(--pigment-toggle-height);
+		border-radius: var(--pigment-radius-pill);
+		background-color: var(--pigment-segment-track);
+		background-image: var(--pigment-material-track);
+		border-color: var(--pigment-control-edge);
+		box-shadow: var(--pigment-shadow-track);
+	}
+
+	.components-form-toggle__thumb {
+		width: var(--pigment-toggle-thumb);
+		height: var(--pigment-toggle-thumb);
+		top: var(--pigment-toggle-inset);
+		left: auto;
+		inset-inline-start: var(--pigment-toggle-inset);
+		background-color: var(--pigment-surface);
+		box-shadow: var(--pigment-shadow-thumb);
+	}
+
+	.components-form-toggle.is-checked .components-form-toggle__track {
+		background-color: var(--pigment-interaction);
+		background-image: var(--pigment-material-toggle);
+		border-color: var(--pigment-interaction);
+	}
+
+	.components-form-toggle.is-checked .components-form-toggle__thumb {
+		background-color: var(--pigment-on-accent);
+		inset-inline-start: calc(100% - var(--pigment-toggle-thumb) - var(--pigment-toggle-inset));
+		transform: none;
+	}
+
+	.components-form-toggle.is-disabled .components-form-toggle__track {
+		background-image: none;
+		background-color: var(--pigment-disabled-surface);
+		border-color: var(--pigment-control-edge);
+	}
+
+	.components-form-toggle__input:focus-visible + .components-form-toggle__track {
+		outline: var(--pigment-focus-ring);
+		outline-offset: 2px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
+
+		.components-button:where(.is-primary, .is-secondary) {
+			transition: background-color var(--pigment-duration-fast) ease-out, box-shadow var(--pigment-duration-fast) ease-out, transform var(--pigment-duration-fast) ease-out;
+		}
+
+		.components-button:where(.is-primary, .is-secondary):not(:disabled):not([aria-disabled="true"]):active {
+			transform: translateY(1px);
+		}
+
+		.components-form-toggle__track {
+			transition: background-color var(--pigment-duration-fast) ease-out, border-color var(--pigment-duration-fast) ease-out;
+		}
+
+		.components-form-toggle__thumb {
+			transition: inset-inline-start var(--pigment-duration-slide) var(--pigment-ease-slide);
+		}
+	}
+}
+
+@media (forced-colors: active) {
+
+	:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .components-modal__frame:not(.pigment-composition-dialog))) {
+
+		:is(.components-button, .components-form-toggle__track) {
+			background-image: none;
+			box-shadow: none;
 		}
 	}
 }

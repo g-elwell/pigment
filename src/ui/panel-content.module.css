@@ -1,20 +1,10 @@
-.scope,
+.scope {
+	margin: var(--pigment-space-3);
+}
+
 .frame {
 	padding: var(--pigment-section-space);
 	border-bottom: 1px solid var(--pigment-border);
-}
-
-.scope summary {
-	cursor: pointer;
-	font-weight: var(--pigment-weight-medium);
-	font-size: var(--pigment-text);
-}
-
-.scope[open] summary {
-	margin-bottom: var(--pigment-space-3);
-}
-
-.frame {
 	display: grid;
 	gap: var(--pigment-space-2);
 }
@@ -43,4 +33,33 @@
 
 .layerMessage {
 	padding: 0 var(--pigment-space-3);
+}
+
+.sectionTitle {
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	gap: var(--pigment-space-2);
+}
+
+.sectionTitle :global(.pigment-chrome-icon) {
+	color: var(--pigment-muted);
+}
+
+.sectionIcon {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: var(--pigment-control-icon);
+	height: var(--pigment-control-icon);
+	border-radius: var(--pigment-radius-small);
+	background-color: var(--pigment-surface);
+	box-shadow: var(--pigment-shadow-segment);
+}
+
+.listLabel {
+	margin: var(--pigment-space-3) var(--pigment-space-4) var(--pigment-space-2);
+	font-size: var(--pigment-text-small);
+	font-weight: var(--pigment-weight-semibold);
+	color: var(--pigment-muted);
 }

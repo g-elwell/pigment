@@ -1,11 +1,14 @@
 .group {
 	padding: var(--pigment-space-2) var(--pigment-space-3);
-	border-bottom: 1px solid var(--pigment-border);
+	margin-inline: var(--pigment-space-2);
+	padding-inline: var(--pigment-space-1);
+	border-bottom: 1px solid var(--pigment-soft-border);
 }
 
 .groupLabel {
 	padding: var(--pigment-space-2) var(--pigment-space-2) var(--pigment-space-1);
 	font-size: var(--pigment-text-small);
+	font-weight: var(--pigment-weight-semibold);
 	color: var(--pigment-muted);
 }
 
@@ -27,6 +30,10 @@
 .row.active {
 	background: var(--pigment-selected);
 	color: var(--pigment-accent-ink);
+}
+
+.row.active :global(.pigment-chrome-icon) {
+	color: var(--pigment-interaction);
 }
 
 .row:not(.active):hover {
@@ -73,10 +80,10 @@
 }
 
 .heading {
-	font-size: var(--pigment-text-heading);
-	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text-small);
+	font-weight: var(--pigment-weight-semibold);
 	margin: 0;
-	color: var(--pigment-ink);
+	color: var(--pigment-muted);
 }
 
 .addFrame:global(.components-button) {

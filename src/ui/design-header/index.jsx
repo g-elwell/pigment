@@ -120,6 +120,7 @@ export function DesignHeader( {
 					<ChromeIcon name="external" />
 				</Button>
 				<Button
+					className="pigment-header-save"
 					variant={
 						isLive || ( design.id && ! dirty )
 							? 'secondary'

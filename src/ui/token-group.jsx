@@ -2,6 +2,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { defaultTokenGroup } from '../document';
 import styles from './token-group.module.css';
+import { Disclosure } from './disclosure';
 
 export const tokenGroupLabel = ( group ) =>
 	( {
@@ -23,7 +24,8 @@ export function TokenGroup( {
 	);
 	const open = reveal || expanded;
 	return (
-		<details
+		<Disclosure
+			title={ title || tokenGroupLabel( group ) }
 			className={ styles.group + ' pigment-token-group' }
 			data-token-group={ group }
 			open={ open }
@@ -33,10 +35,7 @@ export function TokenGroup( {
 				}
 			} }
 		>
-			<summary>
-				<span>{ title || tokenGroupLabel( group ) }</span>
-			</summary>
 			{ open && children }
-		</details>
+		</Disclosure>
 	);
 }

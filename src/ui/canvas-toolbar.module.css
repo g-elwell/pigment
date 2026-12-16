@@ -1,29 +1,36 @@
 .toolbar {
 	position: absolute;
 	z-index: 3;
-	bottom: var(--pigment-space-2);
+	bottom: var(--pigment-space-4);
 	left: 50%;
 	transform: translateX(-50%);
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: center;
-	gap: var(--pigment-space-1);
-	padding: var(--pigment-space-1);
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-2);
 	border: 1px solid var(--pigment-control-border);
 	border-radius: var(--pigment-toolbar-radius);
-	background: var(--pigment-surface);
-	box-shadow: var(--pigment-shadow);
+	background: var(--pigment-toolbar-surface);
+	backdrop-filter: blur(var(--pigment-toolbar-blur));
+	box-shadow: var(--pigment-toolbar-shadow);
 	max-width: calc(100% - var(--pigment-space-4));
 	width: max-content;
 }
 
 .segment {
+	--pigment-selected: var(--pigment-surface);
+	--pigment-selected-hover: var(--pigment-surface);
+	--pigment-accent-ink: var(--pigment-interaction);
+	--pigment-button-selected-shadow: var(--pigment-shadow-segment);
+	--pigment-button-selected-material: var(--pigment-material-secondary);
+
 	display: flex;
 	align-items: center;
-	background: var(--pigment-subtle);
+	background: transparent;
 	padding: var(--pigment-space-half);
-	border-radius: var(--pigment-radius);
+	border-radius: var(--pigment-panel-radius);
 	gap: var(--pigment-space-half);
 }
 
@@ -35,9 +42,16 @@
 }
 
 .segment .active {
-	background: var(--pigment-surface);
-	box-shadow: var(--pigment-shadow-control);
-	border-radius: calc(var(--pigment-space-half) * 1.5);
+	background-color: var(--pigment-surface);
+	background-image: var(--pigment-material-secondary);
+	box-shadow: var(--pigment-shadow-segment);
+	border-radius: var(--pigment-radius);
+}
+
+.zoom {
+	border-inline-start: 1px solid var(--pigment-border);
+	border-radius: 0;
+	padding-inline-start: var(--pigment-space-2);
 }
 
 .zoom span {

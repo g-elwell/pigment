@@ -61,3 +61,15 @@ test( 'retired global stylesheets cannot return', () => {
 		assert.ok( ! existsSync( join( root, path ) ), path );
 	}
 } );
+
+// Native primitives are welcome inside the shared abstraction, never as
+// unstyled one-off accordions in product components.
+test( 'application disclosures use the shared Pigment component', () => {
+	for ( const path of sources.filter( ( file ) => /\.jsx?$/.test( file ) && file !== 'src/ui/disclosure.jsx' ) ) {
+		assert.doesNotMatch(
+			readFileSync( join( root, path ), 'utf8' ),
+			/<(?:details|summary|PanelBody)\b/,
+			path + ' must use Disclosure or DisclosureSection'
+		);
+	}
+} );
