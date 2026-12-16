@@ -118,6 +118,7 @@ body:has(#pigment-root) {
 	--pigment-toolbar-surface: #fffffff2;
 	--pigment-toolbar-shadow: 0 1px 2px #1010140d, 0 6px 20px #1010141a;
 	--pigment-toolbar-blur: 12px;
+
 	/* Optical material recipes: chrome controls only, never authored colours. */
 	--pigment-material-primary: linear-gradient(180deg, #424249, #202026);
 	--pigment-material-primary-hover: linear-gradient(180deg, #505058, #29292f);
