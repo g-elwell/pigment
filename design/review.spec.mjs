@@ -254,7 +254,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 	await expect( app ).toHaveCSS( 'min-width', '0px' );
 	await expect( app ).toHaveCSS( 'font-size', '13px' );
 	await expect( right.locator( '.pigment-property-search' ).first() ).toHaveCSS( 'padding-top', '12px' );
-	await expect( page.locator( '.pigment-brand strong' ) ).toHaveText( 'Pigment' );
+	await expect( page.locator( '.pigment-header .pigment-brand strong' ) ).toHaveCount( 0 );
 	await expect( page.locator( 'svg.pigment-mark' ) ).toBeVisible();
 	await expect( page.locator( 'svg.pigment-mark' ) ).toHaveCSS( 'color', 'rgb(48, 48, 232)' );
 	const measures = await page.locator( '.pigment-layout' ).evaluate( ( el ) => {
@@ -270,8 +270,9 @@ test( 'Pigment keeps chrome flat and canvas content isolated', { tag: '@merge' }
 	expect( measures.control ).toBe( '32px' );
 	const header = page.locator( '.pigment-header' );
 	await expect( header.getByRole( 'group', { name: 'Sidebars' } ) ).toHaveCount( 0 );
-	const more = header.getByRole( 'button', { name: 'More actions' } );
+	const more = header.locator( '.pigment-design-switcher-toggle' );
 	await more.click();
+	await page.getByRole( 'button', { name: 'View options', exact: true } ).click();
 	const toggles = page.getByRole( 'group', { name: 'Sidebars' } );
 	const layers = toggles.getByRole( 'button', { name: 'Layers', exact: true } );
 	const inspector = toggles.getByRole( 'button', { name: 'Inspector', exact: true } );
@@ -370,13 +371,21 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await expect( canvas ).toBeVisible();
 	await expect( inspector ).toHaveCSS( 'position', 'absolute' );
 	await expect( inspector ).toHaveCSS( 'border-top-left-radius', '16px' );
+	const layout = page.locator( '.pigment-layout' );
+	await expect.poll( async () => ( await inspector.boundingBox() ).height / ( await layout.boundingBox() ).height ).toBeGreaterThan( 0.99 );
 	const initial = await inspector.boundingBox();
-	await inspector.getByRole( 'button', { name: 'Resize panel' } ).click();
-	await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );
+	const resize = inspector.getByRole( 'button', { name: 'Resize panel' } );
+	await resize.click();
+	await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeLessThan( initial.height * 0.5 );
+	await resize.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect.poll( async () => ( await inspector.boundingBox() ).height / initial.height ).toBeGreaterThan( 0.5 );
 	await inspector.getByRole( 'button', { name: 'Close panel', exact: true } ).click();
 	await expect( inspector ).toBeHidden();
 	await expect( canvas ).toBeVisible();
 	await expect( page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
+	await tabs.getByRole( 'button', { name: 'Inspect', exact: true } ).click();
+	await expect.poll( async () => ( await inspector.boundingBox() ).height / ( await layout.boundingBox() ).height ).toBeGreaterThan( 0.99 );
 } );
 
 test( 'native dialog retains focus and can be dismissed', { tag: '@merge' }, async ( { page } ) => {
@@ -940,77 +949,106 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 } );
 
 
-test( 'design switcher separates selected and live designs and confirms promotion', { tag: '@merge' }, async ( { page }, testInfo ) => {
+test( 'document menu keeps lifecycle explicit and preserves design management', { tag: '@merge' }, async ( { page }, testInfo ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
-	const switcher = page.locator( '.pigment-design-switcher-toggle' );
-	const breadcrumb = page.locator( '.pigment-design-breadcrumb' );
-	const more = page.getByRole( 'button', { name: 'More actions' } );
-	await expect( switcher ).toHaveText( 'Editorial refresh' );
-	await expect( breadcrumb ).toContainText( 'Draft' );
-	await expect( breadcrumb.locator( '.pigment-design-theme' ) ).toHaveText( 'Twenty Twenty-Five' );
-	await breadcrumb.locator( '.pigment-design-theme' ).click();
-	await expect( switcher ).toHaveAttribute( 'aria-expanded', 'false' );
-	await switcher.click();
+	const header = page.locator( '.pigment-design-header' );
+	const switcher = header.locator( '.pigment-design-switcher-toggle' );
+	const name = switcher.locator( '.pigment-design-name' );
 	const menu = page.locator( '.pigment-design-menu' );
-	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
+	const open = async () => {
+		await switcher.click();
+		await expect( menu ).toBeVisible();
+	};
+	const enter = async ( label ) => menu.getByRole( 'button', { name: label, exact: true } ).click();
+	await expect( header.getByRole( 'button' ) ).toHaveCount( 2 );
+	await expect( name ).toHaveText( 'Editorial refresh' );
+	await expect( switcher ).toContainText( 'Draft' );
+	await expect( switcher.locator( '.pigment-design-theme' ) ).toHaveText( 'Twenty Twenty-Five' );
+	await expect( header.getByRole( 'button', { name: 'Save draft', exact: true } ) ).toHaveClass( /is-secondary/ );
+	await expect( header.getByRole( 'button', { name: 'Publish design…' } ) ).toHaveCount( 0 );
+	await open();
+	await expect( menu.getByRole( 'heading' ) ).toHaveCount( 0 );
 	await expect( menu.getByRole( 'button', { name: 'Create draft', exact: true } ) ).toBeEnabled();
 	await expect( menu.getByRole( 'button', { name: 'Duplicate design' } ) ).toHaveCount( 0 );
+	await expect( menu.getByRole( 'button', { name: 'Publish design…' } ) ).toHaveClass( /is-primary/ );
+	await expect( menu.getByRole( 'button', { name: 'Publish design…' } ) ).toBeEnabled();
 	const menuBox = await menu.boundingBox();
 	const toggleBox = await switcher.boundingBox();
 	expect( Math.abs( menuBox.x - toggleBox.x ) ).toBeLessThan( 12 );
-	await page.screenshot( { path: testInfo.outputPath( 'header-design-switcher.png' ) } );
-	await page.getByRole( 'button', { name: 'Editorial design Live' } ).click();
-	await expect( breadcrumb ).toContainText( 'Live' );
-	await more.click();
-	await expect( page.getByRole( 'button', { name: 'Publish design…' } ) ).toHaveCount( 0 );
-	await page.keyboard.press( 'Escape' );
-	await switcher.click();
-	await page.getByRole( 'button', { name: 'Editorial refresh Draft' } ).click();
-	await more.click();
-	await page.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await page.screenshot( { path: testInfo.outputPath( 'header-document-menu.png' ) } );
+	await enter( 'Manage design' );
+	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
+	await menu.locator( '[data-menu-back]' ).click();
+	await expect( menu.getByRole( 'button', { name: 'Manage design', exact: true } ) ).toBeFocused();
+	await enter( 'Switch design' );
+	await enter( 'Editorial design Live' );
+	await expect( switcher ).toContainText( 'Live' );
+	await open();
+	await expect( menu.getByRole( 'button', { name: 'Publish design…' } ) ).toHaveCount( 0 );
+	await enter( 'Switch design' );
+	await enter( 'Editorial refresh Draft' );
+	await open();
+	await enter( 'Publish design…' );
 	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
 	await page.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
-	await expect( breadcrumb ).toContainText( 'Draft' );
-	await more.click();
-	await page.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await expect( switcher ).toContainText( 'Draft' );
+	await open();
+	await enter( 'Publish design…' );
 	await page.getByRole( 'button', { name: 'Publish design', exact: true } ).click();
-	await expect( breadcrumb ).toContainText( 'Live' );
-	await switcher.click();
-	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Create draft', exact: true } ).click();
-	await expect( switcher ).toHaveText( 'Design 1' );
-	await switcher.click();
+	await expect( switcher ).toContainText( 'Live' );
+	await open();
+	await enter( 'Switch design' );
+	await expect( menu.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
+	await menu.locator( '[data-menu-back]' ).click();
+	await enter( 'Create draft' );
+	await expect( name ).toHaveText( 'Design 1' );
+	await open();
+	await expect( menu.getByRole( 'button', { name: 'Publish design…' } ) ).toBeDisabled();
+	await enter( 'Manage design' );
 	await menu.getByRole( 'textbox', { name: 'Design name' } ).fill( 'New direction' );
-	await expect( switcher ).toHaveText( 'New direction' );
+	await expect( name ).toHaveText( 'New direction' );
 	await page.keyboard.press( 'Escape' );
-	await more.click();
-	await page.getByRole( 'button', { name: 'Duplicate design' } ).click();
-	await expect( switcher ).toHaveText( 'New direction copy' );
+	await open();
+	await enter( 'Manage design' );
+	await enter( 'Duplicate design' );
+	await expect( name ).toHaveText( 'New direction copy' );
 } );
 
-test( 'mobile header separates document context and actions without clipping', { tag: '@merge' }, async ( { page } ) => {
-	await page.setViewportSize( { width: 320, height: 800 } );
-	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
-	const header = page.locator( '.pigment-design-header' );
-	await expect( header ).toHaveCSS( 'display', 'grid' );
-	await expect( header ).toHaveCSS( 'border-radius', '12px' );
-	await expect( header.locator( '.pigment-mark' ) ).toHaveCSS( 'width', '22px' );
-	const bounds = await header.boundingBox();
-	const context = await header.locator( '.pigment-design-breadcrumb' ).boundingBox();
-	const actions = await header.locator( '.pigment-header-actions' ).boundingBox();
-	expect( bounds.height ).toBeLessThan( 132 );
-	expect( actions.y ).toBeGreaterThanOrEqual( context.y + context.height );
-	expect( actions.width ).toBeGreaterThan( context.width );
-	expect( await header.evaluate( ( element ) => element.scrollWidth <= element.clientWidth + 1 ) ).toBe( true );
-	for ( const name of [ 'Save draft', 'More actions' ] ) {
-		const control = await header.getByRole( 'button', { name, exact: true } ).boundingBox();
-		expect( control.height ).toBeGreaterThanOrEqual( 44 );
-		expect( control.x + control.width ).toBeLessThanOrEqual( bounds.x + bounds.width );
+test( 'mobile document toolbar fits in one row with shared identity and lifecycle menu', { tag: '@merge' }, async ( { page } ) => {
+	for ( const [ width, height ] of [ [ 320, 800 ], [ 390, 844 ], [ 430, 932 ], [ 852, 393 ] ] ) {
+		await page.setViewportSize( { width, height } );
+		await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+		const header = page.locator( '.pigment-design-header' );
+		const document = header.locator( '.pigment-design-switcher-toggle' );
+		const save = header.getByRole( 'button', { name: 'Save draft', exact: true } );
+		await expect( header ).toHaveCSS( 'display', 'flex' );
+		await expect( header ).toHaveCSS( 'border-radius', '12px' );
+		await expect( header.locator( '.pigment-mark' ) ).toHaveCSS( 'width', '22px' );
+		await expect( document.locator( '.pigment-design-theme' ) ).toBeVisible();
+		await expect( document.locator( '.pigment-design-name' ) ).toBeVisible();
+		await expect( document ).toContainText( 'Draft' );
+		await expect( header.getByRole( 'button' ) ).toHaveCount( 2 );
+		const bounds = await header.boundingBox();
+		const context = await document.boundingBox();
+		const actions = await save.boundingBox();
+		expect( bounds.height ).toBeLessThanOrEqual( 64 );
+		expect( context.x + context.width ).toBeLessThanOrEqual( actions.x + 1 );
+		expect( Math.abs( context.y + context.height / 2 - actions.y - actions.height / 2 ) ).toBeLessThan( 2 );
+		expect( await header.evaluate( ( element ) => element.scrollWidth <= element.clientWidth + 1 ) ).toBe( true );
+		for ( const control of [ context, actions ] ) {
+			expect( control.height ).toBeGreaterThanOrEqual( 44 );
+			expect( control.x + control.width ).toBeLessThanOrEqual( bounds.x + bounds.width );
+		}
+		await document.click();
+		const menu = page.locator( '.pigment-design-menu' );
+		await expect( menu.getByRole( 'button', { name: 'Preview site', exact: true } ) ).toBeVisible();
+		await expect( menu.getByRole( 'button', { name: 'Publish design…', exact: true } ) ).toBeEnabled();
+		await expect( menu.getByRole( 'button', { name: 'View options', exact: true } ) ).toBeHidden();
+		await expect( menu ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect( menu ).toBeHidden();
 	}
-	await header.getByRole( 'button', { name: 'More actions' } ).click();
-	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
-	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
 } );
 
 
@@ -1189,11 +1227,7 @@ test( 'capture expanded inspector on narrow mobile screens', async ( { page }, i
 		await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
 		const inspector = page.locator( '.pigment-inspector' );
 		await expect( inspector.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
-		const resize = inspector.getByRole( 'button', { name: 'Resize panel' } );
-		const initial = await inspector.boundingBox();
-		await resize.focus();
-		await page.keyboard.press( 'Enter' );
-		await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );
+		await expect.poll( async () => ( await inspector.boundingBox() ).height / ( await page.locator( '.pigment-layout' ).boundingBox() ).height ).toBeGreaterThan( 0.99 );
 		await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
 		await page.evaluate( () => document.fonts.ready );
 		await page.screenshot( { path: info.outputPath( width + '-mobile-inspector.png' ), animations: 'disabled' } );
@@ -1270,9 +1304,10 @@ test( 'capture publication and unsaved changes dialogs at desktop and mobile wid
 test( 'published edits distinguish draft saving from publication review', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1100, height: 600 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--published-edits&viewMode=story' );
-	await expect( page.locator( '.pigment-design-switcher-toggle' ) ).toHaveText( 'Published styles' );
+	await expect( page.locator( '.pigment-design-name' ) ).toHaveText( 'Published styles' );
 	await expect( page.getByRole( 'button', { name: 'Save as draft', exact: true } ) ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Publish…', exact: true } ).click();
+	await page.locator( '.pigment-design-switcher-toggle' ).click();
+	await page.getByRole( 'button', { name: 'Publish design…', exact: true } ).click();
 	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Publishing updates the live website.' );
 	await page.getByRole( 'button', { name: 'Done', exact: true } ).click();
 	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
@@ -1538,4 +1573,23 @@ test( 'a reopened colour list reveals the selected swatch without moving focus',
 	await expect( clay ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( clay ).toBeInViewport( { ratio: 0.99 } );
 	await expect( clay ).not.toBeFocused();
+} );
+
+
+test( 'capture compact mobile document menu and full-height workspace panels', async ( { page }, info ) => {
+	for ( const width of [ 320, 390, 430 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+		await page.evaluate( () => document.fonts.ready );
+		await page.locator( '.pigment-design-switcher-toggle' ).click();
+		await expect( page.locator( '.pigment-design-menu' ) ).toBeVisible();
+		await page.screenshot( { path: info.outputPath( width + '-mobile-document-menu.png' ), animations: 'disabled' } );
+		await page.keyboard.press( 'Escape' );
+		const tabs = page.locator( '.pigment-mobile-tabs' );
+		for ( const [ label, panel ] of [ [ 'Layers', '.pigment-left' ], [ 'Tokens', '.pigment-inspector' ] ] ) {
+			await tabs.getByRole( 'button', { name: label, exact: true } ).click();
+			await expect.poll( async () => ( await page.locator( panel ).boundingBox() ).height / ( await page.locator( '.pigment-layout' ).boundingBox() ).height ).toBeGreaterThan( 0.99 );
+			await page.screenshot( { path: info.outputPath( width + '-mobile-' + label.toLowerCase() + '.png' ), animations: 'disabled' } );
+		}
+	}
 } );

@@ -14,7 +14,7 @@ The preview compiles all first-party JSX (including the Storybook decorator) wit
 
 ## Approved interface
 
-See [DESIGN.md](../../DESIGN.md) for current design rules. Production and Storybook share components, tokens and native integration styles. The desktop redesign was promoted in [PR #112](https://github.com/g-elwell/pigment/pull/112); mobile density remains a separate design milestone.
+See [DESIGN.md](../../DESIGN.md) for current design rules. Production and Storybook share components, tokens and native integration styles. The desktop redesign was promoted in [PR #112](https://github.com/g-elwell/pigment/pull/112); the approved shared document toolbar and mobile full-height sheet direction are described in [MOBILE.md](MOBILE.md).
 
 ## Component catalogue
 

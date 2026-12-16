@@ -15,9 +15,6 @@ export function SidebarToggles( {
 			role="group"
 			aria-label={ __( 'Sidebars', 'pigment' ) }
 		>
-			<p className={ styles.heading + ' pigment-design-menu-heading' }>
-				{ __( 'View', 'pigment' ) }
-			</p>
 			<Button
 				label={ __( 'Layers', 'pigment' ) }
 				aria-pressed={ ! leftCollapsed }

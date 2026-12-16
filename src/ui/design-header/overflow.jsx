@@ -74,7 +74,7 @@ export function DocumentMenu( {
 			aria-label={ __( 'Document menu', 'pigment' ) }
 		>
 			{ page !== 'root' && (
-				<Button data-menu-back onClick={ () => setPage( 'root' ) } className={ styles.back }>
+				<Button data-menu-back aria-label={ sprintf( __( 'Back to document menu: %s', 'pigment' ), pages[ page ] ) } onClick={ () => setPage( 'root' ) } className={ styles.back }>
 					<ChromeIcon name="chevronLeft" />
 					<span>{ pages[ page ] }</span>
 				</Button>
