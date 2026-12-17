@@ -153,3 +153,34 @@ function apply_native_export_delta( $source, array $before, array $after ): obje
 	}
 	return $result;
 }
+
+/**
+ * Discover native whole-theme variations as editable user-layer documents.
+ *
+ * @return array Available design starting points.
+ */
+function native_design_variations(): array {
+	$result = array();
+	foreach ( \WP_Theme_JSON_Resolver::get_style_variations( 'theme' ) as $variation ) {
+		if ( ! empty( $variation['blockTypes'] ) || ! empty( $variation['templateTypes'] ) ) {
+			continue;
+		}
+		$name = $variation['title'] ?? '';
+		if ( ! is_string( $name ) || '' === trim( $name ) ) {
+			continue;
+		}
+		$document = (object) array(
+			'version'  => \WP_Theme_JSON::LATEST_SCHEMA,
+			'settings' => (object) ( $variation['settings'] ?? array() ),
+			'styles'   => (object) ( $variation['styles'] ?? array() ),
+		);
+		$json = encode_document( $document );
+		if ( ! is_wp_error( parse_document( $json ) ) ) {
+			$result[] = array(
+				'name'     => $name,
+				'document' => $json,
+			);
+		}
+	}
+	return $result;
+}
