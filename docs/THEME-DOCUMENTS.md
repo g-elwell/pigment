@@ -1,29 +1,40 @@
 # Native theme import and export
 
-Pigment edits native Global Styles. Theme development and style variation authoring use the same visual editor, canvas, undo and draft lifecycle. Do not introduce a separate source editor or persistent theme document type.
+Pigment edits native Global Styles. Theme development and style variation authoring use the same visual editor, canvas, undo and draft lifecycle. No separate source editor or persistent theme document type is needed.
 
-## Export
+## Theme development workflow
 
-- Full theme: start from the original declared theme.json, merge the selected design's settings and styles using WordPress semantics, retain metadata and untouched source fields. Exclude inherited core/block defaults and runtime-only filter contributions. Respect child theme inheritance and theme-relative asset references.
-- Variation: export the selected user declarations as a native styles/<slug>.json with title and version, without inherited defaults or unrelated theme metadata.
-- Allow unsaved, draft and live designs. Export is read-only; no publishing, file writes or clearing database overrides.
+1. Activate the theme being developed and open Pigment. Create a draft from theme defaults, published styles, a native variation or a compatible theme.json file.
+2. Edit the draft using the visual workspace. Export theme.json from the document menu; unsaved declarations can be exported.
+3. Review the downloaded JSON in the theme repository and install it alongside the original theme files.
+4. To stop applying the same overrides from the database, create or reset a draft to theme defaults, verify the site and explicitly publish the empty user layer if desired. Other drafts are preserved.
 
-Core precedent: wp_generate_block_templates_export_file() merges theme data (without theme supports) and user data, then calls WP_Theme_JSON::get_data() to flatten preset origins. See https://developer.wordpress.org/reference/functions/wp_generate_block_templates_export_file/. Reuse native merging through an isolated adapter, using the selected design rather than implicitly reading live user data. Do not blindly export resolver output: compare with declared source for metadata, unknown fields, parent inheritance, filtered data and asset portability.
+Export is read-only. It never writes files, changes the active theme, publishes styles or automatically clears database overrides.
 
-Create Block Theme is a reference for portable assets and theme promotion, not a required dependency: https://github.com/WordPress/create-block-theme. Inspect its implementation before extending file/asset operations.
+## Style variations
 
-## Import
+Create a draft from theme defaults for a new variation, or choose a native variation as a starting point. Export style variation produces a named styles/<slug>.json containing the selected user declarations rather than inherited defaults or theme metadata. Importing a named variation validates it and opens an unsaved design. Save and publish remain explicit. Block- and template-scoped partial variations are not whole-theme design documents.
 
-Retain the existing source envelope validator and bounded active theme source reader. Import variations into an explicit native draft, with validation and no automatic publishing. Full theme imports must populate the same visual editor while respecting the imported baseline and avoiding active-theme declaration leakage; preserve source metadata for export. Decide the smallest native-compatible representation after testing resolution; no separate persistence model by default.
+## Native compatibility
 
-## Verification
+- Full theme transfer uses core WP_Theme_JSON merging and flattened presets. Export applies the native merge delta to the original source so unrelated declarations and metadata are retained. Core and block defaults, theme supports and runtime filter contributions are not copied into the file.
+- WordPress-supported older schema files are migrated through the core schema adapter. Edited exports use the current schema; an unedited export retains original bytes. The migration updates an existing schema URI to the current trunk schema reference. Future schemas fail closed. User-layer workspace documents still use the current schema.
+- Child theme files are supported when the active child has a readable theme.json. The declared parent participates in native resolution, but unchanged inherited values are not copied into the child. The exported child is checked by re-merging with the same parent. Keep the same parent theme and version. A child without its own readable file requires creating that file separately.
+- Full import is a compatible edit of the active theme source, not arbitrary theme replacement. After native migration, the imported settings, styles and metadata must round-trip through export without declaration loss. Changes to unrelated metadata, missing inherited declarations or nonrepresentable native resolution are rejected.
+- Theme-relative font and image references are preserved. An exported JSON file is not a theme ZIP or an asset bundle: keep referenced files and the parent theme. Absolute URLs and site-local paths remain references, not copied files; the editor and abilities return portability warnings. Review custom CSS, external dependencies and plugin-provided blocks or runtime filters separately. Asset warnings are heuristic, not an exhaustive dependency scan.
 
-Test real themes and variations, preset replacement and references, unknown metadata, explicit false/zero/null, sparse documents, child themes, responsive styles and schema versions. Validate target release compatibility and safe rendering separately from envelope checks. Compare generated CSS and computed styles with exports installed on clean WordPress without Pigment. Prove export and import do not mutate live styles. Report nonportable assets and unsupported data explicitly.
+Core references: https://developer.wordpress.org/reference/functions/wp_generate_block_templates_export_file/, https://developer.wordpress.org/reference/classes/wp_theme_json_schema/migrate/, https://developer.wordpress.org/reference/classes/wp_theme_json_resolver/get_theme_data/. Create Block Theme is a reference for future portable asset packaging, not a required dependency: https://github.com/WordPress/create-block-theme.
 
-## Current state
+## Native abilities
 
-The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Full theme and style variation export, native variation discovery and design starting points are implemented. Full theme export currently requires a standalone current-schema theme. Named current-schema global variation files can be imported through Create draft without persisting or publishing. Reset to theme defaults is an undoable editor operation; save and publish an empty draft to reset live styles with existing publication safeguards. Full theme import supports compatible current-schema standalone active themes: derive candidate user overrides and require exact declaration equivalence through native export, including metadata and object/list shape. Reject incompatible baselines and unsupported metadata changes. This is declaration verification, not computed-style equivalence. Release validation, asset portability and runtime rendering parity remain outstanding.
+- pigment/list-style-variations: native variation candidates with flattened presets.
+- pigment/import-theme and pigment/import-style-variation: validate source into unsaved user declarations.
+- pigment/export-theme and pigment/export-style-variation: read-only JSON exports with asset dependency warnings.
+- pigment/create-style-draft: explicit draft creation, optionally from imported declarations.
+- pigment/get-styles and pigment/update-styles: read and revision-checked editing of saved drafts.
 
-## Design starting points and reset
+These use the same domain services as the editor. Import and export never persist or publish.
 
-Create drafts from empty user declarations (theme defaults), current published declarations, or native theme variations discovered through core. Starting points remain unsaved until explicitly saved. Do not create database records simply to browse variations. Reset the current design through undoable replacement with an empty user document; publishing that empty draft restores theme inheritance without deleting other designs. Export never resets the database automatically. Full theme promotion is a separate future operation requiring verification of the updated filesystem source.
+## Verification boundary
+
+The WordPress Playground suite covers variation and full-theme declaration round trips, preview rendering and undoable reset, isolation of live styles, standalone installation and viewport-boundary computed CSS comparisons, and a legacy child-theme fixture with native variation preset discovery and asset references. The standalone tests install the exported bytes into disposable WordPress instances and render without Pigment or user overrides; fixture changes are confined to tests. Required CI must pass before claims of runtime verification. Coverage is representative, not exhaustive across every theme, custom block, runtime filter or asset configuration.
