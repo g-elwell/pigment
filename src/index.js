@@ -138,7 +138,11 @@ function ScopeOptions( {
 		setTarget( buildStyleTarget( { block, ...scope } ) );
 	const knownElements = styleElementNames( schema, base, document );
 	const scopeBlocks = [
-		...ancestors.map( ( name ) => blockTypes.find( ( item ) => item.name === name ) ).filter( Boolean ),
+		...ancestors
+			.map( ( name ) =>
+				blockTypes.find( ( item ) => item.name === name )
+			)
+			.filter( Boolean ),
 		...blockTypes.filter( ( item ) => ! ancestors.includes( item.name ) ),
 	];
 	const states =
@@ -1102,11 +1106,25 @@ function App() {
 							chooseSelection( { type: 'style-target', target } )
 						}
 						onInspect={ ( id, name, element, path, ancestors ) => {
-							const next = { type: 'block', frameId: id, blockName: name, element, blockPath: path, ancestors: [ ...new Set( ancestors || [] ) ] };
-							const preserved = compatiblePreviewTarget( styleTarget, next );
+							const next = {
+								type: 'block',
+								frameId: id,
+								blockName: name,
+								element,
+								blockPath: path,
+								ancestors: [ ...new Set( ancestors || [] ) ],
+							};
+							const preserved = compatiblePreviewTarget(
+								styleTarget,
+								next
+							);
 							chooseSelection( next, false );
 							if ( preserved ) {
-								setScopedTarget( { key: selectionKey( next ), target: preserved, draftId } );
+								setScopedTarget( {
+									key: selectionKey( next ),
+									target: preserved,
+									draftId,
+								} );
 							}
 						} }
 						onFrameSelect={ ( id ) => selectFrame( id, false ) }

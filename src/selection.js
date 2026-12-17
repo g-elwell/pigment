@@ -37,8 +37,13 @@ export function normalizeSelection( selection ) {
 			blockName: selection.blockName || '',
 			blockPath: path,
 			element: selection.element || '',
-			...( selection.ancestors?.length && Array.isArray( selection.ancestors )
-				? { ancestors: selection.ancestors.filter( ( name ) => typeof name === 'string' ) }
+			...( selection.ancestors?.length &&
+			Array.isArray( selection.ancestors )
+				? {
+						ancestors: selection.ancestors.filter(
+							( name ) => typeof name === 'string'
+						),
+					}
 				: {} ),
 		};
 	}
@@ -214,7 +219,9 @@ export function compatiblePreviewTarget( target, next ) {
 		}
 		return parts.variation ? null : target;
 	}
-	return parts.block === next.blockName && ! parts.element && ! parts.variation
+	return parts.block === next.blockName &&
+		! parts.element &&
+		! parts.variation
 		? target
 		: null;
 }
