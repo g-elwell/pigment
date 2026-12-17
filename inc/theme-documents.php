@@ -146,12 +146,12 @@ function transfer_parent_source() {
 /**
  * Resolve a declared parent/child pair at theme origin using WordPress merging.
  *
- * @param object $parent Declared parent.
+ * @param object $parent_source Declared parent.
  * @param object $child Declared child or standalone theme.
  * @return \WP_Theme_JSON Theme-origin configuration.
  */
-function transfer_theme_tree( object $parent, object $child ): \WP_Theme_JSON {
-	$tree = new \WP_Theme_JSON( json_decode( encode_document( $parent ), true ), 'theme' );
+function transfer_theme_tree( object $parent_source, object $child ): \WP_Theme_JSON {
+	$tree = new \WP_Theme_JSON( json_decode( encode_document( $parent_source ), true ), 'theme' );
 	$tree->merge( new \WP_Theme_JSON( json_decode( encode_document( $child ), true ), 'theme' ) );
 	return $tree;
 }
@@ -209,9 +209,9 @@ function export_selected_theme( string $json ) {
 	if ( is_wp_error( $original ) ) {
 		return $original;
 	}
-	$parent = transfer_parent_source();
-	if ( is_wp_error( $parent ) ) {
-		return $parent;
+	$parent_source = transfer_parent_source();
+	if ( is_wp_error( $parent_source ) ) {
+		return $parent_source;
 	}
 	if ( empty( get_object_vars( $user->settings ) ) && empty( get_object_vars( $user->styles ) ) ) {
 		return array(
@@ -219,7 +219,7 @@ function export_selected_theme( string $json ) {
 			'warnings' => theme_asset_warnings( $original ),
 		);
 	}
-	$base   = transfer_theme_tree( $parent, $original );
+	$base   = transfer_theme_tree( $parent_source, $original );
 	$before = $base->get_data();
 	$base->merge( new \WP_Theme_JSON( native_preview_data( $user ), 'custom' ) );
 	$after = $base->get_data();
@@ -232,7 +232,7 @@ function export_selected_theme( string $json ) {
 	}
 	// A child file must still work when WordPress merges it with the same
 	// parent. Fail closed if the user layer cannot be represented at theme origin.
-	$reloaded = transfer_theme_tree( $parent, $original )->get_data();
+	$reloaded = transfer_theme_tree( $parent_source, $original )->get_data();
 	foreach ( array( 'settings', 'styles' ) as $key ) {
 		if ( ! theme_declarations_equal( json_decode( wp_json_encode( $after[ $key ] ?? array() ) ), json_decode( wp_json_encode( $reloaded[ $key ] ?? array() ) ) ) ) {
 			return new \WP_Error( 'pigment_export_unrepresentable', __( 'The selected overrides cannot be exported as theme declarations without changing native resolution.', 'pigment' ), array( 'status' => 400 ) );
