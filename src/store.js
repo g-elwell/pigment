@@ -66,6 +66,14 @@ const actions = {
 				dispatch.setError( error.message );
 			}
 		},
+	importVariation:
+		( source ) =>
+		() =>
+			apiFetch( {
+				path: route + '/variation-import',
+				method: 'POST',
+				data: { source },
+			} ),
 	refresh:
 		() =>
 		async ( { dispatch } ) => {
