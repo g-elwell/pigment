@@ -43,6 +43,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 			array( '/theme-source', WP_REST_Server::READABLE, 'read_theme_source' ),
 			array( '/theme-source', WP_REST_Server::CREATABLE, 'import_theme_source' ),
 			array( '/theme-export', WP_REST_Server::CREATABLE, 'export_theme' ),
+			array( '/theme-import', WP_REST_Server::CREATABLE, 'import_theme' ),
 			array( '/variation-export', WP_REST_Server::CREATABLE, 'export_variation' ),
 			array( '/variation-import', WP_REST_Server::CREATABLE, 'import_variation' ),
 			array( '/bootstrap', WP_REST_Server::READABLE, 'bootstrap' ),
@@ -87,6 +88,19 @@ class REST_Design_Controller extends WP_REST_Controller {
 			return new WP_Error( 'pigment_invalid_document', __( 'Theme source must be a JSON string.', 'pigment' ), array( 'status' => 400 ) );
 		}
 		return rest_ensure_response( theme_source_snapshot( $request['source'] ) );
+	}
+
+	/**
+	 * Import compatible theme declarations without saving.
+	 *
+	 * @param WP_REST_Request $request Import request.
+	 * @return \WP_REST_Response|WP_Error Candidate or error.
+	 */
+	public function import_theme( WP_REST_Request $request ) {
+		if ( ! is_string( $request['source'] ) ) {
+			return new WP_Error( 'pigment_invalid_document', __( 'Theme source must be a JSON string.', 'pigment' ), array( 'status' => 400 ) );
+		}
+		return rest_ensure_response( import_selected_theme( $request['source'] ) );
 	}
 
 	/**
