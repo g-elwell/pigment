@@ -53,7 +53,9 @@ const actions = {
 		async ( { select, dispatch } ) => {
 			try {
 				return await apiFetch( {
-					path: route + ( variation ? '/variation-export' : '/theme-export' ),
+					path:
+						route +
+						( variation ? '/variation-export' : '/theme-export' ),
 					method: 'POST',
 					data: {
 						document: JSON.stringify( select.getEditor().document ),

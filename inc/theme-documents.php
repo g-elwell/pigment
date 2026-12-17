@@ -170,15 +170,15 @@ function export_selected_variation( string $json, string $name ) {
 	if ( '' === $title || strlen( $title ) > 200 ) {
 		return new \WP_Error( 'pigment_name', __( 'Enter a variation title of up to 200 bytes.', 'pigment' ), array( 'status' => 400 ) );
 	}
-	$before = json_decode( encode_document( $user ), true );
-	$data   = native_preview_data( $user );
+	$before    = json_decode( encode_document( $user ), true );
+	$data      = native_preview_data( $user );
 	$variation = (object) array(
 		'version'  => $user->version,
 		'title'    => $title,
 		'settings' => apply_native_export_delta( $user->settings, $before['settings'], $data['settings'] ?? array() ),
 		'styles'   => apply_native_export_delta( $user->styles, $before['styles'], $data['styles'] ?? array() ),
 	);
-	$slug = sanitize_title( $title );
+	$slug      = sanitize_title( $title );
 	return array(
 		'source'   => wp_json_encode( $variation, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n",
 		'filename' => ( $slug ?: 'variation' ) . '.json',
