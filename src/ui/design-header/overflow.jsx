@@ -29,6 +29,7 @@ export function DocumentMenu( {
 	onEditJSON,
 	onExport,
 	onExportTheme,
+	onExportVariation,
 	onExportLive,
 } ) {
 	const [ page, setPage ] = useState( 'root' );
@@ -243,6 +244,14 @@ export function DocumentMenu( {
 							onClick={ run( onExportTheme ) }
 						>
 							{ __( 'Export theme.json', 'pigment' ) }
+						</Button>
+					) }
+					{ onExportVariation && (
+						<Button
+							disabled={ busy || ! design.name.trim() }
+							onClick={ run( onExportVariation ) }
+						>
+							{ __( 'Export style variation', 'pigment' ) }
 						</Button>
 					) }
 					<Button disabled={ ! onExport } onClick={ run( onExport ) }>
