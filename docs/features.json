@@ -297,7 +297,7 @@
         "pigment/list-style-variations",
         "pigment/import-style-variation",
         "pigment/export-style-variation",
-        "pigment/export-theme"
+        "pigment/export-theme", "pigment/import-theme"
       ],
       "contract": "Declared provenance and resolved configuration are not browser-computed CSS.",
       "summary": "Discover native styles and theme context through WordPress abilities."
