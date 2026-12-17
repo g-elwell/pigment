@@ -189,3 +189,14 @@ check( '#111' === $original_styles->color->text, 'Export delta does not mutate o
 $palette = json_decode( '{"palette":[{"slug":"a"},{"slug":"b"}]}' );
 $updated_palette = Pigment\apply_native_export_delta( $palette, array( 'palette' => array( array( 'slug' => 'a' ), array( 'slug' => 'b' ) ) ), array( 'palette' => array( array( 'slug' => 'c' ) ) ) );
 check( 1 === count( $updated_palette->palette ) && 'c' === $updated_palette->palette[0]['slug'], 'Native merged lists replace rather than merge by index' );
+
+function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
+function sanitize_title( $value ) { return strtolower( str_replace( ' ', '-', $value ) ); }
+function current_user_can( $capability ) { return true; }
+$variation = Pigment\export_selected_variation( '{"version":3,"settings":{"custom":{"empty":{},"list":[],"zero":0}},"styles":{"color":{"text":"var:preset|color|brand"}}}', 'Soft Light' );
+$variation_doc = json_decode( $variation['source'] );
+check( 'soft-light.json' === $variation['filename'] && 'Soft Light' === $variation_doc->title && 3 === $variation_doc->version, 'Variation uses native title, version and filename' );
+check( is_object( $variation_doc->settings->custom->empty ) && array() === $variation_doc->settings->custom->list && 0 === $variation_doc->settings->custom->zero, 'Variation preserves explicit object shape and zero' );
+check( 'var:preset|color|brand' === $variation_doc->styles->color->text && ! isset( $variation_doc->customTemplates ), 'Variation preserves preset references without theme metadata' );
+check( is_wp_error( Pigment\export_selected_variation( '{}', 'Soft Light' ) ), 'Invalid variation design rejected' );
+check( is_wp_error( Pigment\export_selected_variation( '{"version":3,"settings":{},"styles":{}}', ' ' ) ), 'Blank variation title rejected' );
