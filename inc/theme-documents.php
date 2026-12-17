@@ -188,6 +188,33 @@ function theme_asset_warnings( object $document ): array {
 }
 
 /**
+ * Preserve explicit preset shorthand when core normalises it to a CSS variable.
+ * Native re-resolution below still checks the complete resulting document.
+ *
+ * @param mixed $exported Exported declaration.
+ * @param mixed $user Explicit user declaration.
+ * @return mixed Declaration with equivalent shorthand retained.
+ */
+function preserve_transfer_preset_references( $exported, $user ) {
+	if ( is_object( $exported ) && is_object( $user ) ) {
+		foreach ( get_object_vars( $user ) as $key => $value ) {
+			if ( property_exists( $exported, $key ) ) {
+				$exported->{$key} = preserve_transfer_preset_references( $exported->{$key}, $value );
+			}
+		}
+	} elseif ( is_array( $exported ) && is_array( $user ) ) {
+		foreach ( $user as $key => $value ) {
+			if ( array_key_exists( $key, $exported ) ) {
+				$exported[ $key ] = preserve_transfer_preset_references( $exported[ $key ], $value );
+			}
+		}
+	} elseif ( is_string( $user ) && preg_match( '/^var:preset\\|([a-z0-9-]+)\\|([a-z0-9-]+)$/D', $user, $parts ) && 'var(--wp--preset--' . $parts[1] . '--' . $parts[2] . ')' === $exported ) {
+		return $user;
+	}
+	return $exported;
+}
+
+/**
  * Export the selected user declarations into the active theme source.
  *
  * Use core's theme/custom merge and flattened preset representation, without
@@ -228,6 +255,11 @@ function export_selected_theme( string $json ) {
 		$next     = $after[ $key ] ?? array();
 		if ( $previous !== $next ) {
 			$original->{$key} = apply_native_export_delta( $original->{$key} ?? new \stdClass(), $previous, $next );
+		}
+	}
+	foreach ( array( 'settings', 'styles' ) as $key ) {
+		if ( isset( $original->{$key} ) ) {
+			$original->{$key} = preserve_transfer_preset_references( $original->{$key}, $user->{$key} );
 		}
 	}
 	// A child file must still work when WordPress merges it with the same
