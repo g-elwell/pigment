@@ -20,6 +20,7 @@ export function DocumentMenu( {
 	onNew,
 	onRename,
 	onDuplicate,
+	onReset,
 	onDelete,
 	onPublish,
 	onReview,
@@ -206,6 +207,14 @@ export function DocumentMenu( {
 						>
 							{ __( 'Duplicate design', 'pigment' ) }
 						</Button>
+						{ onReset && (
+							<Button
+								disabled={ busy }
+								onClick={ run( onReset ) }
+							>
+								{ __( 'Reset to theme defaults', 'pigment' ) }
+							</Button>
+						) }
 						{ ! isLive && (
 							<Button
 								isDestructive

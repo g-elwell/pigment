@@ -22,7 +22,7 @@ Test real themes and variations, preset replacement and references, unknown meta
 
 ## Current state
 
-The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Full theme and style variation export, native variation discovery and design starting points are implemented. Full theme export currently requires a standalone current-schema theme. Visual file import, release validation, asset portability and runtime parity tests remain outstanding.
+The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Full theme and style variation export, native variation discovery and design starting points are implemented. Full theme export currently requires a standalone current-schema theme. Named current-schema global variation files can be imported through Create draft without persisting or publishing. Reset to theme defaults is an undoable editor operation; save and publish an empty draft to reset live styles with existing publication safeguards. Full theme import, release validation, asset portability and runtime parity tests remain outstanding.
 
 ## Design starting points and reset
 

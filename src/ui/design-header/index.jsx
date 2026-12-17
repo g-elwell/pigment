@@ -23,6 +23,7 @@ export function DesignHeader( {
 	onNew,
 	onRename,
 	onDuplicate,
+	onReset,
 	onDelete,
 	onPublish,
 	onSave,
@@ -100,6 +101,7 @@ export function DesignHeader( {
 						onNew={ onNew }
 						onRename={ onRename }
 						onDuplicate={ onDuplicate }
+						onReset={ onReset }
 						onDelete={ onDelete }
 						onPublish={ onPublish }
 						onReview={ onReview }

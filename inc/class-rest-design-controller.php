@@ -44,6 +44,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 			array( '/theme-source', WP_REST_Server::CREATABLE, 'import_theme_source' ),
 			array( '/theme-export', WP_REST_Server::CREATABLE, 'export_theme' ),
 			array( '/variation-export', WP_REST_Server::CREATABLE, 'export_variation' ),
+			array( '/variation-import', WP_REST_Server::CREATABLE, 'import_variation' ),
 			array( '/bootstrap', WP_REST_Server::READABLE, 'bootstrap' ),
 			array( '/designs', WP_REST_Server::READABLE, 'list_designs' ),
 			array( '/designs', WP_REST_Server::CREATABLE, 'save_design' ),
@@ -112,6 +113,19 @@ class REST_Design_Controller extends WP_REST_Controller {
 			return new WP_Error( 'pigment_invalid_document', __( 'Design and variation title must be strings.', 'pigment' ), array( 'status' => 400 ) );
 		}
 		return rest_ensure_response( export_selected_variation( $request['document'], $request['name'] ) );
+	}
+
+	/**
+	 * Validate a variation without persisting it.
+	 *
+	 * @param WP_REST_Request $request Import request.
+	 * @return \WP_REST_Response|WP_Error Candidate or error.
+	 */
+	public function import_variation( WP_REST_Request $request ) {
+		if ( ! is_string( $request['source'] ) ) {
+			return new WP_Error( 'pigment_invalid_document', __( 'Variation source must be a JSON string.', 'pigment' ), array( 'status' => 400 ) );
+		}
+		return rest_ensure_response( import_style_variation( $request['source'] ) );
 	}
 
 	/**

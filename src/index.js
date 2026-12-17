@@ -713,6 +713,8 @@ function App() {
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
 	const [ startingPoints, setStartingPoints ] = useState( false );
+	const [ importError, setImportError ] = useState( '' );
+	const [ importing, setImporting ] = useState( false );
 	const [ review, setReview ] = useState( false );
 	const navigateChange = ( change ) => {
 		const destination = reviewDestination( change );
@@ -838,6 +840,7 @@ function App() {
 		selectItem( 0, { type: 'canvas' } );
 	};
 	const requestNew = () => {
+		setImportError( '' );
 		if ( isDirty ) {
 			setDraftConfirmation( { action: 'new' } );
 		} else {
@@ -927,6 +930,13 @@ function App() {
 					}
 				} }
 				onDelete={ () => setConfirm( 'delete' ) }
+				onReset={ () =>
+					actions.replaceDocument( {
+						version: bootstrap.version,
+						settings: {},
+						styles: {},
+					} )
+				}
 				onPublish={ () => {
 					actions.setError( '' );
 					if ( editor.status === 'live' ) {
@@ -1174,7 +1184,11 @@ function App() {
 			{ startingPoints && (
 				<Modal
 					title={ __( 'Create draft', 'pigment' ) }
-					onRequestClose={ () => setStartingPoints( false ) }
+					onRequestClose={ () => {
+						if ( ! importing ) {
+							setStartingPoints( false );
+						}
+					} }
 				>
 					<p>
 						{ __(
@@ -1185,6 +1199,7 @@ function App() {
 					<p>
 						<Button
 							variant="secondary"
+							disabled={ importing }
 							onClick={ () =>
 								startDesign(
 									{
@@ -1204,6 +1219,7 @@ function App() {
 					<p>
 						<Button
 							variant="secondary"
+							disabled={ importing }
 							onClick={ () =>
 								startDesign( bootstrap.live, newDraftName() )
 							}
@@ -1211,11 +1227,59 @@ function App() {
 							{ __( 'Published styles', 'pigment' ) }
 						</Button>
 					</p>
+					{ importError && (
+						<Notice status="error" isDismissible={ false }>
+							{ importError }
+						</Notice>
+					) }
+					<p>
+						<label htmlFor="pigment-variation-file">
+							{ __( 'Import style variation JSON', 'pigment' ) }
+							<input
+								id="pigment-variation-file"
+								type="file"
+								accept=".json,application/json"
+								disabled={ importing }
+								onChange={ async ( event ) => {
+									const file = event.target.files?.[ 0 ];
+									event.target.value = '';
+									if ( ! file ) {
+										return;
+									}
+									setImportError( '' );
+									setImporting( true );
+									try {
+										if ( file.size > 1048576 ) {
+											throw new Error(
+												__(
+													'Variation must be under 1 MB.',
+													'pigment'
+												)
+											);
+										}
+										const candidate =
+											await actions.importVariation(
+												await file.text()
+											);
+										startDesign(
+											candidate,
+											candidate.name
+										);
+									} catch ( error ) {
+										setImportError( error.message );
+									} finally {
+										setImporting( false );
+									}
+								} }
+							/>
+						</label>
+					</p>
 					{ ( bootstrap.variations || [] ).map(
 						( variation, index ) => (
 							<p key={ index }>
 								<Button
 									variant="secondary"
+									disabled={ importing }
 									onClick={ () =>
 										startDesign( variation, variation.name )
 									}
