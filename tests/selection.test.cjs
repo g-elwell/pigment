@@ -74,3 +74,11 @@ test( 'preview selection prefers elements on frontend and blocks in block previe
 	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/group', '' ), { block: 'core/group', element: '' } );
 	assert.deepEqual( previewStyleIdentity( 'blocks', '', 'link' ), { block: '', element: 'link' } );
 } );
+
+test( 'compatible instance navigation preserves applicable scope and state', async () => {
+	const { compatiblePreviewTarget } = await modulePromise;
+	const target = [ 'blocks', 'core/quote', 'elements', 'link', ':hover' ];
+	assert.deepEqual( compatiblePreviewTarget( target, { element: 'link', ancestors: [ 'core/quote' ] } ), target );
+	assert.deepEqual( compatiblePreviewTarget( target, { element: 'link', ancestors: [] } ), [ 'elements', 'link', ':hover' ] );
+	assert.equal( compatiblePreviewTarget( target, { element: 'button' } ), null );
+} );

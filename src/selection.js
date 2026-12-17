@@ -37,6 +37,9 @@ export function normalizeSelection( selection ) {
 			blockName: selection.blockName || '',
 			blockPath: path,
 			element: selection.element || '',
+			...( selection.ancestors?.length && Array.isArray( selection.ancestors )
+				? { ancestors: selection.ancestors.filter( ( name ) => typeof name === 'string' ) }
+				: {} ),
 		};
 	}
 	return canvasSelection;
@@ -195,4 +198,23 @@ export function previewStyleIdentity( renderer, block, element ) {
 		return { block: '', element };
 	}
 	return { block: block || '', element: block ? '' : element || '' };
+}
+
+export function compatiblePreviewTarget( target, next ) {
+	const parts = styleTargetParts( target );
+	if ( next.element ) {
+		if ( parts.element !== next.element ) {
+			return null;
+		}
+		if ( parts.block && ! next.ancestors?.includes( parts.block ) ) {
+			return buildStyleTarget( {
+				element: next.element,
+				state: parts.state,
+			} );
+		}
+		return parts.variation ? null : target;
+	}
+	return parts.block === next.blockName && ! parts.element && ! parts.variation
+		? target
+		: null;
 }

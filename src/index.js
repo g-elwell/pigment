@@ -39,6 +39,7 @@ import {
 	styleTargetParts,
 	buildStyleTarget,
 	validStyleTarget,
+	compatiblePreviewTarget,
 } from './selection';
 import {
 	targetName,
@@ -118,6 +119,7 @@ function ScopeOptions( {
 	target,
 	setTarget,
 	blockTypes,
+	ancestors = [],
 	document,
 	base,
 	schema,
@@ -135,6 +137,10 @@ function ScopeOptions( {
 	const selectTarget = ( scope ) =>
 		setTarget( buildStyleTarget( { block, ...scope } ) );
 	const knownElements = styleElementNames( schema, base, document );
+	const scopeBlocks = [
+		...ancestors.map( ( name ) => blockTypes.find( ( item ) => item.name === name ) ).filter( Boolean ),
+		...blockTypes.filter( ( item ) => ! ancestors.includes( item.name ) ),
+	];
 	const states =
 		( element
 			? schema?.elementStates?.[ element ]
@@ -159,7 +165,7 @@ function ScopeOptions( {
 							value={ block }
 							options={ [
 								{ label: __( 'Global', 'pigment' ), value: '' },
-								...blockTypes.map( ( item ) => ( {
+								...scopeBlocks.map( ( item ) => ( {
 									label: item.title || item.name,
 									value: item.name,
 								} ) ),
@@ -477,6 +483,7 @@ function ContextInspector( {
 							target={ target }
 							setTarget={ setStyleTarget }
 							blockTypes={ blocks }
+							ancestors={ selection.ancestors }
 							document={ editor.document }
 							base={ bootstrap.base }
 							schema={ {
@@ -646,7 +653,7 @@ function App() {
 			? reviewJump
 			: null;
 	const normalTarget =
-		scopedTarget?.key === selectedKey
+		scopedTarget?.key === selectedKey && scopedTarget.draftId === draftId
 			? scopedTarget.target
 			: inspectorContext( selection ).target;
 	const styleTarget =
@@ -656,10 +663,9 @@ function App() {
 		if ( selection.type === 'style-target' && target.length ) {
 			selectItem( draftId, { type: 'style-target', target } );
 		} else {
-			setScopedTarget( { key: selectedKey, target } );
+			setScopedTarget( { key: selectedKey, target, draftId } );
 		}
 	};
-	useEffect( () => setScopedTarget( null ), [ selectedKey, draftId ] );
 	const currentCanvas = useSelect(
 		( selectData ) =>
 			data.editor
@@ -706,6 +712,7 @@ function App() {
 	}, [ panelWidths ] );
 	const chooseSelection = ( item, revealInspector = true ) => {
 		setReviewJump( null );
+		setScopedTarget( null );
 		selectItem( draftId, item );
 		if ( revealInspector ) {
 			setRightCollapsed( false );
@@ -735,7 +742,7 @@ function App() {
 		setFrameRequest( next );
 		setMobilePanel( 'canvas' );
 	};
-	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
+	const clearSelection = () => chooseSelection( { type: 'canvas' }, false );
 	const [ code, setCode ] = useState( false );
 	const [ startingPoints, setStartingPoints ] = useState( false );
 	const [ importError, setImportError ] = useState( '' );
@@ -1094,9 +1101,14 @@ function App() {
 						onStyleTarget={ ( target ) =>
 							chooseSelection( { type: 'style-target', target } )
 						}
-						onInspect={ ( id, name, element, path ) =>
-							inspect( id, name, element, path, false )
-						}
+						onInspect={ ( id, name, element, path, ancestors ) => {
+							const next = { type: 'block', frameId: id, blockName: name, element, blockPath: path, ancestors: [ ...new Set( ancestors || [] ) ] };
+							const preserved = compatiblePreviewTarget( styleTarget, next );
+							chooseSelection( next, false );
+							if ( preserved ) {
+								setScopedTarget( { key: selectionKey( next ), target: preserved, draftId } );
+							}
+						} }
 						onFrameSelect={ ( id ) => selectFrame( id, false ) }
 						onClear={ clearSelection }
 						request={ frameRequest }

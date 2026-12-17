@@ -652,7 +652,7 @@ function PreviewFrame( {
 				path,
 				node: identity.block ? blockNode : elementNode,
 			} );
-			onInspect( frame.id, identity.block, identity.element, path );
+			onInspect( frame.id, identity.block, identity.element, path, ancestors );
 		},
 		visible
 	);
