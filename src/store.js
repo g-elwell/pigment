@@ -49,14 +49,15 @@ const actions = {
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
 	exportTheme:
-		() =>
+		( variation = false ) =>
 		async ( { select, dispatch } ) => {
 			try {
 				return await apiFetch( {
-					path: route + '/theme-export',
+					path: route + ( variation ? '/variation-export' : '/theme-export' ),
 					method: 'POST',
 					data: {
 						document: JSON.stringify( select.getEditor().document ),
+						name: select.getEditor().name,
 					},
 				} );
 			} catch ( error ) {
