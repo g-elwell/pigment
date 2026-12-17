@@ -50,7 +50,7 @@ check( Pigment\validate_canvas( array_replace( $canvas, array( 'frames' => array
 require __DIR__ . '/../inc/abilities.php';
 function wp_register_ability( $name, $args ) { $GLOBALS['registered_pigment_abilities'][ $name ] = $args; }
 Pigment\register_abilities();
-check( count( $GLOBALS['registered_pigment_abilities'] ) === 13, 'All native server abilities registered' );
+check( count( $GLOBALS['registered_pigment_abilities'] ) === 14, 'All native server abilities registered' );
 foreach ( $GLOBALS['registered_pigment_abilities'] as $name => $args ) {
 	check( $args['required_capabilities'] === array( 'edit_theme_options' ) && $args['permission_callback'] === 'wp_is_block_theme' && $args['meta']['show_in_rest'], 'Native capability and block-theme policy: ' . $name );
 }
@@ -221,7 +221,7 @@ foreach ( array( '{"version":3,"title":"Full","customTemplates":[]}', '{"version
 	check( is_wp_error( Pigment\import_style_variation( $invalid_variation ) ), 'Invalid variation import rejected' );
 }
 
-foreach ( array( 'list-style-variations', 'import-style-variation', 'export-style-variation', 'export-theme' ) as $transfer_name ) {
+foreach ( array( 'list-style-variations', 'import-style-variation', 'export-style-variation', 'export-theme', 'import-theme' ) as $transfer_name ) {
 	$transfer_ability = $GLOBALS['registered_pigment_abilities'][ 'pigment/' . $transfer_name ];
 	check( true === $transfer_ability['meta']['annotations']['readonly'] && is_callable( $transfer_ability['execute_callback'] ), 'Transfer ability is read-only and callable: ' . $transfer_name );
 }
@@ -235,3 +235,8 @@ check( Pigment\theme_declarations_equal( $import_delta, json_decode( '{"color":{
 check( Pigment\theme_declarations_equal( json_decode( '{"a":1,"b":{}}' ), json_decode( '{"b":{},"a":1}' ) ), 'Theme declaration comparison ignores object member order' );
 check( ! Pigment\theme_declarations_equal( json_decode( '{"a":[]}' ), json_decode( '{"a":{}}' ) ), 'Theme declaration comparison preserves object and list distinctions' );
 check( ! Pigment\theme_declarations_equal( json_decode( '{"a":false}' ), json_decode( '{"a":0}' ) ), 'Theme declaration comparison preserves scalar types' );
+
+$theme_import_callback = $GLOBALS['registered_pigment_abilities']['pigment/import-theme']['execute_callback'];
+check( is_wp_error( $theme_import_callback( array( 'source' => '{}' ) ) ), 'Theme import ability validates through shared service' );
+$create_schema = $GLOBALS['registered_pigment_abilities']['pigment/create-style-draft']['input_schema'];
+check( isset( $create_schema['properties']['document'] ) && array( 'name' ) === $create_schema['required'], 'Explicit draft document is optional for backwards compatibility' );

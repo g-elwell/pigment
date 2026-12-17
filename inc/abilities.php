@@ -47,18 +47,18 @@ function ability_get_styles( ?array $input = null ) {
 }
 
 /**
- * Create an independent draft from the currently published user layer.
+ * Create an independent draft from explicit declarations or published user styles.
  *
  * @param array $input Draft creation arguments, including the name.
  * @return array|WP_Error Saved draft or an error.
  */
 function ability_create_draft( array $input ) {
-	$live = live_design();
+	$document = $input['document'] ?? live_design()['document'];
 	return save_design(
 		array(
 			'name'     => $input['name'],
 			'status'   => 'draft',
-			'document' => $live['document'],
+			'document' => $document,
 		)
 	);
 }
@@ -355,11 +355,15 @@ function register_abilities(): void {
 			$common,
 			array(
 				'label'            => __( 'Create style draft', 'pigment' ),
-				'description'      => __( 'Create a named draft snapshot of published user styles. Does not change the live website.', 'pigment' ),
+				'description'      => __( 'Create a named draft from explicit user-layer JSON, or snapshot published user styles when omitted. Does not change the live website.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
-						'name' => array(
+						'document' => array(
+							'type'      => 'string',
+							'maxLength' => 1048576,
+						),
+						'name'     => array(
 							'type'      => 'string',
 							'minLength' => 1,
 							'maxLength' => 200,
@@ -765,6 +769,28 @@ function register_variation_transfer_abilities(): void {
 					'required'   => array( 'source' ),
 				),
 				'execute_callback' => static fn( $input ) => export_selected_theme( $input['document'] ),
+			)
+		)
+	);
+	wp_register_ability(
+		'pigment/import-theme',
+		array_merge(
+			$common,
+			array(
+				'label'            => __( 'Validate theme.json import', 'pigment' ),
+				'description'      => __( 'Convert compatible theme JSON into explicit user overrides of the active standalone theme. Rejects declaration loss. Does not save or publish.', 'pigment' ),
+				'input_schema'     => array(
+					'type'                 => 'object',
+					'properties'           => array( 'source' => $document ),
+					'required'             => array( 'source' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'    => array(
+					'type'       => 'object',
+					'properties' => array( 'document' => $string ),
+					'required'   => array( 'document' ),
+				),
+				'execute_callback' => static fn( $input ) => import_selected_theme( $input['source'] ),
 			)
 		)
 	);
