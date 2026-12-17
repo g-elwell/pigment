@@ -59,8 +59,4 @@
 	flex: 0 1 auto;
 	align-self: end;
 	margin-right: auto;
-	padding: var(--pigment-space-1) var(--pigment-space-2);
-	border-radius: var(--pigment-radius-large) var(--pigment-radius-large) 0 0;
-	background: var(--pigment-canvas-selection);
-	color: var(--pigment-on-accent);
 }

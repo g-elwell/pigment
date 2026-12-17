@@ -12,11 +12,6 @@
 	outline: 1px solid var(--pigment-control-border);
 }
 
-.card[data-selected="true"] > .viewport {
-	outline: 2px solid var(--pigment-canvas-selection);
-	border-radius: 0 var(--pigment-radius-large) var(--pigment-radius-large);
-}
-
 .render {
 	transform-origin: top left;
 	overflow: auto;
@@ -67,19 +62,10 @@
 	position: absolute;
 	z-index: 2;
 	pointer-events: none;
-	outline: 2px solid var(--pigment-canvas-selection);
-	border-radius: 0 var(--pigment-radius-large) var(--pigment-radius-large);
 }
 
 .selectionLabel {
 	position: absolute;
 	bottom: 100%;
 	left: 0;
-	padding: var(--pigment-space-1) var(--pigment-space-2);
-	border-radius: var(--pigment-radius-large) var(--pigment-radius-large) 0 0;
-	background: var(--pigment-canvas-selection);
-	color: var(--pigment-on-accent);
-	font-size: var(--pigment-text-small);
-	font-weight: var(--pigment-weight-medium);
-	white-space: nowrap;
 }
