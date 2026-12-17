@@ -48,6 +48,14 @@ const actions = {
 	} ),
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
+	loadThemeSource: () => async () =>
+		apiFetch( { path: route + '/theme-source' } ),
+	importThemeSource: ( source ) => async () =>
+		apiFetch( {
+			path: route + '/theme-source',
+			method: 'POST',
+			data: { source },
+		} ),
 	refresh:
 		() =>
 		async ( { dispatch } ) => {
