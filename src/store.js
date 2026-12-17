@@ -66,9 +66,9 @@ const actions = {
 				dispatch.setError( error.message );
 			}
 		},
-	importVariation: ( source ) => () =>
+	importVariation: ( source, theme = false ) => () =>
 		apiFetch( {
-			path: route + '/variation-import',
+			path: route + ( theme ? '/theme-import' : '/variation-import' ),
 			method: 'POST',
 			data: { source },
 		} ),
