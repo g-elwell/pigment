@@ -392,10 +392,7 @@ function ContextInspector( {
 			</>
 		);
 	}
-	const blockTitle =
-		blocks.find( ( item ) => item.name === selection.blockName )?.title ||
-		selection.blockName ||
-		selection.element;
+	const blockTitle = targetName( context.target, blocks );
 	const titles = {
 		block: blockTitle,
 		'style-target': targetName( target, blocks ),
@@ -409,7 +406,9 @@ function ContextInspector( {
 				title={ titles[ selection.type ] }
 				description={
 					[ 'block', 'style-target' ].includes( selection.type )
-						? __( 'Site-wide styles', 'pigment' )
+						? ( styleTargetParts( target ).element
+							? __( 'Element · Site-wide styles', 'pigment' )
+							: __( 'Block · Site-wide styles', 'pigment' ) )
 						: undefined
 				}
 			/>

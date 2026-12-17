@@ -188,3 +188,11 @@ export function uniqueBlockPath( blocks, name, clientId ) {
 	visit( blocks, [] );
 	return exact || ( matches.length === 1 ? matches[ 0 ] : null );
 }
+
+// Renderer-specific priority; never invent a block identity from a DOM tag.
+export function previewStyleIdentity( renderer, block, element ) {
+	if ( renderer === 'frontend' && element ) {
+		return { block: '', element };
+	}
+	return { block: block || '', element: block ? '' : element || '' };
+}

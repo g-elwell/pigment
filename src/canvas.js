@@ -70,6 +70,7 @@ import {
 	sameBlockPath,
 	isPathAncestor,
 	uniqueBlockPath,
+	previewStyleIdentity,
 	viewportScope,
 } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
@@ -548,14 +549,15 @@ function PreviewFrame( {
 		body,
 		( block, element, clientId ) => {
 			onSelect();
+			const identity = previewStyleIdentity( frame.renderer, block, element );
 			if ( ! block && ! element ) {
 				return;
 			}
 			onInspect(
 				frame.id,
-				block,
-				element,
-				uniqueBlockPath( blocks, block, clientId )
+				identity.block,
+				identity.element,
+				uniqueBlockPath( blocks, identity.block, clientId )
 			);
 		},
 		visible

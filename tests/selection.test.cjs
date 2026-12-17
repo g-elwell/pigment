@@ -66,3 +66,11 @@ test( 'style target parts round-trip native block, variation, element and viewpo
 		assert.deepEqual( buildStyleTarget( styleTargetParts( target ) ), target );
 	}
 } );
+
+test( 'preview selection prefers elements on frontend and blocks in block previews', async () => {
+	const { previewStyleIdentity } = await modulePromise;
+	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/button', 'button' ), { block: '', element: 'button' } );
+	assert.deepEqual( previewStyleIdentity( 'blocks', 'core/button', 'button' ), { block: 'core/button', element: '' } );
+	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/group', '' ), { block: 'core/group', element: '' } );
+	assert.deepEqual( previewStyleIdentity( 'blocks', '', 'link' ), { block: '', element: 'link' } );
+} );
