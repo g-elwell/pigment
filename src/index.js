@@ -424,11 +424,13 @@ function ContextInspector( {
 	let description;
 	if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
 		const parts = styleTargetParts( target );
-		description = parts.element
-			? parts.block
-				? __( 'Element · Within block', 'pigment' )
-				: __( 'Element · Site-wide styles', 'pigment' )
-			: __( 'Block · Site-wide styles', 'pigment' );
+		if ( parts.element && parts.block ) {
+			description = __( 'Element · Within block', 'pigment' );
+		} else {
+			description = parts.element
+				? __( 'Element · Site-wide styles', 'pigment' )
+				: __( 'Block · Site-wide styles', 'pigment' );
+		}
 	}
 	return (
 		<>
