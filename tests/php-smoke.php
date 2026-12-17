@@ -213,3 +213,10 @@ check( is_object( $variation_doc->settings->custom->empty ) && array() === $vari
 check( 'var:preset|color|brand' === $variation_doc->styles->color->text && ! isset( $variation_doc->customTemplates ), 'Variation preserves preset references without theme metadata' );
 check( is_wp_error( Pigment\export_selected_variation( '{}', 'Soft Light' ) ), 'Invalid variation design rejected' );
 check( is_wp_error( Pigment\export_selected_variation( '{"version":3,"settings":{},"styles":{}}', ' ' ) ), 'Blank variation title rejected' );
+
+$imported_variation = Pigment\import_style_variation( $variation['source'] );
+check( 'Soft Light' === $imported_variation['name'], 'Exported variation imports with its original title' );
+check( is_object( json_decode( $imported_variation['document'] )->settings->custom->empty ), 'Variation round trip preserves nested empty object' );
+foreach ( array( '{"version":3,"title":"Full","customTemplates":[]}', '{"version":3,"title":"Block","blockTypes":["core/group"]}', '{"version":2,"title":"Old"}', '{"version":3,"title":"Unsafe","styles":{"css":"</style>"}}', '{"version":3,"title":" "}', '{"version":3,"title":"Bad","settings":[]}' ) as $invalid_variation ) {
+	check( is_wp_error( Pigment\import_style_variation( $invalid_variation ) ), 'Invalid variation import rejected' );
+}
