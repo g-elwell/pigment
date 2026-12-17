@@ -31,6 +31,7 @@ export function DesignHeader( {
 	onRedo,
 	onEditJSON,
 	onExport,
+	onExportTheme,
 	onExportLive,
 } ) {
 	const isLive = design.status === 'live';
@@ -106,6 +107,7 @@ export function DesignHeader( {
 						onRedo={ onRedo }
 						onEditJSON={ onEditJSON }
 						onExport={ onExport }
+						onExportTheme={ onExportTheme }
 						onExportLive={ onExportLive }
 					/>
 				) }
