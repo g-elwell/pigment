@@ -118,8 +118,9 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 ## Theme source compatibility
 
-- Theme source and style variation documents are distinct from native Global Styles user drafts. Never publish theme source into a user-layer post or write theme files implicitly.
-- Preserve the original source verbatim on unchanged export; edit declared paths only, preserve unknown keys, object/list shape, preset identities, absent properties and schema version. Never export resolved styles as source.
-- Separate envelope validation, release-specific schema diagnostics and safe native rendering. Unknown or future configuration may be retained without claiming runtime compatibility. Migration must be explicit.
-- Reuse the canvas, property controls and revision-checked domain operations across targets; use native WordPress resolution with isolated theme-layer previews. Default theme-development previews exclude user overrides. Test clean WordPress installation without Pigment before claiming portable runtime compatibility.
-- See docs/THEME-DOCUMENTS.md for the delivery and verification contract.
+- Keep one native Global Styles editor and draft lifecycle. Theme import/export are transformations around that editor, not a separate source editor or persistent document type.
+- Export full theme source by combining the declared theme and selected user layer using native WordPress merge semantics, excluding inherited core and block defaults. Preserve original metadata and untouched source fields; never export resolved CSS or configuration as source.
+- Export native style variations as portable overrides with explicit title and version. No implicit theme file writes, publication or database resets.
+- Validate imported source separately from native compatibility and safe rendering. Preserve unknown fields, preset identity, object/list shape and explicit values. Never silently migrate versions or claim runtime compatibility from envelope validation.
+- Isolate internal core API use behind adapters; prefer native implementations over Create Block Theme dependencies or custom merge engines. Test exports in clean WordPress without Pigment.
+- See docs/THEME-DOCUMENTS.md.
