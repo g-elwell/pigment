@@ -130,6 +130,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 			array_merge(
 				theme_context(),
 				array(
+					'variations'           => native_design_variations(),
 					'sitePreviewAvailable' => site_preview_available(),
 					'sitePreviewStart'     => site_preview_available() ? site_preview_action_url( 'start' ) : '',
 					'sitePreviewStop'      => site_preview_action_url( 'stop' ),

@@ -189,3 +189,16 @@ check( '#111' === $original_styles->color->text, 'Export delta does not mutate o
 $palette = json_decode( '{"palette":[{"slug":"a"},{"slug":"b"}]}' );
 $updated_palette = Pigment\apply_native_export_delta( $palette, array( 'palette' => array( array( 'slug' => 'a' ), array( 'slug' => 'b' ) ) ), array( 'palette' => array( array( 'slug' => 'c' ) ) ) );
 check( 1 === count( $updated_palette->palette ) && 'c' === $updated_palette->palette[0]['slug'], 'Native merged lists replace rather than merge by index' );
+
+$candidates = Pigment\design_variation_candidates(
+	array(
+		array( 'version' => 3, 'title' => 'Dark', 'styles' => array( 'color' => array( 'text' => '#fff' ) ) ),
+		array( 'version' => 3, 'title' => 'Section', 'blockTypes' => array( 'core/group' ) ),
+		array( 'version' => 3, 'title' => 'Template', 'templateTypes' => array( 'page' ) ),
+		array( 'version' => 99, 'title' => 'Future' ),
+		array( 'version' => 3, 'title' => 'Unsafe', 'styles' => array( 'css' => '</style>' ) ),
+	)
+);
+check( 1 === count( $candidates ) && 'Dark' === $candidates[0]['name'], 'Only compatible global variation candidates are offered' );
+$candidate = json_decode( $candidates[0]['document'] );
+check( is_object( $candidate->settings ) && '#fff' === $candidate->styles->color->text && ! isset( $candidate->title ), 'Variation converts to native user document without metadata' );

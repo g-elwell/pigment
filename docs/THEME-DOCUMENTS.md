@@ -23,3 +23,7 @@ Test real themes and variations, preset replacement and references, unknown meta
 ## Current state
 
 The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Native export transformation, visual import, release validation and runtime parity tests are not yet implemented.
+
+## Design starting points and reset
+
+Create drafts from empty user declarations (theme defaults), current published declarations, or native theme variations discovered through core. Starting points remain unsaved until explicitly saved. Do not create database records simply to browse variations. Reset the current design through undoable replacement with an empty user document; publishing that empty draft restores theme inheritance without deleting other designs. Export never resets the database automatically. Full theme promotion is a separate future operation requiring verification of the updated filesystem source.

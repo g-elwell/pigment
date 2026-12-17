@@ -712,6 +712,7 @@ function App() {
 	};
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
+	const [ startingPoints, setStartingPoints ] = useState( false );
 	const [ review, setReview ] = useState( false );
 	const navigateChange = ( change ) => {
 		const destination = reviewDestination( change );
@@ -829,6 +830,20 @@ function App() {
 			switchDesign( value );
 		}
 	};
+	const startDesign = ( record, name ) => {
+		actions.openDesign( record, name );
+		setStartingPoints( false );
+		setMessage( '' );
+		setFrameRequest( null );
+		selectItem( 0, { type: 'canvas' } );
+	};
+	const requestNew = () => {
+		if ( isDirty ) {
+			setDraftConfirmation( { action: 'new' } );
+		} else {
+			setStartingPoints( true );
+		}
+	};
 	const duplicateDesign = () => {
 		actions.openDesign(
 			{
@@ -902,7 +917,7 @@ function App() {
 					/>
 				}
 				onSwitch={ requestSwitch }
-				onNew={ () => requestSwitch( '0' ) }
+				onNew={ requestNew }
 				onRename={ actions.setName }
 				onDuplicate={ () => {
 					if ( isDirty ) {
@@ -1150,10 +1165,66 @@ function App() {
 					onClose={ () => setCode( false ) }
 				/>
 			) }
+			{ startingPoints && (
+				<Modal
+					title={ __( 'Create draft', 'pigment' ) }
+					onRequestClose={ () => setStartingPoints( false ) }
+				>
+					<p>
+						{ __(
+							'Choose a starting point. The website will not change until you publish.',
+							'pigment'
+						) }
+					</p>
+					<p>
+						<Button
+							variant="secondary"
+							onClick={ () =>
+								startDesign(
+									{
+										document: JSON.stringify( {
+											version: bootstrap.version,
+											settings: {},
+											styles: {},
+										} ),
+									},
+									newDraftName()
+								)
+							}
+						>
+							{ __( 'Theme defaults', 'pigment' ) }
+						</Button>
+					</p>
+					<p>
+						<Button
+							variant="secondary"
+							onClick={ () =>
+								startDesign( bootstrap.live, newDraftName() )
+							}
+						>
+							{ __( 'Published styles', 'pigment' ) }
+						</Button>
+					</p>
+					{ ( bootstrap.variations || [] ).map(
+						( variation, index ) => (
+							<p key={ index }>
+								<Button
+									variant="secondary"
+									onClick={ () =>
+										startDesign( variation, variation.name )
+									}
+								>
+									{ variation.name }
+								</Button>
+							</p>
+						)
+					) }
+				</Modal>
+			) }
 			{ draftConfirmation && (
 				<Modal
 					title={
-						draftConfirmation.action === 'switch'
+						draftConfirmation.action !== 'duplicate'
 							? __( 'Discard unsaved changes?', 'pigment' )
 							: __(
 									'Duplicate current unsaved changes?',
@@ -1175,6 +1246,8 @@ function App() {
 							setDraftConfirmation( null );
 							if ( pending.action === 'switch' ) {
 								switchDesign( pending.value );
+							} else if ( pending.action === 'new' ) {
+								setStartingPoints( true );
 							} else {
 								duplicateDesign();
 							}
