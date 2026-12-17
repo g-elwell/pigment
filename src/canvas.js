@@ -16,6 +16,7 @@ import {
 	MeasuredPreview,
 	PreviewUpdating,
 	PreviewError,
+	PreviewSelection,
 } from './ui/preview-surface';
 import {
 	FrameHeader,
@@ -395,9 +396,10 @@ function usePreviewSelection( ref, callback, enabled ) {
 			const name =
 				block?.getAttribute( 'data-type' ) ||
 				block?.getAttribute( 'data-pigment-block' );
-			const element = node
-				.closest?.( 'h1,h2,h3,h4,h5,h6,a,button,figcaption,cite' )
-				?.tagName.toLowerCase();
+			const elementNode = node.closest?.(
+				'h1,h2,h3,h4,h5,h6,a,button,figcaption,cite'
+			);
+			const element = elementNode?.tagName.toLowerCase();
 			if ( ! name && ! element ) {
 				latest.current();
 				return;
@@ -409,7 +411,9 @@ function usePreviewSelection( ref, callback, enabled ) {
 			latest.current(
 				name,
 				elementName,
-				block?.getAttribute( 'data-block' )
+				block?.getAttribute( 'data-block' ),
+				block,
+				elementNode
 			);
 		};
 		const attach = () => {
@@ -508,6 +512,7 @@ function PreviewFrame( {
 	scale,
 	focus,
 	selected,
+	selection,
 	data,
 	home,
 	document,
@@ -529,6 +534,60 @@ function PreviewFrame( {
 	const root = useRef();
 	const body = useRef();
 	const drag = useRef();
+	const [ instance, setInstance ] = useState( null );
+	const [ bounds, setBounds ] = useState( null );
+	const matchesInstance =
+		selection?.type === 'block' &&
+		selection.frameId === frame.id &&
+		selection.blockName === instance?.block &&
+		selection.element === instance?.element &&
+		( ! selection.blockPath && ! instance?.path ||
+			sameBlockPath( selection.blockPath, instance?.path ) );
+	useEffect( () => {
+		if ( ! matchesInstance ) {
+			setInstance( null );
+			setBounds( null );
+			return;
+		}
+		let animation;
+		const measure = () => {
+			const node = instance.node;
+			const card = root.current;
+			const viewport = body.current?.parentElement;
+			if ( ! node?.isConnected || ! card || ! viewport ) {
+				setBounds( null );
+				return;
+			}
+			const rect = node.getBoundingClientRect();
+			const iframe = node.ownerDocument.defaultView?.frameElement;
+			const origin = card.getBoundingClientRect();
+			const clip = viewport.getBoundingClientRect();
+			let x = rect.left;
+			let y = rect.top;
+			let width = rect.width;
+			let height = rect.height;
+			if ( iframe ) {
+				const outer = iframe.getBoundingClientRect();
+				const sx = outer.width / ( iframe.clientWidth || 1 );
+				const sy = outer.height / ( iframe.clientHeight || 1 );
+				x = outer.left + x * sx;
+				y = outer.top + y * sy;
+				width *= sx;
+				height *= sy;
+			}
+			const left = Math.max( x, clip.left );
+			const top = Math.max( y, clip.top );
+			const right = Math.min( x + width, clip.right );
+			const bottom = Math.min( y + height, clip.bottom );
+			const next = right > left && bottom > top
+				? { left: left - origin.left, top: top - origin.top, width: right - left, height: bottom - top }
+				: null;
+			setBounds( ( previous ) => stableJSON( previous ) === stableJSON( next ) ? previous : next );
+			animation = window.requestAnimationFrame( measure );
+		};
+		measure();
+		return () => window.cancelAnimationFrame( animation );
+	}, [ instance, matchesInstance ] );
 	const [ visible, setVisible ] = useState( focus );
 	const [ offset, setOffset ] = useState( null );
 	const [ status, setStatus ] = useState( 'updating' );
@@ -547,8 +606,9 @@ function PreviewFrame( {
 	usePreviewState( body, previewState, selectors, visible );
 	usePreviewSelection(
 		body,
-		( block, element, clientId ) => {
+		( block, element, clientId, blockNode, elementNode ) => {
 			onSelect();
+			setInstance( null );
 			if ( ! block && ! element ) {
 				return;
 			}
@@ -557,12 +617,13 @@ function PreviewFrame( {
 				block,
 				element
 			);
-			onInspect(
-				frame.id,
-				identity.block,
-				identity.element,
-				uniqueBlockPath( blocks, identity.block, clientId )
-			);
+			const path = uniqueBlockPath( blocks, identity.block, clientId );
+			setInstance( {
+				...identity,
+				path,
+				node: identity.block ? blockNode : elementNode,
+			} );
+			onInspect( frame.id, identity.block, identity.element, path );
 		},
 		visible
 	);
@@ -615,7 +676,7 @@ function PreviewFrame( {
 	return (
 		<PreviewCard
 			cardRef={ root }
-			selected={ selected }
+			selected={ selected && selection?.type === 'frame' }
 			style={ {
 				width,
 				...( focus
@@ -693,6 +754,12 @@ function PreviewFrame( {
 					{ previewContent }
 				</FrameRender>
 			</FrameViewport>
+			{ matchesInstance && bounds && visible && (
+				<PreviewSelection
+					bounds={ bounds }
+					label={ instance.block ? getBlockType( instance.block )?.title || instance.block : targetName( [ 'elements', instance.element ] ) }
+				/>
+			) }
 			{ frame.renderer === 'frontend' &&
 				visible &&
 				status === 'updating' && (
@@ -1569,6 +1636,7 @@ export default function Canvas( {
 									<PreviewFrame
 										key={ frame.id }
 										frame={ frame }
+										selection={ selection }
 										selected={
 											selection.frameId === frame.id
 										}

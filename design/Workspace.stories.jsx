@@ -1,6 +1,6 @@
 import { AppShell } from '../src/ui/app-shell';
 import { CanvasSurface, CanvasStage, CanvasBoard, IsolateEmpty } from '../src/ui/canvas-surface';
-import { PreviewCard, FrameViewport } from '../src/ui/preview-surface';
+import { PreviewCard, FrameViewport, PreviewSelection } from '../src/ui/preview-surface';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import Inspector, { DesignOverview } from '../src/inspector';
 import StyleTargetNavigation from '../src/style-target-navigation';
@@ -76,13 +76,14 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 			<CanvasStage stageRef={ stage } mode={ mode }>
 				<CanvasBoard focus={ mode === 'focus' } style={ mode === 'focus' ? {} : bounds }>
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
-						<PreviewCard key={ frame.name } selected={ selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) } style={ { ...( mode === 'focus' ? {} : { position: 'absolute', top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
+						<PreviewCard key={ frame.name } selected={ selection.type === frame.name } style={ { ...( mode === 'focus' ? {} : { position: 'absolute', top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
 							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } />
 							<FrameViewport style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
 								<div className="pigment-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
 									<span>Field notes / Issue 01</span><h2 onClick={ ( event ) => { if ( frame.name === fixtureFrames[ 0 ].name ) { event.stopPropagation(); onSelect( { type: frame.name + '/Hero/Heading' } ); } } }>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />
 								</div>
 							</FrameViewport>
+							{ selection.type === frame.name + '/Hero/Heading' && <PreviewSelection bounds={ { left: 24 * scale, top: 94 * scale + 38, width: ( frame.width - 48 ) * scale, height: 52 * scale } } label="Heading" /> }
 						</PreviewCard>
 					) ) }
 				</CanvasBoard>
