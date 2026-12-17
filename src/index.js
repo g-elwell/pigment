@@ -947,6 +947,12 @@ function App() {
 				onUndo={ actions.undo }
 				onRedo={ actions.redo }
 				onEditJSON={ () => setCode( true ) }
+				onExportTheme={ async () => {
+					const result = await actions.exportTheme();
+					if ( result ) {
+						download( result.source, 'theme.json' );
+					}
+				} }
 				onExport={ () =>
 					download(
 						JSON.stringify( editor.document, null, 2 ),
