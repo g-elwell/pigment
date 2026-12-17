@@ -72,6 +72,8 @@ import {
 	isPathAncestor,
 	uniqueBlockPath,
 	previewStyleIdentity,
+	previewNodeIdentity,
+	restorePreviewNode,
 	viewportScope,
 	styleTargetParts,
 } from './selection';
@@ -548,6 +550,7 @@ function PreviewFrame( {
 		selection.frameId === frame.id &&
 		selection.blockName === instance?.block &&
 		selection.element === instance?.element &&
+		selection.instanceId === instance?.id &&
 		( ( ! selection.blockPath && ! instance?.path ) ||
 			sameBlockPath( selection.blockPath, instance?.path ) );
 	useEffect( () => {
@@ -558,11 +561,28 @@ function PreviewFrame( {
 		}
 		let animation;
 		const measure = () => {
-			const node = instance.node;
+			let node = instance.node;
 			const card = root.current;
 			const viewport = body.current?.parentElement;
-			if ( ! node?.isConnected || ! card || ! viewport ) {
+			if ( ! card || ! viewport ) {
 				setBounds( null );
+				return;
+			}
+			const previewRoot = body.current;
+			let currentRoot = previewRoot;
+			if ( instance.inFrame ) {
+				try {
+					currentRoot = previewRoot.querySelector( 'iframe' )?.contentDocument?.body;
+				} catch {
+					currentRoot = null;
+				}
+			}
+			if ( ! currentRoot?.contains( node ) ) {
+				node = restorePreviewNode( currentRoot, instance.locator );
+			}
+			if ( ! node ) {
+				setBounds( null );
+				animation = window.requestAnimationFrame( measure );
 				return;
 			}
 			const rect = node.getBoundingClientRect();
@@ -646,18 +666,26 @@ function PreviewFrame( {
 					ancestors.push( name );
 				}
 			}
+			const node = identity.block ? blockNode : elementNode;
+			const inFrame = node.ownerDocument !== body.current.ownerDocument;
+			const locator = previewNodeIdentity( node, inFrame ? node.ownerDocument.body : body.current );
+			const id = JSON.stringify( locator );
 			setInstance( {
 				...identity,
+				id,
+				locator,
+				inFrame,
 				ancestors,
 				path,
-				node: identity.block ? blockNode : elementNode,
+				node,
 			} );
 			onInspect(
 				frame.id,
 				identity.block,
 				identity.element,
 				path,
-				ancestors
+				ancestors,
+				id
 			);
 		},
 		visible

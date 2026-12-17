@@ -37,6 +37,9 @@ export function normalizeSelection( selection ) {
 			blockName: selection.blockName || '',
 			blockPath: path,
 			element: selection.element || '',
+			...( typeof selection.instanceId === 'string'
+				? { instanceId: selection.instanceId }
+				: {} ),
 			...( selection.ancestors?.length &&
 			Array.isArray( selection.ancestors )
 				? {
@@ -224,4 +227,44 @@ export function compatiblePreviewTarget( target, next ) {
 		! parts.variation
 		? target
 		: null;
+}
+
+/**
+ * Identify a preview node without depending on generated CSS or mutable styles.
+ * Restore only a unique matching content signature at the same structural path.
+ */
+export function previewNodeIdentity( node, root ) {
+	const path = [];
+	for ( let current = node; current && current !== root; current = current.parentElement ) {
+		const parent = current.parentElement;
+		if ( ! parent ) {
+			return null;
+		}
+		path.unshift( Array.from( parent.children ).indexOf( current ) );
+	}
+	return {
+		path,
+		signature: JSON.stringify( [
+			node.tagName,
+			node.getAttribute( 'data-type' ),
+			node.getAttribute( 'data-pigment-block' ),
+			node.getAttribute( 'id' ),
+			node.getAttribute( 'href' ),
+			node.textContent,
+		] ),
+	};
+}
+
+export function restorePreviewNode( root, identity ) {
+	if ( ! root || ! identity ) {
+		return null;
+	}
+	let node = root;
+	for ( const index of identity.path ) {
+		node = node?.children[ index ];
+	}
+	if ( ! node || previewNodeIdentity( node, root )?.signature !== identity.signature ) {
+		return null;
+	}
+	return node;
 }

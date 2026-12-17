@@ -1105,13 +1105,14 @@ function App() {
 						onStyleTarget={ ( target ) =>
 							chooseSelection( { type: 'style-target', target } )
 						}
-						onInspect={ ( id, name, element, path, ancestors ) => {
+						onInspect={ ( id, name, element, path, ancestors, instanceId ) => {
 							const next = {
 								type: 'block',
 								frameId: id,
 								blockName: name,
 								element,
 								blockPath: path,
+								instanceId,
 								ancestors: [ ...new Set( ancestors || [] ) ],
 							};
 							const preserved = compatiblePreviewTarget(

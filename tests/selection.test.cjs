@@ -82,3 +82,20 @@ test( 'compatible instance navigation preserves applicable scope and state', asy
 	assert.deepEqual( compatiblePreviewTarget( target, { element: 'link', ancestors: [] } ), [ 'elements', 'link', ':hover' ] );
 	assert.equal( compatiblePreviewTarget( target, { element: 'button' } ), null );
 } );
+
+test( 'preview instance identity distinguishes repeated elements', async () => {
+	const { selectionKey } = await modulePromise;
+	const selection = { type: 'block', frameId: 'f', element: 'link' };
+	assert.notEqual( selectionKey( { ...selection, instanceId: 'a' } ), selectionKey( { ...selection, instanceId: 'b' } ) );
+} );
+test( 'preview restoration checks structural path and content', async () => {
+	const { previewNodeIdentity, restorePreviewNode } = await modulePromise;
+	const root = { children: [] };
+	const link = ( text ) => ( { tagName: 'A', textContent: text, parentElement: root, getAttribute: () => null } );
+	root.children = [ link( 'First' ), link( 'Second' ) ];
+	const identity = previewNodeIdentity( root.children[ 1 ], root );
+	root.children = [ link( 'First' ), link( 'Second' ) ];
+	assert.equal( restorePreviewNode( root, identity ), root.children[ 1 ] );
+	root.children = [ link( 'Second' ), link( 'First' ) ];
+	assert.equal( restorePreviewNode( root, identity ), null );
+} );
