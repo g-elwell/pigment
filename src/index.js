@@ -406,9 +406,9 @@ function ContextInspector( {
 				title={ titles[ selection.type ] }
 				description={
 					[ 'block', 'style-target' ].includes( selection.type )
-						? ( styleTargetParts( target ).element
+						? styleTargetParts( target ).element
 							? __( 'Element · Site-wide styles', 'pigment' )
-							: __( 'Block · Site-wide styles', 'pigment' ) )
+							: __( 'Block · Site-wide styles', 'pigment' )
 						: undefined
 				}
 			/>
