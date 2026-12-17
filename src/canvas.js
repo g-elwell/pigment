@@ -572,7 +572,9 @@ function PreviewFrame( {
 			let currentRoot = previewRoot;
 			if ( instance.inFrame ) {
 				try {
-					currentRoot = previewRoot.querySelector( 'iframe' )?.contentDocument?.body;
+					currentRoot =
+						previewRoot.querySelector( 'iframe' )?.contentDocument
+							?.body;
 				} catch {
 					currentRoot = null;
 				}
@@ -668,7 +670,10 @@ function PreviewFrame( {
 			}
 			const node = identity.block ? blockNode : elementNode;
 			const inFrame = node.ownerDocument !== body.current.ownerDocument;
-			const locator = previewNodeIdentity( node, inFrame ? node.ownerDocument.body : body.current );
+			const locator = previewNodeIdentity(
+				node,
+				inFrame ? node.ownerDocument.body : body.current
+			);
 			const id = JSON.stringify( locator );
 			setInstance( {
 				...identity,

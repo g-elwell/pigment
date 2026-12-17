@@ -1105,7 +1105,14 @@ function App() {
 						onStyleTarget={ ( target ) =>
 							chooseSelection( { type: 'style-target', target } )
 						}
-						onInspect={ ( id, name, element, path, ancestors, instanceId ) => {
+						onInspect={ (
+							id,
+							name,
+							element,
+							path,
+							ancestors,
+							instanceId
+						) => {
 							const next = {
 								type: 'block',
 								frameId: id,

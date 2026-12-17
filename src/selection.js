@@ -232,10 +232,16 @@ export function compatiblePreviewTarget( target, next ) {
 /**
  * Identify a preview node without depending on generated CSS or mutable styles.
  * Restore only a unique matching content signature at the same structural path.
+ * @param node
+ * @param root
  */
 export function previewNodeIdentity( node, root ) {
 	const path = [];
-	for ( let current = node; current && current !== root; current = current.parentElement ) {
+	for (
+		let current = node;
+		current && current !== root;
+		current = current.parentElement
+	) {
 		const parent = current.parentElement;
 		if ( ! parent ) {
 			return null;
@@ -263,7 +269,10 @@ export function restorePreviewNode( root, identity ) {
 	for ( const index of identity.path ) {
 		node = node?.children[ index ];
 	}
-	if ( ! node || previewNodeIdentity( node, root )?.signature !== identity.signature ) {
+	if (
+		! node ||
+		previewNodeIdentity( node, root )?.signature !== identity.signature
+	) {
 		return null;
 	}
 	return node;
