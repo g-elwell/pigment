@@ -40,6 +40,9 @@ class REST_Design_Controller extends WP_REST_Controller {
 		$routes = array(
 			array( '/canvas/(?P<id>\d+)', WP_REST_Server::READABLE, 'read_canvas' ),
 			array( '/canvas/(?P<id>\d+)', WP_REST_Server::CREATABLE, 'save_canvas' ),
+			array( '/theme-source', WP_REST_Server::READABLE, 'read_theme_source' ),
+			array( '/theme-source', WP_REST_Server::CREATABLE, 'import_theme_source' ),
+			array( '/theme-source/replace', WP_REST_Server::CREATABLE, 'replace_theme_source' ),
 			array( '/bootstrap', WP_REST_Server::READABLE, 'bootstrap' ),
 			array( '/designs', WP_REST_Server::READABLE, 'list_designs' ),
 			array( '/designs', WP_REST_Server::CREATABLE, 'save_design' ),
@@ -60,6 +63,43 @@ class REST_Design_Controller extends WP_REST_Controller {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Read the active theme source without modifying it.
+	 *
+	 * @return \WP_REST_Response|WP_Error Source snapshot.
+	 */
+	public function read_theme_source() {
+		return rest_ensure_response( active_theme_document() );
+	}
+
+	/**
+	 * Validate uploaded source without writing to the site.
+	 *
+	 * @param WP_REST_Request $request Import request.
+	 * @return \WP_REST_Response|WP_Error Source snapshot.
+	 */
+	public function import_theme_source( WP_REST_Request $request ) {
+		if ( ! is_string( $request['source'] ) ) {
+			return new WP_Error( 'pigment_invalid_document', __( 'Theme source must be a JSON string.', 'pigment' ), array( 'status' => 400 ) );
+		}
+		return rest_ensure_response( theme_source_snapshot( $request['source'] ) );
+	}
+
+	/**
+	 * Validate an explicit source replacement.
+	 *
+	 * @param WP_REST_Request $request Replacement request.
+	 * @return \WP_REST_Response|WP_Error Source snapshot.
+	 */
+	public function replace_theme_source( WP_REST_Request $request ) {
+		foreach ( array( 'source', 'expectedRevision', 'replacement' ) as $key ) {
+			if ( ! is_string( $request[ $key ] ) ) {
+				return new WP_Error( 'pigment_invalid_document', __( 'Source, revision and replacement must be strings.', 'pigment' ), array( 'status' => 400 ) );
+			}
+		}
+		return rest_ensure_response( replace_theme_source( $request['source'], $request['expectedRevision'], $request['replacement'] ) );
 	}
 
 	/**

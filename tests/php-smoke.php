@@ -176,3 +176,11 @@ foreach ( array( 'null', '[]', '{}', '{"version":"3"}', '{"version":0}', '{"vers
 	check( is_wp_error( Pigment\import_theme_document( $invalid_theme ) ), 'Malformed theme envelope rejected: ' . $invalid_theme );
 }
 check( is_wp_error( Pigment\import_theme_document( str_repeat( 'a', 1048577 ) ) ), 'Oversized theme source rejected' );
+
+$theme_snapshot = Pigment\theme_source_snapshot( $theme_source );
+check( $theme_snapshot['source'] === $theme_source && $theme_snapshot['revision'] === hash( 'sha256', $theme_source ), 'Transport preserves original source bytes' );
+$replacement = str_replace( '"appearanceTools":false', '"appearanceTools":true', $theme_source );
+$updated_theme = Pigment\replace_theme_source( $theme_source, $theme_snapshot['revision'], $replacement );
+check( $updated_theme['source'] === $replacement && $updated_theme['revision'] !== $theme_snapshot['revision'], 'Explicit source replacement preserves all supplied bytes' );
+check( is_wp_error( Pigment\replace_theme_source( $theme_source, 'stale', $replacement ) ), 'Incorrect source revision rejected' );
+check( is_wp_error( Pigment\replace_theme_source( $theme_source, $theme_snapshot['revision'], 'invalid' ) ), 'Invalid replacement rejected' );

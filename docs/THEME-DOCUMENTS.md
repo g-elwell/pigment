@@ -19,3 +19,7 @@ Pigment must be a lossless editor for native theme.json and native style variati
 - Maintain a coverage inventory for visual, generic and source-only editing.
 
 The initial source boundary is not yet exposed in REST, abilities or UI. It performs no filesystem or database writes and must not be used as a rendering safety validator. Real-theme fixtures and native runtime tests remain outstanding.
+
+## Source transfer API
+
+Authenticated editors with edit_theme_options on a block theme may GET /pigment/v1/theme-source to read the active stylesheet directory's exact theme.json. A missing child theme file is reported rather than silently substituting its parent. POST the same route with a source string to validate an import, or POST /theme-source/replace with source, expectedRevision and replacement strings to validate a complete explicit source edit. Responses contain source, revision and version. Download the source string verbatim; do not reserialise a decoded object. All operations are stateless and read-only with respect to WordPress storage. The revision verifies the supplied source, not a saved draft or filesystem concurrency. Structured edits, UI and safe native rendering are still outstanding.
