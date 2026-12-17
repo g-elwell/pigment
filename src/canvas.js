@@ -634,8 +634,14 @@ function PreviewFrame( {
 			);
 			const path = uniqueBlockPath( blocks, identity.block, clientId );
 			const ancestors = [];
-			for ( let parent = blockNode; parent; parent = parent.parentElement ) {
-				const name = parent.getAttribute( 'data-type' ) || parent.getAttribute( 'data-pigment-block' );
+			for (
+				let parent = blockNode;
+				parent;
+				parent = parent.parentElement
+			) {
+				const name =
+					parent.getAttribute( 'data-type' ) ||
+					parent.getAttribute( 'data-pigment-block' );
 				if ( name ) {
 					ancestors.push( name );
 				}
