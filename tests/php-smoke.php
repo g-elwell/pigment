@@ -227,3 +227,11 @@ foreach ( array( 'list-style-variations', 'import-style-variation', 'export-styl
 }
 $import_callback = $GLOBALS['registered_pigment_abilities']['pigment/import-style-variation']['execute_callback'];
 check( $import_callback( array( 'source' => $variation['source'] ) ) === $imported_variation, 'Import ability reuses variation service' );
+
+$import_base = json_decode( '{"color":{"text":"#111","background":"#fff"},"spacing":{"padding":["a","b"]},"custom":{"enabled":true}}' );
+$import_target = json_decode( '{"color":{"background":"#fff","text":"#222"},"spacing":{"padding":["c"]},"custom":{"enabled":false}}' );
+$import_delta = Pigment\theme_import_delta( $import_base, $import_target );
+check( Pigment\theme_declarations_equal( $import_delta, json_decode( '{"color":{"text":"#222"},"spacing":{"padding":["c"]},"custom":{"enabled":false}}' ) ), 'Theme import delta retains explicit changed declarations and atomic lists' );
+check( Pigment\theme_declarations_equal( json_decode( '{"a":1,"b":{}}' ), json_decode( '{"b":{},"a":1}' ) ), 'Theme declaration comparison ignores object member order' );
+check( ! Pigment\theme_declarations_equal( json_decode( '{"a":[]}' ), json_decode( '{"a":{}}' ) ), 'Theme declaration comparison preserves object and list distinctions' );
+check( ! Pigment\theme_declarations_equal( json_decode( '{"a":false}' ), json_decode( '{"a":0}' ) ), 'Theme declaration comparison preserves scalar types' );
