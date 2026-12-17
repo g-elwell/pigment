@@ -740,6 +740,7 @@ function App() {
 	const [ confirm, setConfirm ] = useState( '' );
 	const [ draftConfirmation, setDraftConfirmation ] = useState( null );
 	const [ message, setMessage ] = useState( '' );
+	const [ exportWarnings, setExportWarnings ] = useState( [] );
 	const isDirty = dirty( data.editor );
 	useEffect( () => {
 		if ( isDirty ) {
@@ -976,12 +977,14 @@ function App() {
 					const result = await actions.exportTheme();
 					if ( result ) {
 						download( result.source, 'theme.json' );
+						setExportWarnings( result.warnings || [] );
 					}
 				} }
 				onExportVariation={ async () => {
 					const result = await actions.exportTheme( true );
 					if ( result ) {
 						download( result.source, result.filename );
+						setExportWarnings( result.warnings || [] );
 					}
 				} }
 				onExport={ () =>
@@ -1007,6 +1010,14 @@ function App() {
 					onRemove={ () => actions.setError( '' ) }
 				>
 					{ data.error }
+				</Notice>
+			) }
+			{ exportWarnings.length > 0 && (
+				<Notice
+					status="warning"
+					onRemove={ () => setExportWarnings( [] ) }
+				>
+					{ exportWarnings.join( ' ' ) }
 				</Notice>
 			) }
 			{ message && (
