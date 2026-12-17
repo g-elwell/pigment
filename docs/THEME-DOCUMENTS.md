@@ -1,25 +1,25 @@
-# Theme source compatibility
+# Native theme import and export
 
-Pigment must be a lossless editor for native theme.json and native style variation files. This is a separate target from site-level Global Styles. The source document is authoritative; resolved configuration is read-only. No implicit filesystem writes or publishing to user Global Styles.
+Pigment edits native Global Styles. Theme development and style variation authoring use the same visual editor, canvas, undo and draft lifecycle. Do not introduce a separate source editor or persistent theme document type.
 
-## Delivery
+## Export
 
-1. Source boundary: retain original bytes, parse an object with a positive integer version and optional settings/styles objects, enforce size/depth limits. Unchanged exports are identical. This is envelope validation only, not schema compliance or safe rendering.
-2. Add revision-checked document mutations and explicit target persistence, preserving unknown keys, arrays, explicit false/zero/null and absent values. Handle duplicate keys and numeric precision before enabling structured edits; do not silently normalise ambiguous source.
-3. Load active theme source and uploaded files, provide explicit theme-layer preview with native WordPress resolution. Keep parent and child sources distinct; exclude user overrides by default, with an optional current-site context. Validate rendering safety separately.
-4. Reuse existing controls, add source editing and diff review, and provide release-specific schema diagnostics. Never silently upgrade a schema. Preserve references to theme assets and report unresolved dependencies.
-5. Support partial native style variations, and expose shared services through native abilities with explicit targets and permissions.
+- Full theme: start from the original declared theme.json, merge the selected design's settings and styles using WordPress semantics, retain metadata and untouched source fields. Exclude inherited core/block defaults and runtime-only filter contributions. Respect child theme inheritance and theme-relative asset references.
+- Variation: export the selected user declarations as a native styles/<slug>.json with title and version, without inherited defaults or unrelated theme metadata.
+- Allow unsaved, draft and live designs. Export is read-only; no publishing, file writes or clearing database overrides.
 
-## Required verification
+Core precedent: wp_generate_block_templates_export_file() merges theme data (without theme supports) and user data, then calls WP_Theme_JSON::get_data() to flatten preset origins. See https://developer.wordpress.org/reference/functions/wp_generate_block_templates_export_file/. Reuse native merging through an isolated adapter, using the selected design rather than implicitly reading live user data. Do not blindly export resolver output: compare with declared source for metadata, unknown fields, parent inheritance, filtered data and asset portability.
 
-- Unchanged round trips are byte-identical; edited round trips change only intended declarations.
-- Test representative unmodified real themes across supported WordPress releases, including custom templates, font faces, responsive styles, custom blocks, child themes and variations.
-- Validate against a pinned release schema, with diagnostics for unsupported fields. Preserve unknown and future fields without claiming they render.
-- Compare native generated CSS and browser-computed styles on clean WordPress, install exported source without Pigment, and prove preview isolation.
-- Maintain a coverage inventory for visual, generic and source-only editing.
+Create Block Theme is a reference for portable assets and theme promotion, not a required dependency: https://github.com/WordPress/create-block-theme. Inspect its implementation before extending file/asset operations.
 
-The initial source boundary is not yet exposed in REST, abilities or UI. It performs no filesystem or database writes and must not be used as a rendering safety validator. Real-theme fixtures and native runtime tests remain outstanding.
+## Import
 
-## Source transfer API
+Retain the existing source envelope validator and bounded active theme source reader. Import variations into an explicit native draft, with validation and no automatic publishing. Full theme imports must populate the same visual editor while respecting the imported baseline and avoiding active-theme declaration leakage; preserve source metadata for export. Decide the smallest native-compatible representation after testing resolution; no separate persistence model by default.
 
-Authenticated editors with edit_theme_options on a block theme may GET /pigment/v1/theme-source to read the active stylesheet directory's exact theme.json. A missing child theme file is reported rather than silently substituting its parent. POST the same route with a source string to validate an import, or POST /theme-source/replace with source, expectedRevision and replacement strings to validate a complete explicit source edit. Responses contain source, revision and version. Download the source string verbatim; do not reserialise a decoded object. All operations are stateless and read-only with respect to WordPress storage. The revision verifies the supplied source, not a saved draft or filesystem concurrency. Structured edits, UI and safe native rendering are still outstanding.
+## Verification
+
+Test real themes and variations, preset replacement and references, unknown metadata, explicit false/zero/null, sparse documents, child themes, responsive styles and schema versions. Validate target release compatibility and safe rendering separately from envelope checks. Compare generated CSS and computed styles with exports installed on clean WordPress without Pigment. Prove export and import do not mutate live styles. Report nonportable assets and unsupported data explicitly.
+
+## Current state
+
+The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Native export transformation, visual import, release validation and runtime parity tests are not yet implemented.
