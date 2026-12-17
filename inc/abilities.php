@@ -363,7 +363,7 @@ function register_abilities(): void {
 							'type'      => 'string',
 							'maxLength' => 1048576,
 						),
-						'name' => array(
+						'name'     => array(
 							'type'      => 'string',
 							'minLength' => 1,
 							'maxLength' => 200,
