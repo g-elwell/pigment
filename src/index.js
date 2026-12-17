@@ -1250,13 +1250,20 @@ function App() {
 									try {
 										if ( file.size > 1048576 ) {
 											throw new Error(
-												__( 'Variation must be under 1 MB.', 'pigment' )
+												__(
+													'Variation must be under 1 MB.',
+													'pigment'
+												)
 											);
 										}
-										const candidate = await actions.importVariation(
-											await file.text()
+										const candidate =
+											await actions.importVariation(
+												await file.text()
+											);
+										startDesign(
+											candidate,
+											candidate.name
 										);
-										startDesign( candidate, candidate.name );
 									} catch ( error ) {
 										setImportError( error.message );
 									} finally {
@@ -1271,7 +1278,7 @@ function App() {
 							<p key={ index }>
 								<Button
 									variant="secondary"
-							disabled={ importing }
+									disabled={ importing }
 									onClick={ () =>
 										startDesign( variation, variation.name )
 									}
