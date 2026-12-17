@@ -184,7 +184,7 @@ function design_variation_candidates( array $variations ): array {
 			'settings' => (object) ( $variation['settings'] ?? array() ),
 			'styles'   => (object) ( $variation['styles'] ?? array() ),
 		);
-		$json = encode_document( $document );
+		$json     = encode_document( $document );
 		if ( ! is_wp_error( parse_document( $json ) ) ) {
 			$result[] = array(
 				'name'     => $name,

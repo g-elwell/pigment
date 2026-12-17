@@ -1170,7 +1170,12 @@ function App() {
 					title={ __( 'Create draft', 'pigment' ) }
 					onRequestClose={ () => setStartingPoints( false ) }
 				>
-					<p>{ __( 'Choose a starting point. The website will not change until you publish.', 'pigment' ) }</p>
+					<p>
+						{ __(
+							'Choose a starting point. The website will not change until you publish.',
+							'pigment'
+						) }
+					</p>
 					<p>
 						<Button
 							variant="secondary"
@@ -1193,21 +1198,27 @@ function App() {
 					<p>
 						<Button
 							variant="secondary"
-							onClick={ () => startDesign( bootstrap.live, newDraftName() ) }
+							onClick={ () =>
+								startDesign( bootstrap.live, newDraftName() )
+							}
 						>
 							{ __( 'Published styles', 'pigment' ) }
 						</Button>
 					</p>
-					{ ( bootstrap.variations || [] ).map( ( variation, index ) => (
-						<p key={ index }>
-							<Button
-								variant="secondary"
-								onClick={ () => startDesign( variation, variation.name ) }
-							>
-								{ variation.name }
-							</Button>
-						</p>
-					) ) }
+					{ ( bootstrap.variations || [] ).map(
+						( variation, index ) => (
+							<p key={ index }>
+								<Button
+									variant="secondary"
+									onClick={ () =>
+										startDesign( variation, variation.name )
+									}
+								>
+									{ variation.name }
+								</Button>
+							</p>
+						)
+					) }
 				</Modal>
 			) }
 			{ draftConfirmation && (
