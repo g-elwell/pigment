@@ -38,7 +38,7 @@ test( 'Exported theme renders on clean WordPress without Pigment or user overrid
 			frame.style.cssText = 'position:fixed;left:-10000px;border:0;width:' + width + 'px;height:200px';
 			try {
 				const loaded = new Promise( done => frame.addEventListener( 'load', done, { once: true } ) );
-				frame.srcdoc = '<!doctype html><html><head></head><body><p class="wp-block-paragraph">Export probe</p></body></html>';
+				frame.srcdoc = '<!doctype html><html><head></head><body><div><p class="wp-block-paragraph">Export probe</p></div></body></html>';
 				window.document.body.appendChild( frame );
 				await loaded;
 				const style = frame.contentDocument.createElement( 'style' );
@@ -63,6 +63,10 @@ test( 'Exported theme renders on clean WordPress without Pigment or user overrid
 	expect( previews.map( probe => probe.colour ) ).toEqual( [ 'rgb(68, 85, 102)', 'rgb(119, 136, 153)', 'rgb(119, 136, 153)', 'rgb(17, 34, 51)' ] );
 	expect( source.settings.color.palette ).toContainEqual( { slug: 'transfer-accent', name: 'Transfer accent', color: '#123456' } );
 	expect( source.styles.color.text ).toBe( 'var:preset|color|transfer-accent' );
+	expect( source.styles.blocks[ 'core/paragraph' ].spacing.margin.top ).toBe( '17px' );
+	// Compare identical non-layout wrappers so core first-child flow margin
+	// resets do not override the paragraph's own declaration in only one probe.
+	expect( previews.map( probe => probe.margin ) ).toEqual( [ '17px', '17px', '17px', '17px' ] );
 
 	// A separate browser context is a separate disposable Playground installation.
 	// Use the exported bytes, not a reconstruction of the expected theme document.
@@ -82,7 +86,7 @@ if ( ! empty( get_option( 'active_plugins' ) ) ) { throw new RuntimeException( '
 if ( 'twentytwentyfive' !== get_stylesheet() ) { throw new RuntimeException( 'Incorrect active theme' ); }
 $user = WP_Theme_JSON_Resolver::get_user_data()->get_raw_data();
 if ( ! empty( $user['styles'] ) || ! empty( $user['settings'] ) ) { throw new RuntimeException( 'Expected no user style overrides' ); }
-$id = wp_insert_post( array( 'post_title' => 'Export verification', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:paragraph --><p id="transfer-probe">Export probe</p><!-- /wp:paragraph -->' ), true );
+$id = wp_insert_post( array( 'post_title' => 'Export verification', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:html --><div><p id="transfer-probe" class="wp-block-paragraph">Export probe</p></div><!-- /wp:html -->' ), true );
 if ( is_wp_error( $id ) ) { throw new RuntimeException( $id->get_error_message() ); }
 update_option( 'show_on_front', 'page' );
 update_option( 'page_on_front', $id );
