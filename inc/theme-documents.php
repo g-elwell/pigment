@@ -335,12 +335,12 @@ function import_selected_theme( string $source ) {
 	if ( is_child_theme() || \WP_Theme_JSON::LATEST_SCHEMA !== $target->version || $target->version !== $base->version ) {
 		return new \WP_Error( 'pigment_import_context', __( 'Theme import requires a standalone active theme and matching current schema.', 'pigment' ), array( 'status' => 400 ) );
 	}
-	$user = (object) array(
+	$user   = (object) array(
 		'version'  => $target->version,
 		'settings' => theme_import_delta( $base->settings ?? new \stdClass(), $target->settings ?? new \stdClass() ),
 		'styles'   => theme_import_delta( $base->styles ?? new \stdClass(), $target->styles ?? new \stdClass() ),
 	);
-	$json = encode_document( $user );
+	$json   = encode_document( $user );
 	$export = export_selected_theme( $json );
 	if ( is_wp_error( $export ) ) {
 		return $export;

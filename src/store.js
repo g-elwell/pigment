@@ -66,12 +66,14 @@ const actions = {
 				dispatch.setError( error.message );
 			}
 		},
-	importThemeDocument: ( source, theme = false ) => () =>
-		apiFetch( {
-			path: route + ( theme ? '/theme-import' : '/variation-import' ),
-			method: 'POST',
-			data: { source },
-		} ),
+	importThemeDocument:
+		( source, theme = false ) =>
+		() =>
+			apiFetch( {
+				path: route + ( theme ? '/theme-import' : '/variation-import' ),
+				method: 'POST',
+				data: { source },
+			} ),
 	refresh:
 		() =>
 		async ( { dispatch } ) => {
