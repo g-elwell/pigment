@@ -164,3 +164,7 @@ Inspector refinements: compact header padding follows the navigation rhythm. Tok
 ### Shared control geometry
 
 Distinguish actions, mutually exclusive selections and navigation. Native action buttons share a 10px radius: charcoal raised primary, quiet neutral secondary, and borderless tertiary at rest. Reuse `Segments` for canvas mode, viewport presets, inspector view, renderer and other exclusive selections. A single recessed 12px track contains a 10px selected surface with a 2px inset; custom viewport widths may have no selected preset. Keep native accessible labels, selection state, keyboard focus and reduced-motion support. Use 16px containers and 20px overlays. For nested rounded surfaces, the outer radius equals the inner radius plus the effective inset, including any outer border. Toolbars own layout, not individual button material. Preserve blue keyboard focus and canvas selection separately from monochrome interaction.
+
+### Canvas selection treatment
+
+Use a single blue selection outline with an attached title tag. Use the large (8px) corner radius for the outline and the tag's upper corners, with a square upper-left outline corner and square lower tag corners at their join. Keep selection chrome independent of preview scaling and authored theme styles. Canvas instance identity and the native styling target are related but distinct; future block and element indicators should share this visual treatment.

@@ -14,6 +14,7 @@
 
 .card[data-selected="true"] > .viewport {
 	outline: 2px solid var(--pigment-canvas-selection);
+	border-radius: 0 var(--pigment-radius-large) var(--pigment-radius-large);
 }
 
 .render {

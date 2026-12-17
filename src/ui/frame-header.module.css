@@ -48,3 +48,19 @@
 		display: none;
 	}
 }
+
+/* The selected name and viewport outline meet at a square corner. */
+:global(.pigment-preview-card[data-selected="true"]) > .bar {
+	padding-left: 0;
+	padding-bottom: 0;
+}
+
+:global(.pigment-preview-card[data-selected="true"]) > .bar .name {
+	flex: 0 1 auto;
+	align-self: end;
+	margin-right: auto;
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	border-radius: var(--pigment-radius-large) var(--pigment-radius-large) 0 0;
+	background: var(--pigment-canvas-selection);
+	color: #fff;
+}
