@@ -400,17 +400,17 @@ function ContextInspector( {
 		'global-styles': __( 'Global', 'pigment' ),
 		'global-settings': __( 'Global', 'pigment' ),
 	};
+	let description;
+	if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
+		description = styleTargetParts( target ).element
+			? __( 'Element · Site-wide styles', 'pigment' )
+			: __( 'Block · Site-wide styles', 'pigment' );
+	}
 	return (
 		<>
 			<InspectorHeading
 				title={ titles[ selection.type ] }
-				description={
-					[ 'block', 'style-target' ].includes( selection.type )
-						? styleTargetParts( target ).element
-							? __( 'Element · Site-wide styles', 'pigment' )
-							: __( 'Block · Site-wide styles', 'pigment' )
-						: undefined
-				}
+				description={ description }
 			/>
 			{ context.tabs.length > 0 && (
 				<InspectorTabs

@@ -549,14 +549,14 @@ function PreviewFrame( {
 		body,
 		( block, element, clientId ) => {
 			onSelect();
+			if ( ! block && ! element ) {
+				return;
+			}
 			const identity = previewStyleIdentity(
 				frame.renderer,
 				block,
 				element
 			);
-			if ( ! block && ! element ) {
-				return;
-			}
 			onInspect(
 				frame.id,
 				identity.block,
