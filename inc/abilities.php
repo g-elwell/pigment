@@ -672,6 +672,10 @@ function register_variation_transfer_abilities(): void {
 		'type'      => 'string',
 		'maxLength' => 1048576,
 	);
+	$warnings  = array(
+		'type'  => 'array',
+		'items' => $string,
+	);
 	$candidate = array(
 		'type'       => 'object',
 		'properties' => array(
@@ -743,8 +747,9 @@ function register_variation_transfer_abilities(): void {
 					'properties' => array(
 						'source'   => $string,
 						'filename' => $string,
+						'warnings' => $warnings,
 					),
-					'required'   => array( 'source', 'filename' ),
+					'required'   => array( 'source', 'filename', 'warnings' ),
 				),
 				'execute_callback' => static fn( $input ) => export_selected_variation( $input['document'], $input['name'] ),
 			)
@@ -765,8 +770,11 @@ function register_variation_transfer_abilities(): void {
 				),
 				'output_schema'    => array(
 					'type'       => 'object',
-					'properties' => array( 'source' => $string ),
-					'required'   => array( 'source' ),
+					'properties' => array(
+						'source'   => $string,
+						'warnings' => $warnings,
+					),
+					'required'   => array( 'source', 'warnings' ),
 				),
 				'execute_callback' => static fn( $input ) => export_selected_theme( $input['document'] ),
 			)
@@ -778,7 +786,7 @@ function register_variation_transfer_abilities(): void {
 			$common,
 			array(
 				'label'            => __( 'Validate theme.json import', 'pigment' ),
-				'description'      => __( 'Convert compatible theme JSON into explicit user overrides of the active standalone theme. Rejects declaration loss. Does not save or publish.', 'pigment' ),
+				'description'      => __( 'Convert compatible theme JSON into explicit user overrides of the active theme and its existing parent, if any. Rejects declaration loss. Does not save or publish.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array( 'source' => $document ),
