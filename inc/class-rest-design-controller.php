@@ -42,6 +42,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 			array( '/canvas/(?P<id>\d+)', WP_REST_Server::CREATABLE, 'save_canvas' ),
 			array( '/theme-source', WP_REST_Server::READABLE, 'read_theme_source' ),
 			array( '/theme-source', WP_REST_Server::CREATABLE, 'import_theme_source' ),
+			array( '/theme-export', WP_REST_Server::CREATABLE, 'export_theme' ),
 			array( '/bootstrap', WP_REST_Server::READABLE, 'bootstrap' ),
 			array( '/designs', WP_REST_Server::READABLE, 'list_designs' ),
 			array( '/designs', WP_REST_Server::CREATABLE, 'save_design' ),
@@ -84,6 +85,19 @@ class REST_Design_Controller extends WP_REST_Controller {
 			return new WP_Error( 'pigment_invalid_document', __( 'Theme source must be a JSON string.', 'pigment' ), array( 'status' => 400 ) );
 		}
 		return rest_ensure_response( theme_source_snapshot( $request['source'] ) );
+	}
+
+	/**
+	 * Export the explicit candidate design without saving or publishing.
+	 *
+	 * @param WP_REST_Request $request Export request.
+	 * @return \WP_REST_Response|WP_Error Export response.
+	 */
+	public function export_theme( WP_REST_Request $request ) {
+		if ( ! is_string( $request['document'] ) ) {
+			return new WP_Error( 'pigment_invalid_document', __( 'Design must be a JSON string.', 'pigment' ), array( 'status' => 400 ) );
+		}
+		return rest_ensure_response( export_selected_theme( $request['document'] ) );
 	}
 
 	/**

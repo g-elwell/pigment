@@ -179,3 +179,13 @@ check( is_wp_error( Pigment\import_theme_document( str_repeat( 'a', 1048577 ) ) 
 
 $theme_snapshot = Pigment\theme_source_snapshot( $theme_source );
 check( $theme_snapshot['source'] === $theme_source && $theme_snapshot['revision'] === hash( 'sha256', $theme_source ), 'Transport preserves original source bytes' );
+
+$original_styles = json_decode( '{"color":{"text":"#111","unknown":true},"custom":{"empty":{},"list":[]}}' );
+$native_before = array( 'color' => array( 'text' => '#111' ) );
+$native_after = array( 'color' => array( 'text' => '#222' ) );
+$exported_styles = Pigment\apply_native_export_delta( $original_styles, $native_before, $native_after );
+check( '#222' === $exported_styles->color->text && true === $exported_styles->color->unknown && is_object( $exported_styles->custom->empty ) && array() === $exported_styles->custom->list, 'Export delta preserves untouched source declarations and shape' );
+check( '#111' === $original_styles->color->text, 'Export delta does not mutate original document' );
+$palette = json_decode( '{"palette":[{"slug":"a"},{"slug":"b"}]}' );
+$updated_palette = Pigment\apply_native_export_delta( $palette, array( 'palette' => array( array( 'slug' => 'a' ), array( 'slug' => 'b' ) ) ), array( 'palette' => array( array( 'slug' => 'c' ) ) ) );
+check( 1 === count( $updated_palette->palette ) && 'c' === $updated_palette->palette[0]['slug'], 'Native merged lists replace rather than merge by index' );

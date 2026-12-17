@@ -48,6 +48,21 @@ const actions = {
 	} ),
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
+	exportTheme:
+		() =>
+		async ( { select, dispatch } ) => {
+			try {
+				return await apiFetch( {
+					path: route + '/theme-export',
+					method: 'POST',
+					data: {
+						document: JSON.stringify( select.getEditor().document ),
+					},
+				} );
+			} catch ( error ) {
+				dispatch.setError( error.message );
+			}
+		},
 	refresh:
 		() =>
 		async ( { dispatch } ) => {

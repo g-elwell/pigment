@@ -28,6 +28,7 @@ export function DocumentMenu( {
 	onRedo,
 	onEditJSON,
 	onExport,
+	onExportTheme,
 	onExportLive,
 } ) {
 	const [ page, setPage ] = useState( 'root' );
@@ -236,6 +237,14 @@ export function DocumentMenu( {
 					>
 						{ __( 'Edit design JSON', 'pigment' ) }
 					</Button>
+					{ onExportTheme && (
+						<Button
+							disabled={ busy }
+							onClick={ run( onExportTheme ) }
+						>
+							{ __( 'Export theme.json', 'pigment' ) }
+						</Button>
+					) }
 					<Button disabled={ ! onExport } onClick={ run( onExport ) }>
 						{ __( 'Export design JSON', 'pigment' ) }
 					</Button>
