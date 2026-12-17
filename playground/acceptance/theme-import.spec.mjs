@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test';
+import { openWorkspace } from '../workspace.mjs';
+
+test( 'Compatible theme JSON imports into a draft and exports without losing declarations', async ( { page } ) => {
+	const admin = await openWorkspace( page );
+	const before = await admin.evaluate( async () => {
+		const api = window.wp.apiFetch;
+		return {
+			theme: await api( { path: '/pigment/v1/theme-source' } ),
+			live: ( await api( { path: '/pigment/v1/bootstrap' } ) ).live,
+			drafts: await api( { path: '/pigment/v1/designs' } ),
+		};
+	} );
+	const target = JSON.parse( before.theme.source );
+	target.styles ??= {};
+	target.styles.color ??= {};
+	target.styles.color.text = '#123456';
+	await admin.locator( '.pigment-design-switcher-toggle' ).click();
+	await admin.getByRole( 'button', { name: 'Create draft', exact: true } ).click();
+	const dialog = admin.getByRole( 'dialog', { name: 'Create draft' } );
+	const input = dialog.getByLabel( 'Import theme.json', { exact: true } );
+	const upload = ( document ) => input.setInputFiles( {
+		name: 'theme.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from( JSON.stringify( document ) ),
+	} );
+	const incompatible = { ...target, title: 'Unrepresentable theme metadata' };
+	await upload( incompatible );
+	await expect( dialog.getByText( /cannot be represented as overrides/ ) ).toBeVisible();
+	await upload( target );
+	await expect( dialog ).toHaveCount( 0 );
+	const after = await admin.evaluate( async () => {
+		const api = window.wp.apiFetch;
+		return {
+			editor: window.wp.data.select( 'pigment/design' ).getEditor(),
+			exported: await window.wp.data.dispatch( 'pigment/design' ).exportTheme(),
+			theme: await api( { path: '/pigment/v1/theme-source' } ),
+			live: ( await api( { path: '/pigment/v1/bootstrap' } ) ).live,
+			drafts: await api( { path: '/pigment/v1/designs' } ),
+		};
+	} );
+	expect( after.editor.id ).toBe( 0 );
+	expect( after.editor.document.styles.color.text ).toBe( '#123456' );
+	expect( JSON.parse( after.exported.source ) ).toEqual( target );
+	expect( after.theme ).toEqual( before.theme );
+	expect( after.live ).toEqual( before.live );
+	expect( after.drafts ).toEqual( before.drafts );
+} );
