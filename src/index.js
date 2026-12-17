@@ -1274,6 +1274,49 @@ function App() {
 							/>
 						</label>
 					</p>
+					<p>
+						<label htmlFor="pigment-theme-file">
+							{ __( 'Import theme.json', 'pigment' ) }
+							<input
+								id="pigment-theme-file"
+								type="file"
+								accept=".json,application/json"
+								disabled={ importing }
+								onChange={ async ( event ) => {
+									const file = event.target.files?.[ 0 ];
+									event.target.value = '';
+									if ( ! file ) {
+										return;
+									}
+									setImportError( '' );
+									setImporting( true );
+									try {
+										if ( file.size > 1048576 ) {
+											throw new Error(
+												__(
+													'Theme document must be under 1 MB.',
+													'pigment'
+												)
+											);
+										}
+										const candidate =
+											await actions.importVariation(
+												await file.text(),
+													true
+											);
+										startDesign(
+											candidate,
+											newDraftName()
+										);
+									} catch ( error ) {
+										setImportError( error.message );
+									} finally {
+										setImporting( false );
+									}
+								} }
+							/>
+						</label>
+					</p>
 					{ ( bootstrap.variations || [] ).map(
 						( variation, index ) => (
 							<p key={ index }>
