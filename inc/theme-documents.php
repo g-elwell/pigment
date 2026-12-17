@@ -157,6 +157,37 @@ function transfer_theme_tree( object $parent, object $child ): \WP_Theme_JSON {
 }
 
 /**
+ * Identify asset dependencies without attempting to copy files or rewrite URLs.
+ *
+ * @param object $document Exported declarations.
+ * @return string[] Human-readable portability warnings.
+ */
+function theme_asset_warnings( object $document ): array {
+	$relative = false;
+	$external = false;
+	$inspect  = static function ( $value ) use ( &$inspect, &$relative, &$external ) {
+		if ( is_object( $value ) || is_array( $value ) ) {
+			foreach ( $value as $entry ) {
+				$inspect( $entry );
+			}
+		} elseif ( is_string( $value ) ) {
+			$relative = $relative || false !== strpos( $value, 'file:./' );
+			$external = $external || (bool) preg_match( '~(?:https?://|/wp-content/|url\(\s*[\x22\x27]?//)~i', $value );
+		}
+	};
+	$inspect( $document->settings ?? new \stdClass() );
+	$inspect( $document->styles ?? new \stdClass() );
+	$warnings = array();
+	if ( $relative ) {
+		$warnings[] = __( 'Theme-relative assets are referenced by this JSON. Keep the original theme files, including fonts and images, alongside the export.', 'pigment' );
+	}
+	if ( $external ) {
+		$warnings[] = __( 'This JSON references absolute asset URLs or site paths. Those assets are not bundled; review and update their locations before distributing the theme.', 'pigment' );
+	}
+	return $warnings;
+}
+
+/**
  * Export the selected user declarations into the active theme source.
  *
  * Use core's theme/custom merge and flattened preset representation, without
@@ -183,7 +214,10 @@ function export_selected_theme( string $json ) {
 		return $parent;
 	}
 	if ( empty( get_object_vars( $user->settings ) ) && empty( get_object_vars( $user->styles ) ) ) {
-		return array( 'source' => $source['source'] );
+		return array(
+			'source'   => $source['source'],
+			'warnings' => theme_asset_warnings( $original ),
+		);
 	}
 	$base   = transfer_theme_tree( $parent, $original );
 	$before = $base->get_data();
@@ -204,7 +238,10 @@ function export_selected_theme( string $json ) {
 			return new \WP_Error( 'pigment_export_unrepresentable', __( 'The selected overrides cannot be exported as theme declarations without changing native resolution.', 'pigment' ), array( 'status' => 400 ) );
 		}
 	}
-	return array( 'source' => wp_json_encode( $original, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
+	return array(
+		'source'   => wp_json_encode( $original, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n",
+		'warnings' => theme_asset_warnings( $original ),
+	);
 }
 
 /**
@@ -242,7 +279,11 @@ function apply_native_export_delta( $source, array $before, array $after ): obje
  * @return array Available design starting points.
  */
 function native_design_variations(): array {
-	return design_variation_candidates( \WP_Theme_JSON_Resolver::get_style_variations( 'theme' ) );
+	$variations = array_map(
+		static fn( $variation ) => ( new \WP_Theme_JSON( $variation, 'theme' ) )->get_data(),
+		\WP_Theme_JSON_Resolver::get_style_variations( 'theme' )
+	);
+	return design_variation_candidates( $variations );
 }
 
 /**
@@ -305,6 +346,7 @@ function export_selected_variation( string $json, string $name ) {
 	return array(
 		'source'   => wp_json_encode( $variation, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n",
 		'filename' => ( '' !== $slug ? $slug : 'variation' ) . '.json',
+		'warnings' => theme_asset_warnings( $variation ),
 	);
 }
 
