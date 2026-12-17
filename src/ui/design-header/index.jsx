@@ -30,6 +30,7 @@ export function DesignHeader( {
 	onUndo,
 	onRedo,
 	onEditJSON,
+	onThemeSource,
 	onExport,
 	onExportLive,
 } ) {
@@ -105,6 +106,7 @@ export function DesignHeader( {
 						onUndo={ onUndo }
 						onRedo={ onRedo }
 						onEditJSON={ onEditJSON }
+						onThemeSource={ onThemeSource }
 						onExport={ onExport }
 						onExportLive={ onExportLive }
 					/>
