@@ -22,4 +22,4 @@ Test real themes and variations, preset replacement and references, unknown meta
 
 ## Current state
 
-The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Native export transformation, visual import, release validation and runtime parity tests are not yet implemented.
+The source reader and import envelope validation endpoints are retained. The standalone source editor and stateless replacement workflow are superseded. Full theme export uses the active standalone current-schema theme source and native merge; child themes and older schemas are rejected pending compatibility work. Style variation export uses the selected user document and design name, with native capability-dependent sanitisation. Place the downloaded JSON under the theme's styles directory. Visual import, release validation, asset portability and runtime parity tests remain outstanding.
