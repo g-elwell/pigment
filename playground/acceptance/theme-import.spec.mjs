@@ -45,4 +45,15 @@ test( 'Compatible theme JSON imports into a draft and exports without losing dec
 	expect( after.theme ).toEqual( before.theme );
 	expect( after.live ).toEqual( before.live );
 	expect( after.drafts ).toEqual( before.drafts );
+
+	// Verify the declaration affects a real native front-end document, not
+	// just the persisted JSON or the editor's inspector state.
+	const front = admin.locator( '.pigment-preview-card' ).first().frameLocator( 'iframe[title="Front-end preview"]' );
+	await expect( front.locator( 'body' ) ).toHaveCSS( 'color', 'rgb(18, 52, 86)' );
+
+	// Reset must remove the imported override from the same native renderer.
+	await admin.locator( '.pigment-design-switcher-toggle' ).click();
+	await admin.getByRole( 'button', { name: 'Manage design', exact: true } ).click();
+	await admin.getByRole( 'button', { name: 'Reset to theme defaults', exact: true } ).click();
+	await expect( front.locator( 'body' ) ).not.toHaveCSS( 'color', 'rgb(18, 52, 86)' );
 } );
