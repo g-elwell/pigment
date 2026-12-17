@@ -261,3 +261,92 @@ function import_style_variation( string $source ) {
 		'document' => $json,
 	);
 }
+
+/**
+ * Compare JSON declarations independently of object member ordering.
+ *
+ * @param mixed $left First declaration.
+ * @param mixed $right Second declaration.
+ * @return bool Whether declarations match.
+ */
+function theme_declarations_equal( $left, $right ): bool {
+	if ( is_object( $left ) && is_object( $right ) ) {
+		$a = get_object_vars( $left );
+		$b = get_object_vars( $right );
+		if ( count( $a ) !== count( $b ) ) {
+			return false;
+		}
+		foreach ( $a as $key => $value ) {
+			if ( ! array_key_exists( $key, $b ) || ! theme_declarations_equal( $value, $b[ $key ] ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+	if ( is_array( $left ) && is_array( $right ) ) {
+		if ( count( $left ) !== count( $right ) ) {
+			return false;
+		}
+		foreach ( $left as $key => $value ) {
+			if ( ! array_key_exists( $key, $right ) || ! theme_declarations_equal( $value, $right[ $key ] ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+	return $left === $right;
+}
+
+/**
+ * Extract changed declarations; final native export must prove representability.
+ *
+ * @param object $base Active declarations.
+ * @param object $target Imported declarations.
+ * @return object Candidate overrides.
+ */
+function theme_import_delta( object $base, object $target ): object {
+	$result = new \stdClass();
+	foreach ( get_object_vars( $target ) as $key => $value ) {
+		if ( property_exists( $base, $key ) && theme_declarations_equal( $base->{$key}, $value ) ) {
+			continue;
+		}
+		$result->{$key} = is_object( $value ) && is_object( $base->{$key} ?? null ) ? theme_import_delta( $base->{$key}, $value ) : $value;
+	}
+	return $result;
+}
+
+/**
+ * Import a theme file only when its declarations round trip on the active base.
+ *
+ * @param string $source Uploaded theme JSON.
+ * @return array|\WP_Error Unsaved candidate or compatibility error.
+ */
+function import_selected_theme( string $source ) {
+	$import = import_theme_document( $source );
+	if ( is_wp_error( $import ) ) {
+		return $import;
+	}
+	$active = active_theme_document();
+	if ( is_wp_error( $active ) ) {
+		return $active;
+	}
+	$target = $import['document'];
+	$base   = json_decode( $active['source'] );
+	if ( is_child_theme() || \WP_Theme_JSON::LATEST_SCHEMA !== $target->version || $target->version !== $base->version ) {
+		return new \WP_Error( 'pigment_import_context', __( 'Theme import requires a standalone active theme and matching current schema.', 'pigment' ), array( 'status' => 400 ) );
+	}
+	$user = (object) array(
+		'version'  => $target->version,
+		'settings' => theme_import_delta( $base->settings ?? new \stdClass(), $target->settings ?? new \stdClass() ),
+		'styles'   => theme_import_delta( $base->styles ?? new \stdClass(), $target->styles ?? new \stdClass() ),
+	);
+	$json = encode_document( $user );
+	$export = export_selected_theme( $json );
+	if ( is_wp_error( $export ) ) {
+		return $export;
+	}
+	if ( ! theme_declarations_equal( $target, json_decode( $export['source'] ) ) ) {
+		return new \WP_Error( 'pigment_import_baseline', __( 'This file cannot be represented as overrides of the active theme without losing declarations. Update the theme files separately before importing.', 'pigment' ), array( 'status' => 400 ) );
+	}
+	return array( 'document' => $json );
+}
