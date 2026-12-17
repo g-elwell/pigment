@@ -1,6 +1,7 @@
 import { AppShell, AppLoading } from './ui/app-shell';
 import { InspectorScope } from './ui/panel-content';
 import { EditorDialog } from './ui/editor-dialog';
+import { ThemeSourceEditor } from './ui/theme-source-editor';
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import {
 	Button,
@@ -712,6 +713,7 @@ function App() {
 	};
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
+	const [ themeSource, setThemeSource ] = useState( false );
 	const [ review, setReview ] = useState( false );
 	const navigateChange = ( change ) => {
 		const destination = reviewDestination( change );
@@ -947,6 +949,7 @@ function App() {
 				onUndo={ actions.undo }
 				onRedo={ actions.redo }
 				onEditJSON={ () => setCode( true ) }
+				onThemeSource={ () => setThemeSource( true ) }
 				onExport={ () =>
 					download(
 						JSON.stringify( editor.document, null, 2 ),
@@ -1134,6 +1137,14 @@ function App() {
 								}
 							: undefined
 					}
+				/>
+			) }
+			{ themeSource && (
+				<ThemeSourceEditor
+					onLoad={ actions.loadThemeSource }
+					onImport={ actions.importThemeSource }
+					onExport={ ( source ) => download( source, 'theme.json' ) }
+					onClose={ () => setThemeSource( false ) }
 				/>
 			) }
 			{ code && (
