@@ -225,3 +225,39 @@ function export_selected_variation( string $json, string $name ) {
 		'filename' => ( '' !== $slug ? $slug : 'variation' ) . '.json',
 	);
 }
+
+/**
+ * Import a portable whole-theme variation as an unsaved design candidate.
+ *
+ * @param string $source Uploaded JSON.
+ * @return array|\WP_Error Candidate or validation error.
+ */
+function import_style_variation( string $source ) {
+	$import = import_theme_document( $source );
+	if ( is_wp_error( $import ) ) {
+		return $import;
+	}
+	$variation = $import['document'];
+	if ( array_diff( array_keys( get_object_vars( $variation ) ), array( '$schema', 'version', 'title', 'settings', 'styles' ) ) || ! is_string( $variation->title ?? null ) ) {
+		return new \WP_Error( 'pigment_variation_format', __( 'Choose a named global style variation, not a full theme or block variation.', 'pigment' ), array( 'status' => 400 ) );
+	}
+	$name = sanitize_text_field( $variation->title );
+	if ( '' === $name || strlen( $name ) > 200 ) {
+		return new \WP_Error( 'pigment_name', __( 'Enter a variation title of up to 200 bytes.', 'pigment' ), array( 'status' => 400 ) );
+	}
+	$json = encode_document(
+		(object) array(
+			'version'  => $variation->version,
+			'settings' => $variation->settings ?? new \stdClass(),
+			'styles'   => $variation->styles ?? new \stdClass(),
+		)
+	);
+	$user = parse_document( $json );
+	if ( is_wp_error( $user ) ) {
+		return $user;
+	}
+	return array(
+		'name'     => $name,
+		'document' => $json,
+	);
+}
