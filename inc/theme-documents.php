@@ -85,24 +85,3 @@ function theme_source_snapshot( string $source ) {
 		'version'  => $result['document']->version,
 	);
 }
-
-/**
- * Validate an explicit replacement against the supplied source revision.
- *
- * This is a stateless edit, not a persisted concurrency guarantee.
- *
- * @param string $source Original source.
- * @param string $revision Expected source hash.
- * @param string $replacement New source.
- * @return array|\WP_Error Updated snapshot or error.
- */
-function replace_theme_source( string $source, string $revision, string $replacement ) {
-	$current = theme_source_snapshot( $source );
-	if ( is_wp_error( $current ) ) {
-		return $current;
-	}
-	if ( $current['revision'] !== $revision ) {
-		return new \WP_Error( 'pigment_conflict', __( 'Theme source revision does not match.', 'pigment' ), array( 'status' => 409 ) );
-	}
-	return theme_source_snapshot( $replacement );
-}
