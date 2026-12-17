@@ -293,7 +293,11 @@
       ],
       "abilities": [
         "pigment/get-theme-context",
-        "pigment/get-style-provenance"
+        "pigment/get-style-provenance",
+        "pigment/list-style-variations",
+        "pigment/import-style-variation",
+        "pigment/export-style-variation",
+        "pigment/export-theme"
       ],
       "contract": "Declared provenance and resolved configuration are not browser-computed CSS.",
       "summary": "Discover native styles and theme context through WordPress abilities."

@@ -163,6 +163,7 @@ function design_ability_defaults(): array {
 /** Register discoverable, permission-checked abilities via core. */
 function register_abilities(): void {
 	register_canvas_abilities();
+	register_variation_transfer_abilities();
 	$string       = array( 'type' => 'string' );
 	$id           = array(
 		'type'    => 'integer',
@@ -651,6 +652,119 @@ function register_canvas_abilities(): void {
 					'additionalProperties' => false,
 				),
 				'execute_callback' => __NAMESPACE__ . '\\ability_update_canvas',
+			)
+		)
+	);
+}
+
+/**
+ * Register read-only native variation transfer operations.
+ *
+ * Import validates a candidate; persistence remains an explicit separate action.
+ */
+function register_variation_transfer_abilities(): void {
+	$string    = array( 'type' => 'string' );
+	$document  = array(
+		'type'      => 'string',
+		'maxLength' => 1048576,
+	);
+	$candidate = array(
+		'type'       => 'object',
+		'properties' => array(
+			'name'     => $string,
+			'document' => $string,
+		),
+		'required'   => array( 'name', 'document' ),
+	);
+	$common    = array_merge(
+		design_ability_defaults(),
+		array(
+			'meta' => array(
+				'show_in_rest' => true,
+				'annotations'  => array( 'readonly' => true ),
+			),
+		)
+	);
+	wp_register_ability(
+		'pigment/list-style-variations',
+		array_merge(
+			$common,
+			array(
+				'label'            => __( 'List theme style variations', 'pigment' ),
+				'description'      => __( 'Discover native theme variation starting points. Returns names and candidate user documents without saving.', 'pigment' ),
+				'output_schema'    => array(
+					'type'  => 'array',
+					'items' => $candidate,
+				),
+				'execute_callback' => __NAMESPACE__ . '\\native_design_variations',
+			)
+		)
+	);
+	wp_register_ability(
+		'pigment/import-style-variation',
+		array_merge(
+			$common,
+			array(
+				'label'            => __( 'Validate style variation import', 'pigment' ),
+				'description'      => __( 'Convert a named native variation JSON file to a candidate user document. Does not create or publish a draft.', 'pigment' ),
+				'input_schema'     => array(
+					'type'                 => 'object',
+					'properties'           => array( 'source' => $document ),
+					'required'             => array( 'source' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'    => $candidate,
+				'execute_callback' => static fn( $input ) => import_style_variation( $input['source'] ),
+			)
+		)
+	);
+	wp_register_ability(
+		'pigment/export-style-variation',
+		array_merge(
+			$common,
+			array(
+				'label'            => __( 'Export style variation', 'pigment' ),
+				'description'      => __( 'Export explicit user-layer JSON and title as a native style variation. Does not save, publish or write files.', 'pigment' ),
+				'input_schema'     => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'document' => $document,
+						'name'     => $string,
+					),
+					'required'             => array( 'document', 'name' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'    => array(
+					'type'       => 'object',
+					'properties' => array(
+						'source'   => $string,
+						'filename' => $string,
+					),
+					'required'   => array( 'source', 'filename' ),
+				),
+				'execute_callback' => static fn( $input ) => export_selected_variation( $input['document'], $input['name'] ),
+			)
+		)
+	);
+	wp_register_ability(
+		'pigment/export-theme',
+		array_merge(
+			$common,
+			array(
+				'label'            => __( 'Export theme.json', 'pigment' ),
+				'description'      => __( 'Merge explicit user declarations into the active theme source using native WordPress semantics. Returns JSON, without writing files or publishing.', 'pigment' ),
+				'input_schema'     => array(
+					'type'                 => 'object',
+					'properties'           => array( 'document' => $document ),
+					'required'             => array( 'document' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'    => array(
+					'type'       => 'object',
+					'properties' => array( 'source' => $string ),
+					'required'   => array( 'source' ),
+				),
+				'execute_callback' => static fn( $input ) => export_selected_theme( $input['document'] ),
 			)
 		)
 	);
