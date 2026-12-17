@@ -225,7 +225,7 @@
     {
       "id": "design.lifecycle",
       "name": "Draft and live designs",
-      "description": "Save edits to published styles safely as independent native Global Styles drafts, switch designs, and explicitly publish with revision checks.",
+      "description": "Save edits as independent native Global Styles drafts; import and export compatible theme documents and variations, reset overrides, and explicitly publish with revision checks.",
       "status": "preview",
       "source": [
         "inc/designs.php",
@@ -243,14 +243,18 @@
         "src/ui/publication-dialog.jsx",
         "src/ui/app-shell.jsx",
         "src/ui/editor-dialog.jsx",
-        "src/ui/dialog-actions.jsx"
+        "src/ui/dialog-actions.jsx",
+        "inc/theme-documents.php"
       ],
       "tests": [
         "tests/php-smoke.php",
         "playground/homepage.spec.mjs",
         "tests/change-review.test.cjs",
         "tests/document.test.cjs",
-        "design/review.spec.mjs"
+        "design/review.spec.mjs",
+        "playground/acceptance/theme-import.spec.mjs",
+        "playground/acceptance/theme-transfer.spec.mjs",
+        "playground/acceptance/theme-standalone.spec.mjs"
       ],
       "abilities": [
         "pigment/list-style-drafts",
@@ -281,15 +285,17 @@
     {
       "id": "agent.discovery",
       "name": "Native style discovery",
-      "description": "Read native theme context, declared style origins and resolved configuration through WordPress abilities.",
+      "description": "Read native theme context, declared style origins and resolved configuration; validate and export native theme and variation documents through WordPress abilities.",
       "status": "preview",
       "source": [
         "inc/abilities.php",
         "inc/designs.php",
-        "inc/class-rest-design-controller.php"
+        "inc/class-rest-design-controller.php",
+        "inc/theme-documents.php"
       ],
       "tests": [
-        "tests/php-smoke.php"
+        "tests/php-smoke.php",
+        "playground/acceptance/theme-standalone.spec.mjs"
       ],
       "abilities": [
         "pigment/get-theme-context",
@@ -297,9 +303,10 @@
         "pigment/list-style-variations",
         "pigment/import-style-variation",
         "pigment/export-style-variation",
-        "pigment/export-theme", "pigment/import-theme"
+        "pigment/export-theme",
+        "pigment/import-theme"
       ],
-      "contract": "Declared provenance and resolved configuration are not browser-computed CSS.",
+      "contract": "Declared provenance and resolved configuration are not browser-computed CSS. Transfer is read-only and reports asset portability concerns.",
       "summary": "Discover native styles and theme context through WordPress abilities."
     },
     {
