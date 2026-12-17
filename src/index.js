@@ -1233,9 +1233,10 @@ function App() {
 						</Notice>
 					) }
 					<p>
-						<label>
+						<label htmlFor="pigment-variation-file">
 							{ __( 'Import style variation JSON', 'pigment' ) }
 							<input
+								id="pigment-variation-file"
 								type="file"
 								accept=".json,application/json"
 								disabled={ importing }
