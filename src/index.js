@@ -1232,48 +1232,64 @@ function App() {
 							{ importError }
 						</Notice>
 					) }
-					<p>
-						<label htmlFor="pigment-variation-file">
-							{ __( 'Import style variation JSON', 'pigment' ) }
-							<input
-								id="pigment-variation-file"
-								type="file"
-								accept=".json,application/json"
-								disabled={ importing }
-								onChange={ async ( event ) => {
-									const file = event.target.files?.[ 0 ];
-									event.target.value = '';
-									if ( ! file ) {
-										return;
-									}
-									setImportError( '' );
-									setImporting( true );
-									try {
-										if ( file.size > 1048576 ) {
-											throw new Error(
-												__(
-													'Variation must be under 1 MB.',
-													'pigment'
-												)
-											);
-										}
-										const candidate =
-											await actions.importVariation(
-												await file.text()
-											);
-										startDesign(
-											candidate,
-											candidate.name
-										);
-									} catch ( error ) {
-										setImportError( error.message );
-									} finally {
-										setImporting( false );
-									}
-								} }
-							/>
-						</label>
-					</p>
+					{ [ false, true ].map( ( theme ) => {
+						const inputId = theme
+							? 'pigment-theme-file'
+							: 'pigment-variation-file';
+						return (
+							<p key={ inputId }>
+								<label htmlFor={ inputId }>
+									{ theme
+										? __( 'Import theme.json', 'pigment' )
+										: __(
+												'Import style variation JSON',
+												'pigment'
+											) }
+									<input
+										id={ inputId }
+										type="file"
+										accept=".json,application/json"
+										disabled={ importing }
+										onChange={ async ( event ) => {
+											const file =
+												event.target.files?.[ 0 ];
+											event.target.value = '';
+											if ( ! file ) {
+												return;
+											}
+											setImportError( '' );
+											setImporting( true );
+											try {
+												if ( file.size > 1048576 ) {
+													throw new Error(
+														__(
+															'Theme document must be under 1 MB.',
+															'pigment'
+														)
+													);
+												}
+												const candidate =
+													await actions.importThemeDocument(
+														await file.text(),
+														theme
+													);
+												startDesign(
+													candidate,
+													theme
+														? newDraftName()
+														: candidate.name
+												);
+											} catch ( error ) {
+												setImportError( error.message );
+											} finally {
+												setImporting( false );
+											}
+										} }
+									/>
+								</label>
+							</p>
+						);
+					} ) }
 					{ ( bootstrap.variations || [] ).map(
 						( variation, index ) => (
 							<p key={ index }>
