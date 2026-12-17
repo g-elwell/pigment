@@ -9,7 +9,12 @@ export function FrameHeader( { frame, onConfigure, ...events } ) {
 	return (
 		<header className={ styles.bar + ' pigment-frame-bar' } { ...events }>
 			<span
-				className={ styles.name + ' ' + selectionStyles.frameLabel + ' pigment-frame-name' }
+				className={
+					styles.name +
+					' ' +
+					selectionStyles.frameLabel +
+					' pigment-frame-name'
+				}
 				title={ frame.name }
 			>
 				{ frame.name }
