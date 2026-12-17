@@ -153,6 +153,27 @@ function ScopeOptions( {
 		<div className="pigment-scope-options">
 			{ mode === 'styles' && (
 				<>
+					{ element && (
+						<SelectControl
+							label={ __( 'Scope', 'pigment' ) }
+							value={ block }
+							options={ [
+								{ label: __( 'Global', 'pigment' ), value: '' },
+								...blockTypes.map( ( item ) => ( {
+									label: item.title || item.name,
+									value: item.name,
+								} ) ),
+							] }
+							onChange={ ( next ) =>
+								selectTarget( {
+									block: next,
+									element,
+									viewport: breakpoint,
+									state: next || ! breakpoint ? state : '',
+								} )
+							}
+						/>
+					) }
 					{ block && (
 						<>
 							<SelectControl
@@ -402,8 +423,11 @@ function ContextInspector( {
 	};
 	let description;
 	if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
-		description = styleTargetParts( target ).element
-			? __( 'Element · Site-wide styles', 'pigment' )
+		const parts = styleTargetParts( target );
+		description = parts.element
+			? parts.block
+				? __( 'Element · Within block', 'pigment' )
+				: __( 'Element · Site-wide styles', 'pigment' )
 			: __( 'Block · Site-wide styles', 'pigment' );
 	}
 	return (

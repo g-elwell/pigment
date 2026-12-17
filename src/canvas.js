@@ -73,6 +73,7 @@ import {
 	uniqueBlockPath,
 	previewStyleIdentity,
 	viewportScope,
+	styleTargetParts,
 } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 import Isolate from './isolate';
@@ -513,6 +514,7 @@ function PreviewFrame( {
 	focus,
 	selected,
 	selection,
+	styleTarget,
 	data,
 	home,
 	document,
@@ -536,6 +538,11 @@ function PreviewFrame( {
 	const drag = useRef();
 	const [ instance, setInstance ] = useState( null );
 	const [ bounds, setBounds ] = useState( null );
+	const scope = styleTargetParts( styleTarget || [] );
+	const matchesScope = instance?.element
+		? scope.element === instance.element &&
+			( ! scope.block || instance.ancestors.includes( scope.block ) )
+		: scope.block === instance?.block && ! scope.element;
 	const matchesInstance =
 		selection?.type === 'block' &&
 		selection.frameId === frame.id &&
@@ -626,8 +633,16 @@ function PreviewFrame( {
 				element
 			);
 			const path = uniqueBlockPath( blocks, identity.block, clientId );
+			const ancestors = [];
+			for ( let parent = blockNode; parent; parent = parent.parentElement ) {
+				const name = parent.getAttribute( 'data-type' ) || parent.getAttribute( 'data-pigment-block' );
+				if ( name ) {
+					ancestors.push( name );
+				}
+			}
 			setInstance( {
 				...identity,
+				ancestors,
 				path,
 				node: identity.block ? blockNode : elementNode,
 			} );
@@ -762,7 +777,7 @@ function PreviewFrame( {
 					{ previewContent }
 				</FrameRender>
 			</FrameViewport>
-			{ matchesInstance && bounds && visible && (
+			{ matchesInstance && matchesScope && bounds && visible && (
 				<PreviewSelection
 					bounds={ bounds }
 					label={
@@ -1650,6 +1665,7 @@ export default function Canvas( {
 										key={ frame.id }
 										frame={ frame }
 										selection={ selection }
+										styleTarget={ styleTarget }
 										selected={
 											selection.frameId === frame.id
 										}
