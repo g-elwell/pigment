@@ -85,3 +85,71 @@ function theme_source_snapshot( string $source ) {
 		'version'  => $result['document']->version,
 	);
 }
+
+/**
+ * Export the selected user declarations into the active theme source.
+ *
+ * Use core's theme/custom merge and flattened preset representation, without
+ * resolving core defaults, registered blocks, or runtime theme filters.
+ *
+ * @param string $json Selected user-layer JSON.
+ * @return array|\WP_Error Download or error.
+ */
+function export_selected_theme( string $json ) {
+	$user = parse_document( $json );
+	if ( is_wp_error( $user ) ) {
+		return $user;
+	}
+	$source = active_theme_document();
+	if ( is_wp_error( $source ) ) {
+		return $source;
+	}
+	if ( is_child_theme() || \WP_Theme_JSON::LATEST_SCHEMA !== $source['version'] ) {
+		return new \WP_Error( 'pigment_export_context', __( 'Full theme export currently requires a standalone theme using the current schema.', 'pigment' ), array( 'status' => 400 ) );
+	}
+	if ( empty( get_object_vars( $user->settings ) ) && empty( get_object_vars( $user->styles ) ) ) {
+		return array( 'source' => $source['source'] );
+	}
+	$original = json_decode( $source['source'] );
+	$base     = new \WP_Theme_JSON( json_decode( $source['source'], true ), 'theme' );
+	$before   = $base->get_data();
+	$base->merge( new \WP_Theme_JSON( native_preview_data( $user ), 'custom' ) );
+	$after = $base->get_data();
+	foreach ( array( 'settings', 'styles' ) as $key ) {
+		$previous = $before[ $key ] ?? array();
+		$next     = $after[ $key ] ?? array();
+		if ( $previous !== $next ) {
+			$original->{$key} = apply_native_export_delta( $original->{$key} ?? new \stdClass(), $previous, $next );
+		}
+	}
+	return array( 'source' => wp_json_encode( $original, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
+}
+
+/**
+ * Transfer native merge differences onto source without replacing untouched keys.
+ * Lists are atomic; native core has already decided their merged contents.
+ *
+ * @param mixed $source Original declaration.
+ * @param array $before Native baseline.
+ * @param array $after Native merged result.
+ * @return object Updated declaration.
+ */
+function apply_native_export_delta( $source, array $before, array $after ): object {
+	$result = is_object( $source ) ? clone $source : new \stdClass();
+	foreach ( $before as $key => $value ) {
+		if ( ! array_key_exists( $key, $after ) ) {
+			unset( $result->{$key} );
+		}
+	}
+	foreach ( $after as $key => $value ) {
+		if ( array_key_exists( $key, $before ) && $before[ $key ] === $value ) {
+			continue;
+		}
+		if ( is_array( $value ) && ! array_is_list( $value ) ) {
+			$result->{$key} = apply_native_export_delta( $result->{$key} ?? new \stdClass(), is_array( $before[ $key ] ?? null ) ? $before[ $key ] : array(), $value );
+		} else {
+			$result->{$key} = $value;
+		}
+	}
+	return $result;
+}
