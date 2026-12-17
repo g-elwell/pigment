@@ -574,5 +574,12 @@
     "category": "Workspace",
     "width": 380,
     "height": 850
+  },
+  {
+    "id": "compositions-theme-source--editor",
+    "title": "Theme source · Editor",
+    "category": "Compositions",
+    "width": 840,
+    "height": 900
   }
 ]
