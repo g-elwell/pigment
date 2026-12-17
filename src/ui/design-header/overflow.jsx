@@ -27,6 +27,7 @@ export function DocumentMenu( {
 	onUndo,
 	onRedo,
 	onEditJSON,
+	onThemeSource,
 	onExport,
 	onExportLive,
 } ) {
@@ -166,6 +167,14 @@ export function DocumentMenu( {
 						</Button>
 						{ openPage( 'manage' ) }
 						{ openPage( 'history' ) }
+						{ onThemeSource && (
+							<Button
+								disabled={ busy }
+								onClick={ run( onThemeSource ) }
+							>
+								{ __( 'Theme source…', 'pigment' ) }
+							</Button>
+						) }
 						{ sidebars && (
 							<div className={ styles.desktopOnly }>
 								{ openPage( 'view' ) }
