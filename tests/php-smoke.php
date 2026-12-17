@@ -217,7 +217,7 @@ check( is_wp_error( Pigment\export_selected_variation( '{"version":3,"settings":
 $imported_variation = Pigment\import_style_variation( $variation['source'] );
 check( 'Soft Light' === $imported_variation['name'], 'Exported variation imports with its original title' );
 check( is_object( json_decode( $imported_variation['document'] )->settings->custom->empty ), 'Variation round trip preserves nested empty object' );
-foreach ( array( '{"version":3,"title":"Full","customTemplates":[]}', '{"version":3,"title":"Block","blockTypes":["core/group"]}', '{"version":2,"title":"Old"}', '{"version":3,"title":"Unsafe","styles":{"css":"</style>"}}', '{"version":3,"title":" "}', '{"version":3,"title":"Bad","settings":[]}' ) as $invalid_variation ) {
+foreach ( array( '{"version":3,"title":"Full","customTemplates":[]}', '{"version":3,"title":"Block","blockTypes":["core/group"]}', '{"version":99,"title":"Future"}', '{"version":3,"title":"Unsafe","styles":{"css":"</style>"}}', '{"version":3,"title":" "}', '{"version":3,"title":"Bad","settings":[]}' ) as $invalid_variation ) {
 	check( is_wp_error( Pigment\import_style_variation( $invalid_variation ) ), 'Invalid variation import rejected' );
 }
 
@@ -240,3 +240,10 @@ $theme_import_callback = $GLOBALS['registered_pigment_abilities']['pigment/impor
 check( is_wp_error( $theme_import_callback( array( 'source' => '{}' ) ) ), 'Theme import ability validates through shared service' );
 $create_schema = $GLOBALS['registered_pigment_abilities']['pigment/create-style-draft']['input_schema'];
 check( isset( $create_schema['properties']['document'] ) && array( 'name' ) === $create_schema['required'], 'Explicit draft document is optional for backwards compatibility' );
+
+check( is_wp_error( Pigment\migrate_theme_source( (object) array( 'version' => 99 ) ) ), 'Future theme schema is never silently downgraded' );
+check( is_wp_error( Pigment\migrate_theme_source( (object) array( 'version' => 2 ) ) ), 'Legacy migration fails closed when the native migration API is unavailable' );
+check( array() === Pigment\theme_asset_warnings( json_decode( '{"$schema":"https://schemas.wp.org/trunk/theme.json","styles":{"color":{"text":"#123456"}}}' ) ), 'Schema URI is not an asset dependency' );
+$asset_doc = json_decode( '{"settings":{"typography":{"fontFamilies":[{"fontFace":[{"src":["file:./fonts/a.woff2","https://example.test/wp-content/uploads/b.woff2"]}]}]}},"styles":{"css":"background-image:url(/wp-content/uploads/image.png)"}}' );
+check( 2 === count( Pigment\theme_asset_warnings( $asset_doc ) ), 'Asset warnings are deduplicated by portability concern' );
+check( is_array( $variation['warnings'] ) && array() === $variation['warnings'], 'Variation export exposes warnings alongside untouched source' );
