@@ -247,3 +247,8 @@ check( array() === Pigment\theme_asset_warnings( json_decode( '{"$schema":"https
 $asset_doc = json_decode( '{"settings":{"typography":{"fontFamilies":[{"fontFace":[{"src":["file:./fonts/a.woff2","https://example.test/wp-content/uploads/b.woff2"]}]}]}},"styles":{"css":"background-image:url(/wp-content/uploads/image.png)"}}' );
 check( 2 === count( Pigment\theme_asset_warnings( $asset_doc ) ), 'Asset warnings are deduplicated by portability concern' );
 check( is_array( $variation['warnings'] ) && array() === $variation['warnings'], 'Variation export exposes warnings alongside untouched source' );
+
+$preset_export = json_decode( '{"color":{"text":"var(--wp--preset--color--brand)","background":"#123456"}}' );
+$preset_user = json_decode( '{"color":{"text":"var:preset|color|brand","background":"var:preset|color|other"}}' );
+$preset_export = Pigment\preserve_transfer_preset_references( $preset_export, $preset_user );
+check( 'var:preset|color|brand' === $preset_export->color->text && '#123456' === $preset_export->color->background, 'Only equivalent native preset references retain original shorthand' );
