@@ -968,6 +968,12 @@ function App() {
 						download( result.source, 'theme.json' );
 					}
 				} }
+				onExportVariation={ async () => {
+					const result = await actions.exportTheme( true );
+					if ( result ) {
+						download( result.source, result.filename );
+					}
+				} }
 				onExport={ () =>
 					download(
 						JSON.stringify( editor.document, null, 2 ),
