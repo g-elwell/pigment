@@ -78,11 +78,7 @@ export function PreviewError( { children } ) {
 /* Selection chrome stays outside the rendered theme document. */
 export function PreviewSelection( { bounds, label } ) {
 	return (
-		<div
-			aria-hidden="true"
-			className={ styles.selection }
-			style={ bounds }
-		>
+		<div aria-hidden="true" className={ styles.selection } style={ bounds }>
 			<span className={ styles.selectionLabel }>{ label }</span>
 		</div>
 	);

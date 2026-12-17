@@ -541,7 +541,7 @@ function PreviewFrame( {
 		selection.frameId === frame.id &&
 		selection.blockName === instance?.block &&
 		selection.element === instance?.element &&
-		( ! selection.blockPath && ! instance?.path ||
+		( ( ! selection.blockPath && ! instance?.path ) ||
 			sameBlockPath( selection.blockPath, instance?.path ) );
 	useEffect( () => {
 		if ( ! matchesInstance ) {
@@ -579,10 +579,18 @@ function PreviewFrame( {
 			const top = Math.max( y, clip.top );
 			const right = Math.min( x + width, clip.right );
 			const bottom = Math.min( y + height, clip.bottom );
-			const next = right > left && bottom > top
-				? { left: left - origin.left, top: top - origin.top, width: right - left, height: bottom - top }
-				: null;
-			setBounds( ( previous ) => stableJSON( previous ) === stableJSON( next ) ? previous : next );
+			const next =
+				right > left && bottom > top
+					? {
+							left: left - origin.left,
+							top: top - origin.top,
+							width: right - left,
+							height: bottom - top,
+						}
+					: null;
+			setBounds( ( previous ) =>
+				stableJSON( previous ) === stableJSON( next ) ? previous : next
+			);
 			animation = window.requestAnimationFrame( measure );
 		};
 		measure();
@@ -757,7 +765,12 @@ function PreviewFrame( {
 			{ matchesInstance && bounds && visible && (
 				<PreviewSelection
 					bounds={ bounds }
-					label={ instance.block ? getBlockType( instance.block )?.title || instance.block : targetName( [ 'elements', instance.element ] ) }
+					label={
+						instance.block
+							? getBlockType( instance.block )?.title ||
+								instance.block
+							: targetName( [ 'elements', instance.element ] )
+					}
 				/>
 			) }
 			{ frame.renderer === 'frontend' &&
