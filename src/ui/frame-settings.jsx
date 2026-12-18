@@ -97,15 +97,15 @@ export function FrameSettings( {
 			: frame.name
 	);
 	const frameName = name ?? suggestedName( draft );
+	let dialogTitle = __( 'Edit frame', 'pigment' );
+	if ( adding ) {
+		dialogTitle = __( 'Add frame', 'pigment' );
+	} else if ( contentOnly ) {
+		dialogTitle = __( 'Choose preview content', 'pigment' );
+	}
 	return (
 		<Modal
-			title={
-				adding
-					? __( 'Add frame', 'pigment' )
-					: contentOnly
-						? __( 'Choose preview content', 'pigment' )
-						: __( 'Edit frame', 'pigment' )
-			}
+			title={ dialogTitle }
 			onRequestClose={ onClose }
 			className={ styles.dialog + ' pigment-frame-dialog' }
 		>
