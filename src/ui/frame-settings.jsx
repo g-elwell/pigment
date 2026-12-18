@@ -157,7 +157,9 @@ export function FrameSettings( {
 							{ presets.map( ( [ width, label ] ) => (
 								<Button
 									key={ width }
-									aria-pressed={ Number( draft.width ) === width }
+									aria-pressed={
+										Number( draft.width ) === width
+									}
 									onClick={ () => update( { width } ) }
 								>
 									{ label }

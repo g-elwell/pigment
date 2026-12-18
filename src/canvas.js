@@ -1731,7 +1731,8 @@ export default function Canvas( {
 											selectFrame( frame.id );
 											setConfiguring( {
 												frame: canvas.frames.find(
-													( item ) => item.id === frame.id
+													( item ) =>
+														item.id === frame.id
 												),
 												add: false,
 												contentOnly: true,
@@ -1859,8 +1860,22 @@ export default function Canvas( {
 							setReveal( { id: frame.id } );
 							onFrameSelect( frame.id );
 						} else if ( configuring.contentOnly ) {
-							const { name, source, record, block, url, renderer } = frame;
-							update( frame.id, { name, source, record, block, url, renderer } );
+							const {
+								name,
+								source,
+								record,
+								block,
+								url,
+								renderer,
+							} = frame;
+							update( frame.id, {
+								name,
+								source,
+								record,
+								block,
+								url,
+								renderer,
+							} );
 						} else {
 							update( frame.id, frame );
 						}

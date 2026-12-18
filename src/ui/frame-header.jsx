@@ -15,10 +15,7 @@ export function FrameHeader( {
 	...events
 } ) {
 	const nameClass =
-		styles.name +
-		' ' +
-		selectionStyles.frameLabel +
-		' pigment-frame-name';
+		styles.name + ' ' + selectionStyles.frameLabel + ' pigment-frame-name';
 	const frontend = frame.renderer === 'frontend' || frame.source === 'url';
 	const renderer = frontend
 		? __( 'Front end', 'pigment' )
@@ -47,12 +44,18 @@ export function FrameHeader( {
 				</span>
 			) }
 			{ draggable && (
-				<span className={ styles.drag } title={ __( 'Drag frame', 'pigment' ) }>
+				<span
+					className={ styles.drag }
+					title={ __( 'Drag frame', 'pigment' ) }
+				>
 					<ChromeIcon name="move" />
 				</span>
 			) }
 			{ frame.previewState?.state && (
-				<span className={ styles.state } title={ frame.previewState.state }>
+				<span
+					className={ styles.state }
+					title={ frame.previewState.state }
+				>
 					{ frame.previewState.state }
 				</span>
 			) }
@@ -60,7 +63,9 @@ export function FrameHeader( {
 				( frame.source === 'url' ? (
 					<span className={ styles.fixedRenderer } title={ renderer }>
 						<ChromeIcon name="globe" />
-						<span className={ styles.rendererText }>{ renderer }</span>
+						<span className={ styles.rendererText }>
+							{ renderer }
+						</span>
 					</span>
 				) : (
 					<Dropdown
@@ -81,8 +86,12 @@ export function FrameHeader( {
 								) }
 								onClick={ onToggle }
 							>
-								<ChromeIcon name={ frontend ? 'globe' : 'layout' } />
-								<span className={ styles.rendererText }>{ renderer }</span>
+								<ChromeIcon
+									name={ frontend ? 'globe' : 'layout' }
+								/>
+								<span className={ styles.rendererText }>
+									{ renderer }
+								</span>
 								<ChromeIcon name="chevronDown" />
 							</Button>
 						) }
@@ -91,7 +100,10 @@ export function FrameHeader( {
 								<FrameRendererControl
 									value={ frontend ? 'frontend' : 'editor' }
 									onChange={ ( next ) => {
-										if ( next !== ( frontend ? 'frontend' : 'editor' ) ) {
+										if (
+											next !==
+											( frontend ? 'frontend' : 'editor' )
+										) {
 											onRendererChange( next );
 										}
 										onClose();
