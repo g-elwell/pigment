@@ -1797,24 +1797,41 @@ test( 'property provenance popover has readable width and retains contextual sou
 	await expect( trigger ).toHaveText( 'Inherited' );
 } );
 
-test( 'frame and element selection share attached label geometry', { tag: '@merge' }, async ( { page } ) => {
-	await page.setViewportSize( { width: 1440, height: 900 } );
-	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
-	const frame = page.locator( '.pigment-preview-card' ).first();
-	const viewport = frame.locator( '.pigment-frame-viewport' );
-	const name = frame.locator( '.pigment-frame-name' );
-	await expect( viewport ).toHaveCSS( 'border-top-left-radius', '0px' );
-	await expect( viewport ).toHaveCSS( 'border-bottom-right-radius', '8px' );
-	await expect( name ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
-	await expect( name ).toHaveCSS( 'border-bottom-left-radius', '0px' );
-	await frame.locator( 'h2' ).click();
-	const selection = frame.locator( '.pigment-preview-selection' );
-	await expect( selection ).toBeVisible();
-	await expect( selection ).toHaveCSS( 'border-top-left-radius', '0px' );
-	await expect( selection ).toHaveCSS( 'border-bottom-right-radius', '8px' );
-	await expect( selection.locator( 'span' ) ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
-	await expect( viewport ).toHaveCSS( 'outline-width', '1px' );
-	await name.click();
-	await expect( selection ).toHaveCount( 0 );
-	await expect( viewport ).toHaveCSS( 'outline-width', '2px' );
+test( 'frame and element selection share scalable attached label geometry', { tag: '@merge' }, async ( { page } ) => {
+	for ( const width of [ 1440, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
+		const frame = page.locator( '.pigment-preview-card' ).first();
+		const viewport = frame.locator( '.pigment-frame-viewport' );
+		const name = frame.locator( '.pigment-frame-name' );
+		const expectRadius = async ( locator, property ) => {
+			await expect.poll( async () => {
+				const frameWidth = await frame.evaluate( ( node ) => node.getBoundingClientRect().width );
+				const actual = await locator.evaluate( ( node, key ) => parseFloat( getComputedStyle( node ).getPropertyValue( key ) ), property );
+				return Math.abs( actual - Math.min( 8, Math.max( 2, frameWidth / 100 ) ) );
+			} ).toBeLessThan( 0.02 );
+		};
+		await expect( viewport ).toHaveCSS( 'border-top-left-radius', '0px' );
+		await expectRadius( viewport, 'border-bottom-right-radius' );
+		await expect( name ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+		await expect( name ).toHaveCSS( 'border-bottom-left-radius', '0px' );
+		await expectRadius( name, 'border-top-left-radius' );
+		await frame.locator( 'h2' ).click();
+		const selection = frame.locator( '.pigment-preview-selection' );
+		await expect( selection ).toBeVisible();
+		await expect( selection ).toHaveCSS( 'border-top-left-radius', '0px' );
+		await expectRadius( selection, 'border-bottom-right-radius' );
+		await expectRadius( selection.locator( 'span' ), 'border-top-left-radius' );
+		await expect( selection.locator( 'span' ) ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+		await expect( viewport ).toHaveCSS( 'outline-width', '1px' );
+		await name.click();
+		await expect( selection ).toHaveCount( 0 );
+		await expect( viewport ).toHaveCSS( 'outline-width', '2px' );
+		if ( width === 1440 ) {
+			await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
+			await page.getByRole( 'button', { name: 'Zoom out' } ).click();
+			await expectRadius( viewport, 'border-bottom-right-radius' );
+			await expectRadius( name, 'border-top-left-radius' );
+		}
+	}
 } );
