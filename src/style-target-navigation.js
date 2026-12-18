@@ -11,7 +11,7 @@ import {
 	NavigationList,
 } from './ui';
 import { readPath, hasChangesAtPath } from './document';
-import { baseStyleTarget } from './selection';
+import { baseStyleTarget, inspectorContext } from './selection';
 import { styleTargetCatalogue, targetContains } from './style-targets';
 
 export default function StyleTargetNavigation( {
@@ -34,10 +34,7 @@ export default function StyleTargetNavigation( {
 		);
 	const query = search.trim().toLowerCase();
 	const catalogue = styleTargetCatalogue( blocks, schema, base, document );
-	const selected =
-		selection.type === 'style-target'
-			? baseStyleTarget( selection.target )
-			: [];
+	const selected = baseStyleTarget( inspectorContext( selection ).target );
 	const toggle = ( key ) =>
 		setExpanded( ( current ) => ( {
 			...current,

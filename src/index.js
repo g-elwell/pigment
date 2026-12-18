@@ -39,6 +39,7 @@ import {
 	styleTargetParts,
 	buildStyleTarget,
 	validStyleTarget,
+	compatiblePreviewTarget,
 } from './selection';
 import {
 	targetName,
@@ -118,6 +119,7 @@ function ScopeOptions( {
 	target,
 	setTarget,
 	blockTypes,
+	ancestors = [],
 	document,
 	base,
 	schema,
@@ -135,6 +137,14 @@ function ScopeOptions( {
 	const selectTarget = ( scope ) =>
 		setTarget( buildStyleTarget( { block, ...scope } ) );
 	const knownElements = styleElementNames( schema, base, document );
+	const scopeBlocks = [
+		...ancestors
+			.map( ( name ) =>
+				blockTypes.find( ( item ) => item.name === name )
+			)
+			.filter( Boolean ),
+		...blockTypes.filter( ( item ) => ! ancestors.includes( item.name ) ),
+	];
 	const states =
 		( element
 			? schema?.elementStates?.[ element ]
@@ -153,6 +163,27 @@ function ScopeOptions( {
 		<div className="pigment-scope-options">
 			{ mode === 'styles' && (
 				<>
+					{ element && (
+						<SelectControl
+							label={ __( 'Scope', 'pigment' ) }
+							value={ block }
+							options={ [
+								{ label: __( 'Global', 'pigment' ), value: '' },
+								...scopeBlocks.map( ( item ) => ( {
+									label: item.title || item.name,
+									value: item.name,
+								} ) ),
+							] }
+							onChange={ ( next ) =>
+								selectTarget( {
+									block: next,
+									element,
+									viewport: breakpoint,
+									state: next || ! breakpoint ? state : '',
+								} )
+							}
+						/>
+					) }
 					{ block && (
 						<>
 							<SelectControl
@@ -392,10 +423,7 @@ function ContextInspector( {
 			</>
 		);
 	}
-	const blockTitle =
-		blocks.find( ( item ) => item.name === selection.blockName )?.title ||
-		selection.blockName ||
-		selection.element;
+	const blockTitle = targetName( context.target, blocks );
 	const titles = {
 		block: blockTitle,
 		'style-target': targetName( target, blocks ),
@@ -403,15 +431,22 @@ function ContextInspector( {
 		'global-styles': __( 'Global', 'pigment' ),
 		'global-settings': __( 'Global', 'pigment' ),
 	};
+	let description;
+	if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
+		const parts = styleTargetParts( target );
+		if ( parts.element && parts.block ) {
+			description = __( 'Element · Within block', 'pigment' );
+		} else {
+			description = parts.element
+				? __( 'Element · Site-wide styles', 'pigment' )
+				: __( 'Block · Site-wide styles', 'pigment' );
+		}
+	}
 	return (
 		<>
 			<InspectorHeading
 				title={ titles[ selection.type ] }
-				description={
-					[ 'block', 'style-target' ].includes( selection.type )
-						? __( 'Site-wide styles', 'pigment' )
-						: undefined
-				}
+				description={ description }
 			/>
 			{ context.tabs.length > 0 && (
 				<InspectorTabs
@@ -452,6 +487,7 @@ function ContextInspector( {
 							target={ target }
 							setTarget={ setStyleTarget }
 							blockTypes={ blocks }
+							ancestors={ selection.ancestors }
 							document={ editor.document }
 							base={ bootstrap.base }
 							schema={ {
@@ -621,7 +657,7 @@ function App() {
 			? reviewJump
 			: null;
 	const normalTarget =
-		scopedTarget?.key === selectedKey
+		scopedTarget?.key === selectedKey && scopedTarget.draftId === draftId
 			? scopedTarget.target
 			: inspectorContext( selection ).target;
 	const styleTarget =
@@ -631,10 +667,9 @@ function App() {
 		if ( selection.type === 'style-target' && target.length ) {
 			selectItem( draftId, { type: 'style-target', target } );
 		} else {
-			setScopedTarget( { key: selectedKey, target } );
+			setScopedTarget( { key: selectedKey, target, draftId } );
 		}
 	};
-	useEffect( () => setScopedTarget( null ), [ selectedKey, draftId ] );
 	const currentCanvas = useSelect(
 		( selectData ) =>
 			data.editor
@@ -681,6 +716,7 @@ function App() {
 	}, [ panelWidths ] );
 	const chooseSelection = ( item, revealInspector = true ) => {
 		setReviewJump( null );
+		setScopedTarget( null );
 		selectItem( draftId, item );
 		if ( revealInspector ) {
 			setRightCollapsed( false );
@@ -710,7 +746,7 @@ function App() {
 		setFrameRequest( next );
 		setMobilePanel( 'canvas' );
 	};
-	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
+	const clearSelection = () => chooseSelection( { type: 'canvas' }, false );
 	const [ code, setCode ] = useState( false );
 	const [ startingPoints, setStartingPoints ] = useState( false );
 	const [ importError, setImportError ] = useState( '' );
@@ -1080,9 +1116,36 @@ function App() {
 						onStyleTarget={ ( target ) =>
 							chooseSelection( { type: 'style-target', target } )
 						}
-						onInspect={ ( id, name, element, path ) =>
-							inspect( id, name, element, path, false )
-						}
+						onInspect={ (
+							id,
+							name,
+							element,
+							path,
+							ancestors,
+							instanceId
+						) => {
+							const next = {
+								type: 'block',
+								frameId: id,
+								blockName: name,
+								element,
+								blockPath: path,
+								instanceId,
+								ancestors: [ ...new Set( ancestors || [] ) ],
+							};
+							const preserved = compatiblePreviewTarget(
+								styleTarget,
+								next
+							);
+							chooseSelection( next, false );
+							if ( preserved ) {
+								setScopedTarget( {
+									key: selectionKey( next ),
+									target: preserved,
+									draftId,
+								} );
+							}
+						} }
 						onFrameSelect={ ( id ) => selectFrame( id, false ) }
 						onClear={ clearSelection }
 						request={ frameRequest }

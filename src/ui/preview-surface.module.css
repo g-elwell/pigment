@@ -12,10 +12,6 @@
 	outline: 1px solid var(--pigment-control-border);
 }
 
-.card[data-selected="true"] > .viewport {
-	outline: 2px solid var(--pigment-canvas-selection);
-}
-
 .render {
 	transform-origin: top left;
 	overflow: auto;
@@ -60,4 +56,16 @@
 	position: absolute;
 	inset: 10px 10px auto;
 	background: var(--pigment-surface);
+}
+
+.selection {
+	position: absolute;
+	z-index: 2;
+	pointer-events: none;
+}
+
+.selectionLabel {
+	position: absolute;
+	bottom: 100%;
+	left: 0;
 }

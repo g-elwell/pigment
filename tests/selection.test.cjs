@@ -66,3 +66,36 @@ test( 'style target parts round-trip native block, variation, element and viewpo
 		assert.deepEqual( buildStyleTarget( styleTargetParts( target ) ), target );
 	}
 } );
+
+test( 'preview selection prefers elements on frontend and blocks in block previews', async () => {
+	const { previewStyleIdentity } = await modulePromise;
+	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/button', 'button' ), { block: '', element: 'button' } );
+	assert.deepEqual( previewStyleIdentity( 'blocks', 'core/button', 'button' ), { block: 'core/button', element: '' } );
+	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/group', '' ), { block: 'core/group', element: '' } );
+	assert.deepEqual( previewStyleIdentity( 'blocks', '', 'link' ), { block: '', element: 'link' } );
+} );
+
+test( 'compatible instance navigation preserves applicable scope and state', async () => {
+	const { compatiblePreviewTarget } = await modulePromise;
+	const target = [ 'blocks', 'core/quote', 'elements', 'link', ':hover' ];
+	assert.deepEqual( compatiblePreviewTarget( target, { element: 'link', ancestors: [ 'core/quote' ] } ), target );
+	assert.deepEqual( compatiblePreviewTarget( target, { element: 'link', ancestors: [] } ), [ 'elements', 'link', ':hover' ] );
+	assert.equal( compatiblePreviewTarget( target, { element: 'button' } ), null );
+} );
+
+test( 'preview instance identity distinguishes repeated elements', async () => {
+	const { selectionKey } = await modulePromise;
+	const selection = { type: 'block', frameId: 'f', element: 'link' };
+	assert.notEqual( selectionKey( { ...selection, instanceId: 'a' } ), selectionKey( { ...selection, instanceId: 'b' } ) );
+} );
+test( 'preview restoration checks structural path and content', async () => {
+	const { previewNodeIdentity, restorePreviewNode } = await modulePromise;
+	const root = { children: [] };
+	const link = ( text ) => ( { tagName: 'A', textContent: text, parentElement: root, getAttribute: () => null } );
+	root.children = [ link( 'First' ), link( 'Second' ) ];
+	const identity = previewNodeIdentity( root.children[ 1 ], root );
+	root.children = [ link( 'First' ), link( 'Second' ) ];
+	assert.equal( restorePreviewNode( root, identity ), root.children[ 1 ] );
+	root.children = [ link( 'Second' ), link( 'First' ) ];
+	assert.equal( restorePreviewNode( root, identity ), null );
+} );

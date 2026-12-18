@@ -1,4 +1,5 @@
 import styles from './preview-surface.module.css';
+import selectionStyles from './canvas-selection.module.css';
 
 export function PreviewCard( { selected, cardRef, children, ...props } ) {
 	return (
@@ -21,7 +22,12 @@ export function FrameViewport( { children, ...props } ) {
 	return (
 		<div
 			{ ...props }
-			className={ styles.viewport + ' pigment-frame-viewport' }
+			className={
+				styles.viewport +
+				' ' +
+				selectionStyles.frameOutline +
+				' pigment-frame-viewport'
+			}
 		>
 			{ children }
 		</div>
@@ -71,6 +77,30 @@ export function PreviewError( { children } ) {
 	return (
 		<div className={ styles.error + ' pigment-preview-error' }>
 			{ children }
+		</div>
+	);
+}
+
+/* Selection chrome stays outside the rendered theme document. */
+export function PreviewSelection( { bounds, label } ) {
+	return (
+		<div
+			aria-hidden="true"
+			className={
+				styles.selection +
+				' ' +
+				selectionStyles.outline +
+				' pigment-preview-selection'
+			}
+			style={ bounds }
+		>
+			<span
+				className={
+					styles.selectionLabel + ' ' + selectionStyles.label
+				}
+			>
+				{ label }
+			</span>
 		</div>
 	);
 }

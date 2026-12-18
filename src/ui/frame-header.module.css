@@ -48,3 +48,15 @@
 		display: none;
 	}
 }
+
+/* The selected name and viewport outline meet at a square corner. */
+:global([data-selected="true"]) > .bar {
+	padding-left: 0;
+	padding-bottom: 0;
+}
+
+:global([data-selected="true"]) > .bar .name {
+	flex: 0 1 auto;
+	align-self: end;
+	margin-right: auto;
+}

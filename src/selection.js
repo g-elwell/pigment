@@ -37,6 +37,17 @@ export function normalizeSelection( selection ) {
 			blockName: selection.blockName || '',
 			blockPath: path,
 			element: selection.element || '',
+			...( typeof selection.instanceId === 'string'
+				? { instanceId: selection.instanceId }
+				: {} ),
+			...( selection.ancestors?.length &&
+			Array.isArray( selection.ancestors )
+				? {
+						ancestors: selection.ancestors.filter(
+							( name ) => typeof name === 'string'
+						),
+					}
+				: {} ),
 		};
 	}
 	return canvasSelection;
@@ -187,4 +198,82 @@ export function uniqueBlockPath( blocks, name, clientId ) {
 	}
 	visit( blocks, [] );
 	return exact || ( matches.length === 1 ? matches[ 0 ] : null );
+}
+
+// Renderer-specific priority; never invent a block identity from a DOM tag.
+export function previewStyleIdentity( renderer, block, element ) {
+	if ( renderer === 'frontend' && element ) {
+		return { block: '', element };
+	}
+	return { block: block || '', element: block ? '' : element || '' };
+}
+
+export function compatiblePreviewTarget( target, next ) {
+	const parts = styleTargetParts( target );
+	if ( next.element ) {
+		if ( parts.element !== next.element ) {
+			return null;
+		}
+		if ( parts.block && ! next.ancestors?.includes( parts.block ) ) {
+			return buildStyleTarget( {
+				element: next.element,
+				state: parts.state,
+			} );
+		}
+		return parts.variation ? null : target;
+	}
+	return parts.block === next.blockName &&
+		! parts.element &&
+		! parts.variation
+		? target
+		: null;
+}
+
+/**
+ * Identify a preview node without depending on generated CSS or mutable styles.
+ * Restore only a matching content signature at the same structural path.
+ * @param {Element} node Selected preview element.
+ * @param {Element} root Root of the preview document.
+ */
+export function previewNodeIdentity( node, root ) {
+	const path = [];
+	for (
+		let current = node;
+		current && current !== root;
+		current = current.parentElement
+	) {
+		const parent = current.parentElement;
+		if ( ! parent ) {
+			return null;
+		}
+		path.unshift( Array.from( parent.children ).indexOf( current ) );
+	}
+	return {
+		path,
+		signature: JSON.stringify( [
+			node.tagName,
+			node.getAttribute( 'data-type' ),
+			node.getAttribute( 'data-pigment-block' ),
+			node.getAttribute( 'id' ),
+			node.getAttribute( 'href' ),
+			node.textContent,
+		] ),
+	};
+}
+
+export function restorePreviewNode( root, identity ) {
+	if ( ! root || ! identity ) {
+		return null;
+	}
+	let node = root;
+	for ( const index of identity.path ) {
+		node = node?.children[ index ];
+	}
+	if (
+		! node ||
+		previewNodeIdentity( node, root )?.signature !== identity.signature
+	) {
+		return null;
+	}
+	return node;
 }
