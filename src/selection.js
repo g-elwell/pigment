@@ -37,6 +37,12 @@ export function normalizeSelection( selection ) {
 			blockName: selection.blockName || '',
 			blockPath: path,
 			element: selection.element || '',
+			...( selection.hitElement
+				? { hitElement: selection.hitElement }
+				: {} ),
+			...( selection.ancestorInstances?.length
+				? { ancestorInstances: selection.ancestorInstances }
+				: {} ),
 			...( typeof selection.instanceId === 'string'
 				? { instanceId: selection.instanceId }
 				: {} ),
@@ -219,22 +225,79 @@ export function selectionInstancePath( selection ) {
 	if ( selection.type !== 'block' || ! selection.ancestors?.length ) {
 		return [];
 	}
-	const path = selection.ancestors
+	return selection.ancestors
 		.slice()
 		.reverse()
 		.map( ( name ) => [ 'blocks', name ] );
-	if ( selection.element ) {
-		path.push( [ 'elements', selection.element ] );
-	}
-	return path.length > 1 ? path : [];
 }
 
-// Renderer-specific priority; never invent a block identity from a DOM tag.
+// Breadcrumbs select the actual marked ancestor, not a guessed block type.
+export function ancestorSelection( selection, index ) {
+	const ancestor = selection.ancestorInstances?.[ index ];
+	if ( ! ancestor ) {
+		return null;
+	}
+	return normalizeSelection( {
+		type: 'block',
+		frameId: selection.frameId,
+		blockName: ancestor.blockName,
+		blockPath: ancestor.blockPath,
+		instanceId: ancestor.instanceId,
+		ancestors: selection.ancestors.slice( index ),
+		ancestorInstances: selection.ancestorInstances.slice( index ),
+	} );
+}
+
+// The semantic block wins over a generic DOM tag. Inline links remain elements.
 export function previewStyleIdentity( renderer, block, element ) {
-	if ( renderer === 'frontend' && element ) {
+	if ( element === 'link' && block !== 'core/button' ) {
 		return { block: '', element };
 	}
 	return { block: block || '', element: block ? '' : element || '' };
+}
+
+export function previewElementName( node, block ) {
+	const tag = node?.tagName.toLowerCase();
+	if (
+		tag === 'a' &&
+		( block === 'core/button' ||
+			node.matches( '.wp-element-button, .wp-block-button__link' ) )
+	) {
+		return 'button';
+	}
+	return { a: 'link', figcaption: 'caption' }[ tag ] || tag || '';
+}
+
+// Enumerate only targets associated with the selected block or element.
+export function contextualStyleTargets( selection, target ) {
+	const current = baseStyleTarget( target );
+	const parts = styleTargetParts( current );
+	const block =
+		selection.blockName || selection.ancestors?.[ 0 ] || parts.block;
+	const element =
+		selection.element ||
+		selection.hitElement ||
+		parts.element ||
+		( block === 'core/button' ? 'button' : '' );
+	const candidates = [ current ];
+	if ( block ) {
+		candidates.push( buildStyleTarget( { block } ) );
+	}
+	if ( element ) {
+		candidates.push( buildStyleTarget( { element } ) );
+		for ( const name of new Set(
+			[ block, ...( selection.ancestors || [] ) ].filter( Boolean )
+		) ) {
+			candidates.push( buildStyleTarget( { block: name, element } ) );
+		}
+	}
+	return [
+		...new Map(
+			candidates
+				.filter( ( path ) => path.length )
+				.map( ( path ) => [ JSON.stringify( path ), path ] )
+		).values(),
+	];
 }
 
 export function compatiblePreviewTarget( target, next ) {

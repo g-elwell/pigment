@@ -106,6 +106,9 @@ The document menu has a contained review/preview/publish group without a visible
 
 ### Inspector navigation and disclosure
 
+Canvas hits use semantic block identity (a WordPress Button remains a Button block even when rendered as an anchor), while inline links select elements. The block-only breadcrumb selects exact marked ancestor instances, including repeated block types; it never represents an element as a block. A single explicit style target control describes the site-wide scope and offers contextual block/element alternatives. Viewport and interaction state controls are directly accessible when relevant, independently of canvas preview dimensions. Keep declared variations accessible without exposing arbitrary scope and element permutations in the inspector. Native style paths and reset/inheritance remain authoritative.
+
+
 Overview, Tokens and Global sit above Frames without a visible design-system heading; retain the accessible navigation label. The Frames heading has no count and uses an icon-only, accessibly labelled plus action. Use consistent simple stroke icons, including a hash-style frame glyph. Global and selected blocks use the same Styles/Settings controls; elements without settings expose styles only. Preserve native scope and preset semantics. Frame and nested layer trees and inspector sections start collapsed. Token groups show theme/custom presets and initially collapse inherited defaults. Keep disclosure state in the editor session; selecting a frame or block never expands its ancestors, and searching properties temporarily reveals matching groups. A collapsed ancestor containing a selected element uses the same neutral highlight with an accessible description. Use semantic nested lists and independently named disclosure buttons linked to their controlled lists; leaves have no disclosure button. Keep token management as a separate inspector, not a third global tab.
 
 ## Visual refinement contract

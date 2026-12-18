@@ -73,10 +73,10 @@ import {
 	uniqueBlockPath,
 	previewStyleIdentity,
 	previewBlockAncestors,
+	previewElementName,
 	previewNodeIdentity,
 	restorePreviewNode,
 	viewportScope,
-	styleTargetParts,
 } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 import Isolate from './isolate';
@@ -403,18 +403,17 @@ function usePreviewSelection( ref, callback, enabled ) {
 			const elementNode = node.closest?.(
 				'h1,h2,h3,h4,h5,h6,a,button,figcaption,cite'
 			);
-			const element = elementNode?.tagName.toLowerCase();
+			const element = previewElementName( elementNode, name );
 			if ( ! name && ! element ) {
 				latest.current();
 				return;
 			}
 			event.preventDefault();
 			event.stopPropagation();
-			const elementName =
-				{ a: 'link', figcaption: 'caption' }[ element ] || element;
+
 			latest.current(
 				name,
-				elementName,
+				element,
 				block?.getAttribute( 'data-block' ),
 				block,
 				elementNode
@@ -517,7 +516,6 @@ function PreviewFrame( {
 	focus,
 	selected,
 	selection,
-	styleTarget,
 	data,
 	home,
 	document,
@@ -541,13 +539,14 @@ function PreviewFrame( {
 	const root = useRef();
 	const body = useRef();
 	const drag = useRef();
-	const [ instance, setInstance ] = useState( null );
+	const [ hit, setInstance ] = useState( null );
+	const instance = [ hit, ...( hit?.parents || [] ) ].find(
+		( item ) =>
+			item?.id === selection?.instanceId &&
+			item?.block === selection?.blockName &&
+			item?.element === selection?.element
+	);
 	const [ bounds, setBounds ] = useState( null );
-	const scope = styleTargetParts( styleTarget || [] );
-	const matchesScope = instance?.element
-		? scope.element === instance.element &&
-			( ! scope.block || instance.ancestors.includes( scope.block ) )
-		: scope.block === instance?.block && ! scope.element;
 	const matchesInstance =
 		selection?.type === 'block' &&
 		selection.frameId === frame.id &&
@@ -657,31 +656,60 @@ function PreviewFrame( {
 				block,
 				element
 			);
-			const path = uniqueBlockPath( blocks, identity.block, clientId );
 			const node = identity.block ? blockNode : elementNode;
-			const ancestors = previewBlockAncestors( node );
 			const inFrame = node.ownerDocument !== body.current.ownerDocument;
-			const locator = previewNodeIdentity(
+			const previewRoot = inFrame
+				? node.ownerDocument.body
+				: body.current;
+			const locate = ( current, name, selectedElement ) => {
+				const locator = previewNodeIdentity( current, previewRoot );
+				return {
+					block: name,
+					element: selectedElement,
+					id: JSON.stringify( locator ),
+					locator,
+					inFrame,
+					ancestors: previewBlockAncestors( current ),
+					path: uniqueBlockPath(
+						blocks,
+						name,
+						current.getAttribute( 'data-block' ) || clientId
+					),
+					node: current,
+				};
+			};
+			const selectedHit = locate(
 				node,
-				inFrame ? node.ownerDocument.body : body.current
+				identity.block,
+				identity.element
 			);
-			const id = JSON.stringify( locator );
-			setInstance( {
-				...identity,
-				id,
-				locator,
-				inFrame,
-				ancestors,
-				path,
-				node,
-			} );
+			const parents = [];
+			for (
+				let current = node;
+				current && current !== previewRoot;
+				current = current.parentElement
+			) {
+				const name =
+					current.getAttribute( 'data-type' ) ||
+					current.getAttribute( 'data-pigment-block' );
+				if ( name ) {
+					parents.push( locate( current, name, '' ) );
+				}
+			}
+			setInstance( { ...selectedHit, parents } );
 			onInspect(
 				frame.id,
 				identity.block,
 				identity.element,
-				path,
-				ancestors,
-				id
+				selectedHit.path,
+				selectedHit.ancestors,
+				selectedHit.id,
+				parents.map( ( parent ) => ( {
+					blockName: parent.block,
+					blockPath: parent.path,
+					instanceId: parent.id,
+				} ) ),
+				element
 			);
 		},
 		visible
@@ -816,7 +844,7 @@ function PreviewFrame( {
 					{ previewContent }
 				</FrameRender>
 			</FrameViewport>
-			{ matchesInstance && matchesScope && bounds && visible && (
+			{ matchesInstance && bounds && visible && (
 				<PreviewSelection
 					bounds={ bounds }
 					label={
@@ -1704,7 +1732,6 @@ export default function Canvas( {
 										key={ frame.id }
 										frame={ frame }
 										selection={ selection }
-										styleTarget={ styleTarget }
 										selected={
 											selection.frameId === frame.id
 										}

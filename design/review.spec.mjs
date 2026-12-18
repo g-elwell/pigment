@@ -1838,25 +1838,23 @@ test( 'frame and element selection share scalable attached label geometry', { ta
 	}
 } );
 
-test( 'element provenance is independent of scope and follows the selected instance', { tag: '@merge' }, async ( { page } ) => {
+test( 'element scope is explicit and breadcrumb navigation selects blocks', { tag: '@merge' }, async ( { page } ) => {
 	for ( const width of [ 1000, 390 ] ) {
 		await page.setViewportSize( { width, height: 844 } );
 		await page.goto( '/iframe.html?id=patterns-workspace--selection-provenance&viewMode=story' );
 		const inspector = page.locator( '.pigment-inspector' );
 		const provenance = inspector.locator( '.pigment-selection-provenance' );
-		const scope = inspector.getByLabel( 'Scope', { exact: true } );
-		const state = inspector.getByLabel( 'Interaction state', { exact: true } );
-		await expect( provenance ).toContainText( 'Group › Group › Quote › Link' );
-		await expect( inspector.getByText( 'Element · Site-wide styles' ) ).toBeVisible();
-		await expect( scope.locator( 'option[value="core/group"]' ) ).toHaveCount( 1 );
-		await scope.selectOption( 'core/quote' );
+		const scope = inspector.getByLabel( 'Editing styles for', { exact: true } );
+		const state = inspector.getByLabel( 'State', { exact: true } );
+		await expect( provenance.getByRole( 'button', { name: 'Group', exact: true } ) ).toHaveCount( 2 );
+		await expect( provenance.getByText( 'Link' ) ).toHaveCount( 0 );
+		await expect( scope ).toHaveValue( JSON.stringify( [ 'elements', 'link' ] ) );
+		await scope.selectOption( { label: 'Link elements in Quote blocks' } );
 		await state.selectOption( ':hover' );
-		await expect( inspector.getByText( 'Element · Within Quote' ) ).toBeVisible();
 		await inspector.getByLabel( 'Block style variation' ).selectOption( 'plain' );
-		await expect( scope ).toHaveValue( 'core/quote' );
+		await expect( scope ).toHaveValue( JSON.stringify( [ 'blocks', 'core/quote', 'variations', 'plain', 'elements', 'link' ] ) );
 		await expect( state ).toHaveValue( ':hover' );
-		await expect( inspector.getByText( 'Element · Within Quote / Plain' ) ).toBeVisible();
-		await expect( provenance ).toContainText( 'Group › Group › Quote › Link' );
+		await expect( provenance.getByRole( 'button', { name: 'Quote' } ) ).toBeVisible();
 		if ( width === 390 ) {
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas' } ).click();
 		}
@@ -1864,12 +1862,14 @@ test( 'element provenance is independent of scope and follows the selected insta
 		if ( width === 390 ) {
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect' } ).click();
 		}
-		await expect( provenance ).toContainText( 'Navigation › Link' );
-		await expect( scope ).toHaveValue( '' );
+		await expect( provenance ).toHaveText( 'Navigation' );
+		await expect( scope ).toHaveValue( JSON.stringify( [ 'elements', 'link' ] ) );
 		await expect( state ).toHaveValue( ':hover' );
-		await scope.selectOption( 'core/navigation' );
-		await expect( inspector.getByText( 'Element · Within Navigation' ) ).toBeVisible();
-		await expect( provenance ).toContainText( 'Navigation › Link' );
+		await scope.selectOption( { label: 'Link elements in Navigation blocks' } );
+		await provenance.getByRole( 'button', { name: 'Navigation' } ).click();
+		await expect( inspector.getByRole( 'heading', { name: 'Navigation' } ) ).toBeVisible();
+		await expect( inspector.getByText( 'All Navigation blocks', { exact: true } ) ).toBeVisible();
+		await expect( state ).toHaveCount( 0 );
 		if ( width === 390 ) {
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas' } ).click();
 		}
@@ -1878,7 +1878,7 @@ test( 'element provenance is independent of scope and follows the selected insta
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect' } ).click();
 		}
 		await expect( provenance ).toHaveCount( 0 );
-		await expect( inspector.getByText( 'Element · Site-wide styles' ) ).toBeVisible();
+		await expect( inspector.getByText( 'All Link elements', { exact: true } ) ).toBeVisible();
 	}
 } );
 
