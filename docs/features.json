@@ -184,6 +184,8 @@
         "src/ui/mobile-sheet.jsx",
         "src/ui/mobile-tabs.jsx",
         "src/ui/frame-header.jsx",
+        "src/ui/frame-renderer.jsx",
+        "src/ui/frame-settings.jsx",
         "src/ui/canvas-toolbar.jsx",
         "src/ui/canvas-surface.jsx",
         "src/ui/preview-surface.jsx",

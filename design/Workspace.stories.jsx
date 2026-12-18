@@ -50,6 +50,7 @@ export const NavigationPanel = { render: function Render() {
 export const DesignTokens = { render: () => <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><TokenInspector /></div></div> };
 export const Properties = { render: function Render() { const [ mode, setMode ] = useState( 'styles' ); return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><TokenInspector mode={ mode } onModeChange={ setMode } /></div></div>; } };
 
+const fixtureFrameData = { posts: [ { id: 'page:1', title: 'Field notes' }, { id: 'page:2', title: 'About' } ], templates: [], parts: [], patterns: [] };
 const fixtureFrames = [
 	{ name: 'Home · desktop', x: 40, y: 40, width: 480, height: 385, renderer: 'editor', source: 'style-book', heightMode: 'auto' },
 	{ name: 'Home · mobile', x: 555, y: 40, width: 240, height: 450, renderer: 'frontend', source: 'url', heightMode: 'fixed', url: 'https://example.test/' },
@@ -60,6 +61,7 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 	const [ zoom, setZoom ] = useState( initialZoom );
 	const [ mode, setMode ] = useState( 'focus' );
 	const [ editing, setEditing ] = useState( null );
+	const [ contentOnly, setContentOnly ] = useState( false );
 	const stage = useRef();
 	const [ stageWidth, setStageWidth ] = useState( 700 );
 	useEffect( () => {
@@ -80,7 +82,7 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 				<CanvasBoard focus={ mode === 'focus' } style={ mode === 'focus' ? {} : bounds }>
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
 						<PreviewCard key={ frame.name } selected={ selection.type === frame.name } style={ { ...( mode === 'focus' ? {} : { position: 'absolute', top: frame.y * scale, left: frame.x * scale } ), width: frame.width * scale } }>
-							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } />
+							<FrameHeader frame={ frame } draggable={ mode === 'canvas' } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onChooseContent={ () => { onSelect( { type: frame.name } ); setContentOnly( true ); setEditing( frame.name ); } } onRendererChange={ ( renderer ) => { onSelect( { type: frame.name } ); setFrames( ( current ) => current.map( ( item ) => item.name === frame.name ? { ...item, renderer } : item ) ); } } onConfigure={ () => { setContentOnly( false ); setEditing( frame.name ); } } />
 							<FrameViewport style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
 								<div className="pigment-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
 									<span>Field notes / Issue 01</span><h2 onClick={ ( event ) => { if ( frame.name === fixtureFrames[ 0 ].name ) { event.stopPropagation(); onSelect( { type: frame.name + '/Hero/Heading' } ); } } }>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />
@@ -92,7 +94,7 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 				</CanvasBoard>
 			</CanvasStage>
 			<CanvasToolbar focus={ mode === 'focus' } frameIndex={ frameIndex } frameCount={ frames.length } onCycleFrame={ ( direction ) => { onSelect( { type: frames[ ( frameIndex + direction + frames.length ) % frames.length ].name } ); stage.current.scrollTo( 0, 0 ); } } zoom={ zoom } hasSelection={ !! frames.find( ( frame ) => frame.name === selection.type ) } onModeChange={ setMode } onZoomChange={ setZoom } onFit={ ( onlySelection ) => { setMode( 'canvas' ); setZoom( fitViewport( onlySelection ? [ selected ] : frames, stage.current ) ); } } />
-			{ editing && <FrameSettings frame={ frames.find( ( frame ) => frame.name === editing ) } data={ { posts: [], templates: [], parts: [], patterns: [] } } blockTypes={ [] } home="https://example.test/" onClose={ () => setEditing( null ) } onApply={ ( next ) => { setFrames( ( current ) => current.map( ( frame ) => frame.name === editing ? next : frame ) ); setEditing( null ); } } /> }
+			{ editing && <FrameSettings contentOnly={ contentOnly } frame={ frames.find( ( frame ) => frame.name === editing ) } data={ fixtureFrameData } blockTypes={ [] } home="https://example.test/" onClose={ () => setEditing( null ) } onApply={ ( next ) => { setFrames( ( current ) => current.map( ( frame ) => frame.name === editing ? next : frame ) ); if ( next.name !== editing ) { onSelect( { type: next.name } ); } setEditing( null ); } } /> }
 		</CanvasSurface>
 	);
 }

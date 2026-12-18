@@ -480,6 +480,7 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	await expect( page.locator( '.pigment-preview-card' ).first() ).toHaveClass( /is-selected/ );
 	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
 	await page.locator( '.pigment-preview-card' ).first().locator( '.pigment-frame-name' ).click();
+	await page.getByRole( 'dialog', { name: 'Choose preview content' } ).getByRole( 'button', { name: 'Cancel' } ).click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( row ).toHaveCSS( 'background-color', 'rgb(231, 231, 235)' );
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
@@ -1825,6 +1826,7 @@ test( 'frame and element selection share scalable attached label geometry', { ta
 		await expect( selection.locator( 'span' ) ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
 		await expect( viewport ).toHaveCSS( 'outline-width', '1px' );
 		await name.click();
+		await page.getByRole( 'dialog', { name: 'Choose preview content' } ).getByRole( 'button', { name: 'Cancel' } ).click();
 		await expect( selection ).toHaveCount( 0 );
 		await expect( viewport ).toHaveCSS( 'outline-width', '2px' );
 		if ( width === 1440 ) {
@@ -1877,5 +1879,51 @@ test( 'element provenance is independent of scope and follows the selected insta
 		}
 		await expect( provenance ).toHaveCount( 0 );
 		await expect( inspector.getByText( 'Element · Site-wide styles' ) ).toBeVisible();
+	}
+} );
+
+test( 'frame header selects preview content and renderer without exposing dimensions', { tag: '@merge' }, async ( { page } ) => {
+	for ( const width of [ 1000, 390 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
+		const frame = page.locator( '.pigment-preview-card' ).first();
+		const header = frame.locator( '.pigment-frame-bar' );
+		await expect( header ).not.toContainText( '480 × 385' );
+		await expect( header.getByRole( 'button', { name: 'Edit frame' } ) ).toBeVisible();
+		const source = header.getByRole( 'button', { name: 'Choose preview content for Home · desktop' } );
+		await expect( source ).toBeVisible();
+		if ( width === 390 ) {
+			await expect( source ).toHaveCSS( 'min-height', '44px' );
+		}
+		await source.click();
+		const content = page.getByRole( 'dialog', { name: 'Choose preview content' } );
+		await expect( content ).toBeVisible();
+		await expect( content.getByLabel( 'Viewport width (px)' ) ).toHaveCount( 0 );
+		await expect( content.getByText( 'Advanced', { exact: true } ) ).toHaveCount( 0 );
+		await content.getByLabel( 'Source', { exact: true } ).selectOption( 'post' );
+		await content.getByRole( 'combobox', { name: 'Post or page' } ).fill( 'About' );
+		await content.getByRole( 'option', { name: 'About' } ).click();
+		await content.getByRole( 'button', { name: 'Cancel' } ).click();
+		await source.click();
+		await expect( content.getByLabel( 'Source', { exact: true } ) ).toHaveValue( 'style-book' );
+		await content.getByLabel( 'Source', { exact: true } ).selectOption( 'post' );
+		await content.getByRole( 'combobox', { name: 'Post or page' } ).fill( 'About' );
+		await content.getByRole( 'option', { name: 'About' } ).click();
+		await content.getByRole( 'button', { name: 'Save changes' } ).click();
+		await expect( content ).toHaveCount( 0 );
+		await header.getByRole( 'button', { name: 'Preview renderer: Editor' } ).click();
+		const renderer = page.getByRole( 'group', { name: 'Preview renderer' } );
+		await renderer.getByRole( 'button', { name: 'Front end' } ).click();
+		await expect( header.getByRole( 'button', { name: 'Preview renderer: Front end' } ) ).toBeVisible();
+		await header.getByRole( 'button', { name: 'Edit frame' } ).click();
+		const settings = page.getByRole( 'dialog', { name: 'Edit frame' } );
+		await expect( settings.getByLabel( 'Source', { exact: true } ) ).toHaveValue( 'post' );
+		await expect( settings.getByRole( 'combobox', { name: 'Post or page' } ) ).toHaveValue( 'About' );
+		await expect( settings.getByLabel( 'Viewport width (px)' ) ).toHaveValue( '480' );
+		await settings.getByText( 'Advanced', { exact: true } ).click();
+		await expect( settings.getByRole( 'button', { name: 'Front end', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+		await settings.getByRole( 'button', { name: 'Cancel' } ).click();
+		await page.getByRole( 'button', { name: 'Next frame' } ).click();
+		await expect( header.getByRole( 'button', { name: /Preview renderer:/ } ) ).toHaveCount( 0 );
 	}
 } );

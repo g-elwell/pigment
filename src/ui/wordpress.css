@@ -1,7 +1,7 @@
 /* Native control integration: preserve the application chrome and portal
  * scope. Local component layout lives in CSS Modules; never style previews. */
 
-:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .components-modal__frame:not(.pigment-composition-dialog))) {
 
 	:is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 		font-family: var(--pigment-font);
@@ -164,7 +164,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 @media (max-width: 900px) {
 
-	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
 		min-height: var(--pigment-touch-height);
 		font-size: var(--pigment-text-title);
 	}
@@ -172,14 +172,14 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 @media (prefers-reduced-motion: reduce) {
 
-	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
 		transition: none;
 	}
 }
 
 /* Button state contract: a foreground and background always change together.
    Scope to app chrome and its portals, never the preview's theme. */
-:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) {
 
 	/* Native gradient stops need their circular shape and contrast ring. */
 	.components-button:where(:not(.components-custom-gradient-picker__gradient-bar *)) {
@@ -333,7 +333,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 }
 
 /* Native control typography, scoped to application chrome. */
-:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
+:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .components-modal__frame:not(.pigment-composition-dialog))) {
 
 	:is(.components-base-control__label, .components-input-control__label, .components-select-control__label, .components-toggle-control__label) {
 		font-family: var(--pigment-font);
@@ -515,7 +515,7 @@ body.pigment-fullscreen .components-modal__screen-overlay {
 
 @media (prefers-reduced-motion: no-preference) {
 
-	:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) {
+	:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .components-modal__frame:not(.pigment-composition-dialog))) {
 
 		.components-button:where(.is-primary, .is-secondary) {
 			transition: background-color var(--pigment-duration-fast) ease-out, box-shadow var(--pigment-duration-fast) ease-out, transform var(--pigment-duration-fast) ease-out;
