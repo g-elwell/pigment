@@ -6,8 +6,6 @@ import {
 	Button,
 	Notice,
 	Spinner,
-	SelectControl,
-	TextControl,
 	TextareaControl,
 	Modal,
 	Popover,
@@ -36,16 +34,10 @@ import { previewStateForTarget } from './frames';
 import {
 	inspectorContext,
 	selectionKey,
-	styleTargetParts,
-	buildStyleTarget,
 	validStyleTarget,
 	compatiblePreviewTarget,
 } from './selection';
-import {
-	targetName,
-	styleElementNames,
-	blockVariationNames,
-} from './style-targets';
+import { ScopeOptions, StyleSelectionHeading } from './ui/style-selection';
 import StyleTargetNavigation from './style-target-navigation';
 import {
 	DesignHeader,
@@ -114,201 +106,6 @@ function JSONModal( { document, version, onApply, onClose } ) {
 		</EditorDialog>
 	);
 }
-function ScopeOptions( {
-	mode,
-	target,
-	setTarget,
-	blockTypes,
-	ancestors = [],
-	document,
-	base,
-	schema,
-} ) {
-	const {
-		block,
-		element,
-		variation,
-		viewport: breakpoint,
-		state,
-	} = styleTargetParts( target );
-	const mediaQueries = schema?.viewportMediaQueries || {};
-	const breakpoints = Object.keys( mediaQueries );
-	const [ customVariation, setCustomVariation ] = useState( '' );
-	const selectTarget = ( scope ) =>
-		setTarget( buildStyleTarget( { block, ...scope } ) );
-	const knownElements = styleElementNames( schema, base, document );
-	const scopeBlocks = [
-		...ancestors
-			.map( ( name ) =>
-				blockTypes.find( ( item ) => item.name === name )
-			)
-			.filter( Boolean ),
-		...blockTypes.filter( ( item ) => ! ancestors.includes( item.name ) ),
-	];
-	const states =
-		( element
-			? schema?.elementStates?.[ element ]
-			: schema?.blockStates?.[ block ] ) || [];
-	const registered = blockTypes.find( ( item ) => item.name === block ) || {
-		name: block,
-	};
-	const variations = [
-		...new Set( [
-			...blockVariationNames( registered, base, document ),
-			...( variation ? [ variation ] : [] ),
-		] ),
-	];
-
-	return (
-		<div className="pigment-scope-options">
-			{ mode === 'styles' && (
-				<>
-					{ element && (
-						<SelectControl
-							label={ __( 'Scope', 'pigment' ) }
-							value={ block }
-							options={ [
-								{ label: __( 'Global', 'pigment' ), value: '' },
-								...scopeBlocks.map( ( item ) => ( {
-									label: item.title || item.name,
-									value: item.name,
-								} ) ),
-							] }
-							onChange={ ( next ) =>
-								selectTarget( {
-									block: next,
-									element,
-									viewport: breakpoint,
-									state: next || ! breakpoint ? state : '',
-								} )
-							}
-						/>
-					) }
-					{ block && (
-						<>
-							<SelectControl
-								label={ __(
-									'Block style variation',
-									'pigment'
-								) }
-								value={ variation }
-								options={ [
-									{
-										label: __( 'Default', 'pigment' ),
-										value: '',
-									},
-									...variations.map( ( item ) => ( {
-										label: item,
-										value: item,
-									} ) ),
-								] }
-								onChange={ ( next ) =>
-									selectTarget( { variation: next } )
-								}
-							/>
-							<TextControl
-								label={ __(
-									'Other variation slug',
-									'pigment'
-								) }
-								value={ customVariation }
-								onChange={ setCustomVariation }
-							/>
-							<Button
-								variant="tertiary"
-								disabled={
-									! /^[a-z0-9-]+$/.test( customVariation )
-								}
-								onClick={ () =>
-									selectTarget( {
-										variation: customVariation,
-									} )
-								}
-							>
-								{ __( 'Select variation', 'pigment' ) }
-							</Button>
-						</>
-					) }
-					<SelectControl
-						label={ __( 'Element', 'pigment' ) }
-						value={ element }
-						options={ [
-							{ label: __( 'Default', 'pigment' ), value: '' },
-							...knownElements.map( ( item ) => ( {
-								label: item,
-								value: item,
-							} ) ),
-						] }
-						onChange={ ( next ) =>
-							selectTarget( { element: next, variation } )
-						}
-					/>
-					{ ( block || element ) &&
-						( breakpoints.length > 0 || breakpoint ) && (
-							<SelectControl
-								label={ __( 'Responsive style', 'pigment' ) }
-								value={ breakpoint }
-								options={ [
-									{
-										label: __(
-											'Base (all viewports)',
-											'pigment'
-										),
-										value: '',
-									},
-									...breakpoints.map( ( item ) => ( {
-										label: `${ item } — ${ mediaQueries[ item ].replace( /^@media\s+/, '' ) }`,
-										value: item,
-									} ) ),
-									...( breakpoint &&
-									! breakpoints.includes( breakpoint )
-										? [
-												{
-													label: `${ breakpoint } — ${ __( 'Not active', 'pigment' ) }`,
-													value: breakpoint,
-												},
-											]
-										: [] ),
-								] }
-								onChange={ ( next ) =>
-									selectTarget( {
-										element,
-										variation,
-										viewport: next,
-									} )
-								}
-							/>
-						) }
-					{ states.length > 0 && ( block || ! breakpoint ) && (
-						<SelectControl
-							label={ __( 'Interaction state', 'pigment' ) }
-							value={ state }
-							options={ [
-								{
-									label: __( 'Default', 'pigment' ),
-									value: '',
-								},
-								...states.map( ( item ) => ( {
-									label: item,
-									value: item,
-								} ) ),
-							] }
-							onChange={ ( next ) =>
-								selectTarget( {
-									element,
-									variation,
-									viewport: breakpoint,
-									state: next,
-								} )
-							}
-						/>
-					) }
-				</>
-			) }
-		</div>
-	);
-}
-
 function ContextInspector( {
 	selection,
 	editor,
@@ -423,31 +220,23 @@ function ContextInspector( {
 			</>
 		);
 	}
-	const blockTitle = targetName( context.target, blocks );
-	const titles = {
-		block: blockTitle,
-		'style-target': targetName( target, blocks ),
-		tokens: __( 'Tokens', 'pigment' ),
-		'global-styles': __( 'Global', 'pigment' ),
-		'global-settings': __( 'Global', 'pigment' ),
-	};
-	let description;
-	if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
-		const parts = styleTargetParts( target );
-		if ( parts.element && parts.block ) {
-			description = __( 'Element · Within block', 'pigment' );
-		} else {
-			description = parts.element
-				? __( 'Element · Site-wide styles', 'pigment' )
-				: __( 'Block · Site-wide styles', 'pigment' );
-		}
-	}
 	return (
 		<>
-			<InspectorHeading
-				title={ titles[ selection.type ] }
-				description={ description }
-			/>
+			{ [ 'block', 'style-target' ].includes( selection.type ) ? (
+				<StyleSelectionHeading
+					selection={ selection }
+					target={ target }
+					blocks={ blocks }
+				/>
+			) : (
+				<InspectorHeading
+					title={
+						selection.type === 'tokens'
+							? __( 'Tokens', 'pigment' )
+							: __( 'Global', 'pigment' )
+					}
+				/>
+			) }
 			{ context.tabs.length > 0 && (
 				<InspectorTabs
 					mode={ mode }
@@ -1131,7 +920,7 @@ function App() {
 								element,
 								blockPath: path,
 								instanceId,
-								ancestors: [ ...new Set( ancestors || [] ) ],
+								ancestors: ancestors || [],
 							};
 							const preserved = compatiblePreviewTarget(
 								styleTarget,

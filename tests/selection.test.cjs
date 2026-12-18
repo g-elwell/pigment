@@ -99,3 +99,16 @@ test( 'preview restoration checks structural path and content', async () => {
 	root.children = [ link( 'Second' ), link( 'First' ) ];
 	assert.equal( restorePreviewNode( root, identity ), null );
 } );
+
+test( 'instance provenance preserves repeated nested blocks independently of scope', async () => {
+	const { normalizeSelection, selectionInstancePath, previewBlockAncestors } = await modulePromise;
+	const group = { parentElement: null, getAttribute: ( key ) => key === 'data-type' ? 'core/group' : null };
+	const nested = { parentElement: group, getAttribute: ( key ) => key === 'data-type' ? 'core/group' : null };
+	const quote = { parentElement: nested, getAttribute: ( key ) => key === 'data-pigment-block' ? 'core/quote' : null };
+	const link = { parentElement: quote, getAttribute: () => null };
+	const instance = normalizeSelection( { type: 'block', frameId: 'f', element: 'link', ancestors: previewBlockAncestors( link ) } );
+	assert.deepEqual( instance.ancestors, [ 'core/quote', 'core/group', 'core/group' ] );
+	assert.deepEqual( selectionInstancePath( instance ), [ [ 'blocks', 'core/group' ], [ 'blocks', 'core/group' ], [ 'blocks', 'core/quote' ], [ 'elements', 'link' ] ] );
+	assert.deepEqual( selectionInstancePath( { type: 'style-target', target: [ 'blocks', 'core/quote', 'elements', 'link' ] } ), [] );
+	assert.deepEqual( selectionInstancePath( { type: 'block', frameId: 'f', element: 'link' } ), [] );
+} );
