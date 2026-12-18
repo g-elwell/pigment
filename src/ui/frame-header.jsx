@@ -3,7 +3,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { ChromeIcon } from './chrome-icon';
 import { FrameRendererControl } from './frame-renderer';
 import styles from './frame-header.module.css';
-import selectionStyles from './canvas-selection.module.css';
 
 /* Shared frame chrome. Canvas retains ownership of drag and selection state. */
 export function FrameHeader( {
@@ -14,8 +13,7 @@ export function FrameHeader( {
 	draggable = false,
 	...events
 } ) {
-	const nameClass =
-		styles.name + ' ' + selectionStyles.frameLabel + ' pigment-frame-name';
+	const nameClass = styles.name + ' pigment-frame-name';
 	const frontend = frame.renderer === 'frontend' || frame.source === 'url';
 	const renderer = frontend
 		? __( 'Front end', 'pigment' )
