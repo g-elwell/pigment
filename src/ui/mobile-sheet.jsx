@@ -6,7 +6,12 @@ import styles from './mobile-sheet.module.css';
 
 export const InspectorSheetContext = createContext( null );
 
-export function InspectorHeading( { title, description, mobileOnly = false } ) {
+export function InspectorHeading( {
+	title,
+	description,
+	provenance = [],
+	mobileOnly = false,
+} ) {
 	const sheet = useContext( InspectorSheetContext );
 	return (
 		<div
@@ -25,6 +30,18 @@ export function InspectorHeading( { title, description, mobileOnly = false } ) {
 				<h2>{ title }</h2>
 			) }
 			{ description && <small>{ description }</small> }
+			{ provenance.length > 0 && (
+				<p
+					className={
+						styles.provenance + ' pigment-selection-provenance'
+					}
+				>
+					<span className="screen-reader-text">
+						{ __( 'Selected instance:', 'pigment' ) }{ ' ' }
+					</span>
+					{ provenance.join( ' › ' ) }
+				</p>
+			) }
 		</div>
 	);
 }

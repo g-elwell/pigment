@@ -17,6 +17,13 @@
 	letter-spacing: var(--pigment-tracking-normal);
 }
 
+.provenance {
+	margin: var(--pigment-space-1) 0 0;
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	overflow-wrap: anywhere;
+}
+
 .controls {
 	display: none;
 }
@@ -45,6 +52,11 @@
 	.withSheet > small {
 		display: block;
 		padding: var(--pigment-space-2) var(--pigment-space-3);
+	}
+
+	.withSheet > .provenance {
+		margin: 0;
+		padding: 0 var(--pigment-space-3) var(--pigment-space-2);
 	}
 
 	.controls {

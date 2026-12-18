@@ -72,6 +72,7 @@ import {
 	isPathAncestor,
 	uniqueBlockPath,
 	previewStyleIdentity,
+	previewBlockAncestors,
 	previewNodeIdentity,
 	restorePreviewNode,
 	viewportScope,
@@ -655,20 +656,8 @@ function PreviewFrame( {
 				element
 			);
 			const path = uniqueBlockPath( blocks, identity.block, clientId );
-			const ancestors = [];
-			for (
-				let parent = blockNode;
-				parent;
-				parent = parent.parentElement
-			) {
-				const name =
-					parent.getAttribute( 'data-type' ) ||
-					parent.getAttribute( 'data-pigment-block' );
-				if ( name ) {
-					ancestors.push( name );
-				}
-			}
 			const node = identity.block ? blockNode : elementNode;
+			const ancestors = previewBlockAncestors( node );
 			const inFrame = node.ownerDocument !== body.current.ownerDocument;
 			const locator = previewNodeIdentity(
 				node,

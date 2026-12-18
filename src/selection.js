@@ -200,6 +200,35 @@ export function uniqueBlockPath( blocks, name, clientId ) {
 	return exact || ( matches.length === 1 ? matches[ 0 ] : null );
 }
 
+// The preview supplies nearest-first native block markers, including repeats.
+export function previewBlockAncestors( node ) {
+	const ancestors = [];
+	for ( let current = node; current; current = current.parentElement ) {
+		const name =
+			current.getAttribute( 'data-type' ) ||
+			current.getAttribute( 'data-pigment-block' );
+		if ( name ) {
+			ancestors.push( name );
+		}
+	}
+	return ancestors;
+}
+
+// Provenance describes a selected instance, never the independently edited scope.
+export function selectionInstancePath( selection ) {
+	if ( selection.type !== 'block' || ! selection.ancestors?.length ) {
+		return [];
+	}
+	const path = selection.ancestors
+		.slice()
+		.reverse()
+		.map( ( name ) => [ 'blocks', name ] );
+	if ( selection.element ) {
+		path.push( [ 'elements', selection.element ] );
+	}
+	return path.length > 1 ? path : [];
+}
+
 // Renderer-specific priority; never invent a block identity from a DOM tag.
 export function previewStyleIdentity( renderer, block, element ) {
 	if ( renderer === 'frontend' && element ) {

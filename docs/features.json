@@ -109,6 +109,8 @@
         "src/ui/change-indicator.jsx",
         "src/ui/property-row.jsx",
         "src/ui/inspector-tabs.jsx",
+        "src/ui/style-selection.jsx",
+        "src/ui/mobile-sheet.jsx",
         "src/ui/colour-field.jsx",
         "src/ui/value-field.jsx",
         "src/ui/custom-value.jsx",

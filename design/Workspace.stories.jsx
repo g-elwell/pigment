@@ -9,6 +9,9 @@ import { blockStyleGroups } from '../src/style-targets';
 import { defaultDraftName, editDocument, designChanges } from '../src/document';
 import { FrameSettings } from '../src/ui/frame-settings';
 import { fitViewport } from '../src/canvas-view';
+import { compatiblePreviewTarget, inspectorContext } from '../src/selection';
+import { ScopeOptions, StyleSelectionHeading } from '../src/ui/style-selection';
+import { InspectorScope } from '../src/ui/panel-content';
 import { ChangeReview, DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeading, InspectorTabs, NavigationRow, LayerRow, FrameSection, NavigationList, SidebarToggles, MobileTabs, useMobileWorkspaceTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
 
 export default { title: 'Workspace/Reference layouts', id: 'patterns-workspace' };
@@ -171,3 +174,34 @@ export const PublishedEdits = { render: function Render() {
 } };
 
 export const PropertySources = { render: () => <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><TokenInspector mode="styles" onNavigate={ () => {} } /></div></div> };
+
+export const SelectionProvenance = { render: function Render() {
+	const quote = { type: 'block', frameId: 'home', element: 'link', ancestors: [ 'core/quote', 'core/group', 'core/group' ], instanceId: 'quote-link' };
+	const navigation = { type: 'block', frameId: 'home', element: 'link', ancestors: [ 'core/navigation' ], instanceId: 'navigation-link' };
+	const [ selection, setSelection ] = useState( quote );
+	const [ target, setTarget ] = useState( inspectorContext( quote ).target );
+	const [ mobile, setMobile ] = useState( 'inspector' );
+	const [ open, setOpen ] = useState( true );
+	const blocks = [ { name: 'core/group', title: 'Group' }, { name: 'core/navigation', title: 'Navigation' }, { name: 'core/quote', title: 'Quote', styles: [ { name: 'plain' } ] } ];
+	const schema = { elements: [ 'link' ], elementStates: { link: [ ':hover', ':focus' ] } };
+	const choose = ( next ) => {
+		setSelection( next );
+		setTarget( next.type === 'block' ? compatiblePreviewTarget( target, next ) || inspectorContext( next ).target : inspectorContext( next ).target );
+	};
+	return (
+		<AppShell className="pigment-story-layout">
+			<MobileTabs active={ mobile } onChange={ setMobile } />
+			<WorkspaceLayout leftCollapsed mobilePanel={ mobile } onMobilePanelChange={ setMobile }
+				canvas={ <CanvasSurface><CanvasStage mode="focus"><CanvasBoard focus><PreviewCard style={ { width: 260 } }>
+					<FrameHeader frame={ { name: 'Home', width: 260, height: 200 } } onConfigure={ () => {} } />
+					<FrameViewport style={ { height: 200, padding: 16 } }>
+						<p><a href="#quote" onClick={ ( event ) => { event.preventDefault(); choose( quote ); } }>Quote link</a></p>
+						<p><a href="#navigation" onClick={ ( event ) => { event.preventDefault(); choose( navigation ); } }>Navigation link</a></p>
+						<button type="button" onClick={ () => choose( { type: 'style-target', target: [ 'elements', 'link' ] } ) }>Browse global link</button>
+					</FrameViewport>
+				</PreviewCard></CanvasBoard></CanvasStage></CanvasSurface> }
+				inspector={ <><StyleSelectionHeading selection={ selection } target={ target } blocks={ blocks } /><InspectorScope title="Style scope" open={ open } onToggle={ setOpen }><ScopeOptions mode="styles" target={ target } setTarget={ setTarget } blockTypes={ blocks } ancestors={ selection.ancestors } document={ initial } base={ base } schema={ schema } /></InspectorScope></> }
+			/>
+		</AppShell>
+	);
+} };
