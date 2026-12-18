@@ -48,7 +48,7 @@ export function FrameHeader( {
 					className={ styles.drag }
 					title={ __( 'Drag frame', 'pigment' ) }
 				>
-					<ChromeIcon name="move" />
+					<ChromeIcon name="position" />
 				</span>
 			) }
 			{ frame.previewState?.state && (
@@ -62,7 +62,7 @@ export function FrameHeader( {
 			{ onRendererChange &&
 				( frame.source === 'url' ? (
 					<span className={ styles.fixedRenderer } title={ renderer }>
-						<ChromeIcon name="globe" />
+						<ChromeIcon name="global" />
 						<span className={ styles.rendererText }>
 							{ renderer }
 						</span>
@@ -87,7 +87,7 @@ export function FrameHeader( {
 								onClick={ onToggle }
 							>
 								<ChromeIcon
-									name={ frontend ? 'globe' : 'layout' }
+									name={ frontend ? 'global' : 'layout' }
 								/>
 								<span className={ styles.rendererText }>
 									{ renderer }
