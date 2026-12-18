@@ -84,6 +84,7 @@ body:has(#pigment-root) {
 	--pigment-space-6: 32px;
 	--pigment-radius-small: 4px;
 	--pigment-radius-large: 8px;
+	--pigment-selection-radius: clamp(2px, 1cqi, var(--pigment-radius-large));
 	--pigment-icon-size: 16px;
 	--pigment-icon-large: 20px;
 	--pigment-icon-stroke: 1.8;

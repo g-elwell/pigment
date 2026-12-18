@@ -1,13 +1,13 @@
 .outline,
 :global([data-selected="true"]) > .frameOutline {
 	outline: 2px solid var(--pigment-canvas-selection);
-	border-radius: 0 var(--pigment-radius-large) var(--pigment-radius-large);
+	border-radius: 0 var(--pigment-selection-radius) var(--pigment-selection-radius);
 }
 
 .label,
 :global([data-selected="true"]) > :global(.pigment-frame-bar) .frameLabel {
 	padding: var(--pigment-space-1) var(--pigment-space-2);
-	border-radius: var(--pigment-radius-large) var(--pigment-radius-large) 0 0;
+	border-radius: var(--pigment-selection-radius) var(--pigment-selection-radius) 0 0;
 	background: var(--pigment-canvas-selection);
 	color: var(--pigment-on-accent);
 	font-size: var(--pigment-text-small);
