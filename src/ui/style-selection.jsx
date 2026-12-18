@@ -255,4 +255,3 @@ export function ScopeOptions( {
 		</div>
 	);
 }
-
