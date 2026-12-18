@@ -231,9 +231,9 @@ export function compatiblePreviewTarget( target, next ) {
 
 /**
  * Identify a preview node without depending on generated CSS or mutable styles.
- * Restore only a unique matching content signature at the same structural path.
- * @param node
- * @param root
+ * Restore only a matching content signature at the same structural path.
+ * @param {Element} node Selected preview element.
+ * @param {Element} root Root of the preview document.
  */
 export function previewNodeIdentity( node, root ) {
 	const path = [];
