@@ -167,4 +167,4 @@ Distinguish actions, mutually exclusive selections and navigation. Native action
 
 ### Canvas selection treatment
 
-Use a single blue selection outline with an attached title tag. Use the large (8px) corner radius for the outline and the tag's upper corners, with a square upper-left outline corner and square lower tag corners at their join. Keep selection chrome independent of preview scaling and authored theme styles. Canvas instance identity and the native styling target are related but distinct; future block and element indicators should share this visual treatment.
+For a selected frame, use a single blue outline around the preview viewport with equal, responsive corner radii. Keep the frame header neutral, including its title and renderer controls. Inner block and element selection retains the blue outline and attached title tag, with a square upper-left outline corner and square lower tag corners at their join. Both use a radius of 1% of the displayed frame width, clamped between 2px and 8px. Canvas instance identity and the native styling target are related but distinct; keep selection chrome independent of preview scaling and authored theme styles.

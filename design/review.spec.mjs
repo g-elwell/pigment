@@ -1798,7 +1798,7 @@ test( 'property provenance popover has readable width and retains contextual sou
 	await expect( trigger ).toHaveText( 'Inherited' );
 } );
 
-test( 'frame and element selection share scalable attached label geometry', { tag: '@merge' }, async ( { page } ) => {
+test( 'frame selection uses a neutral header and scalable outline; elements retain attached labels', { tag: '@merge' }, async ( { page } ) => {
 	for ( const width of [ 1440, 390 ] ) {
 		await page.setViewportSize( { width, height: 900 } );
 		await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
@@ -1812,11 +1812,12 @@ test( 'frame and element selection share scalable attached label geometry', { ta
 				return Math.abs( actual - Math.min( 8, Math.max( 2, frameWidth / 100 ) ) );
 			} ).toBeLessThan( 0.02 );
 		};
-		await expect( viewport ).toHaveCSS( 'border-top-left-radius', '0px' );
+		await expect( viewport ).toHaveCSS( 'outline-color', 'rgb(48, 48, 232)' );
+		await expect( viewport ).toHaveCSS( 'outline-width', '2px' );
+		await expectRadius( viewport, 'border-top-left-radius' );
 		await expectRadius( viewport, 'border-bottom-right-radius' );
-		await expect( name ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
-		await expect( name ).toHaveCSS( 'border-bottom-left-radius', '0px' );
-		await expectRadius( name, 'border-top-left-radius' );
+		await expect( name ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+		await expect( name ).toHaveCSS( 'color', 'rgb(16, 16, 20)' );
 		await frame.locator( 'h2' ).click();
 		const selection = frame.locator( '.pigment-preview-selection' );
 		await expect( selection ).toBeVisible();
@@ -1825,15 +1826,18 @@ test( 'frame and element selection share scalable attached label geometry', { ta
 		await expectRadius( selection.locator( 'span' ), 'border-top-left-radius' );
 		await expect( selection.locator( 'span' ) ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
 		await expect( viewport ).toHaveCSS( 'outline-width', '1px' );
+		await expect( name ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 		await name.click();
 		await page.getByRole( 'dialog', { name: 'Choose preview content' } ).getByRole( 'button', { name: 'Cancel' } ).click();
 		await expect( selection ).toHaveCount( 0 );
 		await expect( viewport ).toHaveCSS( 'outline-width', '2px' );
+		await expect( name ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 		if ( width === 1440 ) {
 			await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
 			await page.getByRole( 'button', { name: 'Zoom out' } ).click();
 			await expectRadius( viewport, 'border-bottom-right-radius' );
-			await expectRadius( name, 'border-top-left-radius' );
+			await expectRadius( viewport, 'border-top-left-radius' );
+			await expect( name ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
 		}
 	}
 } );
