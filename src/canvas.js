@@ -527,6 +527,8 @@ function PreviewFrame( {
 	onSelect,
 	onInspect,
 	onConfigure,
+	onChooseContent,
+	onRendererChange,
 	onMove,
 	onFocus,
 	onMeasure,
@@ -747,6 +749,9 @@ function PreviewFrame( {
 		>
 			<FrameHeader
 				frame={ frame }
+				draggable={ ! focus }
+				onChooseContent={ onChooseContent }
+				onRendererChange={ onRendererChange }
 				onConfigure={ onConfigure }
 				onDoubleClick={ ( event ) => {
 					if ( ! event.target.closest( 'button' ) ) {
@@ -1722,6 +1727,21 @@ export default function Canvas( {
 											selectFrame( frame.id )
 										}
 										onInspect={ onInspect }
+										onChooseContent={ () => {
+											selectFrame( frame.id );
+											setConfiguring( {
+												frame: canvas.frames.find(
+													( item ) =>
+														item.id === frame.id
+												),
+												add: false,
+												contentOnly: true,
+											} );
+										} }
+										onRendererChange={ ( renderer ) => {
+											selectFrame( frame.id );
+											update( frame.id, { renderer } );
+										} }
 										onConfigure={ () => {
 											selectFrame( frame.id );
 											setConfiguring( {
@@ -1826,6 +1846,7 @@ export default function Canvas( {
 			{ configuring && (
 				<FrameSettings
 					adding={ configuring.add }
+					contentOnly={ configuring.contentOnly }
 					generateName={ !! configuring.generateName }
 					frame={ configuring.frame }
 					data={ data }
@@ -1838,6 +1859,23 @@ export default function Canvas( {
 							dispatch( { type: 'add', frame } );
 							setReveal( { id: frame.id } );
 							onFrameSelect( frame.id );
+						} else if ( configuring.contentOnly ) {
+							const {
+								name,
+								source,
+								record,
+								block,
+								url,
+								renderer,
+							} = frame;
+							update( frame.id, {
+								name,
+								source,
+								record,
+								block,
+								url,
+								renderer,
+							} );
 						} else {
 							update( frame.id, frame );
 						}

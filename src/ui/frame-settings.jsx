@@ -12,6 +12,7 @@ import { DialogActions } from './dialog-actions';
 import styles from './frame-settings.module.css';
 import { Disclosure } from './disclosure';
 import { Segments } from './segments';
+import { FrameRendererControl } from './frame-renderer';
 
 export const title = ( item ) =>
 	item.title?.raw ||
@@ -50,6 +51,7 @@ export function sourceRecords( source, data ) {
 export function FrameSettings( {
 	frame,
 	adding,
+	contentOnly = false,
 	generateName = adding,
 	data,
 	blockTypes,
@@ -64,7 +66,6 @@ export function FrameSettings( {
 	const update = ( patch ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 	const records = sourceRecords( draft.source, data );
-	const [ name, setName ] = useState( generateName ? null : frame.name );
 	const presets = [
 		[ 390, __( 'Mobile', 'pigment' ) ],
 		[ 768, __( 'Tablet', 'pigment' ) ],
@@ -73,25 +74,38 @@ export function FrameSettings( {
 	const sourceLabel = sourceOptions.find(
 		( item ) => item.value === draft.source
 	)?.label;
-	const selectedRecord = records?.find(
-		( item ) => String( item.id ) === draft.record
+	const suggestedName = ( candidate ) => {
+		const record = sourceRecords( candidate.source, data )?.find(
+			( item ) => String( item.id ) === candidate.record
+		);
+		const blockTitle =
+			candidate.source === 'block' &&
+			blockTypes.find( ( item ) => item.name === candidate.block )?.title;
+		const subject = record ? title( record ) : blockTitle;
+		const label = sourceOptions.find(
+			( item ) => item.value === candidate.source
+		)?.label;
+		const viewport =
+			presets.find(
+				( [ width ] ) => width === Number( candidate.width )
+			)?.[ 1 ] || candidate.width + 'px';
+		return ( subject || label ) + ' – ' + viewport;
+	};
+	const [ name, setName ] = useState(
+		generateName || ( contentOnly && frame.name === suggestedName( frame ) )
+			? null
+			: frame.name
 	);
-	const blockTitle =
-		draft.source === 'block' &&
-		blockTypes.find( ( item ) => item.name === draft.block )?.title;
-	const subject = selectedRecord ? title( selectedRecord ) : blockTitle;
-	const viewport =
-		presets.find(
-			( [ width ] ) => width === Number( draft.width )
-		)?.[ 1 ] || draft.width + 'px';
-	const frameName = name ?? ( subject || sourceLabel ) + ' – ' + viewport;
+	const frameName = name ?? suggestedName( draft );
+	let dialogTitle = __( 'Edit frame', 'pigment' );
+	if ( adding ) {
+		dialogTitle = __( 'Add frame', 'pigment' );
+	} else if ( contentOnly ) {
+		dialogTitle = __( 'Choose preview content', 'pigment' );
+	}
 	return (
 		<Modal
-			title={
-				adding
-					? __( 'Add frame', 'pigment' )
-					: __( 'Edit frame', 'pigment' )
-			}
+			title={ dialogTitle }
 			onRequestClose={ onClose }
 			className={ styles.dialog + ' pigment-frame-dialog' }
 		>
@@ -137,37 +151,43 @@ export function FrameSettings( {
 						onChange={ ( url ) => update( { url } ) }
 					/>
 				) }
-				<FieldStack>
-					<Segments label={ __( 'Viewport presets', 'pigment' ) }>
-						{ presets.map( ( [ width, label ] ) => (
-							<Button
-								key={ width }
-								aria-pressed={ Number( draft.width ) === width }
-								onClick={ () => update( { width } ) }
-							>
-								{ label }
-							</Button>
-						) ) }
-					</Segments>
-					<TextControl
-						type="number"
-						min={ 240 }
-						max={ 1920 }
-						label={ __( 'Viewport width (px)', 'pigment' ) }
-						value={ String( draft.width ) }
-						onChange={ ( width ) => update( { width } ) }
-					/>
-				</FieldStack>
+				{ ! contentOnly && (
+					<FieldStack>
+						<Segments label={ __( 'Viewport presets', 'pigment' ) }>
+							{ presets.map( ( [ width, label ] ) => (
+								<Button
+									key={ width }
+									aria-pressed={
+										Number( draft.width ) === width
+									}
+									onClick={ () => update( { width } ) }
+								>
+									{ label }
+								</Button>
+							) ) }
+						</Segments>
+						<TextControl
+							type="number"
+							min={ 240 }
+							max={ 1920 }
+							label={ __( 'Viewport width (px)', 'pigment' ) }
+							value={ String( draft.width ) }
+							onChange={ ( width ) => update( { width } ) }
+						/>
+					</FieldStack>
+				) }
 				<TextControl
 					label={ __( 'Name', 'pigment' ) }
 					value={ frameName }
 					onChange={ setName }
 				/>
-				<AdvancedFrameOptions
-					draft={ draft }
-					update={ update }
-					data={ data }
-				/>
+				{ ! contentOnly && (
+					<AdvancedFrameOptions
+						draft={ draft }
+						update={ update }
+						data={ data }
+					/>
+				) }
 			</FieldStack>
 			<DialogActions sticky>
 				<Button variant="secondary" onClick={ onClose }>
@@ -202,20 +222,10 @@ function AdvancedFrameOptions( { draft, update, data } ) {
 		<Disclosure title={ __( 'Advanced', 'pigment' ) }>
 			<FieldStack variant="form">
 				{ draft.source !== 'url' && (
-					<Segments label={ __( 'Preview renderer', 'pigment' ) }>
-						{ [
-							[ 'editor', __( 'Editor', 'pigment' ) ],
-							[ 'frontend', __( 'Front end', 'pigment' ) ],
-						].map( ( [ renderer, label ] ) => (
-							<Button
-								key={ renderer }
-								aria-pressed={ draft.renderer === renderer }
-								onClick={ () => update( { renderer } ) }
-							>
-								{ label }
-							</Button>
-						) ) }
-					</Segments>
+					<FrameRendererControl
+						value={ draft.renderer }
+						onChange={ ( renderer ) => update( { renderer } ) }
+					/>
 				) }
 				{ draft.renderer === 'editor' && (
 					<SelectControl

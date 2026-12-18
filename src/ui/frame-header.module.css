@@ -4,7 +4,6 @@
 	gap: var(--pigment-space-1);
 	height: auto;
 	min-height: var(--pigment-frame-header-height);
-	padding: var(--pigment-space-1) var(--pigment-space-1) var(--pigment-space-2);
 	color: var(--pigment-muted);
 	font-size: var(--pigment-text-small);
 	cursor: move;
@@ -13,18 +12,68 @@
 }
 
 .name {
-	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-half);
+	flex: 0 1 auto;
+	align-self: end;
+	margin-right: auto;
 	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	font-weight: var(--pigment-weight-medium);
+	min-height: var(--pigment-control-height);
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	border: 0;
+	background: transparent;
 	color: var(--pigment-ink);
+	font: inherit;
+	font-weight: var(--pigment-weight-medium);
+	text-align: start;
+	cursor: pointer;
 }
 
-.size {
+.name:focus-visible {
+	outline: var(--pigment-focus-ring);
+	outline-offset: 2px;
+}
+
+.nameText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.name svg {
+	flex: none;
+}
+
+.drag {
+	display: flex;
+	align-items: center;
+	flex: none;
+	cursor: move;
+}
+
+.state {
 	flex: none;
 	font-size: var(--pigment-text-caption);
-	font-variant-numeric: tabular-nums;
+}
+
+.renderer,
+.fixedRenderer {
+	flex: none;
+}
+
+.fixedRenderer {
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-half);
+}
+
+.rendererToggle {
+	gap: var(--pigment-space-half);
+}
+
+.rendererPanel {
+	padding: var(--pigment-space-2);
 }
 
 .bar :global(.components-button) {
@@ -33,7 +82,8 @@
 
 @media (max-width: 900px) {
 
-	.bar {
+	.bar,
+	.name {
 		min-height: var(--pigment-touch-height);
 	}
 
@@ -44,19 +94,16 @@
 
 @container (max-width: 360px) {
 
-	.size {
+	.rendererText,
+	.state {
 		display: none;
 	}
 }
 
-/* The selected name and viewport outline meet at a square corner. */
-:global([data-selected="true"]) > .bar {
-	padding-left: 0;
-	padding-bottom: 0;
-}
+@container (max-width: 200px) {
 
-:global([data-selected="true"]) > .bar .name {
-	flex: 0 1 auto;
-	align-self: end;
-	margin-right: auto;
+	.renderer,
+	.fixedRenderer {
+		display: none;
+	}
 }
