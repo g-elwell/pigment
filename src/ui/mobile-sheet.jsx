@@ -10,6 +10,7 @@ export function InspectorHeading( {
 	title,
 	description,
 	provenance = [],
+	children,
 	mobileOnly = false,
 } ) {
 	const sheet = useContext( InspectorSheetContext );
@@ -42,6 +43,7 @@ export function InspectorHeading( {
 					{ provenance.join( ' › ' ) }
 				</p>
 			) }
+			{ children }
 		</div>
 	);
 }

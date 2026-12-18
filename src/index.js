@@ -1,5 +1,4 @@
 import { AppShell, AppLoading } from './ui/app-shell';
-import { InspectorScope } from './ui/panel-content';
 import { EditorDialog } from './ui/editor-dialog';
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import {
@@ -227,6 +226,7 @@ function ContextInspector( {
 					selection={ selection }
 					target={ target }
 					blocks={ blocks }
+					onSelect={ chooseSelection }
 				/>
 			) : (
 				<InspectorHeading
@@ -261,22 +261,13 @@ function ContextInspector( {
 			) }
 			<fieldset ref={ inspectorRef } disabled={ busy }>
 				{ mode === 'styles' && (
-					<InspectorScope
-						title={ __( 'Style scope', 'pigment' ) }
-						open={ !! panelExpansion[ 'styles:scope' ] }
-						onToggle={ ( opened ) => {
-							setPanelExpansion( ( current ) => ( {
-								...current,
-								'styles:scope': opened,
-							} ) );
-						} }
-					>
+					<>
 						<ScopeOptions
 							mode={ mode }
 							target={ target }
 							setTarget={ setStyleTarget }
 							blockTypes={ blocks }
-							ancestors={ selection.ancestors }
+							selection={ selection }
 							document={ editor.document }
 							base={ bootstrap.base }
 							schema={ {
@@ -302,7 +293,7 @@ function ContextInspector( {
 									) }
 								</Button>
 							) }
-					</InspectorScope>
+					</>
 				) }
 				<Inspector
 					key={ mode + ':' + target.join( '/' ) }
@@ -911,7 +902,9 @@ function App() {
 							element,
 							path,
 							ancestors,
-							instanceId
+							instanceId,
+							ancestorInstances,
+							hitElement
 						) => {
 							const next = {
 								type: 'block',
@@ -921,6 +914,8 @@ function App() {
 								blockPath: path,
 								instanceId,
 								ancestors: ancestors || [],
+								ancestorInstances,
+								hitElement,
 							};
 							const preserved = compatiblePreviewTarget(
 								styleTarget,

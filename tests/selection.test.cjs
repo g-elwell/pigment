@@ -67,9 +67,9 @@ test( 'style target parts round-trip native block, variation, element and viewpo
 	}
 } );
 
-test( 'preview selection prefers elements on frontend and blocks in block previews', async () => {
+test( 'preview selection uses consistent semantic block and inline link identities', async () => {
 	const { previewStyleIdentity } = await modulePromise;
-	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/button', 'button' ), { block: '', element: 'button' } );
+	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/button', 'button' ), { block: 'core/button', element: '' } );
 	assert.deepEqual( previewStyleIdentity( 'blocks', 'core/button', 'button' ), { block: 'core/button', element: '' } );
 	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/group', '' ), { block: 'core/group', element: '' } );
 	assert.deepEqual( previewStyleIdentity( 'blocks', '', 'link' ), { block: '', element: 'link' } );
@@ -108,7 +108,34 @@ test( 'instance provenance preserves repeated nested blocks independently of sco
 	const link = { parentElement: quote, getAttribute: () => null };
 	const instance = normalizeSelection( { type: 'block', frameId: 'f', element: 'link', ancestors: previewBlockAncestors( link ) } );
 	assert.deepEqual( instance.ancestors, [ 'core/quote', 'core/group', 'core/group' ] );
-	assert.deepEqual( selectionInstancePath( instance ), [ [ 'blocks', 'core/group' ], [ 'blocks', 'core/group' ], [ 'blocks', 'core/quote' ], [ 'elements', 'link' ] ] );
+	assert.deepEqual( selectionInstancePath( instance ), [ [ 'blocks', 'core/group' ], [ 'blocks', 'core/group' ], [ 'blocks', 'core/quote' ] ] );
 	assert.deepEqual( selectionInstancePath( { type: 'style-target', target: [ 'blocks', 'core/quote', 'elements', 'link' ] } ), [] );
 	assert.deepEqual( selectionInstancePath( { type: 'block', frameId: 'f', element: 'link' } ), [] );
+} );
+
+test( 'breadcrumb resolves repeated marked blocks to the exact ancestor instance', async () => {
+	const { ancestorSelection, contextualStyleTargets, previewStyleIdentity, previewElementName } = await modulePromise;
+	const selection = { type: 'block', frameId: 'frame', element: 'link', ancestors: [ 'core/quote', 'core/group', 'core/group' ], ancestorInstances: [
+		{ blockName: 'core/quote', instanceId: 'quote', blockPath: [ 0, 0, 0 ] },
+		{ blockName: 'core/group', instanceId: 'inner', blockPath: [ 0, 0 ] },
+		{ blockName: 'core/group', instanceId: 'outer', blockPath: [ 0 ] },
+	] };
+	assert.equal( ancestorSelection( selection, 1 ).instanceId, 'inner' );
+	assert.deepEqual( ancestorSelection( selection, 2 ).blockPath, [ 0 ] );
+	assert.equal( ancestorSelection( selection, 2 ).element, '' );
+	assert.equal( ancestorSelection( selection, 3 ), null );
+	assert.deepEqual( previewStyleIdentity( 'frontend', 'core/quote', 'link' ), { block: '', element: 'link' } );
+	assert.equal( previewElementName( { tagName: 'A' }, 'core/button' ), 'button' );
+	const targets = contextualStyleTargets( selection, [ 'elements', 'link', ':hover' ] );
+	assert.deepEqual( targets, [
+		[ 'elements', 'link' ],
+		[ 'blocks', 'core/quote' ],
+		[ 'blocks', 'core/quote', 'elements', 'link' ],
+		[ 'blocks', 'core/group', 'elements', 'link' ],
+	] );
+	assert.deepEqual( contextualStyleTargets( { type: 'block', blockName: 'core/button', hitElement: 'button' }, [ 'blocks', 'core/button' ] ), [
+		[ 'blocks', 'core/button' ],
+		[ 'elements', 'button' ],
+		[ 'blocks', 'core/button', 'elements', 'button' ],
+	] );
 } );

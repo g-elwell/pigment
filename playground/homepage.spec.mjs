@@ -118,9 +118,8 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	const catalogue = admin.locator( '.pigment-style-targets' );
 	await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
 	await catalogue.getByRole( 'button', { name: 'button', exact: true } ).click();
-	const scope = admin.locator( '.pigment-inspector-scope' );
-	await scope.locator( '.pigment-disclosure-trigger' ).click();
-	const stateControl = scope.getByLabel( 'Interaction state' );
+	const scope = admin.locator( '.pigment-inspector' );
+	const stateControl = scope.getByLabel( 'State', { exact: true } );
 	await stateControl.selectOption( ':hover' );
 	const activeButton = cardNamed( focusedName ).frameLocator( 'iframe' ).locator( '.wp-block-button__link' ).first();
 	await expect( activeButton ).toHaveAttribute( 'data-pigment-preview-state', /hover/ );
@@ -189,7 +188,8 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	} ) );
 	await hoverLabel.click( { position: point } );
 	await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline / Hover' );
+	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline' );
+	await expect( stateControl ).toHaveValue( ':hover' );
 	await outline.getByRole( 'button', { name: 'Default', exact: true } ).press( 'Enter' );
 	await expect( hoverLabel ).toHaveAttribute( 'aria-pressed', 'false' );
 	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'Button / Outline' );
