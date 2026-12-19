@@ -62,7 +62,9 @@ export function DesignChoices( {
 					{ themeStyles.map( ( record ) => (
 						<Button
 							key={ record.key }
-							className={ styles.choice + ' pigment-design-choice' }
+							className={
+								styles.choice + ' pigment-design-choice'
+							}
 							aria-label={ sprintf(
 								/* translators: %s: theme style name. */
 								__( '%s Theme style', 'pigment' ),
