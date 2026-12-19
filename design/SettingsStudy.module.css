@@ -1,0 +1,18 @@
+.study {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pigment-space-3);
+	padding: var(--pigment-space-2);
+}
+
+.panel {
+	flex: 0 1 312px;
+	min-width: 0;
+	padding: var(--pigment-space-3);
+	box-sizing: border-box;
+}
+
+.panel h3 {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text);
+}

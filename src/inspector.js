@@ -12,7 +12,7 @@ import {
 	Button,
 	TextControl,
 	TextareaControl,
-	ToggleControl,
+	FormToggle,
 	Notice,
 	SearchControl,
 } from '@wordpress/components';
@@ -298,6 +298,7 @@ function Field( {
 	}
 	const nameLabel = label( name );
 	let control;
+	let settingToggle = false;
 	if (
 		path[ 0 ] === 'styles' &&
 		group === 'border' &&
@@ -371,12 +372,12 @@ function Field( {
 		schemaType === 'boolean' ||
 		typeof value === 'boolean'
 	) {
+		settingToggle = path[ 0 ] === 'settings';
 		control = (
-			<ToggleControl
-				label={ nameLabel }
-				hideLabelFromVision
+			<FormToggle
+				aria-label={ nameLabel }
 				checked={ Boolean( value ) }
-				onChange={ setValue }
+				onChange={ ( event ) => setValue( event.target.checked ) }
 			/>
 		);
 	} else if (
@@ -474,6 +475,8 @@ function Field( {
 	}
 	return (
 		<PropertyRow
+			settingToggle={ settingToggle }
+			inheritedValue={ inherited }
 			path={ path }
 			name={ nameLabel }
 			source={ source }

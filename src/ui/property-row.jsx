@@ -18,6 +18,8 @@ export function PropertyRow( {
 	onRestore,
 	path,
 	wide = false,
+	settingToggle = false,
+	inheritedValue,
 	mobileCompact = false,
 	children,
 } ) {
@@ -26,15 +28,16 @@ export function PropertyRow( {
 		unset: __( 'No override', 'pigment' ),
 		override: __( 'Override', 'pigment' ),
 	}[ source ];
+	const layout = wide
+		? styles.complex + ' is-complex'
+		: styles.compact + ' is-compact';
 	return (
 		<div
 			className={
 				styles.row +
 				' pigment-field ' +
-				( wide
-					? styles.complex + ' is-complex'
-					: styles.compact + ' is-compact' ) +
-				( mobileCompact
+				( settingToggle ? styles.toggle + ' is-toggle' : layout ) +
+				( mobileCompact && ! settingToggle
 					? ' ' + styles.mobileCompact + ' is-mobile-compact'
 					: '' )
 			}
@@ -46,7 +49,7 @@ export function PropertyRow( {
 			<div className={ styles.heading + ' pigment-field-heading' }>
 				<div className={ styles.label + ' pigment-property-label' }>
 					<strong>{ name }</strong>
-					{ sourceDetails ? (
+					{ sourceDetails || settingToggle ? (
 						<Dropdown
 							contentClassName="pigment-change-popover"
 							renderToggle={ ( { isOpen, onToggle } ) => (
@@ -78,7 +81,7 @@ export function PropertyRow( {
 										name
 									) }
 								>
-									{ source === 'override' ? (
+									{ settingToggle || source === 'override' ? (
 										<ChromeIcon name="layers" />
 									) : (
 										sourceLabel
@@ -87,7 +90,29 @@ export function PropertyRow( {
 							) }
 							renderContent={ ( { onClose } ) => (
 								<ChangeDetails popover>
-									{ sourceDetails( onClose ) }
+									{ settingToggle ? (
+										<>
+											<strong>{ name }</strong>
+											<span>{ sourceLabel }</span>
+											{ source === 'override' &&
+												typeof inheritedValue ===
+													'boolean' && (
+													<span>
+														{ inheritedValue
+															? __(
+																	'Inherited value: On',
+																	'pigment'
+																)
+															: __(
+																	'Inherited value: Off',
+																	'pigment'
+																) }
+													</span>
+												) }
+										</>
+									) : (
+										sourceDetails( onClose )
+									) }
 								</ChangeDetails>
 							) }
 						/>
