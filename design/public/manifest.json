@@ -596,5 +596,12 @@
     "category": "Compositions",
     "width": 320,
     "height": 900
+  },
+  {
+    "id": "settings-study--mixed",
+    "title": "Settings study · mixed",
+    "category": "Compositions",
+    "width": 1100,
+    "height": 850
   }
 ]

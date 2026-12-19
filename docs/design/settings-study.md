@@ -15,3 +15,16 @@ In Storybook open Compositions → Settings study. Both columns share synthetic 
 Compare a 312px inspector in a desktop viewport with Narrow at 320px and 390px. Toggle Custom colours with Space, inspect the unsaved change and reset. Check that each source stays attached to its label and that long labels wrap without displacing the switch horizontally. Reset Default palette and restore its saved false override. An explicit value equal to inheritance must still show Reset. Check keyboard focus, touch targets and the text field separately.
 
 This study does not exercise WordPress persistence or real theme resolution.
+
+## Mixed fields and implementation checklist
+
+Open Compositions → Settings study → Mixed. The two panels share synthetic values. Compare stacked controls with persistent sources against inline short values with contextual sources. Use Tab or hover a desktop row to reveal its source. Touch layouts keep sources visible and stack scalar controls so actions cannot squeeze translated labels. Reset Measurement unit to rem, then restore the saved px. The scale name is sample text, not a new WordPress setting.
+
+- [x] Review #146 and #147 on main. The aligned switch holds its position. Source icons shift as actions appear. The generic compact grid changes layout on mobile when actions appear.
+- [x] Compare native text, number, select and toggle fields in a 312px inspector and at mobile widths.
+- [ ] Agree source visibility and scalar alignment before changing production PropertyRow. Check long translations, keyboard discovery, touch targets and stable row heights.
+- [ ] Complete basic controls, units, validation and disabled states. Verify Settings in WordPress and record approved layout ownership in DESIGN.md and AGENTS.md.
+- [ ] Review shared Disclosure sections, then compound editors and preset identity.
+- [ ] Validate token detail navigation before changing interactions. Review remaining surfaces and finish the responsive accessibility audit.
+
+Use the existing settings-comparison CI artifact for screenshots. The root vercel.json already builds Storybook for a preview deployment. Check the repository integration and access before enabling previews. Keep Pages restricted to validated main builds.
