@@ -4,7 +4,7 @@ Pigment edits native Global Styles. Theme development and style variation author
 
 ## Theme development workflow
 
-1. Activate the theme being developed and open Pigment. Create a draft from theme defaults, published styles, a native variation or a compatible theme.json file.
+1. Activate the theme being developed and open Pigment. Choose a theme style through Document menu → Switch design, or create a draft from theme defaults, published styles or a compatible theme.json file.
 2. Edit the draft using the visual workspace. Export theme.json from the document menu; unsaved declarations can be exported.
 3. Review the downloaded JSON in the theme repository and install it alongside the original theme files.
 4. To stop applying the same overrides from the database, create or reset a draft to theme defaults, verify the site and explicitly publish the empty user layer if desired. Other drafts are preserved.
@@ -13,7 +13,7 @@ Export is read-only. It never writes files, changes the active theme, publishes 
 
 ## Style variations
 
-Create a draft from theme defaults for a new variation, or choose a native variation as a starting point. Export style variation produces a named styles/<slug>.json containing the selected user declarations rather than inherited defaults or theme metadata. Importing a named variation validates it and opens an unsaved design. Save and publish remain explicit. Block- and template-scoped partial variations are not whole-theme design documents.
+The Switch design menu groups theme defaults and native variations separately from saved designs. Selecting a theme style loads its declarations into the existing unsaved editor without writing to WordPress. Edits can be saved as a new draft; switching away from unsaved edits requires confirmation. Export style variation produces a named styles/<slug>.json containing the selected user declarations rather than inherited defaults or theme metadata. Importing a named variation validates it and opens an unsaved design. Save and publish remain explicit. Block- and template-scoped partial variations are not whole-theme design documents.
 
 ## Native compatibility
 
