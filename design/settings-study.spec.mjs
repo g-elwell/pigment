@@ -11,6 +11,17 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 		const edge = () => toggle.evaluate( ( node ) => node.getBoundingClientRect().right );
 		await page.evaluate( () => document.fonts.ready );
 		const initial = await edge();
+		const checkRows = async () => {
+			const names = panel.locator( '.is-toggle .pigment-property-label strong' );
+			await expect( names ).toHaveCount( 4 );
+			for ( const name of await names.all() ) {
+				expect( await name.evaluate( ( node ) => node.getBoundingClientRect().width ) ).toBeGreaterThan( 80 );
+			}
+			for ( const input of await panel.getByRole( 'checkbox' ).all() ) {
+				expect( await input.evaluate( ( node ) => node.getBoundingClientRect().right ) ).toBeCloseTo( initial, 0 );
+			}
+		};
+		await checkRows();
 		await page.screenshot( { path: info.outputPath( 'settings-initial.png' ), fullPage: true, animations: 'disabled' } );
 		const details = panel.getByRole( 'button', { name: 'Style sources: Custom colours' } );
 		await details.click();
@@ -24,6 +35,7 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 		await page.keyboard.press( 'Escape' );
 		await expect( panel.getByRole( 'button', { name: 'Inspect unsaved change: Custom colours' } ) ).toBeVisible();
 		await page.screenshot( { path: info.outputPath( 'settings-edited.png' ), fullPage: true, animations: 'disabled' } );
+		await checkRows();
 		expect( await edge() ).toBeCloseTo( initial, 0 );
 		await panel.getByRole( 'button', { name: 'Reset: Custom colours' } ).click();
 		await expect( toggle ).toBeChecked();

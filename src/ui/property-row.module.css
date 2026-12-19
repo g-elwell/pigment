@@ -124,6 +124,7 @@
 	margin: 0;
 }
 
+.control:has(> :global(.components-form-toggle)),
 .control :global(.components-toggle-control) {
 	display: flex;
 	justify-content: flex-end;

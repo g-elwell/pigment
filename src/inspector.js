@@ -12,7 +12,7 @@ import {
 	Button,
 	TextControl,
 	TextareaControl,
-	ToggleControl,
+	FormToggle,
 	Notice,
 	SearchControl,
 } from '@wordpress/components';
@@ -374,11 +374,10 @@ function Field( {
 	) {
 		settingToggle = path[ 0 ] === 'settings';
 		control = (
-			<ToggleControl
-				label={ nameLabel }
-				hideLabelFromVision
+			<FormToggle
+				aria-label={ nameLabel }
 				checked={ Boolean( value ) }
-				onChange={ setValue }
+				onChange={ ( event ) => setValue( event.target.checked ) }
 			/>
 		);
 	} else if (

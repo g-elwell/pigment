@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { ToggleControl, TextControl } from '@wordpress/components';
+import { FormToggle, TextControl } from '@wordpress/components';
 import { PropertyRow } from '../src/ui/property-row';
 import styles from './SettingsStudy.module.css';
 
@@ -41,7 +41,7 @@ function Study( { compare } ) {
 									currentValue={ own }
 									onRestore={ () => update( index, saved ) }
 								>
-									<ToggleControl label={ name } hideLabelFromVision checked={ own ?? inherited } onChange={ ( next ) => update( index, next ) } />
+									<FormToggle aria-label={ name } checked={ own ?? inherited } onChange={ ( event ) => update( index, event.target.checked ) } />
 								</PropertyRow>
 							</div>
 						);
