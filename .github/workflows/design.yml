@@ -41,6 +41,9 @@ jobs:
           fi
           # pull_request checks out the merge commit; parent one is the base.
           changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          if grep -Eq '^(design/(SettingsStudy\.|settings-study\.)|src/ui/property-row\.|src/inspector\.js$)' <<< "$changed"; then
+            echo 'settings=true' >> "$GITHUB_OUTPUT"
+          fi
           if grep -Eq '^(src/|design/|\.storybook/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.npmrc$|vercel\.json$|\.github/workflows/design\.yml$)' <<< "$changed"; then
             echo 'review=true' >> "$GITHUB_OUTPUT"
           else
@@ -102,6 +105,13 @@ jobs:
       - name: Run full cross-browser design review and capture catalogue
         if: steps.changes.outputs.review == 'true' && github.event_name != 'pull_request'
         run: pnpm run design:test
+      - name: Share Settings comparison for design review
+        if: github.event_name == 'pull_request' && steps.changes.outputs.settings == 'true' && steps.changes.outputs.review == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-comparison
+          path: design-results/**/settings-*.png
+          retention-days: 7
       - name: Upload PR failure evidence only
         if: ${{ failure() && github.event_name == 'pull_request' && steps.changes.outputs.review == 'true' }}
         uses: actions/upload-artifact@v4

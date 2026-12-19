@@ -17,18 +17,6 @@
 	align-items: center;
 }
 
-.toggle .label .sourceLink:global(.components-button) {
-	justify-content: center;
-	min-width: var(--pigment-control-height);
-}
-
-@media (max-width: 900px) {
-
-	.toggle .label .sourceLink:global(.components-button) {
-		min-width: var(--pigment-touch-height);
-	}
-}
-
 .compact {
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -185,5 +173,17 @@
 
 	.compact {
 		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.toggle .sourceLink:global(.components-button) {
+	justify-content: center;
+	min-width: var(--pigment-control-height);
+}
+
+@media (max-width: 900px) {
+
+	.toggle .sourceLink:global(.components-button) {
+		min-width: var(--pigment-touch-height);
 	}
 }
