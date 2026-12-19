@@ -77,6 +77,19 @@
 	text-align: left;
 }
 
+.themeChoices {
+	display: grid;
+	gap: var(--pigment-space-half);
+	border-top: 1px solid var(--pigment-border);
+	padding-top: var(--pigment-space-2);
+}
+
+.groupLabel {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+}
+
 .rename :global(.components-base-control) {
 	margin: 0;
 }
