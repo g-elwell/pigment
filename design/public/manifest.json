@@ -582,5 +582,19 @@
     "category": "Workspace",
     "width": 380,
     "height": 850
+  },
+  {
+    "id": "settings-study--comparison",
+    "title": "Settings study · comparison",
+    "category": "Compositions",
+    "width": 1100,
+    "height": 900
+  },
+  {
+    "id": "settings-study--narrow",
+    "title": "Settings study · narrow",
+    "category": "Compositions",
+    "width": 320,
+    "height": 900
   }
 ]
