@@ -20,16 +20,18 @@ function Study( { compare } ) {
 	}
 	return (
 		<div className={ styles.study }>
-			{ ( compare ? [ 'Current', 'Aligned' ] : [ 'Aligned' ] ).map( ( mode ) => (
+			{ ( compare ? [ 'Stacked', 'Aligned' ] : [ 'Aligned' ] ).map( ( mode ) => (
 				<section key={ mode } aria-label={ mode } className={ styles.panel + ' pigment-inspector' }>
 					<h2>{ mode }</h2>
 					<h3>Colour</h3>
 					{ options.map( ( [ name, inherited, saved ], index ) => {
 						const own = values[ index ];
 						return (
-							<div key={ name } className={ mode === 'Aligned' ? styles.aligned : undefined }>
+							<div key={ name }>
 								<PropertyRow
 									name={ name }
+									settingToggle={ mode === 'Aligned' }
+									inheritedValue={ inherited }
 									wide
 									mobileCompact
 									source={ own === undefined ? 'inherited' : 'override' }

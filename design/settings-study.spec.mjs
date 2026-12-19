@@ -10,8 +10,16 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 		await expect( toggle ).toBeChecked();
 		const edge = () => toggle.evaluate( ( node ) => node.getBoundingClientRect().right );
 		const initial = await edge();
+		const details = panel.getByRole( 'button', { name: 'Style sources: Custom colours' } );
+		await details.click();
+		await expect( page.locator( '.pigment-change-popover' ).getByText( 'Inherited', { exact: true } ) ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect( details ).toHaveAttribute( 'aria-expanded', 'false' );
 		await toggle.press( 'Space' );
 		await expect( toggle ).not.toBeChecked();
+		await details.click();
+		await expect( page.getByText( 'Inherited value: On', { exact: true } ) ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
 		await expect( panel.getByRole( 'button', { name: 'Inspect unsaved change: Custom colours' } ) ).toBeVisible();
 		expect( await edge() ).toBeCloseTo( initial, 0 );
 		await panel.getByRole( 'button', { name: 'Reset: Custom colours' } ).click();

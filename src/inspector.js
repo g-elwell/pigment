@@ -298,6 +298,7 @@ function Field( {
 	}
 	const nameLabel = label( name );
 	let control;
+	let settingToggle = false;
 	if (
 		path[ 0 ] === 'styles' &&
 		group === 'border' &&
@@ -371,6 +372,7 @@ function Field( {
 		schemaType === 'boolean' ||
 		typeof value === 'boolean'
 	) {
+		settingToggle = path[ 0 ] === 'settings';
 		control = (
 			<ToggleControl
 				label={ nameLabel }
@@ -474,6 +476,8 @@ function Field( {
 	}
 	return (
 		<PropertyRow
+			settingToggle={ settingToggle }
+			inheritedValue={ inherited }
 			path={ path }
 			name={ nameLabel }
 			source={ source }

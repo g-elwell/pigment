@@ -16,21 +16,3 @@
 	color: var(--pigment-muted);
 	font-size: var(--pigment-text);
 }
-
-/* Isolate the experiment from production and all other stories. */
-.aligned > :global(.pigment-field.is-complex) {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) max-content;
-	align-items: center;
-	gap: var(--pigment-space-2);
-	min-height: var(--pigment-touch-height);
-}
-
-.aligned :global(.pigment-field .pigment-field-heading) {
-	margin: 0;
-}
-
-.aligned :global(.pigment-field .pigment-property-label) {
-	display: grid;
-	flex: 1 1 112px;
-}

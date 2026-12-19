@@ -3,6 +3,32 @@
 	border-bottom: 0;
 }
 
+.toggle {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) max-content;
+	align-items: center;
+	gap: var(--pigment-space-2);
+	min-height: var(--pigment-touch-height);
+	padding-block: var(--pigment-space-1);
+}
+
+.toggle .label {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+}
+
+.toggle .label .sourceLink:global(.components-button) {
+	justify-content: center;
+	min-width: var(--pigment-control-height);
+}
+
+@media (max-width: 900px) {
+
+	.toggle .label .sourceLink:global(.components-button) {
+		min-width: var(--pigment-touch-height);
+	}
+}
+
 .compact {
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
