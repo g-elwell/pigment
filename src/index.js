@@ -649,13 +649,39 @@ function App() {
 			switchDesign( value );
 		}
 	};
-	const startDesign = ( record, name ) => {
-		actions.openDesign( record, name );
+	const startDesign = ( record, name, themeStyleKey ) => {
+		actions.openDesign( record, name, themeStyleKey );
 		setStartingPoints( false );
 		setMessage( '' );
 		setFrameRequest( null );
 		selectItem( 0, { type: 'canvas' } );
 	};
+	const themeStyles = [
+		{
+			key: 'default',
+			name: __( 'Theme defaults', 'pigment' ),
+			document: JSON.stringify( {
+				version: bootstrap.version,
+				settings: {},
+				styles: {},
+			} ),
+		},
+		...( bootstrap.variations || [] ).map( ( variation, index ) => ( {
+			...variation,
+			key: 'variation-' + index,
+		} ) ),
+	];
+	const requestThemeStyle = ( record ) => {
+		if ( editor.themeStyleKey === record.key ) {
+			return;
+		}
+		if ( isDirty ) {
+			setDraftConfirmation( { action: 'theme-style', record } );
+		} else {
+			startDesign( record, record.name, record.key );
+		}
+	};
+
 	const requestNew = () => {
 		setImportError( '' );
 		if ( isDirty ) {
@@ -719,6 +745,8 @@ function App() {
 				design={ editor }
 				live={ bootstrap.live }
 				drafts={ data.designs }
+				themeStyles={ themeStyles }
+				onThemeStyle={ requestThemeStyle }
 				dirty={ isDirty }
 				changeCount={ changes.length }
 				onReview={ () => setReview( true ) }
@@ -1148,21 +1176,6 @@ function App() {
 							</p>
 						);
 					} ) }
-					{ ( bootstrap.variations || [] ).map(
-						( variation, index ) => (
-							<p key={ index }>
-								<Button
-									variant="secondary"
-									disabled={ importing }
-									onClick={ () =>
-										startDesign( variation, variation.name )
-									}
-								>
-									{ variation.name }
-								</Button>
-							</p>
-						)
-					) }
 				</Modal>
 			) }
 			{ draftConfirmation && (
@@ -1190,6 +1203,12 @@ function App() {
 							setDraftConfirmation( null );
 							if ( pending.action === 'switch' ) {
 								switchDesign( pending.value );
+							} else if ( pending.action === 'theme-style' ) {
+								startDesign(
+									pending.record,
+									pending.record.name,
+									pending.record.key
+								);
 							} else if ( pending.action === 'new' ) {
 								setStartingPoints( true );
 							} else {
