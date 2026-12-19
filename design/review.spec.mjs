@@ -335,6 +335,7 @@ test( 'workspace panels share material while navigation preserves meaningful sta
 	await tokens.focus();
 	await expect( tokens ).toBeFocused();
 	const designSystem = nav.getByRole( 'navigation', { name: 'Design system' } );
+	await expect( designSystem.getByText( 'Foundations' ) ).toHaveCount( 0 );
 	await expect( designSystem.getByRole( 'heading' ) ).toHaveCount( 0 );
 	await expect( designSystem.getByRole( 'button' ) ).toHaveCount( 3 );
 	const frames = nav.getByRole( 'region', { name: 'Frames' } );
@@ -1332,7 +1333,7 @@ test( 'token sections retain named disclosures with decorative icons', { tag: '@
 	const colours = page.getByRole( 'button', { name: 'Colours', exact: true } );
 	await expect( colours.locator( '.pigment-section-title svg' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	const samples = colours.locator( '.pigment-token-preview' );
-	await expect( samples.first() ).toHaveCSS( 'background-color', 'rgb(32, 37, 44)' );
+	await expect( samples ).toHaveCount( 0 );
 	await colours.click();
 	await expect( colours ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( samples ).toHaveCount( 0 );

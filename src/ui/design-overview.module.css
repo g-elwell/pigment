@@ -29,13 +29,3 @@
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--pigment-space-1);
 }
-
-.samples[data-family="color"] {
-	--pigment-swatch-height: calc(3 * var(--pigment-space-5));
-}
-
-.samples[data-family="font-size"],
-.samples[data-family="font-family"] {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	--pigment-swatch-height: calc(2 * var(--pigment-space-6));
-}

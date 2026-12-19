@@ -81,7 +81,6 @@ export function DesignOverview( {
 								<ChromeIcon name="chevronRight" />
 							</Button>
 							<div
-								data-family={ key }
 								className={
 									styles.samples + ' pigment-overview-samples'
 								}

@@ -16,9 +16,13 @@ export function NavigationGroup( {
 			className={ styles.group + ' pigment-design-system ' + className }
 			aria-label={ label }
 		>
-			<div className={ styles.groupLabel + ' pigment-nav-group-label' }>
-				{ heading }
-			</div>
+			{ heading && (
+				<div
+					className={ styles.groupLabel + ' pigment-nav-group-label' }
+				>
+					{ heading }
+				</div>
+			) }
 			{ children }
 		</nav>
 	);
@@ -71,10 +75,7 @@ export function DesignSystemNavigation( {
 		[ 'global-styles', __( 'Global', 'pigment' ), 'global' ],
 	];
 	return (
-		<NavigationGroup
-			label={ __( 'Design system', 'pigment' ) }
-			heading={ __( 'Foundations', 'pigment' ) }
-		>
+		<NavigationGroup label={ __( 'Design system', 'pigment' ) }>
 			{ items.map( ( [ type, label, icon ] ) => (
 				<NavigationRow
 					key={ type }

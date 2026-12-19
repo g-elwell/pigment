@@ -19,7 +19,7 @@ import {
 import { Fragment, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { CreateToken } from './ui/create-token';
-import { TokenPreview, TokenSummary } from './ui/token-preview';
+import { TokenPreview } from './ui/token-preview';
 import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
 import {
 	TokenDefinitionEditor,
@@ -659,18 +659,7 @@ function Tokens( {
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
 	const row = rows.find( ( entry ) => entry.item.slug === selected );
 	return (
-		<Disclosure
-			{ ...panel }
-			section
-			title={
-				<>
-					{ panel.title }
-					{ ! panel.open && (
-						<TokenSummary rows={ rows } type={ type } />
-					) }
-				</>
-			}
-		>
+		<Disclosure section { ...panel }>
 			<div data-pigment-change-path={ JSON.stringify( path ) }>
 				{ groupTokens( rows ).map( ( group ) => (
 					<TokenGroup
