@@ -22,9 +22,9 @@ const route = '/pigment/v1';
 const actions = {
 	receiveBootstrap: ( bootstrap ) => ( { type: 'BOOTSTRAP', bootstrap } ),
 	receiveDesigns: ( designs ) => ( { type: 'DESIGNS', designs } ),
-	openDesign: ( record, name ) => ( {
+	openDesign: ( record, name, themeStyleKey ) => ( {
 		type: 'OPEN',
-		editor: fromRecord( record, name ),
+		editor: fromRecord( record, name, themeStyleKey ),
 	} ),
 	setName: ( name ) => ( { type: 'NAME', name } ),
 	edit: ( path, value ) => ( { type: 'EDIT', path, value } ),
@@ -345,6 +345,7 @@ export const store = createReduxStore( 'pigment/design', {
 						...state.editor,
 						id: saved.id,
 						status: saved.status,
+						themeStyleKey: null,
 						name:
 							state.editor.name === action.submittedName
 								? saved.name

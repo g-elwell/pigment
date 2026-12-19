@@ -1,5 +1,5 @@
 import { Button, TextControl } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { ChromeIcon } from '../chrome-icon';
 import { DesignState } from '../design-status';
 import { designDisplayName } from '../design-name';
@@ -9,6 +9,8 @@ export function DesignChoices( {
 	design,
 	live,
 	drafts,
+	themeStyles = [],
+	onThemeStyle,
 	busy,
 	onSwitch,
 	onClose,
@@ -48,6 +50,43 @@ export function DesignChoices( {
 					{ design.id === record.id && <ChromeIcon name="check" /> }
 				</Button>
 			) ) }
+			{ themeStyles.length > 0 && (
+				<div
+					className={ styles.themeChoices }
+					role="group"
+					aria-label={ __( 'Theme styles', 'pigment' ) }
+				>
+					<span className={ styles.groupLabel }>
+						{ __( 'Theme styles', 'pigment' ) }
+					</span>
+					{ themeStyles.map( ( record ) => (
+						<Button
+							key={ record.key }
+							className={
+								styles.choice + ' pigment-design-choice'
+							}
+							aria-label={ sprintf(
+								/* translators: %s: theme style name. */
+								__( '%s Theme style', 'pigment' ),
+								record.name
+							) }
+							aria-pressed={ design.themeStyleKey === record.key }
+							disabled={ busy || ! onThemeStyle }
+							onClick={ () => {
+								onClose();
+								onThemeStyle( record );
+							} }
+						>
+							<span className={ styles.choiceName }>
+								{ record.name }
+							</span>
+							{ design.themeStyleKey === record.key && (
+								<ChromeIcon name="check" />
+							) }
+						</Button>
+					) ) }
+				</div>
+			) }
 		</div>
 	);
 }

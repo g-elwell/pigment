@@ -10,6 +10,8 @@ export function DocumentMenu( {
 	design,
 	live,
 	drafts,
+	themeStyles,
+	onThemeStyle,
 	dirty,
 	changeCount,
 	busy,
@@ -188,6 +190,8 @@ export function DocumentMenu( {
 					design={ design }
 					live={ live }
 					drafts={ drafts }
+					themeStyles={ themeStyles }
+					onThemeStyle={ onThemeStyle }
 					busy={ busy }
 					onSwitch={ onSwitch }
 					onClose={ onClose }

@@ -1026,6 +1026,31 @@ test( 'document menu keeps lifecycle explicit and preserves design management', 
 	await expect( name ).toHaveText( 'New direction copy' );
 } );
 
+test( 'theme styles share the design switcher with stored designs', { tag: '@merge' }, async ( { page }, testInfo ) => {
+	for ( const [ width, height, story ] of [ [ 1440, 900, 'desktop' ], [ 390, 844, 'mobile' ] ] ) {
+		await page.setViewportSize( { width, height } );
+		await page.goto( '/iframe.html?id=patterns-workspace--' + story + '&viewMode=story' );
+		const toggle = page.locator( '.pigment-design-switcher-toggle' );
+		const menu = page.locator( '.pigment-design-menu' );
+		const open = async () => {
+			await toggle.click();
+			await menu.getByRole( 'button', { name: 'Switch design', exact: true } ).click();
+		};
+		await open();
+		const group = menu.getByRole( 'group', { name: 'Theme styles' } );
+		await expect( menu.getByRole( 'button', { name: 'Editorial refresh Draft' } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( group.getByRole( 'button', { name: 'Theme defaults Theme style' } ) ).toBeVisible();
+		await group.getByRole( 'button', { name: 'Evening Theme style' } ).click();
+		await expect( toggle ).toContainText( 'Evening' );
+		await expect( toggle ).toContainText( 'Theme style' );
+		await open();
+		await expect( group.getByRole( 'button', { name: 'Evening Theme style' } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+		await page.screenshot( { path: testInfo.outputPath( 'theme-style-switcher-' + width + '.png' ) } );
+		await menu.getByRole( 'button', { name: 'Editorial design Live' } ).click();
+		await expect( toggle ).toContainText( 'Live' );
+	}
+} );
+
 test( 'mobile document toolbar fits in one row with shared identity and lifecycle menu', { tag: '@merge' }, async ( { page } ) => {
 	for ( const [ width, height ] of [ [ 320, 800 ], [ 390, 844 ], [ 430, 932 ], [ 852, 393 ] ] ) {
 		await page.setViewportSize( { width, height } );

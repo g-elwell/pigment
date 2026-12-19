@@ -13,6 +13,8 @@ export function DesignHeader( {
 	design,
 	live,
 	drafts = [],
+	themeStyles = [],
+	onThemeStyle,
 	dirty = false,
 	changeCount = 0,
 	onReview,
@@ -38,7 +40,10 @@ export function DesignHeader( {
 } ) {
 	const isLive = design.status === 'live';
 	const name = designDisplayName( design );
-	const status = isLive ? __( 'Live', 'pigment' ) : __( 'Draft', 'pigment' );
+	let status = isLive ? __( 'Live', 'pigment' ) : __( 'Draft', 'pigment' );
+	if ( design.themeStyleKey && ! dirty ) {
+		status = __( 'Theme style', 'pigment' );
+	}
 	return (
 		<header
 			className={
@@ -91,6 +96,8 @@ export function DesignHeader( {
 						design={ design }
 						live={ live }
 						drafts={ drafts }
+						themeStyles={ themeStyles }
+						onThemeStyle={ onThemeStyle }
 						dirty={ dirty }
 						changeCount={ changeCount }
 						busy={ busy }

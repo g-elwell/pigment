@@ -51,3 +51,52 @@ test( 'Variation transfer preserves draft declarations and leaves published styl
 	await expect.poll( async () => ( await snapshot() ).editor.id ).toBeGreaterThan( 0 );
 	expect( ( await snapshot() ).live ).toEqual( initial.live );
 } );
+
+
+test( 'Native theme styles can be browsed without writes and saved as independent drafts', async ( { page } ) => {
+	const admin = await openWorkspace( page );
+	const snapshot = () => admin.evaluate( async () => {
+		const api = window.wp.apiFetch;
+		const bootstrap = await api( { path: '/pigment/v1/bootstrap' } );
+		return {
+			editor: window.wp.data.select( 'pigment/design' ).getEditor(),
+			live: bootstrap.live,
+			version: bootstrap.version,
+			variations: bootstrap.variations,
+			drafts: await api( { path: '/pigment/v1/designs' } ),
+		};
+	} );
+	const initial = await snapshot();
+	expect( initial.variations.length ).toBeGreaterThan( 0 );
+	const variation = initial.variations[ 0 ];
+	const header = admin.locator( '.pigment-design-switcher-toggle' );
+	const choose = async ( name ) => {
+		await header.click();
+		await admin.getByRole( 'button', { name: 'Switch design', exact: true } ).click();
+		await admin.getByRole( 'group', { name: 'Theme styles' } ).getByRole( 'button', { name: name + ' Theme style', exact: true } ).first().click();
+	};
+	await choose( variation.name );
+	await expect( header ).toContainText( 'Theme style' );
+	const selected = await snapshot();
+	expect( selected.editor.id ).toBe( 0 );
+	expect( selected.editor.document ).toEqual( JSON.parse( variation.document ) );
+	expect( selected.live ).toEqual( initial.live );
+	expect( selected.drafts ).toEqual( initial.drafts );
+
+	await admin.evaluate( () => window.wp.data.dispatch( 'pigment/design' ).edit( [ 'styles', 'color', 'text' ], '#123456' ) );
+	await choose( 'Theme defaults' );
+	const confirmation = admin.getByRole( 'dialog', { name: 'Discard unsaved changes?' } );
+	await confirmation.getByRole( 'button', { name: 'Cancel' } ).click();
+	expect( ( await snapshot() ).editor.document.styles.color.text ).toBe( '#123456' );
+	await choose( 'Theme defaults' );
+	await confirmation.getByRole( 'button', { name: 'Continue' } ).click();
+	expect( ( await snapshot() ).editor.document ).toEqual( { version: initial.version, settings: {}, styles: {} } );
+	await choose( variation.name );
+	await admin.getByRole( 'button', { name: 'Save draft', exact: true } ).click();
+	await expect.poll( async () => ( await snapshot() ).editor.id ).toBeGreaterThan( 0 );
+	await expect( header ).toContainText( 'Draft' );
+	const saved = await snapshot();
+	expect( saved.editor.themeStyleKey ).toBeNull();
+	expect( saved.live ).toEqual( initial.live );
+	expect( saved.drafts.length ).toBe( initial.drafts.length + 1 );
+} );

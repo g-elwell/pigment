@@ -229,7 +229,7 @@
     {
       "id": "design.lifecycle",
       "name": "Draft and live designs",
-      "description": "Save edits as independent native Global Styles drafts; import and export compatible theme documents and variations, reset overrides, and explicitly publish with revision checks.",
+      "description": "Browse native theme styles alongside saved designs, save edits as independent native Global Styles drafts, import and export compatible theme documents and variations, reset overrides, and explicitly publish with revision checks.",
       "status": "preview",
       "source": [
         "inc/designs.php",

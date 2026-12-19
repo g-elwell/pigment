@@ -215,3 +215,14 @@ test( 'new designs use the first free number across live and draft names', async
 	assert.equal( defaultDraftName( [ live, draft ], 'Design' ), 'Design 3' );
 	assert.equal( defaultDraftName( [ live, { name: 'Design 3' }, { name: 'Summer' } ], 'Design' ), 'Design 2' );
 } );
+
+test( 'theme style identity is transient and saving uses an ordinary draft request', async () => {
+	const { fromRecord, dirty, designSaveRequest } = await modulePromise;
+	const record = { name: 'Evening', document: JSON.stringify( doc() ) };
+	const editor = fromRecord( record, record.name, 'variation-0' );
+	assert.equal( editor.themeStyleKey, 'variation-0' );
+	assert.equal( editor.id, 0 );
+	assert.equal( dirty( editor ), false );
+	assert.deepEqual( designSaveRequest( editor ), { id: 0, status: 'draft', name: 'Evening', document: record.document, revision: null } );
+	assert.equal( fromRecord( { ...record, id: 3, status: 'draft' } ).themeStyleKey, null );
+} );
