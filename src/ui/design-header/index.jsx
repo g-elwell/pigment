@@ -96,8 +96,8 @@ export function DesignHeader( {
 						design={ design }
 						live={ live }
 						drafts={ drafts }
-					themeStyles={ themeStyles }
-					onThemeStyle={ onThemeStyle }
+						themeStyles={ themeStyles }
+						onThemeStyle={ onThemeStyle }
 						dirty={ dirty }
 						changeCount={ changeCount }
 						busy={ busy }
