@@ -9,7 +9,19 @@
 	display: flex;
 	width: 100%;
 	justify-content: space-between;
-	font-weight: var(--pigment-weight-medium);
+	--pigment-button-weight: var(--pigment-weight-semibold);
+
+	padding-inline: var(--pigment-space-1);
+	font-weight: var(--pigment-weight-semibold);
+}
+
+.link :global(.pigment-chrome-icon) {
+	color: var(--pigment-muted);
+}
+
+.overview > section {
+	padding-bottom: var(--pigment-space-3);
+	border-bottom: 1px solid var(--pigment-soft-border);
 }
 
 .samples {

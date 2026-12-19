@@ -16,7 +16,6 @@
 	align-items: center;
 	gap: var(--pigment-space-half);
 	flex: 0 1 auto;
-	align-self: end;
 	margin-right: auto;
 	min-width: 0;
 	min-height: var(--pigment-control-height);
@@ -28,6 +27,11 @@
 	font-weight: var(--pigment-weight-medium);
 	text-align: start;
 	cursor: pointer;
+}
+
+button.name:hover {
+	background: var(--pigment-hover);
+	border-radius: var(--pigment-radius);
 }
 
 .name:focus-visible {
@@ -88,6 +92,8 @@
 	}
 
 	.bar :global(.components-button) {
+		min-width: var(--pigment-touch-height);
+		justify-content: center;
 		min-height: var(--pigment-touch-height);
 	}
 }

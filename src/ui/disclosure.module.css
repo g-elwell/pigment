@@ -56,16 +56,39 @@
 }
 
 .section {
-	margin: var(--pigment-space-2) var(--pigment-space-3);
+	border: 0;
+	border-bottom: 1px solid var(--pigment-soft-border);
+	border-radius: 0;
+}
+
+.section > .trigger > .label {
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-2);
+	overflow-wrap: anywhere;
+}
+
+.section > .content {
+	padding: var(--pigment-space-3) var(--pigment-space-4);
 }
 
 .section > .trigger:global(.components-button) {
+	--pigment-button-background: var(--pigment-surface);
+	--pigment-button-radius: 0;
 	--pigment-button-text: var(--pigment-text-heading);
 	--pigment-button-weight: var(--pigment-weight-semibold);
 
-	min-height: var(--pigment-control-large);
+	min-height: var(--pigment-touch-height);
+	padding: var(--pigment-space-3) var(--pigment-space-4);
 	font-size: var(--pigment-text-heading);
 	font-weight: var(--pigment-weight-semibold);
+}
+
+.section > .trigger[aria-expanded="true"] {
+	--pigment-button-background: var(--pigment-subtle);
+	--pigment-button-radius: 0;
+
+	border-radius: 0;
 }
 
 @media (max-width: 900px) {

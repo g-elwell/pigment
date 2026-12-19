@@ -38,6 +38,7 @@
     "@wordpress/dom-ready": "wp-6.9",
     "@wordpress/element": "wp-6.9",
     "@wordpress/i18n": "wp-6.9",
+    "@wordpress/icons": "11.8.0",
     "lucide-react": "0.468.0"
   },
   "devDependencies": {

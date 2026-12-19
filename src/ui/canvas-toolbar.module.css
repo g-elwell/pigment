@@ -43,6 +43,8 @@
 @media (max-width: 900px) {
 
 	.zoom :global(.components-button) {
+		min-width: var(--pigment-touch-height);
+		justify-content: center;
 		min-height: var(--pigment-touch-height);
 	}
 }

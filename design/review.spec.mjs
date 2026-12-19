@@ -185,6 +185,11 @@ test( 'focus is initial on desktop and mobile and frames cycle in both direction
 		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-width', '2px' );
 		await expect( stage.locator( '.pigment-frame-viewport' ) ).toHaveCSS( 'outline-color', 'rgb(48, 48, 232)' );
 		await expect( navigation ).toContainText( '1 / 2' );
+		if ( width <= 900 ) {
+			for ( const action of await navigation.getByRole( 'button' ).all() ) {
+				expect( ( await action.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
+			}
+		}
 		await expectCentredFocusFrame( stage );
 		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
 		await expect( navigation ).toContainText( '2 / 2' );
@@ -330,6 +335,7 @@ test( 'workspace panels share material while navigation preserves meaningful sta
 	await tokens.focus();
 	await expect( tokens ).toBeFocused();
 	const designSystem = nav.getByRole( 'navigation', { name: 'Design system' } );
+	await expect( designSystem.getByText( 'Foundations' ) ).toHaveCount( 0 );
 	await expect( designSystem.getByRole( 'heading' ) ).toHaveCount( 0 );
 	await expect( designSystem.getByRole( 'button' ) ).toHaveCount( 3 );
 	const frames = nav.getByRole( 'region', { name: 'Frames' } );
@@ -1237,6 +1243,10 @@ test( '[NAV-004] native CSS state simulation preserves cascade and unrelated tar
 test( 'mobile unsaved property actions retain accessible touch targets and restoration', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 320, height: 720 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
+	const review = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
+	await expect( review.getByRole( 'button', { name: 'Restore saved value' } ) ).toHaveCSS( 'min-height', '44px' );
+	await review.getByRole( 'button', { name: 'Done' } ).click();
 	await page.getByRole( 'button', { name: 'Typography Unsaved changes', exact: true } ).click();
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	const detail = field.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
@@ -1304,7 +1314,10 @@ test( 'publication review groups native changes without offering restoration', {
 	await expectEndAlignedActions( actions );
 	await expect( actions ).toHaveCSS( 'flex-wrap', 'wrap' );
 	await expect( actions.getByRole( 'button', { name: 'Publish design' } ) ).toHaveCSS( 'min-height', '44px' );
-	await expect( dialog.getByRole( 'heading', { name: 'Tokens / Colours' } ) ).toBeVisible();
+	const tokenHeading = dialog.getByRole( 'heading', { name: 'Tokens / Colours' } );
+	await expect( tokenHeading ).toBeVisible();
+	await expect( tokenHeading ).toHaveCSS( 'position', 'sticky' );
+	expect( await dialog.locator( 'dl' ).evaluateAll( ( lists ) => lists.every( ( list ) => list.scrollWidth <= list.clientWidth ) ) ).toBe( true );
 	await expect( dialog.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 	await expect( dialog.getByRole( 'heading', { name: 'Blocks / Button' } ) ).toBeVisible();
 	await expect( dialog.getByText( 'Primary · Color token', { exact: true } ) ).toBeVisible();
@@ -1314,6 +1327,17 @@ test( 'publication review groups native changes without offering restoration', {
 	await expect( dialog ).not.toBeVisible();
 } );
 
+
+test( 'token sections retain named disclosures with decorative icons', { tag: '@merge' }, async ( { page } ) => {
+	await page.goto( '/iframe.html?id=patterns-workspace--design-tokens&viewMode=story' );
+	const colours = page.getByRole( 'button', { name: 'Colours', exact: true } );
+	await expect( colours.locator( '.pigment-section-title svg' ) ).toHaveAttribute( 'aria-hidden', 'true' );
+	const samples = colours.locator( '.pigment-token-preview' );
+	await expect( samples ).toHaveCount( 0 );
+	await colours.click();
+	await expect( colours ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( samples ).toHaveCount( 0 );
+} );
 
 test( 'design overview edits the same native tokens and offers discoverable return navigation', { tag: '@merge' }, async ( { page }, info ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
