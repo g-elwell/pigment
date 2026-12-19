@@ -19,7 +19,7 @@ import {
 import { Fragment, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { CreateToken } from './ui/create-token';
-import { TokenPreview } from './ui/token-preview';
+import { TokenPreview, TokenSummary } from './ui/token-preview';
 import { TokenGrid, TokenTile, TokenOrigin } from './ui/token-grid';
 import {
 	TokenDefinitionEditor,
@@ -538,47 +538,55 @@ function Field( {
 const tokenTypes = [
 	{
 		path: [ 'color', 'palette' ],
+		icon: 'palette',
 		name: __( 'Colours', 'pigment' ),
 		field: 'color',
 	},
 	{
 		path: [ 'color', 'gradients' ],
+		icon: 'gradient',
 		name: __( 'Gradients', 'pigment' ),
 		field: 'gradient',
 		initial: 'linear-gradient(90deg, #000, #fff)',
 	},
 	{
 		path: [ 'typography', 'fontSizes' ],
+		icon: 'typeSize',
 		name: __( 'Font sizes', 'pigment' ),
 		field: 'size',
 		initial: '1rem',
 	},
 	{
 		path: [ 'typography', 'fontFamilies' ],
+		icon: 'text',
 		name: __( 'Font families', 'pigment' ),
 		field: 'fontFamily',
 		initial: 'system-ui',
 	},
 	{
 		path: [ 'spacing', 'spacingSizes' ],
+		icon: 'spacing',
 		name: __( 'Spacing', 'pigment' ),
 		field: 'size',
 		initial: '1rem',
 	},
 	{
 		path: [ 'shadow', 'presets' ],
+		icon: 'shadow',
 		name: __( 'Shadows', 'pigment' ),
 		field: 'shadow',
 		initial: '0 4px 12px #0003',
 	},
 	{
 		path: [ 'color', 'duotone' ],
+		icon: 'duotone',
 		name: __( 'Duotone', 'pigment' ),
 		field: 'colors',
 		initial: [ '#222222', '#ffffff' ],
 	},
 	{
 		path: [ 'border', 'radiusSizes' ],
+		icon: 'radius',
 		name: __( 'Border radii', 'pigment' ),
 		field: 'size',
 		initial: '8px',
@@ -586,6 +594,7 @@ const tokenTypes = [
 	},
 	{
 		path: [ 'dimensions', 'dimensionSizes' ],
+		icon: 'frame',
 		name: __( 'Dimensions', 'pigment' ),
 		field: 'size',
 		initial: '100px',
@@ -593,6 +602,7 @@ const tokenTypes = [
 	},
 	{
 		path: [ 'dimensions', 'aspectRatios' ],
+		icon: 'ratio',
 		name: __( 'Aspect ratios', 'pigment' ),
 		field: 'ratio',
 		initial: '16/9',
@@ -600,6 +610,7 @@ const tokenTypes = [
 	},
 	{
 		path: [ 'typography', 'textShadowPresets' ],
+		icon: 'textShadow',
 		name: __( 'Text shadows', 'pigment' ),
 		field: 'textShadow',
 		initial: '1px 1px 2px #0003',
@@ -648,7 +659,18 @@ function Tokens( {
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
 	const row = rows.find( ( entry ) => entry.item.slug === selected );
 	return (
-		<Disclosure section title={ type.name } { ...panel }>
+		<Disclosure
+			{ ...panel }
+			section
+			title={
+				<>
+					{ panel.title }
+					{ ! panel.open && (
+						<TokenSummary rows={ rows } type={ type } />
+					) }
+				</>
+			}
+		>
 			<div data-pigment-change-path={ JSON.stringify( path ) }>
 				{ groupTokens( rows ).map( ( group ) => (
 					<TokenGroup
@@ -951,10 +973,11 @@ export default function Inspector( {
 							type={ type }
 							panel={ {
 								...panel( type.path.join( '/' ), changesOnly ),
-								title: panelTitle( type.name, [
-									'settings',
-									...type.path,
-								] ),
+								title: panelTitle(
+									type.name,
+									[ 'settings', ...type.path ],
+									type.icon
+								),
 							} }
 							document={ document }
 							base={ base }
@@ -969,7 +992,8 @@ export default function Inspector( {
 						section
 						title={ panelTitle(
 							__( 'Custom variables', 'pigment' ),
-							[ 'settings', 'custom' ]
+							[ 'settings', 'custom' ],
+							'variables'
 						) }
 						{ ...panel( 'custom', changesOnly ) }
 					>

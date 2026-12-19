@@ -47,3 +47,28 @@
 .duotoneSample > span {
 	flex: 1;
 }
+
+.summary {
+	display: flex;
+	align-items: center;
+	flex: none;
+	margin-inline-start: auto;
+	gap: var(--pigment-space-half);
+}
+
+.summary .preview {
+	width: var(--pigment-icon-large);
+	height: var(--pigment-control-icon);
+	min-height: 0;
+	border-radius: var(--pigment-radius-small);
+}
+
+.summary .preview:is(:global(.is-typography-fontSizes), :global(.is-typography-fontFamilies)) {
+	width: var(--pigment-control-height);
+	border: 0;
+	background: transparent;
+}
+
+.summary .preview > span {
+	transform: scale(0.65);
+}

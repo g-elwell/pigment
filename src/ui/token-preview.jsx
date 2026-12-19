@@ -66,3 +66,28 @@ export function TokenPreview( { type, item } ) {
 		</span>
 	);
 }
+
+export function TokenSummary( { rows, type } ) {
+	const samples = rows.filter( ( row ) => row.available );
+	if (
+		! samples.length ||
+		! [ 'color', 'gradient', 'colors', 'fontFamily', 'size' ].includes(
+			type.field
+		)
+	) {
+		return null;
+	}
+	return (
+		<span aria-hidden="true" className={ styles.summary }>
+			{ samples
+				.slice( 0, type.path[ 0 ] === 'typography' ? 2 : 4 )
+				.map( ( { item } ) => (
+					<TokenPreview
+						key={ item.slug }
+						type={ type }
+						item={ item }
+					/>
+				) ) }
+		</span>
+	);
+}

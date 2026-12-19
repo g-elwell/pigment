@@ -85,6 +85,21 @@
 	margin-left: auto;
 }
 
+@media (min-width: 901px) {
+
+	.name {
+		font-size: var(--pigment-text-title);
+	}
+
+	.theme {
+		font-size: var(--pigment-text-small);
+	}
+
+	.switcherToggle:global(.components-button) {
+		gap: var(--pigment-space-3);
+	}
+}
+
 @media (max-width: 900px) {
 
 	.header {

@@ -85,6 +85,7 @@
 }
 
 .groupLabel {
+	font-weight: var(--pigment-weight-semibold);
 	color: var(--pigment-muted);
 	font-size: var(--pigment-text-small);
 	padding: var(--pigment-space-1) var(--pigment-space-2);
@@ -102,6 +103,9 @@
 
 	.menu :global(.components-button) {
 		min-height: var(--pigment-touch-height);
+		height: auto;
+		white-space: normal;
+		text-align: start;
 	}
 
 	.desktopOnly {

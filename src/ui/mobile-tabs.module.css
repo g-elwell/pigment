@@ -33,6 +33,8 @@
 	}
 
 	.tab.active {
+		--pigment-button-weight: var(--pigment-weight-semibold);
+
 		background: var(--pigment-selected);
 		color: var(--pigment-accent-ink);
 		box-shadow: none;

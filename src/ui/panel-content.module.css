@@ -14,7 +14,7 @@
 }
 
 .propertySearch {
-	padding: var(--pigment-space-3);
+	padding: var(--pigment-space-3) var(--pigment-space-3) var(--pigment-space-1);
 }
 
 .targetSearch {
@@ -36,13 +36,14 @@
 }
 
 .sectionTitle {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	min-width: 0;
 	gap: var(--pigment-space-2);
 }
 
 .sectionTitle :global(.pigment-chrome-icon) {
+	fill: currentcolor;
 	color: var(--pigment-muted);
 }
 
@@ -52,13 +53,11 @@
 	flex-shrink: 0;
 	width: var(--pigment-control-icon);
 	height: var(--pigment-control-icon);
-	border-radius: var(--pigment-radius-small);
-	background-color: var(--pigment-surface);
-	box-shadow: var(--pigment-shadow-segment);
 }
 
 .listLabel {
-	margin: var(--pigment-space-3) var(--pigment-space-4) var(--pigment-space-2);
+	padding: var(--pigment-space-4) var(--pigment-space-4) var(--pigment-space-2);
+	border-bottom: 1px solid var(--pigment-soft-border);
 	font-size: var(--pigment-text-small);
 	font-weight: var(--pigment-weight-semibold);
 	color: var(--pigment-muted);

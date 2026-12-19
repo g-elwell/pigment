@@ -1,11 +1,11 @@
 .heading {
-	padding: var(--pigment-space-2) var(--pigment-space-3);
+	padding: var(--pigment-space-4);
 	border-bottom: 1px solid var(--pigment-border);
 }
 
 .heading h2 {
 	margin: 0 0 var(--pigment-space-half);
-	font-size: var(--pigment-text-heading);
+	font-size: var(--pigment-text-title);
 	font-weight: var(--pigment-weight-semibold);
 	overflow-wrap: anywhere;
 }
@@ -84,7 +84,7 @@
 
 	.heading .label {
 		margin: 0;
-		font-size: var(--pigment-text-heading);
+		font-size: var(--pigment-text-title);
 	}
 
 	.grabber:global(.components-button) {

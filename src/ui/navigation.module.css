@@ -6,7 +6,7 @@
 }
 
 .groupLabel {
-	padding: var(--pigment-space-2) var(--pigment-space-2) var(--pigment-space-1);
+	padding: var(--pigment-space-3) var(--pigment-space-2);
 	font-size: var(--pigment-text-small);
 	font-weight: var(--pigment-weight-semibold);
 	color: var(--pigment-muted);
@@ -20,14 +20,21 @@
 	color: var(--pigment-ink);
 	font-weight: var(--pigment-weight-medium);
 	font-size: var(--pigment-text);
-	min-height: var(--pigment-control-height);
+	min-height: var(--pigment-control-large);
 	height: auto;
 	margin: calc(var(--pigment-space-half) / 2) 0;
 	padding: var(--pigment-row-space) var(--pigment-space-2);
-	gap: var(--pigment-space-2);
+	gap: var(--pigment-space-3);
+}
+
+.row :global(.pigment-chrome-icon) {
+	width: var(--pigment-icon-large);
+	height: var(--pigment-icon-large);
 }
 
 .row.active {
+	--pigment-button-weight: var(--pigment-weight-semibold);
+
 	background: var(--pigment-selected);
 	color: var(--pigment-accent-ink);
 }
@@ -75,7 +82,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--pigment-space-2);
-	padding: var(--pigment-section-space) var(--pigment-space-2) var(--pigment-space-2);
+	padding: var(--pigment-space-2) 0 var(--pigment-space-1) var(--pigment-space-2);
 	font-size: var(--pigment-text);
 }
 

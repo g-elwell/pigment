@@ -1,13 +1,59 @@
-import { ChromeIcon } from './chrome-icon';
+import {
+	Icon,
+	color,
+	typography,
+	stretchFullWidth,
+	resizeCornerNE,
+	layout,
+	border,
+	shadow,
+	filter,
+	box,
+	image,
+	positionCenter,
+	brush,
+	formatUppercase,
+	styles as styleIcon,
+	aspectRatio,
+	textColor,
+	code,
+} from '@wordpress/icons';
 import { Disclosure } from './disclosure';
 import styles from './panel-content.module.css';
+
+const categoryIcons = {
+	palette: color,
+	text: typography,
+	spacing: stretchFullWidth,
+	frame: resizeCornerNE,
+	layout,
+	block: border,
+	shadow,
+	filter,
+	outline: box,
+	image,
+	position: positionCenter,
+	gradient: brush,
+	typeSize: formatUppercase,
+	duotone: styleIcon,
+	radius: border,
+	ratio: aspectRatio,
+	textShadow: textColor,
+	variables: code,
+};
 
 export function PanelTitle( { icon, children } ) {
 	return (
 		<span className={ styles.sectionTitle + ' pigment-section-title' }>
 			{ icon && (
 				<span className={ styles.sectionIcon }>
-					<ChromeIcon name={ icon } />
+					<Icon
+						icon={ categoryIcons[ icon ] }
+						size={ 24 }
+						className="pigment-chrome-icon"
+						aria-hidden="true"
+						focusable="false"
+					/>
 				</span>
 			) }
 			{ children }
