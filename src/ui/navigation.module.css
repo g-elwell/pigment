@@ -20,7 +20,7 @@
 	color: var(--pigment-ink);
 	font-weight: var(--pigment-weight-medium);
 	font-size: var(--pigment-text);
-	min-height: var(--pigment-control-large);
+	min-height: var(--pigment-control-height);
 	height: auto;
 	margin: calc(var(--pigment-space-half) / 2) 0;
 	padding: var(--pigment-row-space) var(--pigment-space-2);
