@@ -95,11 +95,18 @@ export function PropertyRow( {
 											<strong>{ name }</strong>
 											<span>{ sourceLabel }</span>
 											{ source === 'override' &&
-												typeof inheritedValue === 'boolean' && (
+												typeof inheritedValue ===
+													'boolean' && (
 													<span>
 														{ inheritedValue
-															? __( 'Inherited value: On', 'pigment' )
-															: __( 'Inherited value: Off', 'pigment' ) }
+															? __(
+																	'Inherited value: On',
+																	'pigment'
+																)
+															: __(
+																	'Inherited value: Off',
+																	'pigment'
+																) }
 													</span>
 												) }
 										</>
