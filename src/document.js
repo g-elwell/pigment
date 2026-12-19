@@ -100,11 +100,12 @@ export function dirty( editor ) {
 				stableJSON( editor.savedDocument ) )
 	);
 }
-export function fromRecord( record, name ) {
+export function fromRecord( record, name, themeStyleKey = null ) {
 	const document = JSON.parse( record.document );
 	return {
 		id: name ? 0 : record.id,
 		status: name ? 'draft' : record.status || 'draft',
+		themeStyleKey: name ? themeStyleKey : null,
 		name: name || record.name,
 		document,
 		savedDocument: document,
