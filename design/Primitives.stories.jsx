@@ -5,7 +5,24 @@ import { SearchSelect } from '../src/ui';
 import { NativeNumber } from '../src/ui/native';
 
 export default { title: 'Primitives/Controls', args: { disabled: false, label: 'Action' }, argTypes: { disabled: { control: 'boolean' }, label: { control: 'text' } } };
-export const Buttons = { args: { variant: 'primary', isBusy: false, isDestructive: false }, argTypes: { variant: { control: 'select', options: [ 'primary', 'secondary', 'tertiary' ] } }, render: ( args ) => <div className="pigment-story-demo"><Button { ...args }>{ args.label }</Button><div className="pigment-story-row"><Button variant="primary">Primary</Button><Button variant="secondary">Secondary</Button><Button variant="tertiary" aria-pressed>Selected</Button><Button disabled>Disabled</Button><Button isDestructive>Delete</Button></div></div> };
+export const Buttons = {
+	args: { variant: 'primary', isBusy: false, isDestructive: false },
+	argTypes: { variant: { control: 'select', options: [ 'primary', 'secondary', 'tertiary' ] } },
+	render: ( args ) => (
+		<div className="pigment-story-demo pigment-inspector">
+			<div className="pigment-story-row">
+				<Button { ...args }>{ args.label }</Button>
+			</div>
+			<div className="pigment-story-row">
+				<Button variant="primary">Primary</Button>
+				<Button variant="secondary">Secondary</Button>
+				<Button variant="tertiary" aria-pressed>Selected</Button>
+				<Button disabled>Disabled</Button>
+				<Button isDestructive>Delete</Button>
+			</div>
+		</div>
+	),
+};
 export const Inputs = { render: function Render() { const [ value, setValue ] = useState( '16px' ); const [ enabled, setEnabled ] = useState( true ); const [ other, setOther ] = useState( false ); return <div className="pigment-story-demo"><TextControl label="Text" value={ value } onChange={ setValue } /><TextControl label="Disabled" disabled value="Unavailable" /><SelectControl label="Choice" options={ [ { label: 'Default', value: 'default' }, { label: 'Alternative', value: 'alt' } ] } /><ToggleControl label="Enabled" checked={ enabled } onChange={ setEnabled } /><ToggleControl label="Off" checked={ other } onChange={ setOther } /><ToggleControl label="Unavailable" checked disabled /></div>; } };
 export const Search = { render: function Render() { const [ value, setValue ] = useState( '' ); const [ content, setContent ] = useState( 'home' ); return <div className="pigment-story-demo"><SearchControl label="Search properties" value={ value } onChange={ setValue } /><SearchSelect label="Content" value={ content } options={ [ { label: 'Home', value: 'home' }, { label: 'About', value: 'about' }, { label: 'Contact', value: 'contact' } ] } onChange={ setContent } /></div>; } };
 export const Numeric = { args: { value: '16px', dimension: true, label: 'Size', units: [ 'px', 'rem', '%' ] }, render: function Render() { const [ args, updateArgs ] = useArgs(); return <div className="pigment-story-demo"><NativeNumber { ...args } onChange={ ( value ) => updateArgs( { value } ) } /></div>; } };

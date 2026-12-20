@@ -204,6 +204,11 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 @media (max-width: 900px) {
 
+	.components-modal__frame:has(.pigment-dialog-actions) .components-modal__header .components-button.has-icon {
+		min-width: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
+	}
+
 	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-renderer-popover, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
 		min-height: var(--pigment-touch-height);
 		font-size: var(--pigment-text-title);
