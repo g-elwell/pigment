@@ -32,11 +32,13 @@ export function NativeNumber( {
 	units,
 	onChange,
 	dimension,
+	validation,
 	hideLabelFromVision = false,
 } ) {
 	if ( ! dimension && typeof NumberControl === 'undefined' ) {
 		return (
 			<TextControl
+				{ ...validation }
 				label={ label }
 				hideLabelFromVision={ hideLabelFromVision }
 				type="number"
@@ -48,6 +50,7 @@ export function NativeNumber( {
 	if ( dimension && typeof UnitControl === 'undefined' ) {
 		return (
 			<TextControl
+				{ ...validation }
 				label={ label }
 				hideLabelFromVision={ hideLabelFromVision }
 				value={ value }
@@ -58,6 +61,7 @@ export function NativeNumber( {
 	if ( ! dimension ) {
 		return (
 			<NumberControl
+				{ ...validation }
 				label={ label }
 				hideLabelFromVision={ hideLabelFromVision }
 				value={ value }
@@ -69,6 +73,7 @@ export function NativeNumber( {
 	}
 	return (
 		<UnitControl
+			{ ...validation }
 			className={
 				units.includes( '' ) && /^-?\d*\.?\d+$/.test( value )
 					? 'pigment-unitless'
