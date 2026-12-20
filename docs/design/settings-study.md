@@ -26,6 +26,8 @@ Open Compositions → Settings study → Mixed. The two panels share synthetic v
 - [ ] Verify long translations and touch behaviour in the full WordPress inspector.
 - [x] Align Allowed units, mark selected values and check keyboard selection and Reset at 320px and 1100px.
 - [x] Check combined number and unit targets, invalid CSS feedback and disabled Apply.
+- [x] Verify search clearing, focus return and keyboard result selection. Keep mobile search actions and results at least 44px tall.
+- [ ] Check the 36px mobile button specimens and adjacent primary actions against production panels before changing shared sizing.
 - [ ] Review remaining basic controls and verify Settings in WordPress.
 - [ ] Review shared Disclosure sections, then compound editors and preset identity.
 - [ ] Validate token detail navigation before changing interactions. Review remaining surfaces and finish the responsive accessibility audit.

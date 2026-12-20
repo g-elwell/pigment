@@ -74,6 +74,37 @@
 		}
 	}
 
+	.components-search-control .components-button {
+		min-width: var(--pigment-control-height);
+		min-height: var(--pigment-control-height);
+	}
+
+	@media (max-width: 900px) {
+
+		.components-search-control .components-input-control-suffix-wrapper {
+			padding-inline-end: 0;
+		}
+
+		.components-search-control .components-button {
+			min-width: var(--pigment-touch-height);
+			min-height: var(--pigment-touch-height);
+		}
+
+		.components-combobox-control__suggestions-container > .components-flex,
+		input.components-combobox-control__input[type="text"] {
+			min-height: var(--pigment-touch-height);
+		}
+
+		.components-combobox-control__suggestions-container .components-form-token-field__suggestions-list {
+			max-height: calc(3 * var(--pigment-touch-height));
+		}
+
+		.components-combobox-control__suggestions-container .components-form-token-field__suggestion {
+			align-content: center;
+			min-height: var(--pigment-touch-height);
+		}
+	}
+
 	/* Composite combobox owns the field edge; the input remains unboxed. */
 	.components-combobox-control__suggestions-container {
 		background-color: var(--pigment-field-surface);
