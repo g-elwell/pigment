@@ -362,6 +362,7 @@ function Field( {
 			<StructuredSettingsField
 				label={ nameLabel }
 				kind={ definition.kind }
+				hideLabelFromVision
 				value={ value }
 				own={ own }
 				onChange={ setValue }
@@ -476,6 +477,7 @@ function Field( {
 	return (
 		<PropertyRow
 			settingToggle={ settingToggle }
+			setting={ path[ 0 ] === 'settings' }
 			inheritedValue={ inherited }
 			path={ path }
 			name={ nameLabel }
@@ -524,6 +526,7 @@ function Field( {
 				)
 			}
 			wide={
+				path[ 0 ] === 'settings' ||
 				complex ||
 				!! definition ||
 				( group === 'border' &&

@@ -171,3 +171,9 @@ Distinguish actions, mutually exclusive selections and navigation. Native action
 ### Canvas selection treatment
 
 For a selected frame, use a single blue outline around the preview viewport with equal, responsive corner radii. Keep the frame header neutral, including its title and renderer controls. Inner block and element selection retains the blue outline and attached title tag, with a square upper-left outline corner and square lower tag corners at their join. Both use a radius of 1% of the displayed frame width, clamped between 2px and 8px. Canvas instance identity and the native styling target are related but distinct; keep selection chrome independent of preview scaling and authored theme styles.
+
+### Settings fields
+
+Use PropertyRow for a setting and FieldStack for its related controls. Inputs own internal padding, rows align labels and actions, groups space rows, forms separate groups and panels provide the outer inset. Keep switches on the trailing edge with Reset immediately before them. Align short numbers and choices in a shared column on desktop. Stack long text, choices with long translations and compound editors. At 900px and below stack scalar controls regardless of edit state.
+
+Place the unsaved change action at the leading edge of the heading. It restores the saved value. Reset removes the override. Keep the source action in the keyboard order and reveal it on row hover or focus on fine pointers. Keep it visible by default on touch screens. A compound setting owns one set of actions for its whole value.

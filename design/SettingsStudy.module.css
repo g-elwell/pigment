@@ -16,3 +16,8 @@
 	color: var(--pigment-muted);
 	font-size: var(--pigment-text);
 }
+
+.mixed h2 {
+	font-size: var(--pigment-text);
+	color: var(--pigment-muted);
+}

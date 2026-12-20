@@ -19,6 +19,7 @@ export function PropertyRow( {
 	path,
 	wide = false,
 	settingToggle = false,
+	setting = settingToggle,
 	inheritedValue,
 	mobileCompact = false,
 	children,
@@ -36,8 +37,9 @@ export function PropertyRow( {
 			className={
 				styles.row +
 				' pigment-field ' +
+				( setting ? styles.setting + ' ' : '' ) +
 				( settingToggle ? styles.toggle + ' is-toggle' : layout ) +
-				( mobileCompact && ! settingToggle
+				( mobileCompact && ! setting
 					? ' ' + styles.mobileCompact + ' is-mobile-compact'
 					: '' )
 			}
@@ -47,89 +49,6 @@ export function PropertyRow( {
 			}
 		>
 			<div className={ styles.heading + ' pigment-field-heading' }>
-				<div className={ styles.label + ' pigment-property-label' }>
-					<strong>{ name }</strong>
-					{ sourceDetails || settingToggle ? (
-						<Dropdown
-							contentClassName="pigment-change-popover"
-							renderToggle={ ( { isOpen, onToggle } ) => (
-								<Button
-									variant="link"
-									className={
-										styles.source +
-										' ' +
-										styles.sourceLink +
-										' pigment-property-source-link is-' +
-										source
-									}
-									aria-expanded={ isOpen }
-									aria-description={ sourceLabel }
-									onClick={ onToggle }
-									onKeyDown={ ( event ) => {
-										if (
-											isOpen &&
-											event.key === 'Escape'
-										) {
-											event.preventDefault();
-											event.stopPropagation();
-											onToggle();
-										}
-									} }
-									aria-label={ sprintf(
-										/* translators: %s: property name. */
-										__( 'Style sources: %s', 'pigment' ),
-										name
-									) }
-								>
-									{ settingToggle || source === 'override' ? (
-										<ChromeIcon name="layers" />
-									) : (
-										sourceLabel
-									) }
-								</Button>
-							) }
-							renderContent={ ( { onClose } ) => (
-								<ChangeDetails popover>
-									{ settingToggle ? (
-										<>
-											<strong>{ name }</strong>
-											<span>{ sourceLabel }</span>
-											{ source === 'override' &&
-												typeof inheritedValue ===
-													'boolean' && (
-													<span>
-														{ inheritedValue
-															? __(
-																	'Inherited value: On',
-																	'pigment'
-																)
-															: __(
-																	'Inherited value: Off',
-																	'pigment'
-																) }
-													</span>
-												) }
-										</>
-									) : (
-										sourceDetails( onClose )
-									) }
-								</ChangeDetails>
-							) }
-						/>
-					) : (
-						source !== 'override' && (
-							<span
-								className={
-									styles.source +
-									' pigment-property-source is-' +
-									source
-								}
-							>
-								{ sourceLabel }
-							</span>
-						)
-					) }
-				</div>
 				{ modified && (
 					<Dropdown
 						contentClassName="pigment-change-popover"
@@ -175,6 +94,105 @@ export function PropertyRow( {
 						) }
 					/>
 				) }
+				<div className={ styles.label + ' pigment-property-label' }>
+					<strong>{ name }</strong>
+					{ sourceDetails || ( setting && source ) ? (
+						<Dropdown
+							contentClassName="pigment-change-popover"
+							renderToggle={ ( { isOpen, onToggle } ) => (
+								<Button
+									variant="link"
+									className={
+										styles.source +
+										' ' +
+										styles.sourceLink +
+										' pigment-property-source-link is-' +
+										source
+									}
+									aria-expanded={ isOpen }
+									aria-description={ sourceLabel }
+									onClick={ onToggle }
+									onKeyDown={ ( event ) => {
+										if (
+											isOpen &&
+											event.key === 'Escape'
+										) {
+											event.preventDefault();
+											event.stopPropagation();
+											onToggle();
+										}
+									} }
+									aria-label={ sprintf(
+										/* translators: %s: property name. */
+										__( 'Style sources: %s', 'pigment' ),
+										name
+									) }
+								>
+									{ setting || source === 'override' ? (
+										<ChromeIcon name="layers" />
+									) : (
+										sourceLabel
+									) }
+								</Button>
+							) }
+							renderContent={ ( { onClose } ) => (
+								<ChangeDetails popover>
+									{ setting ? (
+										<>
+											<strong>{ name }</strong>
+											<span>{ sourceLabel }</span>
+											{ source === 'override' &&
+												typeof inheritedValue ===
+													'boolean' && (
+													<span>
+														{ inheritedValue
+															? __(
+																	'Inherited value: On',
+																	'pigment'
+																)
+															: __(
+																	'Inherited value: Off',
+																	'pigment'
+																) }
+													</span>
+												) }
+											{ source === 'override' &&
+												[ 'string', 'number' ].includes(
+													typeof inheritedValue
+												) && (
+													<span>
+														{ sprintf(
+															/* translators: %s: inherited setting. */
+															__(
+																'Inherited value: %s',
+																'pigment'
+															),
+															inheritedValue
+														) }
+													</span>
+												) }
+										</>
+									) : (
+										sourceDetails( onClose )
+									) }
+								</ChangeDetails>
+							) }
+						/>
+					) : (
+						source &&
+						source !== 'override' && (
+							<span
+								className={
+									styles.source +
+									' pigment-property-source is-' +
+									source
+								}
+							>
+								{ sourceLabel }
+							</span>
+						)
+					) }
+				</div>
 				{ onReset && (
 					<Button
 						className={ styles.reset + ' pigment-property-reset' }
