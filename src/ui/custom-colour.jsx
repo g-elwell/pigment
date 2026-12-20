@@ -1,5 +1,5 @@
 import { Button, ColorPicker, TextControl } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { useId, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { colourReference, isLiteralColour } from './colour-value';
 import styles from './custom-colour.module.css';
@@ -12,6 +12,7 @@ export function CustomColour( {
 	onApply,
 	renderActions,
 } ) {
+	const errorId = useId();
 	const colour = value.trim();
 	const hex = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(
 		colour
@@ -23,6 +24,7 @@ export function CustomColour( {
 		( allowExpressions &&
 			! colourReference( colour ) &&
 			window.CSS.supports( 'color', colour ) );
+	const invalid = !! colour && ! valid;
 	const apply = () => onApply( colour );
 	const disabled = ! valid || ( ! css && ! hex );
 	return (
@@ -41,12 +43,17 @@ export function CustomColour( {
 							label={ __( 'CSS colour', 'pigment' ) }
 							value={ value }
 							onChange={ setDraft }
-							aria-invalid={ !! colour && ! valid }
+							aria-invalid={ invalid }
+							aria-errormessage={ invalid ? errorId : undefined }
 							__nextHasNoMarginBottom
 						/>
 					</div>
-					{ !! colour && ! valid && (
-						<span className={ styles.hint } role="status">
+					{ invalid && (
+						<span
+							id={ errorId }
+							className={ styles.hint }
+							role="status"
+						>
 							{ allowExpressions
 								? __(
 										'Enter a valid CSS colour or choose a token.',

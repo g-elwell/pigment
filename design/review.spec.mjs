@@ -669,8 +669,13 @@ test( 'colour field preserves references and separates custom edits from token d
 		return Math.abs( ( inner.left + inner.right - outer.left - outer.right ) / 2 );
 	} ) ).toBeLessThanOrEqual( 1 );
 	await chooser.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
-	await expect( chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
-	await chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( '#aabbcc80' );
+	const customCss = chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } );
+	await expect( customCss ).toHaveValue( '#44644a' );
+	await customCss.fill( 'not-a-colour' );
+	await expect( customCss ).toHaveAttribute( 'aria-invalid', 'true' );
+	await expect( customCss ).toHaveAccessibleErrorMessage( 'Enter a valid CSS colour or choose a token.' );
+	await customCss.fill( '#aabbcc80' );
+	await expect( customCss ).not.toHaveAttribute( 'aria-invalid', 'true' );
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
 	await chooser.getByRole( 'button', { name: 'Apply colour' } ).click();
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( '#aabbcc80' );
@@ -680,7 +685,10 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( literal.locator( 'legend' ) ).toHaveCSS( 'clip-path', 'none' );
 	await expect( literal.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
 	await literal.getByRole( 'button', { name: 'Enter CSS colour' } ).click();
-	await literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( 'var(--wp--preset--color--ink)' );
+	const literalCss = literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } );
+	await literalCss.fill( 'var(--wp--preset--color--ink)' );
+	await expect( literalCss ).toHaveAttribute( 'aria-invalid', 'true' );
+	await expect( literalCss ).toHaveAccessibleErrorMessage( 'Enter a colour without a token reference.' );
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
 } );
 
