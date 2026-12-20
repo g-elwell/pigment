@@ -22,7 +22,8 @@ Open Compositions → Settings study → Mixed. The two panels share synthetic v
 
 - [x] Review #146 and #147 on main. The aligned switch holds its position. Source icons shift as actions appear. The generic compact grid changes layout on mobile when actions appear.
 - [x] Compare native text, number, select and toggle fields in a 312px inspector and at mobile widths.
-- [ ] Agree source visibility and scalar alignment before changing production PropertyRow. Check long translations, keyboard discovery, touch targets and stable row heights.
+- [x] Use contextual sources and align short spacing scale values in production. Keep the change action at the leading edge of each property heading.
+- [ ] Verify long translations and touch behaviour in the full WordPress inspector.
 - [ ] Complete basic controls, units, validation and disabled states. Verify Settings in WordPress and record approved layout ownership in DESIGN.md and AGENTS.md.
 - [ ] Review shared Disclosure sections, then compound editors and preset identity.
 - [ ] Validate token detail navigation before changing interactions. Review remaining surfaces and finish the responsive accessibility audit.

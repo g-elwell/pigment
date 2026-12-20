@@ -21,34 +21,3 @@
 	font-size: var(--pigment-text);
 	color: var(--pigment-muted);
 }
-
-.mixed [class~="pigment-property-label"] {
-	display: flex;
-	align-items: center;
-	flex-wrap: nowrap;
-}
-
-.mixed [class~="pigment-property-label"] strong {
-	flex: 1;
-}
-
-@media (min-width: 901px) {
-
-	.contextual [class~="is-compact"] {
-		grid-template-columns: minmax(0, 1fr) 32%;
-	}
-}
-
-@media (max-width: 900px) {
-
-	.contextual [class~="is-compact"] {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
-
-@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
-
-	.contextual [class~="pigment-field"]:not(:hover, :focus-within) [class~="pigment-property-source-link"][aria-expanded="false"] {
-		opacity: 0;
-	}
-}

@@ -124,3 +124,5 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Validate imported source separately from native compatibility and safe rendering. Preserve unknown fields, preset identity, object/list shape and explicit values. Never silently migrate versions or claim runtime compatibility from envelope validation.
 - Isolate internal core API use behind adapters; prefer native implementations over Create Block Theme dependencies or custom merge engines. Test exports in clean WordPress without Pigment.
 - See docs/THEME-DOCUMENTS.md.
+
+- Follow the Settings fields section in DESIGN.md. Reuse PropertyRow and FieldStack for setting layouts. Keep control sizing in the shared native recipes and row alignment in the PropertyRow module. Exercise Compositions → Settings study → Mixed at desktop and mobile widths when changing source, reset or change actions.

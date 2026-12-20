@@ -5,11 +5,21 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { choices, dimension } from './field-definitions';
+import { PropertyRow } from './property-row';
 import { FieldStack } from './field-stack';
 import { ValueField } from './value-field';
 
+function ScaleField( { control: Control, label, ...props } ) {
+	return (
+		<PropertyRow setting name={ label }>
+			<Control label={ label } hideLabelFromVision { ...props } />
+		</PropertyRow>
+	);
+}
+
 export function StructuredSettingsField( {
 	label,
+	hideLabelFromVision = false,
 	kind,
 	value,
 	own,
@@ -34,6 +44,7 @@ export function StructuredSettingsField( {
 		return (
 			<SelectControl
 				label={ label }
+				hideLabelFromVision={ hideLabelFromVision }
 				value={ String( value ?? '' ) }
 				options={ [
 					{
@@ -98,7 +109,8 @@ export function StructuredSettingsField( {
 						) )
 					) : (
 						<>
-							<SelectControl
+							<ScaleField
+								control={ SelectControl }
 								label={ __( 'Scale operator', 'pigment' ) }
 								value={ current.operator || '' }
 								options={ [
@@ -124,7 +136,8 @@ export function StructuredSettingsField( {
 							/>
 							{ [ 'increment', 'steps', 'mediumStep' ].map(
 								( key ) => (
-									<TextControl
+									<ScaleField
+										control={ TextControl }
 										key={ key }
 										type="number"
 										label={
@@ -157,7 +170,8 @@ export function StructuredSettingsField( {
 									/>
 								)
 							) }
-							<SelectControl
+							<ScaleField
+								control={ SelectControl }
 								label={ __( 'Unit', 'pigment' ) }
 								value={ current.unit || '' }
 								options={ [

@@ -150,7 +150,7 @@ function MixedSettings() {
 						className={ [
 							styles.panel,
 							styles.mixed,
-							index && styles.contextual,
+
 							'pigment-inspector',
 						]
 							.filter( Boolean )
@@ -172,6 +172,7 @@ function MixedSettings() {
 										key={ name }
 										name={ name }
 										settingToggle={ ! Control }
+										setting={ !! index }
 										wide={
 											! index || Control === TextControl
 										}
@@ -183,7 +184,8 @@ function MixedSettings() {
 										}
 										sourceDetails={ () => (
 											<span>
-												Inherited value: { inherited }
+												Inherited value:{ ' ' }
+												{ String( inherited ) }
 											</span>
 										) }
 										onReset={

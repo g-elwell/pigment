@@ -119,11 +119,33 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 			} );
 			await source.focus();
 			await expect( source ).toHaveCSS( 'opacity', '1' );
+			await panel
+				.getByLabel( 'Custom colours', { exact: true } )
+				.press( 'Space' );
 			await unit.selectOption( 'em' );
 			await panel.getByLabel( 'Steps', { exact: true } ).fill( '9' );
 			await panel
 				.getByLabel( 'Scale name', { exact: true } )
 				.fill( 'Compact' );
+			const indicators = panel.getByRole( 'button', {
+				name: /^Inspect unsaved change:/,
+			} );
+			await expect( indicators ).toHaveCount( 4 );
+			const positions = await indicators.evaluateAll( ( buttons ) =>
+				buttons.map( ( button ) => button.getBoundingClientRect().left )
+			);
+			expect( new Set( positions ).size ).toBe( 1 );
+			const label = panel
+				.locator( 'strong' )
+				.filter( { hasText: 'Measurement unit' } );
+			expect(
+				await label.evaluate( ( node ) => {
+					const word = document.createRange();
+					word.setStart( node.firstChild, 0 );
+					word.setEnd( node.firstChild, 'Measurement'.length );
+					return word.getClientRects().length;
+				} )
+			).toBe( 1 );
 			await page.screenshot( {
 				path: info.outputPath( 'settings-mixed-edited.png' ),
 				fullPage: true,

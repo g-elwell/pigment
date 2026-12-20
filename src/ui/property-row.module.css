@@ -12,11 +12,6 @@
 	padding-block: var(--pigment-space-1);
 }
 
-.toggle .label {
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-}
-
 .compact {
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -33,7 +28,7 @@
 	flex-wrap: wrap;
 }
 
-.complex .heading {
+.complex > .heading {
 	margin-bottom: var(--pigment-space-3);
 }
 
@@ -177,14 +172,52 @@
 	}
 }
 
-.toggle .sourceLink:global(.components-button) {
+.setting > .heading {
+	gap: 0;
+}
+
+.setting .sourceLink:global(.components-button) {
 	justify-content: center;
-	min-width: var(--pigment-control-height);
+	min-width: var(--pigment-control-icon);
 }
 
 @media (max-width: 900px) {
 
-	.toggle .sourceLink:global(.components-button) {
+	.setting .sourceLink:global(.components-button) {
 		min-width: var(--pigment-touch-height);
+	}
+}
+
+.setting .label {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+}
+
+.setting .label strong {
+	flex: 1;
+}
+
+.setting.compact {
+	grid-template-columns: minmax(0, 1fr) 32%;
+	padding-block: var(--pigment-space-1);
+}
+
+.setting.compact:where(:not([data-source])) {
+	grid-template-columns: minmax(0, 1fr) 36%;
+	padding-block: 0;
+}
+
+@media (max-width: 900px) {
+
+	.setting.compact {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+
+	.setting:where(:not(:hover, :focus-within)) .sourceLink:where([aria-expanded="false"]) {
+		opacity: 0;
 	}
 }
