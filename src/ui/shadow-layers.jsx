@@ -2,6 +2,7 @@ import { Button, RangeControl, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ColourField } from './colour-field';
+import { ChromeIcon } from './chrome-icon';
 import { isLiteralColour } from './colour-value';
 import { FieldStack } from './field-stack';
 import styles from './shadow-layers.module.css';
@@ -150,6 +151,7 @@ export function ShadowLayers( { value, text, onChange } ) {
 							{ __( 'Visual editor', 'pigment' ) }
 						</Button>
 						<Button
+							className={ styles.move }
 							variant="tertiary"
 							disabled={ index === 0 }
 							label={ __( 'Move shadow up', 'pigment' ) }
@@ -163,7 +165,7 @@ export function ShadowLayers( { value, text, onChange } ) {
 								update( next );
 							} }
 						>
-							↑
+							<ChromeIcon name="arrowUp" />
 						</Button>
 						<Button
 							variant="tertiary"

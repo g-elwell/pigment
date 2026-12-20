@@ -14,5 +14,21 @@
 .actions {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: var(--pigment-space-1);
+}
+
+.move:global(.components-button) {
+	min-width: var(--pigment-control-height);
+	min-height: var(--pigment-control-height);
+	padding: 0;
+	justify-content: center;
+}
+
+@media (max-width: 900px) {
+
+	.move:global(.components-button) {
+		min-width: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
+	}
 }

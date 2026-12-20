@@ -28,7 +28,8 @@ Open Compositions → Settings study → Mixed. The two panels share synthetic v
 - [x] Check combined number and unit targets, invalid CSS feedback and disabled Apply.
 - [x] Verify search clearing, focus return and keyboard result selection. Keep mobile search actions and results at least 44px tall.
 - [x] Compare buttons with production panels. Use inspector sizing in the story and 44px mobile Close targets in dialogs with shared actions.
-- [ ] Review remaining basic controls and verify Settings in WordPress.
+- [x] Check gradient CSS validation feedback, shadow reorder icon and touch targets, and textarea and segmented primitives in inspector context.
+- [ ] Verify long translations, remaining basic controls and Settings in the full WordPress inspector.
 - [ ] Review shared Disclosure sections, then compound editors and preset identity.
 - [ ] Validate token detail navigation before changing interactions. Review remaining surfaces and finish the responsive accessibility audit.
 

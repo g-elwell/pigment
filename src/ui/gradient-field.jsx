@@ -1,5 +1,5 @@
 import { Button, GradientPicker, TextareaControl } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { useId, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { FieldStack } from './field-stack';
 import { Segments } from './segments';
@@ -19,6 +19,7 @@ function canPick( value ) {
 }
 
 export function GradientField( { value, definition, allowTokens, onChange } ) {
+	const errorId = useId();
 	const [ draft, setDraft ] = useState( value || '' );
 	const [ editing, setEditing ] = useState( !! value );
 	const [ css, setCss ] = useState( !! value && ! canPick( value ) );
@@ -66,10 +67,16 @@ export function GradientField( { value, definition, allowTokens, onChange } ) {
 						rows={ 3 }
 						value={ draft }
 						onChange={ setDraft }
+						aria-invalid={ ! valid || undefined }
+						aria-errormessage={ ! valid ? errorId : undefined }
 						__nextHasNoMarginBottom
 					/>
 					{ ! valid && (
-						<small role="status">
+						<small
+							id={ errorId }
+							role="status"
+							className={ styles.error }
+						>
 							{ __(
 								'Enter a valid CSS gradient without URLs.',
 								'pigment'
