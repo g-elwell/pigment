@@ -1,4 +1,13 @@
-.group {
-	margin-block: 0 var(--pigment-space-2);
-	min-width: 0;
+.group:global(.pigment-disclosure) {
+	border: 0;
+	border-bottom: 1px solid var(--pigment-soft-border);
+	border-radius: 0;
+}
+
+.group > :global(.pigment-disclosure-trigger.components-button) {
+	--pigment-button-background: var(--pigment-surface);
+	--pigment-button-radius: 0;
+
+	padding-inline: 0;
+	border-bottom: 0;
 }
