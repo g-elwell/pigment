@@ -1990,3 +1990,34 @@ test( 'frame header selects preview content and renderer without exposing dimens
 		await expect( header.getByRole( 'button', { name: /Preview renderer:/ } ) ).toHaveCount( 0 );
 	}
 } );
+
+test( 'mobile search clears, refocuses and keeps each result tappable', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 640 } );
+	await page.goto( '/iframe.html?id=primitives-controls--search&viewMode=story' );
+	const search = page.getByRole( 'searchbox', { name: 'Search properties' } );
+	await search.fill( 'A long property name in the typography settings' );
+	const reset = page.getByRole( 'button', { name: 'Reset search' } );
+	const bounds = await reset.boundingBox();
+	expect( bounds.width ).toBeGreaterThanOrEqual( 44 );
+	expect( bounds.height ).toBeGreaterThanOrEqual( 44 );
+	await reset.click();
+	await expect( search ).toHaveValue( '' );
+	await expect( search ).toBeFocused();
+
+	const content = page.getByRole( 'combobox', { name: 'Content' } );
+	await content.click();
+	const input = await content.boundingBox();
+	expect( input.height ).toBeGreaterThanOrEqual( 44 );
+	const results = page.getByRole( 'option' );
+	await expect( results ).toHaveCount( 3 );
+	let bottom = input.y + input.height;
+	for ( const result of await results.all() ) {
+		const row = await result.boundingBox();
+		expect( row.height ).toBeGreaterThanOrEqual( 44 );
+		expect( row.y ).toBeGreaterThanOrEqual( bottom );
+		bottom = row.y + row.height;
+	}
+	await content.press( 'ArrowDown' );
+	await content.press( 'Enter' );
+	await expect( content ).toHaveValue( 'About' );
+} );
