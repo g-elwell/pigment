@@ -1446,11 +1446,28 @@ test( 'mobile token inspector has one contextual heading and progressive creatio
 	await expect( inspector.getByRole( 'button', { name: /Brand accent/ } ) ).toBeVisible();
 } );
 
+test( 'mobile inspector buttons have separate touch targets', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 640 } );
+	await page.goto( '/iframe.html?id=primitives-controls--buttons&viewMode=story' );
+	const action = page.getByRole( 'button', { name: 'Action', exact: true } );
+	const primary = page.getByRole( 'button', { name: 'Primary', exact: true } );
+	await expect( action ).toBeVisible();
+	const first = await action.boundingBox();
+	expect( first.height ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await primary.boundingBox() ).y ).toBeGreaterThan( first.y + first.height );
+	await expect( page.getByRole( 'button', { name: 'Disabled' } ) ).toBeDisabled();
+} );
+
 test( 'frame names follow presets until edited and actions stay visible', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 640 } );
 	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
 	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
 	await dialog.getByLabel( 'Source', { exact: true } ).selectOption( 'style-book' );
+	const close = dialog.getByRole( 'button', { name: 'Close', exact: true } );
+	await expect.poll( async () => {
+		const target = await close.boundingBox();
+		return Math.min( target.width, target.height );
+	} ).toBeGreaterThanOrEqual( 44 );
 	const name = dialog.getByRole( 'textbox', { name: 'Name', exact: true } );
 	await expect( name ).toHaveValue( 'Style book – Desktop' );
 	await name.fill( 'Editorial' );
