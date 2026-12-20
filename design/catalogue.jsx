@@ -22,10 +22,10 @@ export const fieldArgTypes = {
 	tokens: { control: 'object' },
 	onChange: { control: false },
 };
-export function FieldPreview( { label, source = 'inherited', panelWidth = 320, value, onReset, children } ) {
+export function FieldPreview( { label, setting, source = 'inherited', panelWidth = 320, value, onReset, children } ) {
 	return <div className="pigment-story-demo pigment-catalogue-demo">
 		<div className="pigment-inspector pigment-catalogue-panel" style={ { width: panelWidth, maxWidth: '100%' } }>
-			<PropertyRow name={ label } source={ source } onReset={ source === 'override' ? onReset : undefined } wide>{ children }</PropertyRow>
+			<PropertyRow setting={ setting } name={ label } source={ source } onReset={ source === 'override' ? onReset : undefined } wide>{ children }</PropertyRow>
 		</div>
 		<p className="pigment-catalogue-value-label">Stored fixture value</p>
 		<pre className="pigment-catalogue-value" data-testid="catalogue-value">{ value === undefined ? 'Not set' : JSON.stringify( value, null, 2 ) }</pre>

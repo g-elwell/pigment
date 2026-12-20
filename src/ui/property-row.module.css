@@ -172,7 +172,8 @@
 	}
 }
 
-.setting > .heading {
+.setting:where([data-source]) > .heading {
+	min-height: var(--pigment-control-height);
 	gap: 0;
 }
 

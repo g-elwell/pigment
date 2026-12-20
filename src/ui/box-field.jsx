@@ -1,3 +1,4 @@
+import { ChromeIcon } from './chrome-icon';
 import { Segments } from './segments';
 import { Button } from '@wordpress/components';
 import { useState } from '@wordpress/element';
@@ -191,7 +192,11 @@ function AdvancedBoxField( {
 	);
 }
 
-export function UnitsField( { value, onChange } ) {
+export function UnitsField( {
+	label = __( 'Allowed units', 'pigment' ),
+	value,
+	onChange,
+} ) {
 	const selected = Array.isArray( value ) ? value : [];
 	const units = [
 		...new Set( [
@@ -208,7 +213,11 @@ export function UnitsField( { value, onChange } ) {
 		] ),
 	];
 	return (
-		<div className={ styles.units + ' pigment-unit-options' }>
+		<div
+			role="group"
+			aria-label={ label }
+			className={ styles.units + ' pigment-unit-options' }
+		>
 			{ units.map( ( unit ) => (
 				<Button
 					key={ unit }
@@ -221,7 +230,8 @@ export function UnitsField( { value, onChange } ) {
 						)
 					}
 				>
-					{ unit }
+					<span>{ unit }</span>
+					{ selected.includes( unit ) && <ChromeIcon name="check" /> }
 				</Button>
 			) ) }
 		</div>

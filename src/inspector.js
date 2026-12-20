@@ -397,7 +397,13 @@ function Field( {
 			/>
 		);
 	} else if ( definition?.kind === 'units' ) {
-		control = <UnitsField value={ value } onChange={ setValue } />;
+		control = (
+			<UnitsField
+				label={ nameLabel }
+				value={ value }
+				onChange={ setValue }
+			/>
+		);
 	} else if (
 		definition?.kind === 'duotone' &&
 		( value === undefined || Array.isArray( value ) )
