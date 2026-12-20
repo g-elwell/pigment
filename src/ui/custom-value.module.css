@@ -26,3 +26,8 @@
 		min-height: var(--pigment-touch-height);
 	}
 }
+
+small.error {
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-danger);
+}

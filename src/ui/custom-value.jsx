@@ -1,5 +1,5 @@
 import { Button, RangeControl, TextControl } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { useId, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { GradientField } from './gradient-field';
 import { NativeNumber } from './native';
@@ -17,6 +17,7 @@ export function CustomValue( {
 	allowTokens,
 	hideLabelFromVision = false,
 } ) {
+	const errorId = useId();
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
 	const [ alternate, setAlternate ] = useState( null );
 	const [ simpleShadow, setSimpleShadow ] = useState( false );
@@ -48,6 +49,10 @@ export function CustomValue( {
 		!! draft.trim() &&
 		window.CSS.supports( definition.css || 'width', draft.trim() ) &&
 		( allowTokens || ! /\bvar\s*\(/i.test( draft ) );
+	const invalid = !! draft && ! valid;
+	const validation = invalid
+		? { 'aria-invalid': true, 'aria-errormessage': errorId }
+		: {};
 	const canSlide =
 		isDimension &&
 		! advanced &&
@@ -89,6 +94,7 @@ export function CustomValue( {
 				<div className={ styles.input + ' pigment-value-input' }>
 					{ useNumeric ? (
 						<NativeNumber
+							validation={ validation }
 							label={ label }
 							hideLabelFromVision={ hideLabelFromVision }
 							value={ draft }
@@ -98,6 +104,7 @@ export function CustomValue( {
 						/>
 					) : (
 						<TextControl
+							{ ...validation }
 							label={ label }
 							hideLabelFromVision={ hideLabelFromVision }
 							value={ draft }
@@ -105,6 +112,11 @@ export function CustomValue( {
 						/>
 					) }
 				</div>
+			) }
+			{ invalid && (
+				<small id={ errorId } role="status" className={ styles.error }>
+					{ __( 'Enter a valid CSS value.', 'pigment' ) }
+				</small>
 			) }
 			<div className={ styles.actions }>
 				{ numeric && (
@@ -137,9 +149,6 @@ export function CustomValue( {
 					{ __( 'Apply value', 'pigment' ) }
 				</Button>
 			</div>
-			{ !! draft && ! valid && (
-				<small>{ __( 'Enter a valid CSS value.', 'pigment' ) }</small>
-			) }
 		</FieldStack>
 	);
 }

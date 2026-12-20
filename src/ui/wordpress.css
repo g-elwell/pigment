@@ -59,10 +59,19 @@
 	}
 
 	.components-unit-control__select {
+		min-width: var(--pigment-control-height);
+		min-height: var(--pigment-control-height);
+		margin-inline-end: 0;
 		border-inline-start: 1px solid var(--pigment-control-border);
 		color: var(--pigment-muted);
 		font-variant-numeric: tabular-nums;
 		font-size: var(--pigment-text-small);
+
+		@media (max-width: 900px) {
+
+			min-width: var(--pigment-touch-height);
+			min-height: var(--pigment-touch-height);
+		}
 	}
 
 	/* Composite combobox owns the field edge; the input remains unboxed. */
