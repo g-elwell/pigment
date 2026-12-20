@@ -2046,3 +2046,49 @@ test( 'mobile search clears, refocuses and keeps each result tappable', { tag: '
 	await content.press( 'Enter' );
 	await expect( content ).toHaveValue( 'About' );
 } );
+
+test( 'gradient CSS errors link to the textarea and shadow reorder uses an icon', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 800 } );
+	await page.goto( '/iframe.html?id=property-fields-background-and-effects--gradient&viewMode=story' );
+	await page.getByRole( 'button', { name: 'CSS', exact: true } ).click();
+	const css = page.getByRole( 'textbox', { name: 'Gradient CSS' } );
+	await css.fill( 'url(https://example.test/bg.png)' );
+	await expect( css ).toHaveAttribute( 'aria-invalid', 'true' );
+	await expect( css ).toHaveAccessibleErrorMessage( 'Enter a valid CSS gradient without URLs.' );
+	await expect( page.getByRole( 'status' ) ).toHaveCSS( 'color', 'rgb(164, 38, 44)' );
+	await expect( page.getByRole( 'button', { name: 'Apply value' } ) ).toBeDisabled();
+
+	await page.goto( '/iframe.html?id=property-fields-background-and-effects--shadow&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Edit shadow layers…' } ).click();
+	const moveButtons = page.getByRole( 'button', { name: 'Move shadow up' } );
+	await expect( moveButtons ).toHaveCount( 2 );
+	await expect( moveButtons.first() ).toBeDisabled();
+	const second = moveButtons.nth( 1 );
+	await expect( second.locator( 'svg' ) ).toHaveCount( 1 );
+	const box = await second.boundingBox();
+	expect( box.width ).toBeGreaterThanOrEqual( 44 );
+	expect( box.height ).toBeGreaterThanOrEqual( 44 );
+	const firstLayer = page.getByRole( 'textbox', { name: 'Shadow layer 1' } );
+	const secondLayer = page.getByRole( 'textbox', { name: 'Shadow layer 2' } );
+	const beforeFirst = await firstLayer.inputValue();
+	const beforeSecond = await secondLayer.inputValue();
+	await second.click();
+	await expect( firstLayer ).toHaveValue( beforeSecond );
+	await expect( secondLayer ).toHaveValue( beforeFirst );
+} );
+
+test( 'mobile textarea and segmented primitives preserve touch targets', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 720 } );
+	await page.goto( '/iframe.html?id=primitives-controls--inputs&viewMode=story' );
+	const css = page.getByRole( 'textbox', { name: 'Custom CSS' } );
+	await expect( css ).toBeVisible();
+	expect( ( await css.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	const mode = page.getByRole( 'group', { name: 'Mode' } );
+	const simple = mode.getByRole( 'button', { name: 'Simple', exact: true } );
+	const advanced = mode.getByRole( 'button', { name: 'Advanced', exact: true } );
+	await expect( simple ).toHaveAttribute( 'aria-pressed', 'true' );
+	expect( ( await simple.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await advanced.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	await advanced.click();
+	await expect( advanced ).toHaveAttribute( 'aria-pressed', 'true' );
+} );
