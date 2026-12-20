@@ -35,7 +35,7 @@ test( '[TOKENS-003] navigation and real token inspector prioritises theme preset
 	await expect( defaultsTrigger ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( themeTrigger ).toHaveAttribute( 'aria-expanded', 'true' );
 	await expect( defaults ).toHaveClass( /pigment-disclosure/ );
-	await expect( defaultsTrigger ).toHaveCSS( 'border-radius', '10px' );
+	await expect( defaultsTrigger ).toHaveCSS( 'border-radius', '0px' );
 	await expect( defaultsTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'none' );
 	await expect( themeTrigger.locator( '.pigment-disclosure-chevron' ) ).toHaveCSS( 'transform', 'matrix(0, 1, -1, 0, 0, 0)' );
 	await defaultsTrigger.click();

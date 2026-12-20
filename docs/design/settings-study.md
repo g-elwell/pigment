@@ -30,6 +30,7 @@ Open Compositions → Settings study → Mixed. The two panels share synthetic v
 - [x] Compare buttons with production panels. Use inspector sizing in the story and 44px mobile Close targets in dialogs with shared actions.
 - [x] Check gradient CSS validation feedback, shadow reorder icon and touch targets, and textarea and segmented primitives in inspector context.
 - [ ] Verify long translations, remaining basic controls and Settings in the full WordPress inspector.
+- [x] Flatten token origin groups with dividers while keeping the shared Disclosure and default expansion.
 - [ ] Review shared Disclosure sections, then compound editors and preset identity.
 - [ ] Validate token detail navigation before changing interactions. Review remaining surfaces and finish the responsive accessibility audit.
 
