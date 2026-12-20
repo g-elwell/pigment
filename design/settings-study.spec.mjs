@@ -171,3 +171,55 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 		}
 	);
 }
+
+for ( const width of [ 320, 1100 ] ) {
+	test(
+		`Allowed units at ${ width }px`,
+		{ tag: '@merge' },
+		async ( { page }, info ) => {
+			await page.setViewportSize( { width, height: 640 } );
+			await page.goto(
+				'/iframe.html?id=property-fields-settings--allowed-units&viewMode=story'
+			);
+			const group = page.getByRole( 'group', { name: 'Allowed units' } );
+			const buttons = group.getByRole( 'button' );
+			await expect( buttons ).toHaveCount( 9 );
+			await page.evaluate( () => document.fonts.ready );
+			const positions = () =>
+				buttons.evaluateAll( ( items ) =>
+					items.map( ( item ) => {
+						const { left, top, height } = item.getBoundingClientRect();
+						return { left, top, height };
+					} )
+				);
+			const initial = await positions();
+			expect( new Set( initial.map( ( item ) => item.left ) ).size ).toBe(
+				3
+			);
+			for ( const item of initial ) {
+				expect( item.height ).toBeGreaterThanOrEqual(
+					width === 320 ? 44 : 32
+				);
+			}
+			const vmax = group.getByRole( 'button', { name: 'vmax' } );
+			await vmax.press( 'Space' );
+			await expect( vmax ).toHaveAttribute( 'aria-pressed', 'true' );
+			await expect( vmax.locator( 'svg' ) ).toBeVisible();
+			await expect(
+				group.getByRole( 'button', { pressed: true } )
+			).toHaveCount( 3 );
+			expect( await positions() ).toEqual( initial );
+			await page.screenshot( {
+				path: info.outputPath( 'settings-units.png' ),
+			} );
+			await page
+				.getByRole( 'button', { name: 'Reset: Allowed units' } )
+				.click();
+			await expect( vmax ).toHaveAttribute( 'aria-pressed', 'false' );
+			await expect(
+				group.getByRole( 'button', { pressed: true } )
+			).toHaveCount( 2 );
+			expect( await positions() ).toEqual( initial );
+		}
+	);
+}

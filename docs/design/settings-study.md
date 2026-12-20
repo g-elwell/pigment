@@ -24,7 +24,8 @@ Open Compositions → Settings study → Mixed. The two panels share synthetic v
 - [x] Compare native text, number, select and toggle fields in a 312px inspector and at mobile widths.
 - [x] Use contextual sources and align short spacing scale values in production. Keep the change action at the leading edge of each property heading.
 - [ ] Verify long translations and touch behaviour in the full WordPress inspector.
-- [ ] Complete basic controls, units, validation and disabled states. Verify Settings in WordPress and record approved layout ownership in DESIGN.md and AGENTS.md.
+- [x] Align Allowed units, mark selected values and check keyboard selection and Reset at 320px and 1100px.
+- [ ] Review combined number and unit controls, validation and disabled states. Verify Settings in WordPress.
 - [ ] Review shared Disclosure sections, then compound editors and preset identity.
 - [ ] Validate token detail navigation before changing interactions. Review remaining surfaces and finish the responsive accessibility audit.
 
