@@ -6,8 +6,44 @@
 	overflow-wrap: anywhere;
 }
 
-.sources code {
+.values {
+	display: grid;
+	grid-template-columns: fit-content(45%) minmax(0, 1fr);
+	gap: var(--pigment-space-1) var(--pigment-space-2);
+	margin: 0;
+	padding: var(--pigment-space-3);
+	border-radius: var(--pigment-field-radius);
+	background: var(--pigment-subtle);
+	font-size: var(--pigment-text-small);
+}
+
+.value {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+}
+
+.values dt,
+.sources small {
+	color: var(--pigment-muted);
+}
+
+.values dd {
+	margin: 0;
+	min-width: 0;
+}
+
+.sources :global(.components-button) {
+	margin-block-end: var(--pigment-space-1);
 	white-space: normal;
+	text-align: start;
+}
+
+@media (max-width: 900px) {
+
+	.sources :global(.components-button) {
+		min-height: var(--pigment-touch-height);
+	}
 }
 
 .part {

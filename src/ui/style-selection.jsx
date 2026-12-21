@@ -1,5 +1,6 @@
 import { Button, SelectControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import { previewStateForTarget } from '../frames';
 import {
 	ancestorSelection,
 	baseStyleTarget,
@@ -117,6 +118,9 @@ export function ScopeOptions( {
 	document,
 	base,
 	schema,
+	previewFrame,
+	canvasStatus,
+	onPinPreview,
 } ) {
 	if ( ! target.length ) {
 		return null;
@@ -142,6 +146,49 @@ export function ScopeOptions( {
 			]
 		: [];
 	const candidates = contextualStyleTargets( selection, target );
+	const hasScopeOptions = candidates.length > 1;
+	const hasViewportOptions = breakpoints.length > 0 || !! viewport;
+	const hasStateOptions =
+		( states.length > 0 || !! state ) && ( !! block || ! viewport );
+	if (
+		! hasScopeOptions &&
+		! variations.length &&
+		! hasViewportOptions &&
+		! hasStateOptions
+	) {
+		return null;
+	}
+	const preview = previewStateForTarget( target );
+	const canPin =
+		hasStateOptions && preview.state && previewFrame && onPinPreview;
+	const savedPreview = previewFrame?.previewState;
+	const matchesPin =
+		savedPreview?.state === preview.state &&
+		savedPreview?.target?.join( '/' ) === preview.target.join( '/' );
+	const pinned = matchesPin && canvasStatus === 'saved';
+	const pinning = matchesPin && canvasStatus === 'saving';
+	const stateName =
+		states.find( ( item ) => item?.value === state )?.label ||
+		state.slice( 1 );
+	let pinLabel;
+	if ( canPin ) {
+		if ( pinned ) {
+			pinLabel = sprintf(
+				/* translators: %s: frame name. */
+				__( 'Preview pinned to %s', 'pigment' ),
+				previewFrame.name
+			);
+		} else if ( pinning ) {
+			pinLabel = __( 'Pinning preview…', 'pigment' );
+		} else {
+			pinLabel = sprintf(
+				/* translators: 1: interaction state, 2: frame name. */
+				__( 'Pin %1$s preview to %2$s', 'pigment' ),
+				stateName,
+				previewFrame.name
+			);
+		}
+	}
 	const changeScope = ( value ) => {
 		const next = styleTargetParts( JSON.parse( value ) );
 		setTarget(
@@ -170,7 +217,7 @@ export function ScopeOptions( {
 
 	return (
 		<div className={ styles.options }>
-			{ candidates.length > 1 ? (
+			{ hasScopeOptions && (
 				<SelectControl
 					label={ __( 'Editing styles for', 'pigment' ) }
 					value={ JSON.stringify( baseStyleTarget( target ) ) }
@@ -180,11 +227,6 @@ export function ScopeOptions( {
 					} ) ) }
 					onChange={ changeScope }
 				/>
-			) : (
-				<div className={ styles.scope }>
-					<span>{ __( 'Editing styles for', 'pigment' ) }</span>
-					<strong>{ scopeLabel( target, blockTypes ) }</strong>
-				</div>
 			) }
 			{ variations.length > 0 && (
 				<SelectControl
@@ -201,7 +243,7 @@ export function ScopeOptions( {
 				/>
 			) }
 			<div className={ styles.conditions }>
-				{ ( breakpoints.length > 0 || viewport ) && (
+				{ hasViewportOptions && (
 					<SelectControl
 						label={ __( 'Viewport', 'pigment' ) }
 						value={ viewport }
@@ -238,7 +280,7 @@ export function ScopeOptions( {
 						}
 					/>
 				) }
-				{ ( states.length > 0 || state ) && ( block || ! viewport ) && (
+				{ hasStateOptions && (
 					<SelectControl
 						label={ __( 'State', 'pigment' ) }
 						value={ state }
@@ -257,6 +299,27 @@ export function ScopeOptions( {
 					/>
 				) }
 			</div>
+			{ canPin && (
+				<div className={ styles.pinPreview }>
+					<Button
+						variant="secondary"
+						aria-disabled={ pinned || pinning }
+						onClick={ () => {
+							if ( ! pinned && ! pinning ) {
+								onPinPreview( preview );
+							}
+						} }
+					>
+						<span aria-live="polite">{ pinLabel }</span>
+					</Button>
+					<p>
+						{ __(
+							'Sets the frame’s default preview state on your canvas.',
+							'pigment'
+						) }
+					</p>
+				</div>
+			) }
 		</div>
 	);
 }

@@ -53,6 +53,7 @@ export function ResponsiveValueField( props ) {
 	const { label, value, definition, tokens = [], onChange } = props;
 	if (
 		! narrow ||
+		props.presetOnly ||
 		! hasCustomValue( definition ) ||
 		[ 'text-align', 'background-position' ].includes( definition.css )
 	) {

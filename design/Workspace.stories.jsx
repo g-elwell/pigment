@@ -182,6 +182,7 @@ export const SelectionProvenance = { render: function Render() {
 	const [ selection, setSelection ] = useState( quote );
 	const [ target, setTarget ] = useState( inspectorContext( quote ).target );
 	const [ mobile, setMobile ] = useState( 'inspector' );
+	const [ previewState, setPreviewState ] = useState( null );
 	const blocks = [ { name: 'core/group', title: 'Group' }, { name: 'core/navigation', title: 'Navigation' }, { name: 'core/quote', title: 'Quote', styles: [ { name: 'plain' } ] } ];
 	const schema = { elements: [ 'link' ], elementStates: { link: [ ':hover', ':focus' ] } };
 	const choose = ( next ) => {
@@ -200,7 +201,7 @@ export const SelectionProvenance = { render: function Render() {
 						<button type="button" onClick={ () => choose( { type: 'style-target', target: [ 'elements', 'link' ] } ) }>Browse global link</button>
 					</FrameViewport>
 				</PreviewCard></CanvasBoard></CanvasStage></CanvasSurface> }
-				inspector={ <><StyleSelectionHeading selection={ selection } target={ target } blocks={ blocks } onSelect={ choose } /><ScopeOptions target={ target } setTarget={ setTarget } blockTypes={ blocks } selection={ selection } document={ initial } base={ base } schema={ schema } /></> }
+				inspector={ <><StyleSelectionHeading selection={ selection } target={ target } blocks={ blocks } onSelect={ choose } /><ScopeOptions target={ target } setTarget={ setTarget } blockTypes={ blocks } selection={ selection } document={ initial } base={ base } schema={ schema } previewFrame={ { name: 'Home', previewState } } canvasStatus="saved" onPinPreview={ setPreviewState } /></> }
 			/>
 		</AppShell>
 	);

@@ -29,7 +29,6 @@ import { reviewDestination } from './change-review';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
-import { previewStateForTarget } from './frames';
 import {
 	inspectorContext,
 	selectionKey,
@@ -122,6 +121,8 @@ function ContextInspector( {
 	styleTarget,
 	setStyleTarget,
 	onNavigate,
+	previewFrame,
+	canvasStatus,
 	pinPreviewState,
 	reviewRequest,
 } ) {
@@ -261,39 +262,24 @@ function ContextInspector( {
 			) }
 			<fieldset ref={ inspectorRef } disabled={ busy }>
 				{ mode === 'styles' && (
-					<>
-						<ScopeOptions
-							mode={ mode }
-							target={ target }
-							setTarget={ setStyleTarget }
-							blockTypes={ blocks }
-							selection={ selection }
-							document={ editor.document }
-							base={ bootstrap.base }
-							schema={ {
-								...bootstrap.schema,
-								viewportMediaQueries:
-									resolved?.viewportMediaQueries ??
-									bootstrap.schema.viewportMediaQueries,
-							} }
-						/>
-						{ previewStateForTarget( target ).state &&
-							pinPreviewState && (
-								<Button
-									variant="secondary"
-									onClick={ () =>
-										pinPreviewState(
-											previewStateForTarget( target )
-										)
-									}
-								>
-									{ __(
-										'Pin state to active frame',
-										'pigment'
-									) }
-								</Button>
-							) }
-					</>
+					<ScopeOptions
+						mode={ mode }
+						target={ target }
+						setTarget={ setStyleTarget }
+						blockTypes={ blocks }
+						selection={ selection }
+						previewFrame={ previewFrame }
+						canvasStatus={ canvasStatus }
+						onPinPreview={ pinPreviewState }
+						document={ editor.document }
+						base={ bootstrap.base }
+						schema={ {
+							...bootstrap.schema,
+							viewportMediaQueries:
+								resolved?.viewportMediaQueries ??
+								bootstrap.schema.viewportMediaQueries,
+						} }
+					/>
 				) }
 				<Inspector
 					key={ mode + ':' + target.join( '/' ) }
@@ -450,12 +436,21 @@ function App() {
 			setScopedTarget( { key: selectedKey, target, draftId } );
 		}
 	};
-	const currentCanvas = useSelect(
-		( selectData ) =>
-			data.editor
-				? selectData( canvasStore ).getCanvas( draftId )
-				: undefined,
-		[ draftId, !! data.editor ]
+	const hasEditor = !! data.editor;
+	const { currentCanvas, canvasStatus } = useSelect(
+		( selectData ) => {
+			const canvas = selectData( canvasStore );
+			return {
+				currentCanvas: hasEditor
+					? canvas.getCanvas( draftId )
+					: undefined,
+				canvasStatus: canvas.getStatus( draftId ),
+			};
+		},
+		[ draftId, hasEditor ]
+	);
+	const previewFrame = currentCanvas?.frames.find(
+		( frame ) => frame.id === ( selection.frameId || currentCanvas.active )
 	);
 	useEffect( () => {
 		if (
@@ -974,17 +969,14 @@ function App() {
 						styleTarget={ styleTarget }
 						setStyleTarget={ setStyleTarget }
 						onNavigate={ navigateChange }
-						pinPreviewState={
-							currentCanvas?.active
-								? ( previewState ) =>
-										changeCanvas( editor.id, {
-											type: 'update',
-											id:
-												selection.frameId ||
-												currentCanvas.active,
-											patch: { previewState },
-										} )
-								: undefined
+						previewFrame={ previewFrame }
+						canvasStatus={ canvasStatus }
+						pinPreviewState={ ( previewState ) =>
+							changeCanvas( editor.id, {
+								type: 'update',
+								id: previewFrame.id,
+								patch: { previewState },
+							} )
 						}
 						chooseSelection={ chooseSelection }
 						panelExpansion={ panelExpansion }
