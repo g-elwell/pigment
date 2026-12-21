@@ -590,19 +590,18 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	const inspector = page.locator( '.pigment-inspector' );
 	await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
 	const size = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( size ).toHaveAttribute( 'data-source', 'override' );
 	await expect( size.locator( '.pigment-property-source' ) ).toHaveCount( 0 );
-	await expect( size.getByRole( 'button', { name: 'Reset: Font Size' } ) ).toBeVisible();
 	await expect( size ).toHaveCSS( 'padding-top', '8px' );
 	await expect( size.locator( '.pigment-field-heading' ) ).toHaveCSS( 'display', 'flex' );
-	const reset = size.getByRole( 'button', { name: 'Reset: Font Size' } );
-	await expect( reset ).toHaveCSS( 'width', '32px' );
-	await reset.click();
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await size.getByRole( 'button', { name: 'Style sources: Font Size' } ).click();
+	await expect( size ).toHaveAttribute( 'data-source', 'override' );
+	await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
+	await expect( size.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await expect( size.getByRole( 'spinbutton' ) ).toHaveValue( '16' );
 	await expect( inspector.locator( '.pigment-property-source.is-unset' ).first() ).toBeVisible();
@@ -775,8 +774,9 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await dialog.getByRole( 'button', { name: /Moss/ } ).click();
 	await expect( field ).toHaveAttribute( 'data-source', 'override' );
 	await expect( field.getByRole( 'button', { name: 'Text', exact: true } ) ).toContainText( 'Moss' );
-	await field.getByRole( 'button', { name: 'Reset: Text', exact: true } ).click();
-	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await field.getByRole( 'button', { name: 'Style sources: Text', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
+	await expect( field.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
 } );
 
 test( 'shared fields select native presets and edit corners and dimensions deliberately', { tag: '@merge' }, async ( { page } ) => {
@@ -1330,16 +1330,12 @@ test( 'mobile unsaved property actions retain accessible touch targets and resto
 	const section = page.getByRole( 'button', { name: 'Typography Unsaved changes', exact: true } );
 	await section.click();
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
-	const detail = field.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
-	const reset = field.getByRole( 'button', { name: 'Reset: Font Size' } );
-	for ( const action of [ detail, reset ] ) {
-		await expect( action ).toBeVisible();
-		expect( ( await action.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
-		expect( ( await action.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
-	}
-	const sectionDot = await section.getByRole( 'img', { name: 'Unsaved changes' } ).boundingBox();
-	const fieldDot = await detail.locator( '.pigment-change-indicator' ).boundingBox();
-	expect( fieldDot.x ).toBeCloseTo( sectionDot.x );
+	const detail = field.getByRole( 'button', { name: 'Style sources: Font Size' } );
+	await expect( detail ).toBeVisible();
+	expect( ( await detail.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
+	expect( ( await detail.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	await expect( section.getByRole( 'img', { name: 'Unsaved changes' } ) ).toBeVisible();
+	await expect( field.locator( '.pigment-change-indicator' ) ).toHaveCount( 0 );
 	await detail.click();
 	const restore = page.getByRole( 'button', { name: 'Restore saved value', exact: true } );
 	await expect( restore ).toBeVisible();
@@ -1363,7 +1359,7 @@ test( 'mobile unsaved property actions retain accessible touch targets and resto
 	const labelLeft = ( await label.boundingBox() ).x;
 	const titleLeft = await titlePosition( section );
 	await restore.click();
-	await expect( detail ).toHaveCount( 0 );
+	await expect( detail ).toHaveAttribute( 'aria-expanded', 'false' );
 	expect( ( await label.boundingBox() ).x ).toBeCloseTo( labelLeft );
 	expect( await titlePosition( page.getByRole( 'button', { name: 'Typography', exact: true } ) ) ).toBeCloseTo( titleLeft );
 	await expect( field ).toHaveAttribute( 'data-source', 'override' );
@@ -1392,9 +1388,10 @@ test( 'reset remains an unsaved change and saved value can be restored', { tag: 
 	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
 	await page.getByRole( 'button', { name: 'Typography' } ).click();
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
-	await field.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
+	await field.getByRole( 'button', { name: 'Style sources: Font Size', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 	await expect( field.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
-	const indicator = field.locator( '.pigment-change-indicator' );
+	const indicator = page.getByRole( 'button', { name: 'Typography Unsaved changes', exact: true } ).locator( '.pigment-change-indicator' );
 	await expect( indicator ).toHaveAttribute( 'aria-label', 'Unsaved changes' );
 	await expect( indicator ).toHaveCSS( 'background-color', 'rgb(167, 104, 19)' );
 	await expect( indicator ).toHaveCSS( 'width', '7px' );
@@ -1835,7 +1832,7 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	const size = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	const trigger = size.getByRole( 'button', { name: 'Font Size', exact: true } );
 	await expect( trigger ).toContainText( '16px' );
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
 	await expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( size.getByRole( 'spinbutton' ) ).toHaveCount( 0 );
 	await expect( size.getByRole( 'radio' ) ).toHaveCount( 0 );
@@ -1856,7 +1853,7 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	await page.keyboard.press( 'Escape' );
 	await expect( dialog ).toHaveCount( 0 );
 	await expect( trigger ).toContainText( '16px' );
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
 	await trigger.click();
 	await dialog.getByRole( 'radio', { name: 'Large', exact: true } ).click();
 	await expect( dialog ).toHaveCount( 0 );
@@ -1870,9 +1867,10 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	await dialog.getByRole( 'button', { name: 'Apply value', exact: true } ).click();
 	await expect( dialog ).toHaveCount( 0 );
 	await expect( trigger ).toContainText( '24px' );
-	await size.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
+	await size.getByRole( 'button', { name: 'Style sources: Font Size', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 	await expect( trigger ).toContainText( '16px' );
-	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.getByText( 'Inherited', { exact: true } ) ).toBeVisible();
 	await page.setViewportSize( { width: 320, height: 800 } );
 	const family = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Family', { exact: true } ) } ).first();
 	const familyTrigger = family.getByRole( 'button', { name: 'Font Family', exact: true } );
@@ -1885,7 +1883,8 @@ test( 'mobile scalar editors expose values without staging or losing native pres
 	await familyDialog.getByRole( 'button', { name: 'Apply value', exact: true } ).click();
 	await expect( familyDialog ).toHaveCount( 0 );
 	await expect( familyTrigger ).toContainText( 'Georgia, serif' );
-	await family.getByRole( 'button', { name: 'Reset: Font Family' } ).click();
+	await family.getByRole( 'button', { name: 'Style sources: Font Family', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 	await expect( familyTrigger ).toContainText( 'Choose…' );
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await expect( size.locator( '.pigment-compact-value-trigger' ) ).toHaveCount( 0 );
@@ -1974,7 +1973,8 @@ test( 'property provenance popover has readable width and retains contextual sou
 	await page.keyboard.press( 'Escape' );
 	await expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( details ).toBeHidden();
-	await field.getByRole( 'button', { name: 'Reset: Background' } ).click();
+	await field.getByRole( 'button', { name: 'Style sources: Background', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 	await expect( field ).toHaveAttribute( 'data-source', 'inherited' );
 	await expect( trigger ).toHaveText( 'Inherited' );
 } );
