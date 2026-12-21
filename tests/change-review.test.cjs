@@ -28,6 +28,8 @@ test( 'review destinations keep native target scope and choose a safe advanced f
 	assert.deepEqual( style.selection, { type: 'style-target', target: [ 'blocks', 'core/button', 'variations', 'outline', ':hover' ] } );
 	assert.equal( reviewPanel( style, { color: { text: null } } ), 'color' );
 	assert.equal( reviewPanel( style, {} ), 'advanced' );
+	const css = reviewDestination( { path: [ 'styles', 'css' ] } );
+	assert.equal( reviewPanel( css, { css: null } ), 'css' );
 	const token = reviewDestination( { path: [ 'settings', 'color', 'palette', 'custom' ], tokenSlug: 'brand' } );
 	assert.deepEqual( token.selection, { type: 'tokens' } );
 	assert.equal( token.tokenSlug, 'brand' );

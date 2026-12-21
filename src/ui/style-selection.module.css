@@ -15,16 +15,6 @@
 	display: none;
 }
 
-.scope {
-	display: grid;
-	gap: var(--pigment-space-1);
-}
-
-.scope span {
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-}
-
 .breadcrumb {
 	display: flex;
 	flex-wrap: wrap;

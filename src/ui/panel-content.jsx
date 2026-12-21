@@ -1,3 +1,5 @@
+import { Button } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import {
 	Icon,
 	color,
@@ -18,6 +20,8 @@ import {
 	textColor,
 	code,
 } from '@wordpress/icons';
+import { ChangeIndicator } from './change-indicator';
+import { ChromeIcon } from './chrome-icon';
 import { Disclosure } from './disclosure';
 import styles from './panel-content.module.css';
 
@@ -42,7 +46,7 @@ const categoryIcons = {
 	variables: code,
 };
 
-export function PanelTitle( { icon, children } ) {
+export function PanelTitle( { icon, modified, children } ) {
 	return (
 		<span className={ styles.sectionTitle + ' pigment-section-title' }>
 			{ icon && (
@@ -57,6 +61,11 @@ export function PanelTitle( { icon, children } ) {
 				</span>
 			) }
 			{ children }
+			{ modified && (
+				<span className={ styles.sectionChange }>
+					<ChangeIndicator />
+				</span>
+			) }
 		</span>
 	);
 }
@@ -84,16 +93,34 @@ export function FrameInspectorSection( { children } ) {
 	);
 }
 
-export function PanelSearch( { navigation = false, children } ) {
+export function PanelSearch( {
+	navigation = false,
+	changesOnly,
+	onToggleChanges,
+	children,
+} ) {
 	return (
 		<div
 			className={
 				navigation
 					? styles.targetSearch + ' pigment-target-search'
-					: styles.propertySearch + ' pigment-property-search'
+					: styles.propertySearch +
+						' ' +
+						styles.searchControls +
+						' pigment-property-search'
 			}
 		>
 			{ children }
+			{ onToggleChanges && (
+				<Button
+					className={ styles.changeFilter }
+					icon={ <ChromeIcon name="filter" /> }
+					label={ __( 'Show changes only', 'pigment' ) }
+					showTooltip
+					aria-pressed={ changesOnly }
+					onClick={ onToggleChanges }
+				/>
+			) }
 		</div>
 	);
 }

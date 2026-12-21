@@ -55,6 +55,19 @@ function display( value ) {
 	return typeof value === 'string' ? value : JSON.stringify( value );
 }
 
+function SourceValues( { values } ) {
+	return (
+		<dl className={ styles.values }>
+			{ values.map( ( [ label, value ] ) => (
+				<div key={ label } className={ styles.value }>
+					<dt>{ label }</dt>
+					<dd>{ display( value ) }</dd>
+				</div>
+			) ) }
+		</dl>
+	);
+}
+
 export function PropertySources( {
 	path,
 	base,
@@ -64,6 +77,8 @@ export function PropertySources( {
 	onOpen,
 } ) {
 	const target = path.slice( 1, -2 );
+	const designLabel = __( 'Design', 'pigment' );
+	const baseLabel = __( 'WordPress base', 'pigment' );
 	const rows = relatedTargets( target ).flatMap( ( next ) => {
 		const address = [ 'styles', ...next, ...path.slice( -2 ) ];
 		const own = readPath( document, address );
@@ -78,36 +93,24 @@ export function PropertySources( {
 				<Button variant="link" onClick={ () => onOpen( address ) }>
 					{ title } { viewport }
 				</Button>
-				{ own !== undefined && (
-					<div>
-						{ __( 'Design', 'pigment' ) }{ ' ' }
-						<code>{ display( own ) }</code>
-					</div>
-				) }
-				{ inherited !== undefined && (
-					<div>
-						{ __( 'WordPress base', 'pigment' ) }{ ' ' }
-						<code>{ display( inherited ) }</code>
-					</div>
-				) }
+				<SourceValues
+					values={ [
+						[ designLabel, own ],
+						[ baseLabel, inherited ],
+					].filter( ( [ , value ] ) => value !== undefined ) }
+				/>
 			</div>,
 		];
 	} );
 	return (
 		<div className={ styles.sources }>
-			<strong>{ __( 'Style sources', 'pigment' ) }</strong>
-			<div>
-				{ __( 'Design', 'pigment' ) }{ ' ' }
-				<code>{ display( readPath( document, path ) ) }</code>
-			</div>
-			<div>
-				{ __( 'WordPress base', 'pigment' ) }{ ' ' }
-				<code>{ display( readPath( base, path ) ) }</code>
-			</div>
-			<div>
-				{ __( 'Resolved here', 'pigment' ) }{ ' ' }
-				<code>{ display( resolved ) }</code>
-			</div>
+			<SourceValues
+				values={ [
+					[ designLabel, readPath( document, path ) ],
+					[ baseLabel, readPath( base, path ) ],
+					[ __( 'Resolved here', 'pigment' ), resolved ],
+				] }
+			/>
 			{ rows.length > 0 && (
 				<strong>{ __( 'Related declarations', 'pigment' ) }</strong>
 			) }

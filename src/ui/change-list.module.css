@@ -94,5 +94,25 @@
 }
 
 .popover {
+	display: grid;
+	gap: var(--pigment-space-3);
+	padding: var(--pigment-space-4);
+	font: var(--pigment-weight-regular) var(--pigment-text) / var(--pigment-leading-normal) var(--pigment-font);
 	width: min(280px, calc(100vw - 2 * var(--pigment-space-4)));
+}
+
+.popoverTitle {
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-semibold);
+}
+
+.popover > .values {
+	margin: 0;
+	padding: var(--pigment-space-3);
+	border-radius: var(--pigment-field-radius);
+	background: var(--pigment-subtle);
+}
+
+.popover > :global(.components-button) {
+	justify-self: start;
 }

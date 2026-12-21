@@ -1,5 +1,6 @@
 import { Button, SelectControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import { PinPreview } from './pin-preview';
 import {
 	ancestorSelection,
 	baseStyleTarget,
@@ -117,6 +118,9 @@ export function ScopeOptions( {
 	document,
 	base,
 	schema,
+	previewFrame,
+	canvasStatus,
+	onPinPreview,
 } ) {
 	if ( ! target.length ) {
 		return null;
@@ -142,6 +146,18 @@ export function ScopeOptions( {
 			]
 		: [];
 	const candidates = contextualStyleTargets( selection, target );
+	const hasScopeOptions = candidates.length > 1;
+	const hasViewportOptions = breakpoints.length > 0 || !! viewport;
+	const hasStateOptions =
+		( states.length > 0 || !! state ) && ( !! block || ! viewport );
+	if (
+		! hasScopeOptions &&
+		! variations.length &&
+		! hasViewportOptions &&
+		! hasStateOptions
+	) {
+		return null;
+	}
 	const changeScope = ( value ) => {
 		const next = styleTargetParts( JSON.parse( value ) );
 		setTarget(
@@ -170,7 +186,7 @@ export function ScopeOptions( {
 
 	return (
 		<div className={ styles.options }>
-			{ candidates.length > 1 ? (
+			{ hasScopeOptions && (
 				<SelectControl
 					label={ __( 'Editing styles for', 'pigment' ) }
 					value={ JSON.stringify( baseStyleTarget( target ) ) }
@@ -180,11 +196,6 @@ export function ScopeOptions( {
 					} ) ) }
 					onChange={ changeScope }
 				/>
-			) : (
-				<div className={ styles.scope }>
-					<span>{ __( 'Editing styles for', 'pigment' ) }</span>
-					<strong>{ scopeLabel( target, blockTypes ) }</strong>
-				</div>
 			) }
 			{ variations.length > 0 && (
 				<SelectControl
@@ -201,7 +212,7 @@ export function ScopeOptions( {
 				/>
 			) }
 			<div className={ styles.conditions }>
-				{ ( breakpoints.length > 0 || viewport ) && (
+				{ hasViewportOptions && (
 					<SelectControl
 						label={ __( 'Viewport', 'pigment' ) }
 						value={ viewport }
@@ -238,7 +249,7 @@ export function ScopeOptions( {
 						}
 					/>
 				) }
-				{ ( states.length > 0 || state ) && ( block || ! viewport ) && (
+				{ hasStateOptions && (
 					<SelectControl
 						label={ __( 'State', 'pigment' ) }
 						value={ state }
@@ -257,6 +268,16 @@ export function ScopeOptions( {
 					/>
 				) }
 			</div>
+			{ hasStateOptions && (
+				<PinPreview
+					target={ target }
+					state={ state }
+					states={ states }
+					previewFrame={ previewFrame }
+					canvasStatus={ canvasStatus }
+					onPinPreview={ onPinPreview }
+				/>
+			) }
 		</div>
 	);
 }

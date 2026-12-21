@@ -20,6 +20,7 @@
 }
 
 .row .heading {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: var(--pigment-space-1);
@@ -50,6 +51,8 @@
 }
 
 .label strong {
+	position: relative;
+	pointer-events: none;
 	color: var(--pigment-ink);
 	font-size: var(--pigment-text);
 	font-weight: var(--pigment-weight-medium);
@@ -70,6 +73,7 @@
 }
 
 .label .sourceLink:global(.components-button) {
+	position: relative;
 	color: var(--pigment-muted);
 	min-height: var(--pigment-control-icon);
 	height: auto;
@@ -85,13 +89,21 @@
 	}
 }
 
-.changeDetail:global(.components-button) {
+.heading > :global(.components-dropdown) {
+	position: absolute;
+	inset-inline-start: calc(-1 * var(--pigment-space-4));
+	inset-block-start: 50%;
+	transform: translateY(-50%);
+}
+
+.row .changeDetail:global(.components-button) {
 	--pigment-change-indicator-offset: 0;
 
-	min-width: var(--pigment-control-height);
+	width: var(--pigment-control-height);
 	height: var(--pigment-control-height);
-	padding: var(--pigment-space-1);
-	justify-content: center;
+	padding: 0;
+	padding-inline-start: var(--pigment-space-1);
+	justify-content: flex-start;
 }
 
 .compact .heading button {
@@ -128,7 +140,6 @@
 @media (max-width: 900px) {
 
 	.row .changeDetail:global(.components-button) {
-		min-width: var(--pigment-touch-height);
 		width: var(--pigment-touch-height);
 		height: var(--pigment-touch-height);
 		min-height: var(--pigment-touch-height);
@@ -145,22 +156,22 @@
 		padding-block: var(--pigment-space-1);
 	}
 
-	.compact:has(:is(.changeDetail, .reset)) {
+	.compact:is(.tracked, :has(.reset)) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.mobileCompact:not(:has(:is(.changeDetail, .reset))) {
+	.mobileCompact:not(.tracked, :has(.reset)) {
 		display: grid;
 		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		align-items: center;
 		gap: var(--pigment-space-2);
 	}
 
-	.mobileCompact:not(:has(:is(.changeDetail, .reset))) .heading {
+	.mobileCompact:not(.tracked, :has(.reset)) .heading {
 		margin: 0;
 	}
 
-	.mobileCompact:not(:has(:is(.changeDetail, .reset))) .label {
+	.mobileCompact:not(.tracked, :has(.reset)) .label {
 		display: grid;
 	}
 }

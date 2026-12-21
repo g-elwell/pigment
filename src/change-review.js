@@ -159,7 +159,9 @@ export function reviewPanel( request, definitions = {} ) {
 				return group;
 			}
 		} else if ( ! request.target.length || fields !== 'top' ) {
-			return 'additional';
+			return request.mode === 'styles' && group === 'css'
+				? 'css'
+				: 'additional';
 		}
 	}
 	return 'advanced';

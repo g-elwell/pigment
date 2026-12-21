@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { groupDesignChanges, reviewDestination } from '../change-review';
 import styles from './change-list.module.css';
 
-export function ChangeDetails( { children, popover = false } ) {
+export function ChangeDetails( { children, popover = false, title } ) {
 	return (
 		<div
 			className={
@@ -12,6 +12,7 @@ export function ChangeDetails( { children, popover = false } ) {
 				( popover ? ' ' + styles.popover : '' )
 			}
 		>
+			{ title && <div className={ styles.popoverTitle }>{ title }</div> }
 			{ children }
 		</div>
 	);

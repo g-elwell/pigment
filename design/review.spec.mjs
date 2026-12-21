@@ -550,8 +550,9 @@ test( 'expanded inspector maintains labelled disclosure and field hierarchy', { 
 	await expect( colour.locator( '.pigment-section-title .pigment-chrome-icon' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	await expect( colour ).toHaveCSS( 'font-size', '14px' );
 	await expect( colour ).toHaveCSS( 'font-weight', '600' );
-	await expect( inspector.getByText( 'Essentials', { exact: true } ) ).toBeVisible();
-	await expect( inspector.getByText( 'Layout and effects', { exact: true } ) ).toBeAttached();
+	await expect( inspector.getByText( 'Essentials', { exact: true } ) ).toHaveCount( 0 );
+	await expect( inspector.getByText( 'Layout and effects', { exact: true } ) ).toHaveCount( 0 );
+	await expect( inspector.getByText( 'Advanced', { exact: true } ) ).toHaveCount( 0 );
 	await expect( colour.locator( '.pigment-section-title' ) ).toBeVisible();
 	await expect( inspector.locator( '.pigment-disclosure-section' ).first() ).toHaveClass( /is-opened/ );
 	await colour.focus();
@@ -559,6 +560,28 @@ test( 'expanded inspector maintains labelled disclosure and field hierarchy', { 
 	await expect( colour ).toHaveAttribute( 'aria-expanded', 'false' );
 	await page.keyboard.press( 'Enter' );
 	await expect( colour ).toHaveAttribute( 'aria-expanded', 'true' );
+} );
+
+test( 'additional CSS edits the current design override', { tag: '@merge' }, async ( { page }, info ) => {
+	for ( const width of [ 1000, 390 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--expanded-inspector&viewMode=story' );
+		if ( width === 390 ) {
+			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect' } ).click();
+		}
+		const inspector = page.locator( '.pigment-inspector' );
+		await inspector.getByRole( 'button', { name: 'Additional CSS', exact: true } ).click();
+		const css = inspector.getByRole( 'textbox', { name: 'CSS', exact: true } );
+		await expect( css ).toHaveValue( '' );
+		await css.fill( '/* Design CSS */\nbody { color: red; }' );
+		await css.scrollIntoViewIfNeeded();
+		await page.screenshot( { path: info.outputPath( `additional-css-${ width }.png` ), animations: 'disabled' } );
+		await inspector.getByRole( 'button', { name: 'Design overrides (JSON)', exact: true } ).click();
+		const overrides = inspector.getByRole( 'textbox', { name: 'Overrides only' } );
+		expect( JSON.parse( await overrides.inputValue() ).css ).toBe( await css.inputValue() );
+		await css.fill( '' );
+		await expect.poll( async () => JSON.parse( await overrides.inputValue() ).css ).toBeUndefined();
+	}
 } );
 
 test( 'property source distinguishes unset, inherited and override and can reset', { tag: '@merge' }, async ( { page } ) => {
@@ -856,6 +879,39 @@ test( 'numeric fields, visual choices and media selection preserve explicit appl
 	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/initial.jpg' );
 	await page.getByRole( 'button', { name: 'Apply image' } ).click();
 	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/selected.jpg' );
+} );
+
+test( 'shadow picker preserves existing literals and stores native references', { tag: '@merge' }, async ( { page }, info ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=property-fields-background-and-effects--shadow-picker&viewMode=story' );
+	const picker = page.getByRole( 'combobox', { name: 'Box shadow' } );
+	await expect( picker ).toHaveValue( '0 4px 12px #0003, 0 2px 4px #0002' );
+	await expect( page.getByRole( 'button', { name: 'Custom value…' } ) ).toHaveCount( 0 );
+	await picker.selectOption( 'var:preset|shadow|soft' );
+	await expect( page.getByTestId( 'catalogue-value' ) ).toHaveText( '"var:preset|shadow|soft"' );
+	await page.screenshot( { path: info.outputPath( 'mobile-shadow-picker.png' ), animations: 'disabled' } );
+	await page.goto( '/iframe.html?id=property-fields-background-and-effects--text-shadow&viewMode=story' );
+	await expect( page.getByText( '1px 2px 4px #0003', { exact: true } ) ).toBeVisible();
+	await expect( page.getByRole( 'combobox', { name: 'Text shadow' } ) ).toHaveCount( 0 );
+
+	await page.setViewportSize( { width: 1100, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
+	const inspector = page.locator( '.pigment-inspector' );
+	await inspector.getByRole( 'button', { name: 'Shadows', exact: true } ).click();
+	await inspector.getByRole( 'button', { name: 'Add token', exact: true } ).click();
+	const create = page.getByRole( 'dialog', { name: 'Add token' } );
+	await create.getByRole( 'textbox', { name: 'Name', exact: true } ).fill( 'Soft edge' );
+	await create.getByRole( 'button', { name: 'Create token', exact: true } ).click();
+	await expect( page.getByRole( 'button', { name: 'Edit shadow layers…' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Close token editor' } ).click();
+	await page.locator( '.pigment-left' ).getByRole( 'button', { name: 'Global', exact: true } ).click();
+	await inspector.getByRole( 'button', { name: 'Other styles', exact: true } ).click();
+	const shadow = inspector.getByRole( 'combobox', { name: 'Shadow', exact: true } );
+	await shadow.selectOption( 'var:preset|shadow|soft-edge' );
+	await expect( shadow ).toHaveValue( 'var:preset|shadow|soft-edge' );
+	await shadow.scrollIntoViewIfNeeded();
+	await page.screenshot( { path: info.outputPath( 'desktop-shadow-picker.png' ), animations: 'disabled' } );
+	await expect( inspector.getByRole( 'button', { name: 'Edit shadow layers…' } ) ).toHaveCount( 0 );
 } );
 
 test( 'shadow layers retain commas inside CSS functions and apply together', { tag: '@merge' }, async ( { page } ) => {
@@ -1248,14 +1304,31 @@ test( '[NAV-004] native CSS state simulation preserves cascade and unrelated tar
 	await expect( primary ).not.toHaveAttribute( 'data-pigment-preview-state' );
 } );
 
-test( 'mobile unsaved property actions retain accessible touch targets and restoration', { tag: '@merge' }, async ( { page } ) => {
+test( 'mobile unsaved property actions retain accessible touch targets and restoration', { tag: '@merge' }, async ( { page }, info ) => {
 	await page.setViewportSize( { width: 320, height: 720 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--unsaved-changes&viewMode=story' );
+	const search = page.getByLabel( 'Search properties' );
+	const filter = page.getByRole( 'button', { name: 'Show changes only' } );
+	await expect( filter ).toHaveAttribute( 'aria-pressed', 'false' );
+	const searchBox = await search.boundingBox();
+	const filterBox = await filter.boundingBox();
+	expect( filterBox.x ).toBeGreaterThan( searchBox.x + searchBox.width );
+	expect( filterBox.width ).toBeGreaterThanOrEqual( 44 );
+	expect( filterBox.height ).toBeGreaterThanOrEqual( 44 );
+	await search.fill( 'Font size' );
+	await filter.click();
+	await expect( filter ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( search ).toHaveValue( 'Font size' );
+	await page.screenshot( { path: info.outputPath( 'mobile-property-search.png' ), animations: 'disabled' } );
+	await filter.click();
+	await expect( filter ).toHaveAttribute( 'aria-pressed', 'false' );
+	await search.clear();
 	await page.getByRole( 'button', { name: 'Review changes (1)' } ).click();
 	const review = page.getByRole( 'dialog', { name: 'Unsaved changes' } );
 	await expect( review.getByRole( 'button', { name: 'Restore saved value' } ) ).toHaveCSS( 'min-height', '44px' );
 	await review.getByRole( 'button', { name: 'Done' } ).click();
-	await page.getByRole( 'button', { name: 'Typography Unsaved changes', exact: true } ).click();
+	const section = page.getByRole( 'button', { name: 'Typography Unsaved changes', exact: true } );
+	await section.click();
 	const field = page.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	const detail = field.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
 	const reset = field.getByRole( 'button', { name: 'Reset: Font Size' } );
@@ -1264,14 +1337,38 @@ test( 'mobile unsaved property actions retain accessible touch targets and resto
 		expect( ( await action.boundingBox() ).width ).toBeGreaterThanOrEqual( 44 );
 		expect( ( await action.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	}
+	const sectionDot = await section.getByRole( 'img', { name: 'Unsaved changes' } ).boundingBox();
+	const fieldDot = await detail.locator( '.pigment-change-indicator' ).boundingBox();
+	expect( fieldDot.x ).toBeCloseTo( sectionDot.x );
 	await detail.click();
 	const restore = page.getByRole( 'button', { name: 'Restore saved value', exact: true } );
 	await expect( restore ).toBeVisible();
 	await expect( restore ).toHaveCSS( 'min-height', '44px' );
+	const popover = page.locator( '.pigment-change-popover' ).filter( { has: restore } ).last();
+	await expect( popover ).toContainText( 'Font Size' );
+	await expect( popover ).toContainText( 'Last saved' );
+	await expect( popover ).toContainText( 'Current' );
+	await expect.poll( async () => {
+		const { x, width } = await popover.boundingBox();
+		return x + width;
+	} ).toBeLessThanOrEqual( 321 );
+	await page.screenshot( { path: info.outputPath( 'mobile-change-popover.png' ), animations: 'disabled' } );
+	const label = field.getByText( 'Font Size', { exact: true } );
+	const titlePosition = ( trigger ) => trigger.locator( '.pigment-section-title' ).evaluate( ( title ) => {
+		const text = [ ...title.childNodes ].find( ( node ) => node.nodeType === Node.TEXT_NODE );
+		const range = document.createRange();
+		range.selectNodeContents( text );
+		return range.getBoundingClientRect().left;
+	} );
+	const labelLeft = ( await label.boundingBox() ).x;
+	const titleLeft = await titlePosition( section );
 	await restore.click();
 	await expect( detail ).toHaveCount( 0 );
+	expect( ( await label.boundingBox() ).x ).toBeCloseTo( labelLeft );
+	expect( await titlePosition( page.getByRole( 'button', { name: 'Typography', exact: true } ) ) ).toBeCloseTo( titleLeft );
 	await expect( field ).toHaveAttribute( 'data-source', 'override' );
 	await expect( page.getByRole( 'button', { name: 'Review changes (0)' } ) ).toBeVisible();
+	await expect( filter ).toHaveCount( 0 );
 } );
 
 test( 'capture expanded inspector on narrow mobile screens', async ( { page }, info ) => {
@@ -1926,7 +2023,7 @@ test( 'frame selection uses a neutral header and scalable outline; elements reta
 	}
 } );
 
-test( 'element scope is explicit and breadcrumb navigation selects blocks', { tag: '@merge' }, async ( { page } ) => {
+test( 'element scope is explicit and breadcrumb navigation selects blocks', { tag: '@merge' }, async ( { page }, info ) => {
 	for ( const width of [ 1000, 390 ] ) {
 		await page.setViewportSize( { width, height: 844 } );
 		await page.goto( '/iframe.html?id=patterns-workspace--selection-provenance&viewMode=story' );
@@ -1942,6 +2039,15 @@ test( 'element scope is explicit and breadcrumb navigation selects blocks', { ta
 		await inspector.getByLabel( 'Block style variation' ).selectOption( 'plain' );
 		await expect( scope ).toHaveValue( JSON.stringify( [ 'blocks', 'core/quote', 'variations', 'plain', 'elements', 'link' ] ) );
 		await expect( state ).toHaveValue( ':hover' );
+		const pin = inspector.getByRole( 'button', { name: 'Pin hover preview to Home' } );
+		await expect( pin ).toBeEnabled();
+		await pin.click();
+		await expect( inspector.getByRole( 'button', { name: 'Preview pinned to Home' } ) ).toBeDisabled();
+		await page.screenshot( { path: info.outputPath( `pinned-preview-${ width }.png` ), animations: 'disabled' } );
+		await state.selectOption( ':focus' );
+		await expect( inspector.getByRole( 'button', { name: 'Pin focus preview to Home' } ) ).toBeEnabled();
+		await state.selectOption( ':hover' );
+		await expect( inspector.getByRole( 'button', { name: 'Preview pinned to Home' } ) ).toBeDisabled();
 		await expect( provenance.getByRole( 'button', { name: 'Quote' } ) ).toBeVisible();
 		if ( width === 390 ) {
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas' } ).click();
@@ -1956,7 +2062,7 @@ test( 'element scope is explicit and breadcrumb navigation selects blocks', { ta
 		await scope.selectOption( { label: 'Link elements in Navigation blocks' } );
 		await provenance.getByRole( 'button', { name: 'Navigation' } ).click();
 		await expect( inspector.getByRole( 'heading', { name: 'Navigation' } ) ).toBeVisible();
-		await expect( inspector.getByText( 'All Navigation blocks', { exact: true } ) ).toBeVisible();
+		await expect( inspector.getByText( 'All Navigation blocks', { exact: true } ) ).toHaveCount( 0 );
 		await expect( state ).toHaveCount( 0 );
 		if ( width === 390 ) {
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas' } ).click();
@@ -1966,7 +2072,8 @@ test( 'element scope is explicit and breadcrumb navigation selects blocks', { ta
 			await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect' } ).click();
 		}
 		await expect( provenance ).toHaveCount( 0 );
-		await expect( inspector.getByText( 'All Link elements', { exact: true } ) ).toBeVisible();
+		await expect( inspector.getByText( 'All Link elements', { exact: true } ) ).toHaveCount( 0 );
+		await expect( state ).toBeVisible();
 	}
 } );
 

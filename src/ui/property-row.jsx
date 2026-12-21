@@ -29,6 +29,7 @@ export function PropertyRow( {
 		unset: __( 'No override', 'pigment' ),
 		override: __( 'Override', 'pigment' ),
 	}[ source ];
+	const tracksChanges = !! ( path || onRestore || modified );
 	const layout = wide
 		? styles.complex + ' is-complex'
 		: styles.compact + ' is-compact';
@@ -38,6 +39,7 @@ export function PropertyRow( {
 				styles.row +
 				' pigment-field ' +
 				( setting ? styles.setting + ' ' : '' ) +
+				( tracksChanges ? styles.tracked + ' ' : '' ) +
 				( settingToggle ? styles.toggle + ' is-toggle' : layout ) +
 				( mobileCompact && ! setting
 					? ' ' + styles.mobileCompact + ' is-mobile-compact'
@@ -52,7 +54,7 @@ export function PropertyRow( {
 				{ modified && (
 					<Dropdown
 						contentClassName="pigment-change-popover"
-						popoverProps={ { offset: 8 } }
+						popoverProps={ { offset: 8, shift: true } }
 						renderToggle={ ( { isOpen, onToggle } ) => (
 							<Button
 								showTooltip
@@ -75,7 +77,7 @@ export function PropertyRow( {
 							</Button>
 						) }
 						renderContent={ ( { onClose } ) => (
-							<ChangeDetails popover>
+							<ChangeDetails popover title={ name }>
 								<ChangeValues
 									before={ savedValue }
 									after={ currentValue }
@@ -99,6 +101,7 @@ export function PropertyRow( {
 					{ sourceDetails || ( setting && source ) ? (
 						<Dropdown
 							contentClassName="pigment-change-popover"
+							popoverProps={ { offset: 8, shift: true } }
 							renderToggle={ ( { isOpen, onToggle } ) => (
 								<Button
 									variant="link"
@@ -136,7 +139,10 @@ export function PropertyRow( {
 								</Button>
 							) }
 							renderContent={ ( { onClose } ) => (
-								<ChangeDetails popover>
+								<ChangeDetails
+									popover
+									title={ __( 'Style sources', 'pigment' ) }
+								>
 									{ setting ? (
 										<>
 											<strong>{ name }</strong>

@@ -17,6 +17,34 @@
 	padding: var(--pigment-space-3) var(--pigment-space-3) var(--pigment-space-1);
 }
 
+.searchControls {
+	display: flex;
+	align-items: center;
+	gap: var(--pigment-space-2);
+}
+
+.searchControls > :global(.components-search-control) {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.changeFilter:global(.components-button) {
+	flex-shrink: 0;
+	inline-size: var(--pigment-control-height);
+	min-inline-size: var(--pigment-control-height);
+	block-size: var(--pigment-control-height);
+	justify-content: center;
+}
+
+@media (max-width: 900px) {
+
+	.changeFilter:global(.components-button) {
+		inline-size: var(--pigment-touch-height);
+		min-inline-size: var(--pigment-touch-height);
+		block-size: var(--pigment-touch-height);
+	}
+}
+
 .targetSearch {
 	padding: var(--pigment-space-2);
 }
@@ -36,6 +64,7 @@
 }
 
 .sectionTitle {
+	position: relative;
 	display: flex;
 	align-items: center;
 	min-width: 0;
@@ -45,6 +74,14 @@
 .sectionTitle :global(.pigment-chrome-icon) {
 	fill: currentcolor;
 	color: var(--pigment-muted);
+}
+
+.sectionChange {
+	--pigment-change-indicator-offset: 0;
+
+	position: absolute;
+	inset-inline-start: calc(-1 * var(--pigment-space-3));
+	display: flex;
 }
 
 .sectionIcon {

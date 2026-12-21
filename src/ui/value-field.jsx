@@ -62,6 +62,7 @@ export function ValueField( {
 	units = [ 'px', 'rem', 'em', '%', 'vh', 'vw' ],
 	onChange,
 	allowTokens = true,
+	presetOnly = false,
 	hideLabelFromVision = false,
 } ) {
 	const metadata = PRESET_FIELDS[ definition.preset ];
@@ -73,6 +74,7 @@ export function ValueField( {
 	);
 	const visibleTokens = tokens.filter(
 		( token ) =>
+			presetOnly ||
 			showDefaults ||
 			! defaultTokenGroup( token.pigmentGroup ) ||
 			token.slug === slug
@@ -110,16 +112,20 @@ export function ValueField( {
 		visibleTokens.length > 0;
 	const sizeToken =
 		fontPresets && visibleTokens.find( ( token ) => token.slug === slug );
-	const showCustom = ! hasChoices || custom;
+	const showCustom = ! presetOnly && ( ! hasChoices || custom );
 	let selected = String( value ?? '' );
 	if ( slug && presetOptions.length ) {
 		selected = 'var:preset|' + definition.preset + '|' + slug;
 	}
 	const hasSelected = options.some( ( item ) => item.value === selected );
 	if ( hasChoices && selected && ! hasSelected ) {
-		options.push( { value: selected, label: selected } );
+		options.push( {
+			value: selected,
+			label: selected,
+			disabled: presetOnly,
+		} );
 	}
-	const closedChoice = ! hasCustomValue( definition );
+	const closedChoice = presetOnly || ! hasCustomValue( definition );
 	return (
 		<FieldStack>
 			{ ! showCustom && (
@@ -141,7 +147,7 @@ export function ValueField( {
 					setCustom( false );
 				} }
 			/>
-			{ allowTokens && inherited.length > 0 && (
+			{ allowTokens && ! presetOnly && inherited.length > 0 && (
 				<Button
 					variant="tertiary"
 					aria-expanded={ showDefaults }
@@ -219,6 +225,12 @@ export function ValueField( {
 						} }
 					/>
 				) }
+			{ presetOnly && ! hasChoices && (
+				<span>
+					{ selected ||
+						__( 'No shadow tokens available.', 'pigment' ) }
+				</span>
+			) }
 			{ ! closedChoice && (
 				<>
 					{ hasChoices && (

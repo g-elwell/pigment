@@ -259,6 +259,13 @@
     "height": 650
   },
   {
+    "id": "property-fields-background-and-effects--shadow-picker",
+    "title": "Background and effects · Shadow Picker",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
     "id": "property-fields-background-and-effects--text-shadow",
     "title": "Background and effects · Text Shadow",
     "category": "Property fields",

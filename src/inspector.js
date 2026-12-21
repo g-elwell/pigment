@@ -1,10 +1,5 @@
 import { PropertySources } from './property-sources';
-import {
-	PanelSearch,
-	PanelMessage,
-	PanelTitle,
-	SectionListLabel,
-} from './ui/panel-content';
+import { PanelSearch, PanelMessage, PanelTitle } from './ui/panel-content';
 import { Disclosure } from './ui/disclosure';
 import { CodeField } from './ui/editor-dialog';
 import { ResponsiveValueField } from './ui/responsive-value-field';
@@ -16,7 +11,7 @@ import {
 	Notice,
 	SearchControl,
 } from '@wordpress/components';
-import { Fragment, useEffect, useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { CreateToken } from './ui/create-token';
 import { TokenPreview } from './ui/token-preview';
@@ -84,8 +79,6 @@ const sectionOrder = [
 	'background',
 	'position',
 ];
-const isEssential = ( key ) =>
-	[ 'color', 'typography', 'spacing' ].includes( key );
 const rank = ( key ) =>
 	sectionOrder.includes( key )
 		? sectionOrder.indexOf( key )
@@ -180,9 +173,11 @@ const settingGroups = {
 	background: [ 'backgroundImage', 'backgroundSize' ],
 };
 const label = ( name ) =>
-	name
-		.replace( /([a-z])([A-Z])/g, '$1 $2' )
-		.replace( /^./, ( first ) => first.toUpperCase() );
+	name === 'css'
+		? __( 'Additional CSS', 'pigment' )
+		: name
+				.replace( /([a-z])([A-Z])/g, '$1 $2' )
+				.replace( /^./, ( first ) => first.toUpperCase() );
 const objectFields = new Set( [
 	'padding',
 	'margin',
@@ -207,7 +202,7 @@ const objectFields = new Set( [
 	'blockVisibility',
 ] );
 
-function JSONField( { title, value, onChange } ) {
+function JSONField( { title, help, value, onChange } ) {
 	const [ text, setText ] = useState(
 		JSON.stringify( value ?? {}, null, 2 )
 	);
@@ -216,6 +211,7 @@ function JSONField( { title, value, onChange } ) {
 		<CodeField>
 			<TextareaControl
 				label={ title }
+				help={ help }
 				value={ text }
 				onChange={ setText }
 				rows={ 6 }
@@ -296,10 +292,25 @@ function Field( {
 	} else if ( value !== undefined ) {
 		source = 'inherited';
 	}
-	const nameLabel = label( name );
+	const isAdditionalCSS = path[ 0 ] === 'styles' && name === 'css';
+	const nameLabel = isAdditionalCSS ? __( 'CSS', 'pigment' ) : label( name );
 	let control;
 	let settingToggle = false;
-	if (
+	if ( isAdditionalCSS && ( own === undefined || typeof own === 'string' ) ) {
+		control = (
+			<CodeField>
+				<TextareaControl
+					label={ nameLabel }
+					hideLabelFromVision
+					value={ own ?? '' }
+					rows={ 6 }
+					onChange={ ( next ) =>
+						setValue( next === '' ? undefined : next )
+					}
+				/>
+			</CodeField>
+		);
+	} else if (
 		path[ 0 ] === 'styles' &&
 		group === 'border' &&
 		[ 'top', 'right', 'bottom', 'left' ].includes( name ) &&
@@ -435,6 +446,9 @@ function Field( {
 		control = (
 			<ResponsiveValueField
 				hideLabelFromVision
+				presetOnly={ [ 'shadow', 'text-shadow' ].includes(
+					definition.preset
+				) }
 				label={ nameLabel }
 				value={ value }
 				definition={ definition }
@@ -532,6 +546,7 @@ function Field( {
 				)
 			}
 			wide={
+				isAdditionalCSS ||
 				path[ 0 ] === 'settings' ||
 				complex ||
 				!! definition ||
@@ -893,9 +908,11 @@ export default function Inspector( {
 				name,
 			] ) );
 	const panelTitle = ( title, path, icon ) => (
-		<PanelTitle icon={ icon }>
+		<PanelTitle
+			icon={ icon }
+			modified={ hasChangesAtPath( changes, path ) }
+		>
 			{ title }
-			{ hasChangesAtPath( changes, path ) && <ChangeIndicator /> }
 		</PanelTitle>
 	);
 	const changeProps = {
@@ -1037,29 +1054,35 @@ export default function Inspector( {
 				)
 		);
 	const leaves = Object.entries( definitions ).filter(
-		( [ group, fields ] ) =>
-			! isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
-			matches( '', group )
+		( [ name, marker ] ) =>
+			! isObject( marker ) &&
+			! [ 'blocks', 'elements', 'variations' ].includes( name ) &&
+			( ! target.length ||
+				( marker !== 'top' &&
+					! [ 'viewport', 'blockVisibility' ].includes( name ) ) ) &&
+			matches( '', name )
 	);
+	const cssField =
+		mode === 'styles' && leaves.find( ( [ name ] ) => name === 'css' );
+	const otherLeaves = cssField
+		? leaves.filter( ( entry ) => entry !== cssField )
+		: leaves;
 	return (
 		<>
-			<PanelSearch>
+			<PanelSearch
+				changesOnly={ changesOnly }
+				onToggleChanges={
+					hasRelevantChanges
+						? () => setChangesOnly( ! changesOnly )
+						: undefined
+				}
+			>
 				<SearchControl
 					label={ __( 'Search properties', 'pigment' ) }
 					value={ search }
 					onChange={ setSearch }
 					__nextHasNoMarginBottom
 				/>
-				{ hasRelevantChanges && (
-					<Button
-						variant="tertiary"
-						aria-pressed={ changesOnly }
-						onClick={ () => setChangesOnly( ! changesOnly ) }
-					>
-						{ __( 'Show changes only', 'pigment' ) }
-					</Button>
-				) }
 			</PanelSearch>
 			{ ( query || changesOnly ) &&
 				! groups.length &&
@@ -1068,79 +1091,29 @@ export default function Inspector( {
 						{ __( 'No matching properties.', 'pigment' ) }
 					</PanelMessage>
 				) }
-			{ groups.map( ( [ group, fields ], index ) => (
-				<Fragment key={ group }>
-					{ mode === 'styles' &&
-						! query &&
-						! changesOnly &&
-						( index === 0 ||
-							isEssential( groups[ index - 1 ][ 0 ] ) !==
-								isEssential( group ) ) && (
-							<SectionListLabel>
-								{ isEssential( group )
-									? __( 'Essentials', 'pigment' )
-									: __( 'Layout and effects', 'pigment' ) }
-							</SectionListLabel>
-						) }
-					<Disclosure
-						section
-						title={ panelTitle(
-							sectionLabel( group ),
-							[ ...prefix, group ],
-							sectionIcons[ group ]
-						) }
-						{ ...panel( group, !! query || changesOnly ) }
-					>
-						{ Object.entries( fields )
-							.filter(
-								( [ name, marker ] ) =>
-									( ! target.length || marker !== 'top' ) &&
-									matches( group, name )
-							)
-							.map( ( [ name, marker ] ) => (
-								<Field
-									{ ...changeProps }
-									key={ name }
-									name={ name }
-									path={ [ ...prefix, group, name ] }
-									document={ document }
-									effective={ effective }
-									base={ base }
-									onChange={ onChange }
-									presets={ presets }
-									schemaType={ marker }
-								/>
-							) ) }
-					</Disclosure>
-				</Fragment>
-			) ) }
-			{ ! query && ! changesOnly && (
-				<SectionListLabel>
-					{ __( 'Advanced', 'pigment' ) }
-				</SectionListLabel>
-			) }
-			{ leaves.length > 0 && (
+			{ groups.map( ( [ group, fields ] ) => (
 				<Disclosure
+					key={ group }
 					section
-					title={ __( 'Additional properties', 'pigment' ) }
-					{ ...panel( 'additional', !! query || changesOnly ) }
+					title={ panelTitle(
+						sectionLabel( group ),
+						[ ...prefix, group ],
+						sectionIcons[ group ]
+					) }
+					{ ...panel( group, !! query || changesOnly ) }
 				>
-					{ leaves
+					{ Object.entries( fields )
 						.filter(
 							( [ name, marker ] ) =>
 								( ! target.length || marker !== 'top' ) &&
-								( ! target.length ||
-									! [
-										'viewport',
-										'blockVisibility',
-									].includes( name ) )
+								matches( group, name )
 						)
 						.map( ( [ name, marker ] ) => (
 							<Field
 								{ ...changeProps }
 								key={ name }
 								name={ name }
-								path={ [ ...prefix, name ] }
+								path={ [ ...prefix, group, name ] }
 								document={ document }
 								effective={ effective }
 								base={ base }
@@ -1150,16 +1123,68 @@ export default function Inspector( {
 							/>
 						) ) }
 				</Disclosure>
+			) ) }
+			{ cssField && (
+				<Disclosure
+					section
+					title={ panelTitle( __( 'Additional CSS', 'pigment' ), [
+						...prefix,
+						'css',
+					] ) }
+					{ ...panel( 'css', !! query || changesOnly ) }
+				>
+					<Field
+						{ ...changeProps }
+						name="css"
+						path={ [ ...prefix, 'css' ] }
+						document={ document }
+						effective={ effective }
+						base={ base }
+						onChange={ onChange }
+						presets={ presets }
+						schemaType={ cssField[ 1 ] }
+					/>
+				</Disclosure>
+			) }
+			{ otherLeaves.length > 0 && (
+				<Disclosure
+					section
+					title={
+						mode === 'styles'
+							? __( 'Other styles', 'pigment' )
+							: __( 'Other settings', 'pigment' )
+					}
+					{ ...panel( 'additional', !! query || changesOnly ) }
+				>
+					{ otherLeaves.map( ( [ name, marker ] ) => (
+						<Field
+							{ ...changeProps }
+							key={ name }
+							name={ name }
+							path={ [ ...prefix, name ] }
+							document={ document }
+							effective={ effective }
+							base={ base }
+							onChange={ onChange }
+							presets={ presets }
+							schemaType={ marker }
+						/>
+					) ) }
+				</Disclosure>
 			) }
 			<Disclosure
 				section
-				title={ __( 'Advanced target JSON', 'pigment' ) }
+				title={ __( 'Design overrides (JSON)', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
 				<div data-pigment-change-fallback>
 					<JSONField
 						key={ JSON.stringify( readPath( document, prefix ) ) }
 						title={ __( 'Overrides only', 'pigment' ) }
+						help={ __(
+							'Applying JSON replaces this target’s overrides. Inherited values are excluded.',
+							'pigment'
+						) }
 						value={ readPath( document, prefix ) || {} }
 						onChange={ ( next ) => {
 							if ( ! isObject( next ) ) {
