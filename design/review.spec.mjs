@@ -883,7 +883,7 @@ test( 'numeric fields, visual choices and media selection preserve explicit appl
 
 test( 'shadow picker preserves existing literals and stores native references', { tag: '@merge' }, async ( { page }, info ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
-	await page.goto( '/iframe.html?id=property-fields-background-and-effects--shadow&viewMode=story' );
+	await page.goto( '/iframe.html?id=property-fields-background-and-effects--shadow-picker&viewMode=story' );
 	const picker = page.getByRole( 'combobox', { name: 'Box shadow' } );
 	await expect( picker ).toHaveValue( '0 4px 12px #0003, 0 2px 4px #0002' );
 	await expect( page.getByRole( 'button', { name: 'Custom value…' } ) ).toHaveCount( 0 );
