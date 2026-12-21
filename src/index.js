@@ -171,9 +171,7 @@ function ContextInspector( {
 				field.scrollIntoView( { block: 'nearest' } );
 				const control = field.matches( 'button' )
 					? field
-					: field.querySelector(
-							'textarea, button, input, select'
-						);
+					: field.querySelector( 'textarea, button, input, select' );
 				control?.focus( { preventScroll: true } );
 			}
 		} );
