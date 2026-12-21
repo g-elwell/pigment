@@ -1,6 +1,6 @@
 import { Button, SelectControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import { previewStateForTarget } from '../frames';
+import { PinPreview } from './pin-preview';
 import {
 	ancestorSelection,
 	baseStyleTarget,
@@ -158,37 +158,6 @@ export function ScopeOptions( {
 	) {
 		return null;
 	}
-	const preview = previewStateForTarget( target );
-	const canPin =
-		hasStateOptions && preview.state && previewFrame && onPinPreview;
-	const savedPreview = previewFrame?.previewState;
-	const matchesPin =
-		savedPreview?.state === preview.state &&
-		savedPreview?.target?.join( '/' ) === preview.target.join( '/' );
-	const pinned = matchesPin && canvasStatus === 'saved';
-	const pinning = matchesPin && canvasStatus === 'saving';
-	const stateName =
-		states.find( ( item ) => item?.value === state )?.label ||
-		state.slice( 1 );
-	let pinLabel;
-	if ( canPin ) {
-		if ( pinned ) {
-			pinLabel = sprintf(
-				/* translators: %s: frame name. */
-				__( 'Preview pinned to %s', 'pigment' ),
-				previewFrame.name
-			);
-		} else if ( pinning ) {
-			pinLabel = __( 'Pinning preview…', 'pigment' );
-		} else {
-			pinLabel = sprintf(
-				/* translators: 1: interaction state, 2: frame name. */
-				__( 'Pin %1$s preview to %2$s', 'pigment' ),
-				stateName,
-				previewFrame.name
-			);
-		}
-	}
 	const changeScope = ( value ) => {
 		const next = styleTargetParts( JSON.parse( value ) );
 		setTarget(
@@ -299,26 +268,15 @@ export function ScopeOptions( {
 					/>
 				) }
 			</div>
-			{ canPin && (
-				<div className={ styles.pinPreview }>
-					<Button
-						variant="secondary"
-						aria-disabled={ pinned || pinning }
-						onClick={ () => {
-							if ( ! pinned && ! pinning ) {
-								onPinPreview( preview );
-							}
-						} }
-					>
-						<span aria-live="polite">{ pinLabel }</span>
-					</Button>
-					<p>
-						{ __(
-							'Sets the frame’s default preview state on your canvas.',
-							'pigment'
-						) }
-					</p>
-				</div>
+			{ hasStateOptions && (
+				<PinPreview
+					target={ target }
+					state={ state }
+					states={ states }
+					previewFrame={ previewFrame }
+					canvasStatus={ canvasStatus }
+					onPinPreview={ onPinPreview }
+				/>
 			) }
 		</div>
 	);

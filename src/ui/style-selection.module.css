@@ -15,28 +15,6 @@
 	display: none;
 }
 
-.pinPreview {
-	display: grid;
-	gap: var(--pigment-space-1);
-	justify-items: start;
-	min-width: 0;
-}
-
-.pinPreview :global(.components-button) {
-	height: auto;
-	max-inline-size: 100%;
-	padding-block: var(--pigment-space-1);
-	text-align: start;
-	white-space: normal;
-	overflow-wrap: anywhere;
-}
-
-.pinPreview p {
-	margin: 0;
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-}
-
 .breadcrumb {
 	display: flex;
 	flex-wrap: wrap;
