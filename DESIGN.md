@@ -73,7 +73,7 @@ See [review tooling](docs/design/README.md).
 
 ### Navigation and properties
 
-Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and relevant source indication from the value. Retain inherited/unset text; the reset action and accessible source control identify local overrides. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls use the shared ColourField to display a literal or a resolved palette swatch, with an explicit missing-token state. Maintain keyboard and touch accessibility.
+Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and relevant source indication from the value. Retain inherited/unset text; the accessible source control identifies local overrides. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls use the shared ColourField to display a literal or a resolved palette swatch, with an explicit missing-token state. Maintain keyboard and touch accessibility.
 
 On mobile, scalar properties display their current literal or linked token in a compact value trigger, with a native contextual dialog for richer preset/custom editing. Use the existing ValueField inside the dialog; selecting a preset or explicitly applying a validated custom value closes it, and cancelling stages no document change. Simple constrained selects and switches remain inline; keep visual alignment/position and structured fields usable without forcing them into narrow columns. Preserve the desktop treatment, source, reset and restore. Missing references remain identifiable rather than being replaced with a fallback value.
 
@@ -125,7 +125,7 @@ Elements and Blocks expose frame-independent native style targets in the existin
 ### Unsaved changes
 
 Modification is independent of selection and property source. Use a compact amber
-indicator on changed properties and their containing navigation groups. Reset
+indicator on changed sections and their containing navigation groups. Reset
 removes a declared override; Restore saved value restores the saved declaration.
 Review compares the selected design's saved and editable user layers, not
 resolved CSS. Draft saves remain direct; live saves require a review. Canvas
@@ -154,7 +154,7 @@ The approved shared control recipes are: raised 9px charcoal primary actions wit
 
 ### Inspector craftsmanship
 
-Keep the current workspace architecture and signature button material. Inspector section labels use meaningful, muted 16px glyphs and clear text; expanded headings gain a quiet surface and stronger typography. Native disclosure and keyboard behaviour remain intact. Recessed editable fields use a dedicated contrast-preserving edge, explicit disabled treatment, one continuous composite input surface, and aligned units. The compact property grid gives values more space; preserve explicit source, reset and restore semantics, with a subtle inherited label and interactive source links. A reset action communicates a local override; omit the redundant visible Override capsule. Retain accessible provenance for overridden values. Samples are distinct from editable fields and carry restrained boundaries. Review real expanded desktop properties alongside mobile, typography, search and token picker stories. See [professional reference notes](docs/design/references/inspector-craft.md).
+Keep the current workspace architecture and signature button material. Inspector section labels use meaningful, muted 16px glyphs and clear text; expanded headings gain a quiet surface and stronger typography. Native disclosure and keyboard behaviour remain intact. Recessed editable fields use a dedicated contrast-preserving edge, explicit disabled treatment, one continuous composite input surface, and aligned units. The compact property grid gives values more space; preserve explicit source, reset and restore semantics, with a subtle inherited label and interactive source links. The field source popout offers reset for a local override; omit the redundant visible Override capsule. Retain accessible provenance for overridden values. Samples are distinct from editable fields and carry restrained boundaries. Review real expanded desktop properties alongside mobile, typography, search and token picker stories. See [professional reference notes](docs/design/references/inspector-craft.md).
 
 ### Unified workspace and disclosure system
 
@@ -174,6 +174,6 @@ For a selected frame, use a single blue outline around the preview viewport with
 
 ### Settings fields
 
-Use PropertyRow for a setting and FieldStack for its related controls. Inputs own internal padding, rows align labels and actions, groups space rows, forms separate groups and panels provide the outer inset. Keep switches on the trailing edge with Reset immediately before them. Align short numbers and choices in a shared column on desktop. Stack long text, choices with long translations and compound editors. At 900px and below stack scalar controls regardless of edit state.
+Use PropertyRow for a setting and FieldStack for its related controls. Inputs own internal padding, rows align labels and actions, groups space rows, forms separate groups and panels provide the outer inset. Keep switches on the trailing edge. Align short numbers and choices in a shared column on desktop. Stack long text, choices with long translations and compound editors. At 900px and below stack scalar controls regardless of edit state.
 
-Place the unsaved change action at the leading edge of the heading. It restores the saved value. Reset removes the override. Keep the source action in the keyboard order and reveal it on row hover or focus on fine pointers. Keep it visible by default on touch screens. A compound setting owns one set of actions for its whole value.
+Put Restore saved value and Reset to inherited value in the field source popout when applicable. Keep the source action in the keyboard order and reveal it on row hover or focus on fine pointers. Keep it visible by default on touch screens. A compound setting owns one set of actions for its whole value.

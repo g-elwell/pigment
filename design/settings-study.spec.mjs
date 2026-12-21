@@ -67,11 +67,7 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 				page.getByText( 'Inherited value: On', { exact: true } )
 			).toBeVisible();
 			await page.keyboard.press( 'Escape' );
-			await expect(
-				panel.getByRole( 'button', {
-					name: 'Inspect unsaved change: Custom colours',
-				} )
-			).toBeVisible();
+			await expect( panel.locator( '.pigment-change-indicator' ) ).toHaveCount( 0 );
 			await page.screenshot( {
 				path: info.outputPath( 'settings-edited.png' ),
 				fullPage: true,
@@ -79,13 +75,10 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 			} );
 			await checkRows();
 			expect( await edge() ).toBeCloseTo( initial, 0 );
-			await panel
-				.getByRole( 'button', { name: 'Reset: Custom colours' } )
-				.click();
+			await details.click();
+			await expect( toggle ).not.toBeChecked();
+			await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 			await expect( toggle ).toBeChecked();
-			await expect(
-				panel.getByRole( 'button', { name: 'Reset: Custom colours' } )
-			).toHaveCount( 0 );
 			expect(
 				await panel.evaluate(
 					( node ) => node.scrollWidth <= node.clientWidth
@@ -127,14 +120,7 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 			await panel
 				.getByLabel( 'Scale name', { exact: true } )
 				.fill( 'Compact' );
-			const indicators = panel.getByRole( 'button', {
-				name: /^Inspect unsaved change:/,
-			} );
-			await expect( indicators ).toHaveCount( 4 );
-			const positions = await indicators.evaluateAll( ( buttons ) =>
-				buttons.map( ( button ) => button.getBoundingClientRect().left )
-			);
-			expect( new Set( positions ).size ).toBe( 1 );
+			await expect( panel.locator( '.pigment-change-indicator' ) ).toHaveCount( 0 );
 			const label = panel
 				.locator( 'strong' )
 				.filter( { hasText: 'Measurement unit' } );
@@ -155,13 +141,12 @@ for ( const width of [ 320, 390, 900, 1100 ] ) {
 					( node ) => node.scrollWidth <= node.clientWidth
 				)
 			).toBeTruthy();
-			await panel
-				.getByRole( 'button', { name: 'Reset: Measurement unit' } )
-				.click();
+			await panel.getByRole( 'button', { name: 'Style sources: Measurement unit' } ).click();
+			await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 			await expect( unit ).toHaveValue( 'rem' );
 			await panel
 				.getByRole( 'button', {
-					name: 'Inspect unsaved change: Measurement unit',
+					name: 'Style sources: Measurement unit',
 				} )
 				.click();
 			await page
@@ -212,9 +197,8 @@ for ( const width of [ 320, 1100 ] ) {
 			await page.screenshot( {
 				path: info.outputPath( 'settings-units.png' ),
 			} );
-			await page
-				.getByRole( 'button', { name: 'Reset: Allowed units' } )
-				.click();
+			await page.getByRole( 'button', { name: 'Style sources: Allowed units' } ).click();
+			await page.getByRole( 'button', { name: 'Reset to inherited value' } ).click();
 			await expect( vmax ).toHaveAttribute( 'aria-pressed', 'false' );
 			await expect(
 				group.getByRole( 'button', { pressed: true } )

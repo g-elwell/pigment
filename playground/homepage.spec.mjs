@@ -384,7 +384,7 @@ test( '[NAV-005] native WordPress specimens render inherited interaction styles'
 	await switcher.click();
 	await admin.locator( '.pigment-review-trigger' ).click();
 	await admin.getByRole( 'dialog', { name: 'Unsaved changes' } ).getByRole( 'button', { name: 'Show in inspector' } ).click();
-	const fontSizeChange = admin.getByRole( 'button', { name: 'Inspect unsaved change: Font Size' } );
+	const fontSizeChange = admin.getByRole( 'button', { name: 'Style sources: Font Size' } );
 	await expect( fontSizeChange ).toBeVisible();
 	await fontSizeChange.click();
 	await admin.getByRole( 'button', { name: 'Restore saved value' } ).click();

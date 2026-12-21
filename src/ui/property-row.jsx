@@ -1,7 +1,6 @@
 import { Button, Dropdown } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { ChromeIcon } from './chrome-icon';
-import { ChangeIndicator } from './change-indicator';
 import { ChangeDetails, ChangeValues } from './change-list';
 import styles from './property-row.module.css';
 import { Disclosure } from './disclosure';
@@ -29,7 +28,7 @@ export function PropertyRow( {
 		unset: __( 'No override', 'pigment' ),
 		override: __( 'Override', 'pigment' ),
 	}[ source ];
-	const tracksChanges = !! ( path || onRestore || modified );
+	const tracksChanges = !! ( path || onRestore || modified || onReset );
 	const layout = wide
 		? styles.complex + ' is-complex'
 		: styles.compact + ' is-compact';
@@ -51,54 +50,12 @@ export function PropertyRow( {
 			}
 		>
 			<div className={ styles.heading + ' pigment-field-heading' }>
-				{ modified && (
-					<Dropdown
-						contentClassName="pigment-change-popover"
-						popoverProps={ { offset: 8, shift: true } }
-						renderToggle={ ( { isOpen, onToggle } ) => (
-							<Button
-								showTooltip
-								className={
-									styles.changeDetail +
-									' pigment-change-detail'
-								}
-								aria-expanded={ isOpen }
-								onClick={ onToggle }
-								label={ sprintf(
-									/* translators: %s: property name. */
-									__(
-										'Inspect unsaved change: %s',
-										'pigment'
-									),
-									name
-								) }
-							>
-								<ChangeIndicator />
-							</Button>
-						) }
-						renderContent={ ( { onClose } ) => (
-							<ChangeDetails popover title={ name }>
-								<ChangeValues
-									before={ savedValue }
-									after={ currentValue }
-								/>
-								<Button
-									variant="secondary"
-									onClick={ () => {
-										onRestore?.();
-										onClose();
-									} }
-									disabled={ ! onRestore }
-								>
-									{ __( 'Restore saved value', 'pigment' ) }
-								</Button>
-							</ChangeDetails>
-						) }
-					/>
-				) }
 				<div className={ styles.label + ' pigment-property-label' }>
 					<strong>{ name }</strong>
-					{ sourceDetails || ( setting && source ) ? (
+					{ sourceDetails ||
+					( setting && source ) ||
+					onReset ||
+					modified ? (
 						<Dropdown
 							contentClassName="pigment-change-popover"
 							popoverProps={ { offset: 8, shift: true } }
@@ -131,7 +88,9 @@ export function PropertyRow( {
 										name
 									) }
 								>
-									{ setting || source === 'override' ? (
+									{ setting ||
+									! sourceLabel ||
+									source === 'override' ? (
 										<ChromeIcon name="layers" />
 									) : (
 										sourceLabel
@@ -139,13 +98,9 @@ export function PropertyRow( {
 								</Button>
 							) }
 							renderContent={ ( { onClose } ) => (
-								<ChangeDetails
-									popover
-									title={ __( 'Style sources', 'pigment' ) }
-								>
+								<ChangeDetails popover title={ name }>
 									{ setting ? (
 										<>
-											<strong>{ name }</strong>
 											<span>{ sourceLabel }</span>
 											{ source === 'override' &&
 												typeof inheritedValue ===
@@ -179,7 +134,41 @@ export function PropertyRow( {
 												) }
 										</>
 									) : (
-										sourceDetails( onClose )
+										sourceDetails?.( onClose )
+									) }
+									{ modified && (
+										<ChangeValues
+											before={ savedValue }
+											after={ currentValue }
+										/>
+									) }
+									{ onReset && (
+										<Button
+											variant="secondary"
+											onClick={ () => {
+												onReset();
+												onClose();
+											} }
+										>
+											{ __(
+												'Reset to inherited value',
+												'pigment'
+											) }
+										</Button>
+									) }
+									{ modified && onRestore && (
+										<Button
+											variant="secondary"
+											onClick={ () => {
+												onRestore();
+												onClose();
+											} }
+										>
+											{ __(
+												'Restore saved value',
+												'pigment'
+											) }
+										</Button>
 									) }
 								</ChangeDetails>
 							) }
@@ -199,17 +188,6 @@ export function PropertyRow( {
 						)
 					) }
 				</div>
-				{ onReset && (
-					<Button
-						className={ styles.reset + ' pigment-property-reset' }
-						variant="tertiary"
-						label={ __( 'Reset', 'pigment' ) + ': ' + name }
-						title={ __( 'Reset to inherited value', 'pigment' ) }
-						onClick={ onReset }
-					>
-						<ChromeIcon name="reset" />
-					</Button>
-				) }
 			</div>
 			<div className={ styles.control + ' pigment-property-control' }>
 				{ children }

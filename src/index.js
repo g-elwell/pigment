@@ -172,7 +172,7 @@ function ContextInspector( {
 				const control = field.matches( 'button' )
 					? field
 					: field.querySelector(
-							'.pigment-change-detail, textarea, button, input, select'
+							'textarea, button, input, select'
 						);
 				control?.focus( { preventScroll: true } );
 			}
