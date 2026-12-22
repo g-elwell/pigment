@@ -48,7 +48,13 @@ test( 'Compatible theme JSON imports into a draft and exports without losing dec
 
 	// Verify the declaration affects a real native front-end document, not
 	// just the persisted JSON or the editor's inspector state.
-	const front = admin.locator( '.pigment-preview-card' ).first().frameLocator( 'iframe[title="Front-end preview"]' );
+	const frames = admin.getByRole( 'region', { name: 'Frames', exact: true } );
+	await frames.getByRole( 'button', { name: 'Homepage – Desktop', exact: true } ).click();
+	const card = admin.locator( '.pigment-preview-card' ).filter( {
+		has: admin.locator( '.pigment-frame-name', { hasText: /^Homepage – Desktop$/ } ),
+	} );
+	await card.scrollIntoViewIfNeeded();
+	const front = card.frameLocator( 'iframe[title="Front-end preview"]' );
 	await expect( front.locator( 'body' ) ).toHaveCSS( 'color', 'rgb(18, 52, 86)' );
 
 	// Reset must remove the imported override from the same native renderer.
