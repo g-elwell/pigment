@@ -116,8 +116,8 @@ function ContextInspector( {
 	clearSelection,
 	selectFrame,
 	chooseSelection,
-	panelExpansion,
-	setPanelExpansion,
+	initialTokenPanel,
+	selectOverviewTarget,
 	styleTarget,
 	setStyleTarget,
 	onNavigate,
@@ -187,15 +187,7 @@ function ContextInspector( {
 				onRestore={ actions.restore }
 				changes={ changes }
 				busy={ busy }
-				onSelect={ ( next, path ) => {
-					if ( path ) {
-						setPanelExpansion( ( current ) => ( {
-							...current,
-							[ 'tokens:' + path.join( '/' ) ]: true,
-						} ) );
-					}
-					chooseSelection( next );
-				} }
+				onSelect={ selectOverviewTarget }
 			/>
 		);
 	}
@@ -296,8 +288,11 @@ function ContextInspector( {
 						reviewRequest?.mode === mode ? reviewRequest : undefined
 					}
 					schema={ bootstrap.schema }
-					panelExpansion={ panelExpansion }
-					setPanelExpansion={ setPanelExpansion }
+					initialExpansion={
+						initialTokenPanel
+							? { [ initialTokenPanel ]: true }
+							: undefined
+					}
 				/>
 			</fieldset>
 		</>
@@ -475,7 +470,16 @@ function App() {
 	const [ frameRequest, setFrameRequest ] = useState( null );
 	const [ leftCollapsed, setLeftCollapsed ] = useState( false );
 	const [ rightCollapsed, setRightCollapsed ] = useState( false );
-	const [ panelExpansion, setPanelExpansion ] = useState( {} );
+	const [ overviewJump, setOverviewJump ] = useState( null );
+	const initialTokenPanel =
+		selection.type === 'tokens' && overviewJump?.draftId === draftId
+			? overviewJump.panel
+			: undefined;
+	useEffect( () => {
+		if ( initialTokenPanel ) {
+			setOverviewJump( null );
+		}
+	}, [ initialTokenPanel ] );
 	const [ panelWidths, setPanelWidths ] = useState( readPanelWidths );
 	useEffect( () => {
 		try {
@@ -977,8 +981,16 @@ function App() {
 							} )
 						}
 						chooseSelection={ chooseSelection }
-						panelExpansion={ panelExpansion }
-						setPanelExpansion={ setPanelExpansion }
+						initialTokenPanel={ initialTokenPanel }
+						selectOverviewTarget={ ( next, path ) => {
+							if ( path ) {
+								setOverviewJump( {
+									draftId,
+									panel: 'tokens:' + path.join( '/' ),
+								} );
+							}
+							chooseSelection( next );
+						} }
 						editor={ editor }
 						bootstrap={ bootstrap }
 						resolved={ data.resolved }

@@ -511,7 +511,7 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	await expect( nav.getByRole( 'img', { name: 'Active preview' } ) ).toHaveCount( 0 );
 } );
 
-test( 'global tabs and inspector disclosures retain session state', async ( { page } ) => {
+test( 'global tabs and inspector disclosures reset on navigation', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.pigment-inspector' );
@@ -522,21 +522,23 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 	await expect( styles ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
 	await typography.click();
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
 	await settings.click();
 	await expect( nav.getByRole( 'button', { name: 'Global', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
 	await styles.click();
-	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
+	await typography.click();
 	await nav.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 	await expect( inspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
-	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
 	await page.locator( '.pigment-story-page h2' ).first().click();
 	await expect( page.locator( '.pigment-left' ).getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
 	await expect( page.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( styles ).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
 	await settings.click();
 	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
 } );

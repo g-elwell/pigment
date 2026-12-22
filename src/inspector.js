@@ -842,16 +842,13 @@ export default function Inspector( {
 	effective,
 	onChange,
 	schema,
-	panelExpansion,
-	setPanelExpansion,
+	initialExpansion = {},
 	savedDocument,
 	onRestore,
 	changes = [],
 	reviewRequest,
 } ) {
-	const [ localExpansion, setLocalExpansion ] = useState( {} );
-	const expanded = panelExpansion ?? localExpansion;
-	const setExpanded = setPanelExpansion ?? setLocalExpansion;
+	const [ expanded, setExpanded ] = useState( initialExpansion );
 	const [ search, setSearch ] = useState( '' );
 	const [ filterChanges, setChangesOnly ] = useState( false );
 	const hasRelevantChanges =
