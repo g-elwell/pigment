@@ -74,18 +74,32 @@ test( 'auto height follows the native preview measurement only at its current vi
 	assert.equal( normalizeFrame( { ...frame, heightMode: 'invalid' } ).heightMode, 'auto' );
 } );
 
-test( '[CANVAS-005] a missing canvas includes responsive pages, paired guides and focused starter specimens', async () => {
+test( '[CANVAS-005] a missing canvas opens with the style guide and block specimens first', async () => {
 	const { initialCanvas, normalizeCanvas } = await modulePromise;
 	const canvas = initialCanvas();
-	assert.equal( canvas.active, 'homepage' );
-	assert.equal( canvas.mode, 'focus' );
+	assert.equal( canvas.active, 'style-guide-editor' );
+	assert.equal( canvas.mode, 'canvas' );
 	assert.equal( canvas.zoom, 35 );
-	assert.deepEqual( canvas.frames.map( ( { id, name, source, renderer, width, height, x, y } ) => ( { id, name, source, renderer, width, height, x, y } ) ), [{"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":32,"y":32},{"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1376,"y":32},{"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":2208,"y":32},{"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":1152},{"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":1056,"y":1152},{"id":"typography","name":"Typography","source":"block","renderer":"editor","width":640,"height":600,"x":32,"y":2720},{"id":"button-default","name":"Button – Default","source":"block","renderer":"editor","width":420,"height":200,"x":736,"y":2720},{"id":"button-hover","name":"Button – Hover","source":"block","renderer":"editor","width":420,"height":200,"x":1220,"y":2720},{"id":"image","name":"Image","source":"block","renderer":"editor","width":560,"height":420,"x":1704,"y":2720},{"id":"quote","name":"Quote","source":"block","renderer":"editor","width":480,"height":420,"x":2328,"y":2720}] );
-	assert.ok( canvas.frames.slice( 0, 5 ).every( ( frame ) => frame.heightMode === 'fixed' && frame.url === '' ) );
-	assert.deepEqual( canvas.frames.slice( 5 ).map( ( frame ) => frame.block ), [ 'core/heading', 'core/button', 'core/button', 'core/image', 'core/quote' ] );
-	assert.deepEqual( canvas.frames[6].previewState, { state: '', target: [ 'elements', 'button' ] } );
-	assert.deepEqual( canvas.frames[7].previewState, { state: ':hover', target: [ 'elements', 'button' ] } );
-	assert.ok( canvas.frames.slice( 5 ).every( ( frame ) => frame.heightMode === 'auto' && frame.markup === '' ) );
+	assert.deepEqual( canvas.frames.map( ( frame ) => frame.id ), [
+		'style-guide-editor', 'typography', 'button-default', 'button-hover', 'image', 'quote',
+		'style-guide-frontend', 'homepage', 'homepage-tablet', 'homepage-mobile',
+	] );
+	const specimens = canvas.frames.slice( 1, 6 );
+	const frontend = canvas.frames.slice( 6 );
+	assert.equal( canvas.frames[0].source, 'style-book' );
+	assert.equal( canvas.frames[0].renderer, 'editor' );
+	assert.deepEqual( specimens.map( ( frame ) => frame.block ), [ 'core/heading', 'core/button', 'core/button', 'core/image', 'core/quote' ] );
+	assert.deepEqual( specimens[1].previewState, { state: '', target: [ 'elements', 'button' ] } );
+	assert.deepEqual( specimens[2].previewState, { state: ':hover', target: [ 'elements', 'button' ] } );
+	assert.ok( specimens.every( ( frame ) => frame.source === 'block' && frame.renderer === 'editor' && frame.heightMode === 'auto' && frame.markup === '' ) );
+	assert.ok( frontend.every( ( frame ) => frame.renderer === 'frontend' && frame.heightMode === 'fixed' && frame.url === '' ) );
+	assert.ok( frontend.every( ( frame ) => frame.y > Math.max( ...canvas.frames.slice( 0, 6 ).map( ( item ) => item.y + item.height ) ) ) );
+	assert.deepEqual( frontend.map( ( { source, width, height } ) => ( { source, width, height } ) ), [
+		{ source: 'style-book', width: 960, height: 1500 },
+		{ source: 'url', width: 1280, height: 900 },
+		{ source: 'url', width: 768, height: 1024 },
+		{ source: 'url', width: 390, height: 844 },
+	] );
 	for ( const [ index, a ] of canvas.frames.entries() ) {
 		for ( const b of canvas.frames.slice( index + 1 ) ) {
 			assert.ok( a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y );

@@ -91,18 +91,18 @@ check( Pigment\declared_value( $source, array( 'styles', 'color', 'background' )
 check( Pigment\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), '[DISCOVERY-001] Missing declaration distinguished' );
 
 $initial = Pigment\initial_canvas();
-check( $initial['active'] === 'homepage' && $initial['mode'] === 'focus' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 10, 'Server initial canvas selects the responsive board' );
+check( $initial['active'] === 'style-guide-editor' && $initial['mode'] === 'canvas' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 10, 'Server initial canvas opens on the editor style guide' );
 $expected_frames = array(
-	array_replace( Pigment\canvas_frame( 'homepage' ), array( 'name' => 'Homepage – Desktop', 'source' => 'url', 'renderer' => 'frontend', 'width' => 1280, 'height' => 900, 'x' => 32, 'y' => 32, 'heightMode' => 'fixed' ) ),
-	array_replace( Pigment\canvas_frame( 'homepage-tablet' ), array( 'name' => 'Homepage – Tablet', 'source' => 'url', 'renderer' => 'frontend', 'width' => 768, 'height' => 1024, 'x' => 1376, 'y' => 32, 'heightMode' => 'fixed' ) ),
-	array_replace( Pigment\canvas_frame( 'homepage-mobile' ), array( 'name' => 'Homepage – Mobile', 'source' => 'url', 'renderer' => 'frontend', 'width' => 390, 'height' => 844, 'x' => 2208, 'y' => 32, 'heightMode' => 'fixed' ) ),
-	array_replace( Pigment\canvas_frame( 'style-guide-editor' ), array( 'name' => 'Style guide – Editor', 'source' => 'style-book', 'renderer' => 'editor', 'width' => 960, 'height' => 1500, 'x' => 32, 'y' => 1152, 'heightMode' => 'fixed' ) ),
-	array_replace( Pigment\canvas_frame( 'style-guide-frontend' ), array( 'name' => 'Style guide – Front end', 'source' => 'style-book', 'renderer' => 'frontend', 'width' => 960, 'height' => 1500, 'x' => 1056, 'y' => 1152, 'heightMode' => 'fixed' ) ),
-	array_replace( Pigment\canvas_frame( 'typography' ), array( 'name' => 'Typography', 'source' => 'block', 'block' => 'core/heading', 'width' => 640, 'height' => 600, 'x' => 32, 'y' => 2720 ) ),
-	array_replace( Pigment\canvas_frame( 'button-default' ), array( 'name' => 'Button – Default', 'source' => 'block', 'block' => 'core/button', 'width' => 420, 'height' => 200, 'x' => 736, 'y' => 2720, 'previewState' => array( 'state' => '', 'target' => array( 'elements', 'button' ) ) ) ),
-	array_replace( Pigment\canvas_frame( 'button-hover' ), array( 'name' => 'Button – Hover', 'source' => 'block', 'block' => 'core/button', 'width' => 420, 'height' => 200, 'x' => 1220, 'y' => 2720, 'previewState' => array( 'state' => ':hover', 'target' => array( 'elements', 'button' ) ) ) ),
-	array_replace( Pigment\canvas_frame( 'image' ), array( 'name' => 'Image', 'source' => 'block', 'block' => 'core/image', 'width' => 560, 'height' => 420, 'x' => 1704, 'y' => 2720 ) ),
-	array_replace( Pigment\canvas_frame( 'quote' ), array( 'name' => 'Quote', 'source' => 'block', 'block' => 'core/quote', 'width' => 480, 'height' => 420, 'x' => 2328, 'y' => 2720 ) ),
+	array_replace( Pigment\canvas_frame( 'style-guide-editor' ), array( 'name' => 'Style guide – Editor', 'source' => 'style-book', 'renderer' => 'editor', 'width' => 960, 'height' => 1500, 'x' => 32, 'y' => 32, 'heightMode' => 'fixed' ) ),
+	array_replace( Pigment\canvas_frame( 'typography' ), array( 'name' => 'Typography', 'source' => 'block', 'block' => 'core/heading', 'width' => 640, 'height' => 600, 'x' => 1056, 'y' => 32 ) ),
+	array_replace( Pigment\canvas_frame( 'button-default' ), array( 'name' => 'Button – Default', 'source' => 'block', 'block' => 'core/button', 'width' => 420, 'height' => 200, 'x' => 1056, 'y' => 696, 'previewState' => array( 'state' => '', 'target' => array( 'elements', 'button' ) ) ) ),
+	array_replace( Pigment\canvas_frame( 'button-hover' ), array( 'name' => 'Button – Hover', 'source' => 'block', 'block' => 'core/button', 'width' => 420, 'height' => 200, 'x' => 1540, 'y' => 696, 'previewState' => array( 'state' => ':hover', 'target' => array( 'elements', 'button' ) ) ) ),
+	array_replace( Pigment\canvas_frame( 'image' ), array( 'name' => 'Image', 'source' => 'block', 'block' => 'core/image', 'width' => 560, 'height' => 420, 'x' => 1056, 'y' => 960 ) ),
+	array_replace( Pigment\canvas_frame( 'quote' ), array( 'name' => 'Quote', 'source' => 'block', 'block' => 'core/quote', 'width' => 480, 'height' => 420, 'x' => 1680, 'y' => 960 ) ),
+	array_replace( Pigment\canvas_frame( 'style-guide-frontend' ), array( 'name' => 'Style guide – Front end', 'source' => 'style-book', 'renderer' => 'frontend', 'width' => 960, 'height' => 1500, 'x' => 32, 'y' => 1600, 'heightMode' => 'fixed' ) ),
+	array_replace( Pigment\canvas_frame( 'homepage' ), array( 'name' => 'Homepage – Desktop', 'source' => 'url', 'renderer' => 'frontend', 'width' => 1280, 'height' => 900, 'x' => 1056, 'y' => 1600, 'heightMode' => 'fixed' ) ),
+	array_replace( Pigment\canvas_frame( 'homepage-tablet' ), array( 'name' => 'Homepage – Tablet', 'source' => 'url', 'renderer' => 'frontend', 'width' => 768, 'height' => 1024, 'x' => 1056, 'y' => 2564, 'heightMode' => 'fixed' ) ),
+	array_replace( Pigment\canvas_frame( 'homepage-mobile' ), array( 'name' => 'Homepage – Mobile', 'source' => 'url', 'renderer' => 'frontend', 'width' => 390, 'height' => 844, 'x' => 1888, 'y' => 2564, 'heightMode' => 'fixed' ) ),
 );
 check( $initial['frames'] === $expected_frames, '[CANVAS-005] Server default matches browser responsive viewports, guides and starter specimens' );
 check( Pigment\validate_canvas( $initial ) === $initial, 'Server default canvas is valid' );

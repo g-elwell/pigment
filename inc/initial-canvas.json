@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "mode": "focus",
+  "mode": "canvas",
   "zoom": 35,
-  "active": "homepage",
+  "active": "style-guide-editor",
   "frames": [
-    {"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":32,"y":32,"heightMode":"fixed"},
-    {"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1376,"y":32,"heightMode":"fixed"},
-    {"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":2208,"y":32,"heightMode":"fixed"},
-    {"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":1152,"heightMode":"fixed"},
-    {"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":1056,"y":1152,"heightMode":"fixed"},
-    {"id":"typography","name":"Typography","source":"block","block":"core/heading","width":640,"height":600,"x":32,"y":2720},
-    {"id":"button-default","name":"Button – Default","source":"block","block":"core/button","width":420,"height":200,"x":736,"y":2720,"previewState":{"state":"","target":["elements","button"]}},
-    {"id":"button-hover","name":"Button – Hover","source":"block","block":"core/button","width":420,"height":200,"x":1220,"y":2720,"previewState":{"state":":hover","target":["elements","button"]}},
-    {"id":"image","name":"Image","source":"block","block":"core/image","width":560,"height":420,"x":1704,"y":2720},
-    {"id":"quote","name":"Quote","source":"block","block":"core/quote","width":480,"height":420,"x":2328,"y":2720}
+    {"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":32,"heightMode":"fixed"},
+    {"id":"typography","name":"Typography","source":"block","block":"core/heading","width":640,"height":600,"x":1056,"y":32},
+    {"id":"button-default","name":"Button – Default","source":"block","block":"core/button","width":420,"height":200,"x":1056,"y":696,"previewState":{"state":"","target":["elements","button"]}},
+    {"id":"button-hover","name":"Button – Hover","source":"block","block":"core/button","width":420,"height":200,"x":1540,"y":696,"previewState":{"state":":hover","target":["elements","button"]}},
+    {"id":"image","name":"Image","source":"block","block":"core/image","width":560,"height":420,"x":1056,"y":960},
+    {"id":"quote","name":"Quote","source":"block","block":"core/quote","width":480,"height":420,"x":1680,"y":960},
+    {"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":32,"y":1600,"heightMode":"fixed"},
+    {"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":1056,"y":1600,"heightMode":"fixed"},
+    {"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1056,"y":2564,"heightMode":"fixed"},
+    {"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":1888,"y":2564,"heightMode":"fixed"}
   ]
 }

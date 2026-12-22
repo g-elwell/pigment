@@ -24,6 +24,10 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 			await page.waitForTimeout( 1800 ); // Deliberate dwell for the product recording only.
 			await root.screenshot( { path: testInfo.outputPath( name + '.png' ), animations: 'disabled' } );
 		};
+		const frames = admin.getByRole( 'region', { name: 'Frames', exact: true } );
+		const desktop = frames.getByRole( 'button', { name: 'Homepage – Desktop', exact: true } );
+		await desktop.click();
+		await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
 		await expect( admin.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Design with intention.' } ) ).toBeVisible();
 		from = ( Date.now() - started ) / 1000;
 		await capture( 'focus' );
@@ -51,8 +55,6 @@ test( 'Record the Pigment product walkthrough', async ( { browser }, testInfo ) 
 		} );
 		await expect( frontGuide.frameLocator( 'iframe[title="Front-end preview"]' ).getByRole( 'heading', { name: 'Heading 1', exact: true } ) ).toBeVisible();
 		// Show frame configuration rather than repeating the token inspector.
-		const frames = admin.getByRole( 'region', { name: 'Frames', exact: true } );
-		const desktop = frames.getByRole( 'button', { name: 'Homepage – Desktop', exact: true } );
 		await desktop.click();
 		await expect( desktop ).toHaveAttribute( 'aria-pressed', 'true' );
 		await expect( inspector ).toContainText( 'Preview only' );

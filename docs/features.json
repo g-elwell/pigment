@@ -168,7 +168,7 @@
     {
       "id": "canvas.frames",
       "name": "Visual canvas",
-      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views. Pin independent interaction states for visual comparison. Start with responsive pages, paired style guides and focused native specimens.",
+      "description": "Arrange responsive preview frames, compare desktop, tablet and mobile layouts, and switch between Focus and Canvas views. Pin independent interaction states for visual comparison. Open in Canvas with the editor style guide and native block specimens first, followed by the front-end style guide and responsive homepage previews.",
       "status": "preview",
       "source": [
         "src/canvas.js",
