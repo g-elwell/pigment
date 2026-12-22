@@ -1,4 +1,9 @@
-import { useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { InspectorSheetContext, MobileSheetControls } from './mobile-sheet';
 import styles from './workspace-layout.module.css';
 
@@ -16,6 +21,23 @@ export function WorkspaceLayout( {
 	const [ height, setHeight ] = useState( 100 );
 	const [ dragHeight, setDragHeight ] = useState( null );
 	const layout = useRef();
+	const canvasCovered =
+		mobilePanel !== 'canvas' && ( dragHeight ?? height ) === 100;
+	useLayoutEffect( () => {
+		const surface = layout.current.querySelector(
+			':scope > .pigment-canvas'
+		);
+		if ( ! surface ) {
+			return;
+		}
+		const narrow = window.matchMedia( '(max-width: 900px)' );
+		const syncCanvas = () => {
+			surface.inert = narrow.matches && canvasCovered;
+		};
+		syncCanvas();
+		narrow.addEventListener( 'change', syncCanvas );
+		return () => narrow.removeEventListener( 'change', syncCanvas );
+	}, [ canvas, canvasCovered ] );
 	useEffect( () => {
 		setHeight( 100 );
 		setDragHeight( null );

@@ -49,6 +49,11 @@ export function InspectorHeading( {
 }
 
 const sheetStops = [ 32, 55, 100 ];
+const resizeLabels = {
+	32: __( 'Half height', 'pigment' ),
+	55: __( 'Full height', 'pigment' ),
+	100: __( 'Show canvas', 'pigment' ),
+};
 
 export function MobileSheetControls( {
 	title,
@@ -76,7 +81,6 @@ export function MobileSheetControls( {
 		>
 			<Button
 				className={ styles.grabber + ' pigment-sheet-grabber' }
-				label={ __( 'Resize panel', 'pigment' ) }
 				onPointerDown={ ( event ) => {
 					if ( event.button !== 0 ) {
 						return;
@@ -142,7 +146,7 @@ export function MobileSheetControls( {
 					moved.current = false;
 				} }
 			>
-				<span aria-hidden="true" />
+				<span>{ resizeLabels[ height ] }</span>
 			</Button>
 			{ title ? (
 				<h2 className={ styles.label + ' pigment-sheet-label' }>

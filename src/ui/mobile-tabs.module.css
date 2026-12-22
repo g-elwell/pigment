@@ -25,6 +25,7 @@
 		height: auto;
 		min-width: 0;
 		padding: var(--pigment-space-half);
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.tab :global(.pigment-chrome-icon) {
